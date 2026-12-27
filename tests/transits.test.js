@@ -10,7 +10,7 @@ test("calculates transit positions and transit-to-natal conjunctions from epheme
   const current = calculateGeocentricPositions(instant);
   const natalPositions = Object.fromEntries(Object.entries(current.positions).map(([name, item]) => [name, { longitude: item.longitude }]));
   const result = calculateTransits({ natalPositions, transitInstant: instant, cusps });
-  assert.equal(result.instant, instant);
+  assert.equal(new Date(result.instant).toISOString(), new Date(instant).toISOString());
   assert.equal(Object.keys(result.positions).length, 10);
   assert.ok(result.aspects.length >= 10);
   assert.ok(result.aspects.every(a => Number.isFinite(a.orb) && a.orb >= 0));
