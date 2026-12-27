@@ -1,0 +1,49 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { findSecondaryProgressionEvents, classifyProgressionAspectMotion } from "../src/progression-events.js";
+import { calculateGeocentricPositions } from "../src/ephemeris.js";
+
+const DAY=86400000,YEAR=365.2422*DAY;
+
+test("root-solves an exact progressed square and reports both date axes",()=>{
+  const natalInstant="2000-01-01T00:00:00.000Z",natalMs=Date.parse(natalInstant);
+  const natalPositions={"Солнце":{longitude:0}};
+  const positionCalculator=instant=>{
+    const ephDays=(instant.getTime()-natalMs)/DAY;
+    return {positions:{"Солнце":{longitude:((ephDays*360)%360+360)%360}}};
+  };
+  const result=findSecondaryProgressionEvents({
+    natalInstant,natalPositions,
+    startInstant:new Date(natalMs+0.2*YEAR),
+    endInstant:new Date(natalMs+0.3*YEAR),
+    stepYears:0.1,positionCalculator
+  });
+  const event=result.events.find(e=>e.progressedPlanet==="Солнце"&&e.natalPlanet==="Солнце"&&e.aspect==="Квадрат");
+  assert.ok(event,"expected a square contact");
+  assert.ok(Math.abs(Date.parse(event.targetInstant)-(natalMs+0.25*YEAR))<2000);
+  assert.ok(Math.abs(Date.parse(event.progressedInstant)-(natalMs+0.25*DAY))<2000);
+  assert.equal(event.orb,0);
+});
+
+test("rejects invalid event windows and search steps",()=>{
+  assert.throws(()=>findSecondaryProgressionEvents({
+    natalInstant:"2000-01-01T00:00:00Z",
+    startInstant:"1999-12-31T00:00:00Z",endInstant:"2001-01-01T00:00:00Z"
+  }),/не раньше рождения/);
+  assert.throws(()=>findSecondaryProgressionEvents({
+    natalInstant:"2000-01-01T00:00:00Z",
+    startInstant:"2000-01-01T00:00:00Z",endInstant:"2001-01-01T00:00:00Z",stepYears:3
+  }),/Шаг поиска/);
+});
+
+test("classifies current progressed aspects using a forward ephemeris probe",()=>{
+  const natalInstant="2000-01-01T00:00:00Z",targetInstant="2002-01-01T00:00:00Z";
+  const natal=calculateGeocentricPositions(natalInstant).positions;
+  const result=classifyProgressionAspectMotion({
+    natalInstant,targetInstant,natalPositions:natal,
+    aspects:[{progressedPlanet:"Солнце",natalPlanet:"Солнце",exactAngle:0,orb:1,name:"Соединение"}]
+  });
+  assert.equal(result.length,1);
+  assert.ok(["сходящийся","расходящийся","почти точный аспект"].includes(result[0].motion));
+  assert.ok(Number.isFinite(result[0].orbChange));
+});
