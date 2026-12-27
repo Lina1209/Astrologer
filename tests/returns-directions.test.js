@@ -87,3 +87,18 @@ test("lunar return is invariant to equivalent ISO timezone representations",()=>
  const offset=calculateLunarReturn({natalInstant:"2000-01-01T17:00:00+05:00",targetInstant:"2025-06-01T05:00:00+05:00"});
  assert.equal(offset.instant,utc.instant);
 });
+
+test("lunar return rejects target dates before birth",()=>{
+ assert.throws(()=>calculateLunarReturn({
+  natalInstant:"2000-01-01T12:00:00Z",
+  targetInstant:"1999-12-31T12:00:00Z"
+ }),/раньше момента рождения/);
+});
+
+test("solar arc rejects an explicitly null natal position map",()=>{
+ assert.throws(()=>calculateSolarArcDirections({
+  natalInstant:"2000-01-01T00:00:00Z",
+  targetInstant:"2005-01-01T00:00:00Z",
+  natalPositions:null
+ }),/должны быть объектом/);
+});

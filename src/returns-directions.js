@@ -10,8 +10,8 @@ const DAY=86400000;
 const signed=a=>((a+180)%360+360)%360-180;
 const date=v=>{if(typeof v==="string"&&!/(?:Z|[+-]\d{2}:\d{2})$/i.test(v))throw new TypeError("Строковая дата должна содержать часовой пояс (Z или ±HH:MM).");const d=v instanceof Date?new Date(v.getTime()):new Date(v);if(!Number.isFinite(d.getTime()))throw new TypeError("Укажите корректный момент UTC.");return d;};
 function validatePositionMap(value,label){
- if(value===undefined||value===null)return null;
- if(typeof value!=="object"||Array.isArray(value))throw new TypeError(label+" должны быть объектом.");
+ if(value===undefined)return null;
+ if(value===null||typeof value!=="object"||Array.isArray(value))throw new TypeError(label+" должны быть объектом.");
  for(const [name,position] of Object.entries(value)){
   if(!position||typeof position!=="object"||!Number.isFinite(position.longitude)||position.longitude<0||position.longitude>=360)
    throw new RangeError("Долгота объекта «"+name+"» в "+label+" должна быть числом от 0° включительно до 360°.");
@@ -63,6 +63,7 @@ export function calculateSolarReturn({natalInstant,targetYear}={}){
 }
 export function calculateLunarReturn({natalInstant,targetInstant}={}){
  const natal=date(natalInstant),target=date(targetInstant);
+ if(target<natal)throw new RangeError("Дата лунного возврата не может быть раньше момента рождения.");
  const moon=calculateGeocentricPositions(natal).positions["Луна"].longitude;
  const instant=rootFor("Луна",moon,target.getTime()-17*DAY,target.getTime()+17*DAY,3);
  const chart=calculateGeocentricPositions(instant);
