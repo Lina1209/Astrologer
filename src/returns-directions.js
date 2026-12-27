@@ -1,0 +1,48 @@
+/**
+ * Solar and lunar returns plus symbolic solar-arc directions.
+ * Returns solve the exact longitude recurrence in a bounded UTC interval.
+ */
+import { calculateGeocentricPositions } from "./ephemeris.js";
+import { norm } from "./astro-math.js";
+import { calculateSecondaryProgressions } from "./progressions.js";
+
+const DAY=86400000;
+const signed=a=>((a+180)%360+360)%360-180;
+const date=v=>{const d=v instanceof Date?new Date(v):new Date(v);if(!Number.isFinite(d.getTime()))throw new TypeError("Укажите корректный момент UTC.");return d;};
+function longitude(name,t,cache){if(!cache.has(t))cache.set(t,calculateGeocentricPositions(new Date(t)).positions);return cache.get(t)[name]?.longitude;}
+function rootFor(name,target,start,end,stepHours=6){
+ const cache=new Map(),step=stepHours*3600000;let left=start,fl=signed(longitude(name,left,cache)-target);
+ for(let right=Math.min(left+step,end);left<end;right=Math.min(left+step,end)){
+  const fr=signed(longitude(name,right,cache)-target);
+  if(Math.abs(fl)<1e-8)return new Date(left);
+  if(fl*fr<=0){let lo=left,hi=right,flo=fl;for(let i=0;i<48;i++){const mid=(lo+hi)/2,fm=signed(longitude(name,mid,cache)-target);if(Math.abs(fm)<1e-9||hi-lo<500)return new Date(mid);if(flo*fm<=0)hi=mid;else{lo=mid;flo=fm;}}return new Date((lo+hi)/2);}
+  left=right;fl=fr;
+ }
+ throw new RangeError("Точный возврат не найден в заданном окне. Расширьте окно поиска.");
+}
+export function calculateSolarReturn({natalInstant,targetYear}={}){
+ const natal=date(natalInstant);if(!Number.isInteger(targetYear)||targetYear<natal.getUTCFullYear()-1||targetYear>natal.getUTCFullYear()+200)throw new RangeError("Укажите год возврата в допустимом диапазоне.");
+ const sun=calculateGeocentricPositions(natal).positions["Солнце"].longitude;
+ const center=Date.UTC(targetYear,natal.getUTCMonth(),natal.getUTCDate(),natal.getUTCHours(),natal.getUTCMinutes(),natal.getUTCSeconds());
+ const instant=rootFor("Солнце",sun,center-5*DAY,center+5*DAY,6);
+ const chart=calculateGeocentricPositions(instant);
+ return Object.freeze({type:"solar",instant:instant.toISOString(),targetYear,natalLongitude:sun,positions:chart.positions,method:"Геоцентрический возврат видимой эклиптической долготы Солнца к натальной долготе; численное уточнение бисекцией.",limitations:Object.freeze(["Момент возврата рассчитан по UTC; для карты домов нужны географические координаты и локальная система времени места, где человек встречает возвращение.","Это геоцентрическая модель Astronomy Engine; трактовки символические, не научный прогноз."])});
+}
+export function calculateLunarReturn({natalInstant,targetInstant}={}){
+ const natal=date(natalInstant),target=date(targetInstant);
+ const moon=calculateGeocentricPositions(natal).positions["Луна"].longitude;
+ const instant=rootFor("Луна",moon,target.getTime()-17*DAY,target.getTime()+17*DAY,3);
+ const chart=calculateGeocentricPositions(instant);
+ return Object.freeze({type:"lunar",instant:instant.toISOString(),targetInstant:target.toISOString(),natalLongitude:moon,positions:chart.positions,method:"Геоцентрический возврат долготы Луны к натальной долготе; поиск в окне ±17 суток, шаг 3 часа, уточнение бисекцией.",limitations:Object.freeze(["Если в окне ±17 суток не найден корень, расчёт явно завершается ошибкой, а не подменяет момент.","Для домов нужны координаты места пребывания на момент возврата.","Астрологическая трактовка символическая, не научный прогноз."])});
+}
+export function calculateSolarArcDirections({natalInstant,targetInstant,natalPositions,natalAngles={}}={}){
+ const natal=date(natalInstant),target=date(targetInstant);
+ const natalChart=natalPositions?{positions:natalPositions}:calculateGeocentricPositions(natal);
+ const sunNatal=natalChart.positions["Солнце"]?.longitude;
+ if(!Number.isFinite(sunNatal))throw new TypeError("Нужна натальная долгота Солнца.");
+ const progression=calculateSecondaryProgressions({natalInstant:natal,targetInstant:target,natalPositions:natalChart.positions});
+ const arc=signed(progression.positions["Солнце"].longitude-sunNatal);
+ const directedPositions=Object.fromEntries(Object.entries(natalChart.positions).filter(([,p])=>Number.isFinite(p?.longitude)).map(([name,p])=>[name,Object.freeze({...p,longitude:norm(p.longitude+arc),directedFrom:norm(p.longitude)})]));
+ const directedAngles=Object.fromEntries(Object.entries(natalAngles).filter(([,v])=>Number.isFinite(v)).map(([name,v])=>[name,norm(v+arc)]));
+ return Object.freeze({arc,ageYears:progression.ageYears,positions:Object.freeze(directedPositions),angles:Object.freeze(directedAngles),method:"Солнечная дуга: разность между вторично-прогрессивным и натальным Солнцем прибавляется ко всем натальным долготам.",limitations:Object.freeze(["Это символический метод солнечной дуги, не первичные дирекции и не дирекции по Плацидусу.","Скорости и статусы ретроградности не переносятся как направленные скорости; сдвигаются только долготы.","Требуется точная натальная карта для надёжной интерпретации углов."])});
+}
