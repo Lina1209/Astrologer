@@ -55,7 +55,6 @@ test("validates coordinates and absolute moment", () => {
 test("supports equal and whole-sign angles at high non-polar latitudes", () => {
   const instant = "2000-01-01T12:00:00Z";
   const toRad = Math.PI / 180;
-  const baseRamc = calculateAnglesAndHouses({ instant, latitude: 0, longitude: 0 }).ramc;
   for (const latitude of [-89.9, -80, -70, 70, 80, 89.9]) {
     for (const houseSystem of ["equal", "whole-sign"]) {
       const result = calculateAnglesAndHouses({
@@ -112,6 +111,17 @@ test("Ascendant is the eastern, not western, ecliptic-horizon intersection", () 
     assert.ok(eastDot > 0, `not eastern: lat=${latitude}, RAMC=${result.ramc}`);
     assert.ok(Math.abs(((result.descendant - result.ascendant + 360) % 360) - 180) < 1e-9);
   }
+});
+
+
+test("rejects the singular geometry where the ecliptic coincides with the horizon", () => {
+  const instant = "2000-01-01T12:00:00Z";
+  const time = new AstroTime(new Date(instant));
+  const latitude = 90 - e_tilt(time).tobl;
+  const longitude = ((270 - SiderealTime(time) * 15 + 540) % 360) - 180;
+  assert.throws(() => calculateAnglesAndHouses({
+    instant, latitude, longitude
+  }), /эклиптика совпадает с местным горизонтом/);
 });
 
 test("Midheaven has right ascension equal to RAMC", () => {

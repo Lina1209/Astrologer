@@ -21,11 +21,33 @@ function eclipticAscendant(ramcDeg, latitudeDeg, obliquityDeg) {
   const theta = ramcDeg * DEG;
   const phi = latitudeDeg * DEG;
   const epsilon = obliquityDeg * DEG;
-  // The eastern horizon intersection is selected by a positive projection
-  // onto the local east vector. The antipodal (western) root is the Descendant.
-  const east = Math.cos(theta);
-  const northTerm = Math.cos(epsilon) * Math.sin(theta) + Math.sin(epsilon) * Math.tan(phi);
-  return norm(Math.atan2(east, -northTerm) * RAD);
+  // Intersect the local horizon plane (zenith normal) with the ecliptic plane.
+  // A vector cross product avoids the branch/selection failure of the compact
+  // atan2 formula at high latitudes.
+  const zenith = [
+    Math.cos(phi) * Math.cos(theta),
+    Math.cos(phi) * Math.sin(theta),
+    Math.sin(phi)
+  ];
+  const eclipticPole = [0, -Math.sin(epsilon), Math.cos(epsilon)];
+  const point = [
+    zenith[1] * eclipticPole[2] - zenith[2] * eclipticPole[1],
+    zenith[2] * eclipticPole[0] - zenith[0] * eclipticPole[2],
+    zenith[0] * eclipticPole[1] - zenith[1] * eclipticPole[0]
+  ];
+  const magnitude = Math.hypot(...point);
+  if (magnitude < 1e-12) {
+    throw new RangeError("Ascendant не определён: эклиптика совпадает с местным горизонтом.");
+  }
+  for (let i = 0; i < 3; i++) point[i] /= magnitude;
+
+  const east = [-Math.sin(theta), Math.cos(theta), 0];
+  const eastProjection = point.reduce((sum, value, i) => sum + value * east[i], 0);
+  if (eastProjection < 0) for (let i = 0; i < 3; i++) point[i] *= -1;
+
+  // Rotate the equatorial vector back into the ecliptic plane (beta = 0).
+  const eclipticY = point[1] * Math.cos(epsilon) + point[2] * Math.sin(epsilon);
+  return norm(Math.atan2(eclipticY, point[0]) * RAD);
 }
 
 function eclipticMidheaven(ramcDeg, obliquityDeg) {
