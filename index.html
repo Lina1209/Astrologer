@@ -28,7 +28,7 @@ button,input,select{font:inherit}button{cursor:pointer}.shell{max-width:1200px;m
 <div class="grid"><div class="field"><label for="birthDate">Дата рождения</label><input id="birthDate" type="date" required></div><div class="field"><label for="birthTime">Местное время</label><input id="birthTime" type="time" value="12:00" required></div></div>
 <div class="field"><label for="birthPlace">Город и страна рождения</label><input id="birthPlace" placeholder="Например, Семей, Казахстан" required></div>
 <div class="grid"><div class="field"><label for="latitude">Широта</label><input id="latitude" type="number" step="any" placeholder="50.41"></div><div class="field"><label for="longitude">Долгота</label><input id="longitude" type="number" step="any" placeholder="80.23"></div></div>
-<div class="field"><label for="timezone">Часовой пояс / UTC-смещение на дату</label><input id="timezone" placeholder="Будет определён по историческим данным"></div>
+<div class="field"><label for="timezone">UTC-смещение местного времени на дату (например, +05:00)</label><input id="timezone" placeholder="+05:00" required></div>
 <div class="field"><label for="houseSystem">Система домов</label><select id="houseSystem"><option value="placidus">Плацидус</option><option value="whole-sign">Целые знаки</option><option value="equal">Равнодомная</option><option value="koch">Кох</option><option value="regiomontanus">Региомонтан</option></select></div>
 <label class="hint"><input id="unknownTime" type="checkbox"> Время рождения неизвестно или приблизительно</label>
 <button class="primary" type="submit">Подготовить карту</button>
@@ -41,10 +41,44 @@ button,input,select{font:inherit}button{cursor:pointer}.shell{max-width:1200px;m
 <div class="cards"><div class="mini"><b>Натал</b><span>Планеты · дома · аспекты · полный разбор</span></div><div class="mini"><b>Синастрия</b><span>Две карты · межкарточные аспекты</span></div><div class="mini"><b>Транзиты</b><span>Карта момента · наложение на натал</span></div></div>
 <footer>Астролог · независимое приложение. Астрологические трактовки не являются научно подтверждёнными прогнозами.</footer>
 </main>
-<script>
+<script type="module">
+import { calculateGeocentricPositions } from "./src/ephemeris.js";
+import { zodiacPosition } from "./src/astro-math.js";
 const titles={natal:"Данные рождения",synastry:"Данные двух людей",transits:"Натальная карта и выбранный момент",progressions:"Данные для прогрессий",archive:"Личный архив"};
 let mode="natal";
 document.querySelectorAll("[data-mode]").forEach(b=>b.addEventListener("click",()=>{mode=b.dataset.mode;document.querySelectorAll("[data-mode]").forEach(x=>x.classList.toggle("active",x===b));document.getElementById("formTitle").textContent=titles[mode];document.getElementById("chartForm").classList.toggle("hidden",mode==="archive");document.getElementById("archiveControls").classList.toggle("hidden",mode!=="archive");document.getElementById("welcome").classList.remove("hidden");document.getElementById("result").classList.add("hidden");}));
-document.getElementById("chartForm").addEventListener("submit",e=>{e.preventDefault();const payload=Object.fromEntries(new FormData(e.currentTarget).entries());payload.mode=mode;payload.unknownTime=document.getElementById("unknownTime").checked;document.getElementById("welcome").classList.add("hidden");const out=document.getElementById("result");out.classList.remove("hidden");out.innerHTML="<h2>Данные приняты</h2><p>Форма проверена. Следующий этап — подключение и тестирование астрономического расчётного ядра, после чего здесь появятся фактические положения планет, графический круг, таблицы и интерпретации.</p><div class='notice'>Пока не выполняется астрологический расчёт. Приложение не будет подменять отсутствующие данные нулевыми координатами или шаблонными прогнозами.</div>";});
+function parseUtcOffset(value){
+  const match=/^([+-])(\d{2}):(\d{2})$/.exec(value.trim());
+  if(!match) throw new Error("Введите UTC-смещение в формате +05:00 или -04:00. Историческое смещение нужно проверить для даты рождения.");
+  const hours=Number(match[2]),minutes=Number(match[3]);
+  if(hours>14||minutes>59||(hours===14&&minutes!==0)) throw new Error("Недопустимое UTC-смещение.");
+  return (match[1]==="-"?-1:1)*(hours*60+minutes);
+}
+function localBirthInstant(dateText,timeText,offsetMinutes){
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(dateText)||!/^\d{2}:\d{2}$/.test(timeText)) throw new Error("Проверьте дату и местное время рождения.");
+  const [year,month,day]=dateText.split("-").map(Number),[hour,minute]=timeText.split(":").map(Number);
+  const localAsUtc=Date.UTC(year,month-1,day,hour,minute);
+  const check=new Date(localAsUtc);
+  if(check.getUTCFullYear()!==year||check.getUTCMonth()!==month-1||check.getUTCDate()!==day||hour>23||minute>59) throw new Error("Дата или время указаны некорректно.");
+  return new Date(localAsUtc-offsetMinutes*60000);
+}
+document.getElementById("chartForm").addEventListener("submit",e=>{
+  e.preventDefault();
+  const out=document.getElementById("result");
+  document.getElementById("welcome").classList.add("hidden");
+  out.classList.remove("hidden");
+  if(mode!=="natal"){out.innerHTML="<h2>Раздел в разработке</h2><p>Для этого режима пока не реализован отдельный расчётный процесс. Натальные положения планет доступны в разделе «Натальная карта».</p>";return;}
+  if(document.getElementById("unknownTime").checked){out.innerHTML="<h2>Нужно уточнить время</h2><p>Сейчас расчёт требует точного местного времени. При неизвестном времени нельзя достоверно определить положение Луны на момент рождения и нельзя рассчитывать дома и углы.</p>";return;}
+  try{
+    const offset=parseUtcOffset(document.getElementById("timezone").value);
+    const instant=localBirthInstant(document.getElementById("birthDate").value,document.getElementById("birthTime").value,offset);
+    const result=calculateGeocentricPositions(instant);
+    const rows=Object.entries(result.positions).map(([name,item])=>{
+      const pos=zodiacPosition(item.longitude);
+      return `<tr><td>${name}</td><td>${item.longitude.toFixed(5)}°</td><td>${pos.formatted}</td><td>${item.speed.toFixed(4)}°/сутки</td><td>${item.retrograde?"Ретроградное":"Прямое"}</td></tr>`;
+    }).join("");
+    out.innerHTML=`<h2>Геоцентрические положения планет</h2><p>Момент расчёта UTC: <strong>${result.instant}</strong></p><p class="hint">Источник: ${result.source}. Смещение UTC ${offset>=0?"+":""}${(offset/60).toFixed(2)} ч введено вручную; его историческую корректность для места и даты необходимо проверить.</p><div style="overflow:auto"><table style="width:100%;border-collapse:collapse;font-size:13px"><thead><tr><th>Объект</th><th>Долгота</th><th>Знак и градус</th><th>Скорость</th><th>Движение</th></tr></thead><tbody>${rows}</tbody></table></div><div class="notice"><strong>Это ещё не полная натальная карта.</strong> Дома, Asc/MC, координаты места, исторические часовые пояса, дополнительные точки, аспекты и интерпретации пока не рассчитываются. Не используйте результат как готовую профессиональную карту.</div>`;
+  }catch(error){out.innerHTML=`<h2>Не удалось выполнить расчёт</h2><p>${String(error.message||error).replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]))}</p>`;}
+});
 if("serviceWorker" in navigator && location.protocol.startsWith("http")) window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
 </script></body></html>
