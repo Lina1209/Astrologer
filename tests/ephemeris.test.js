@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { calculateGeocentricPositions } from "../src/ephemeris.js";
-import { AstroTime, GeoMoonState, Rotation_EQJ_ECT, RotateVector, e_tilt } from "astronomy-engine";
+import { calculateGeocentricPositions, BODY_MAP } from "../src/ephemeris.js";
+import { AstroTime, Body, Ecliptic, EclipticGeoMoon, GeoMoonState, GeoVector, Rotation_EQJ_ECT, RotateVector, e_tilt } from "astronomy-engine";
 import { meanToTrueEcliptic } from "../src/ephemeris.js";
 
 test("calculates finite geocentric ecliptic positions for all classical planets", () => {
@@ -133,4 +133,17 @@ test("matches published Meeus solar apparent-longitude example at a TT epoch",()
   const expected=199+54/60+21.548/3600;
   const angularDifference=((sun.longitude-expected+540)%360)-180;
   assert.ok(Math.abs(angularDifference)<0.02,"longitude residual: "+angularDifference+" deg");
+});
+
+test("reports physical ecliptic latitudes instead of silently forcing them to zero",()=>{
+  const date=new Date("2026-06-15T12:00:00Z");
+  const actual=calculateGeocentricPositions(date).positions;
+  const moon=EclipticGeoMoon(date);
+  assert.ok(Math.abs(actual["Луна"].latitude-moon.lat)<1e-12);
+  for(const [name,body] of Object.entries(BODY_MAP)){
+    const expected=Ecliptic(GeoVector(body,date,true)).elat;
+    assert.ok(Math.abs(actual[name].latitude-expected)<1e-12,name+" latitude");
+  }
+  assert.ok(Math.abs(actual["Луна"].latitude)>0.1,"Moon latitude must not be hard-coded to zero");
+  assert.ok(Math.abs(actual["Меркурий"].latitude)>0.001,"planet latitude must not be hard-coded to zero");
 });

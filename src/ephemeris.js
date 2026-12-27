@@ -153,6 +153,10 @@ function longitudeFor(name, date, cache) {
 }
 function latitudeFor(name, date, cache) {
   const aux = auxiliaryState(date, cache);
+  if (name === "Луна") return EclipticGeoMoon(date).lat;
+  if (Object.prototype.hasOwnProperty.call(BODY_MAP, name)) {
+    return Ecliptic(GeoVector(BODY_MAP[name], date, true)).elat;
+  }
   if (name === "Лилит (средний апогей)" || name === "Средний лунный перигей") {
     aux.meanApogee ??= meanLunarApogee(date);
     const p = aux.meanApogee;
