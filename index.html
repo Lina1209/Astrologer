@@ -43,6 +43,10 @@ button,input,select{font:inherit}button{cursor:pointer}.shell{max-width:1200px;m
 <h3>Выбранный момент транзита</h3>
 <div class="field"><label for="transitDateTime">Местная дата и время</label><input id="transitDateTime" type="datetime-local"></div>
 <div class="field"><label for="transitOffset">Часовой пояс выбранного момента</label><input id="transitOffset" placeholder="Asia/Almaty или +05:00"></div>
+<h3>Календарь точных транзитных аспектов</h3>
+<div class="grid"><div class="field"><label for="transitCalendarStart">Начало периода</label><input id="transitCalendarStart" type="date"></div><div class="field"><label for="transitCalendarEnd">Конец периода</label><input id="transitCalendarEnd" type="date"></div></div>
+<div class="field"><label for="transitCalendarStep">Шаг сканирования</label><select id="transitCalendarStep"><option value="0.25">6 часов — подробный поиск</option><option value="0.5">12 часов</option><option value="1" selected>1 сутки</option><option value="2">2 суток</option><option value="3">3 суток — обзорно</option></select></div>
+<p class="hint">Календарь ищет точные контакты транзитных планет с натальными положениями, включая повторные прохождения при ретроградном движении. Для быстрых объектов выбирайте меньший шаг.</p>
 <p class="hint">Можно указать IANA-зону (например, Asia/Almaty): историческое смещение и переходы часов будут учтены. Допустимо и явное UTC-смещение.</p>
 </div>
 <div id="progressionsFields" class="hidden">
@@ -68,6 +72,7 @@ import { houseOf as houseOfProgression } from "./src/interpretations.js";
 import { zodiacPosition, findAspects, renderWheel } from "./src/astro-math.js";
 import { interpretNatalChart, interpretSensitivePoints } from "./src/interpretations.js";
 import { calculateTransits } from "./src/transits.js";
+import { calculateTransitCalendar } from "./src/transit-calendar.js";
 import { calculateSecondaryProgressions } from "./src/progressions.js";
 import { findSecondaryProgressionEvents, classifyProgressionAspectMotion } from "./src/progression-events.js";
 import { interpretProgressions } from "./src/progression-interpretations.js";
@@ -174,6 +179,16 @@ document.getElementById("chartForm").addEventListener("submit",e=>{
       const transit=calculateTransits({natalPositions:result.positions,transitInstant,cusps:houses.cusps});
       const transitRows=Object.entries(transit.positions).map(([name,item])=>"<tr><td>"+esc(name)+"</td><td>"+esc(zodiacPosition(item.longitude).formatted)+"</td><td>"+(item.house??"—")+"</td><td>"+(item.retrograde?"Ретроградное":"Прямое")+"</td></tr>").join("");
       const transitAspectRows=transit.aspects.map(a=>"<tr><td>"+esc(a.transitPlanet)+"</td><td>"+esc(a.symbol+" "+a.name)+"</td><td>"+esc(a.natalPlanet)+"</td><td>"+a.orb.toFixed(2)+"°</td><td>"+esc(a.motion)+"</td></tr>").join("");
+      const calendarStart=document.getElementById("transitCalendarStart").value,calendarEnd=document.getElementById("transitCalendarEnd").value;
+      let calendarMarkup="<p class=\\"hint\\">Для календаря укажите начало и конец периода.</p>";
+      if(calendarStart&&calendarEnd){
+        const startUtc=localBirthInstant(calendarStart,"00:00",transitZone),endUtc=localBirthInstant(calendarEnd,"23:59",transitZone);
+        const calendar=calculateTransitCalendar({natalPositions:result.positions,startInstant:startUtc,endInstant:endUtc,stepDays:Number(document.getElementById("transitCalendarStep").value)});
+        const eventRows=calendar.events.map(e=>"<tr><td>"+esc(e.instant.replace("T"," ").replace("Z"," UTC"))+"</td><td>"+esc(e.transitPlanet)+"</td><td>"+esc(e.symbol+" "+e.name)+"</td><td>"+esc(e.natalPlanet)+"</td><td>"+esc(e.direction)+"</td></tr>").join("");
+        calendarMarkup="<h3>Календарь точных аспектов · "+calendar.events.length+" событий</h3><div style=\\"overflow:auto\\"><table style=\\"width:100%;font-size:13px\\"><thead><tr><th>Точный момент UTC</th><th>Транзитная</th><th>Аспект</th><th>Натальная</th><th>Направление</th></tr></thead><tbody>"+(eventRows||"<tr><td colspan=\\"5\\">Точных пересечений в выбранном интервале не найдено.</td></tr>")+ "</tbody></table></div><p class=\\"hint\\">"+esc(calendar.method)+" "+calendar.limitations.map(esc).join(" ")+"</p>";
+      }
+      out.innerHTML="<h2>Транзиты к натальной карте</h2><p class=\\"hint\\">Натал: "+result.instant+". Выбранный момент UTC: "+transit.instant+".</p><h3>Транзитные положения</h3><div style=\\"overflow:auto\\"><table style=\\"width:100%;font-size:13px\\"><thead><tr><th>Планета</th><th>Знак и градус</th><th>Дом натала</th><th>Движение</th></tr></thead><tbody>"+transitRows+"</tbody></table></div><h3>Аспекты транзитных планет к натальным</h3><div style=\\"overflow:auto\\"><table style=\\"width:100%;font-size:13px\\"><thead><tr><th>Транзит</th><th>Аспект</th><th>Натал</th><th>Орбис</th><th>Динамика</th></tr></thead><tbody>"+transitAspectRows+"</tbody></table></div>"+calendarMarkup+"<div class=\\"notice\\">"+transit.limitations.join(" ")+"</div>";
+      return;
       out.innerHTML="<h2>Транзиты к натальной карте</h2><p class=\"hint\">Натал: "+result.instant+". Выбранный момент UTC: "+transit.instant+".</p><h3>Транзитные положения</h3><div style=\"overflow:auto\"><table style=\"width:100%;font-size:13px\"><thead><tr><th>Планета</th><th>Знак и градус</th><th>Дом натала</th><th>Движение</th></tr></thead><tbody>"+transitRows+"</tbody></table></div><h3>Аспекты транзитных планет к натальным</h3><div style=\"overflow:auto\"><table style=\"width:100%;font-size:13px\"><thead><tr><th>Транзит</th><th>Аспект</th><th>Натал</th><th>Орбис</th><th>Динамика</th></tr></thead><tbody>"+transitAspectRows+"</tbody></table></div><div class=\"notice\">Сходящийся/расходящийся статус — численная оценка на коротком интервале. "+transit.limitations.join(" ")+"</div>";
       return;
     }
