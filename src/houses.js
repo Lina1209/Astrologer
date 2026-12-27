@@ -1,6 +1,6 @@
 /**
  * Angles and supported house systems.
- * Uses standard mean sidereal-time and spherical-astronomy formulae.
+ * Uses apparent sidereal time (GAST), true obliquity of date and spherical-astronomy formulae.
  * Placidus/Koch/Regiomontanus are deliberately not approximated here.
  */
 import { norm } from "./astro-math.js";

@@ -7,7 +7,7 @@ This note records the conventions used by the research modules. It is not a clai
 - Ecliptic longitude is measured eastward from 0° Aries and normalized to [0°, 360°).
 - Ecliptic latitude is positive north of the ecliptic.
 - Right ascension is normalized to [0°, 360°); declination is positive north of the celestial equator.
-- Local sidereal time and right ascension use the same angular convention and epoch/equinox. The caller is responsible for supplying a consistent mean/apparent sidereal angle and obliquity.
+- Local sidereal time and right ascension must use the same angular convention and epoch/equinox. The chart-angle module now uses Greenwich Apparent Sidereal Time (GAST) plus east-positive longitude, together with true obliquity of date from Astronomy Engine. Research solvers that accept LST/obliquity as arguments remain frame-agnostic; callers must supply a consistent pair.
 - Signed hour angle is H = LST − RA, normalized to (−180°, +180°]. Negative values are east of the meridian; positive values are west.
 - Geographic latitude is positive north.
 
