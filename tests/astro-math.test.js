@@ -20,9 +20,9 @@ test("wheel geometry returns finite coordinates",()=>{
   const p=wheelPoint(90,100);
   assert.ok(Number.isFinite(p.x)&&Number.isFinite(p.y));
 });
-test("SVG renderer escapes no input by design and produces an accessible SVG for numeric positions",()=>{
-  const svg=renderWheel({positions:{Солнце:10,Луна:130},aspects:findAspects({Солнце:10,Луна:130})});
+test("SVG renderer includes accessible planet descriptions and escapes title text",()=>{
+  const svg=renderWheel({title:"Карта <тест>",positions:{Солнце:10,Луна:130},aspects:findAspects({Солнце:10,Луна:130})});
   assert.match(svg,/aria-label=/);
   assert.match(svg,/<svg/);
-  assert.match(svg,/Солнце/);
+  assert.match(svg,/<title>Солнце —/);\n  assert.match(svg,/Карта &lt;тест&gt;/);
 });
