@@ -27,6 +27,24 @@ test("reports target temporal fractions for intermediate cusps", () => {
   assert.equal(result.diagnostics[12].targetTemporalFraction, 1 / 6);
 });
 
+test("non-equatorial Placidus roots satisfy the requested temporal fractions", () => {
+  for (const geographicLatitude of [-45, -20, 20, 45]) {
+    const options = { localSiderealTime: 73.25, geographicLatitude, obliquity: 23.4392911, samples: 2880 };
+    const result = calculatePlacidusIntermediateCusps(options);
+    assert.equal(result.status, "solved", "latitude " + geographicLatitude);
+    for (const [house, target] of [[5, 1 / 3], [6, 1 / 6], [11, 1 / 3], [12, 1 / 6]]) {
+      const position = calculateLocalSphericalPosition({
+        longitude: result.cusps[house],
+        obliquity: options.obliquity,
+        localSiderealTime: options.localSiderealTime,
+        geographicLatitude
+      });
+      assert.ok(Math.abs(position.temporalFraction - target) < 1e-8,
+        "house " + house + " at latitude " + geographicLatitude);
+    }
+  }
+});
+
 test("rejects unsupported latitude and invalid search resolution", () => {
   assert.throws(() => calculatePlacidusIntermediateCusps({ ...base, geographicLatitude: 66 }), /широтами/);
   assert.throws(() => calculatePlacidusIntermediateCusps({ ...base, samples: 100 }), /шагов/);
