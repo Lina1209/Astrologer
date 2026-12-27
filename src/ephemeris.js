@@ -115,7 +115,7 @@ export function calculateGeocentricPositions(input) {
       speed,
       retrograde: speed < 0,
       coordinateSystem: "геоцентрическая эклиптическая долгота, эклиптика даты",
-      latitude: name === "Лилит (средний апогей)" ? meanLunarApogee(date).latitude : (name === "Лилит (истинный апогей)" ? lunarOsculatingPoints(date).latitude : 0),
+      latitude: name === "Лилит (средний апогей)" ? meanLunarApogee(date).latitude : (name === "Лилит (истинный апогей)" ? lunarOsculatingPoints(date)[name].latitude : 0),
       method: name === "Северный узел" || name === "Южный узел" ? "средний лунный узел, аналитическая формула" : name === "Истинный Северный узел" || name === "Истинный Южный узел" ? "истинный осцулирующий узел по вектору момента импульса GeoMoonState" : name === "Лилит (средний апогей)" ? "средний лунный апогей по полиномам Meeus, глава 47, с проекцией наклонённой орбиты" : name === "Лилит (истинный апогей)" ? "осцулирующий апогей по вектору эксцентриситета GeoMoonState" : "Astronomy Engine 2.1.19"
     });
   }
