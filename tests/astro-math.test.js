@@ -51,5 +51,5 @@ test("rejects invalid custom aspect orb overrides",()=>{
   assert.throws(()=>findAspects({A:0,B:1},{"Соединение":-1}),/от 0° до 180°/);
   assert.throws(()=>findAspects({A:0,B:1},{"Соединение":Infinity}),/от 0° до 180°/);
   assert.throws(()=>findAspects({A:0,B:1},{"Неизвестный аспект":3}),/Неизвестный аспект/);
-  assert.equal(findAspects({A:0,B:1},{"Соединение":0})[0].orb,1);
+  assert.equal(findAspects({A:0,B:1},{"Соединение":0}).length,0);
 });
