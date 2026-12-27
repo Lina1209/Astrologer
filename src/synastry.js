@@ -5,7 +5,7 @@
 import { ASPECTS, norm } from "./astro-math.js";
 import { houseOf } from "./interpretations.js";
 
-const PLANETS = Object.freeze(["Солнце","Луна","Меркурий","Венера","Марс","Юпитер","Сатурн","Уран","Нептун","Плутон","Северный узел","Южный узел"]);
+const PLANETS = Object.freeze(["Солнце","Луна","Меркурий","Венера","Марс","Юпитер","Сатурн","Уран","Нептун","Плутон","Северный узел","Южный узел","Истинный Северный узел","Истинный Южный узел","Лилит (средний апогей)","Лилит (истинный апогей)"]);
 const separation = (a,b) => {
   const delta=Math.abs(norm(a)-norm(b));
   return Math.min(delta,360-delta);
