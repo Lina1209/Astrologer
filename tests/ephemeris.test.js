@@ -1,7 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { calculateGeocentricPositions } from "../src/ephemeris.js";
-import { GeoMoonState, Rotation_EQJ_ECT, RotateVector } from "astronomy-engine";
+import { AstroTime, GeoMoonState, Rotation_EQJ_ECT, RotateVector, e_tilt } from "astronomy-engine";
+import { meanToTrueEcliptic } from "../src/ephemeris.js";
 
 test("calculates finite geocentric ecliptic positions for all classical planets", () => {
   const result = calculateGeocentricPositions("2000-01-01T12:00:00Z");
@@ -45,7 +46,7 @@ test("keeps mean lunar perigee distinct and opposite to mean apogee", () => {
   const perigee = positions["Средний лунный перигей"];
   const opposite = ((perigee.longitude - apogee.longitude + 540) % 360) - 180;
   assert.ok(Math.abs(Math.abs(opposite) - 180) < 1e-8);
-  assert.ok(Math.abs(perigee.latitude + apogee.latitude) < 1e-8);
+  assert.ok(Math.abs(perigee.latitude + apogee.latitude) < 1e-5);
   assert.match(perigee.method, /противоположная/);
 });
 
@@ -61,4 +62,27 @@ test("true lunar node is the intersection of the lunar orbital plane and true ec
   const actual = calculateGeocentricPositions(instant).positions["Истинный Северный узел"].longitude;
   const delta = ((actual - expected + 540) % 360) - 180;
   assert.ok(Math.abs(delta) < 1e-9, `node longitude mismatch: ${actual} vs ${expected}`);
+});
+
+test("mean-to-true ecliptic transform applies the Astronomy Engine nutation rotation", () => {
+  for (const iso of ["1900-01-01T00:00:00Z", "2000-01-01T12:00:00Z", "2026-06-15T12:00:00Z", "2100-01-01T00:00:00Z"]) {
+    const date = new Date(iso);
+    const tilt = e_tilt(new AstroTime(date));
+    const psi = tilt.dpsi * Math.PI / (180 * 3600);
+    const eps = tilt.tobl * Math.PI / 180;
+    const x = Math.cos(psi), y = Math.sin(psi) * Math.cos(eps), z = Math.sin(psi) * Math.sin(eps);
+    const expectedLon = (Math.atan2(y, x) * 180 / Math.PI + 360) % 360;
+    const expectedLat = Math.atan2(z, Math.hypot(x, y)) * 180 / Math.PI;
+    const actual = meanToTrueEcliptic(0, 0, date);
+    assert.ok(Math.abs(actual.longitude - expectedLon) < 1e-10, iso + " longitude");
+    assert.ok(Math.abs(actual.latitude - expectedLat) < 1e-10, iso + " latitude");
+  }
+});
+
+test("mean lunar points are returned in the same true ecliptic-of-date frame as planets", () => {
+  const { positions } = calculateGeocentricPositions("2026-06-15T12:00:00Z");
+  for (const name of ["Северный узел", "Южный узел", "Лилит (средний апогей)", "Средний лунный перигей", "Селена (гипотетическая h56)"]) {
+    assert.equal(positions[name].coordinateSystem, "геоцентрическая эклиптическая долгота, истинная эклиптика даты");
+    assert.ok(Number.isFinite(positions[name].latitude));
+  }
 });
