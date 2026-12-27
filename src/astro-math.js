@@ -10,7 +10,7 @@ export const ASPECTS = [
   {name:"Квинконс",angle:150,orb:3,symbol:"⚻"}
 ];
 export const norm = value => ((value % 360) + 360) % 360;
-const escapeXml = value => String(value).replace(/[&<>"\']/g, char => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","\\'":"&apos;"}[char]));
+const escapeXml = value => String(value).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll("\"","&quot;").replaceAll("\'","&apos;");
 export const zodiacPosition = longitude => {
   const value=norm(longitude), sign=Math.floor(value/30), within=value-sign*30;
   const degree=Math.floor(within), minute=Math.floor((within-degree)*60);
