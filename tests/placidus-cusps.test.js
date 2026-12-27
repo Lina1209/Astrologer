@@ -182,3 +182,27 @@ test("Placidus roots preserve the correct eastern and western temporal quadrants
     assert.ok(hourAngle > 0, "western nocturnal cusp must have positive hour angle");
   }
 });
+
+
+test("Placidus near-limit reference values remain valid at 60 degrees latitude", () => {
+  // Independent spherical-equation reference values for a high-latitude case.
+  const options = {
+    localSiderealTime: 137.2,
+    geographicLatitude: 60,
+    obliquity: 23.4392911,
+    samples: 2880
+  };
+  const expected = {
+    5: 348.8587089777,
+    6: 12.4740076867,
+    11: 168.8587089777,
+    12: 192.4740076867
+  };
+  const result = calculatePlacidusIntermediateCusps(options);
+  assert.equal(result.status, "solved");
+  for (const house of [5, 6, 11, 12]) {
+    const error = Math.abs(((result.cusps[house] - expected[house] + 540) % 360) - 180);
+    assert.ok(error < 1e-5,
+      "house " + house + " expected " + expected[house] + " got " + result.cusps[house]);
+  }
+});
