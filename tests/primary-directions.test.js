@@ -1,12 +1,28 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { calculateMeridianPrimaryDirections, rightAscensionFromEcliptic } from "../src/primary-directions.js";
+import {
+  calculateMeridianPrimaryDirections, rightAscensionFromEcliptic,
+  equatorialFromEcliptic, meanObliquity
+} from "../src/primary-directions.js";
 
 test("converts cardinal ecliptic longitudes to right ascension", () => {
   assert.ok(Math.abs(rightAscensionFromEcliptic(0)) < 1e-10);
   assert.ok(Math.abs(rightAscensionFromEcliptic(90) - 90) < 1e-10);
   assert.ok(Math.abs(rightAscensionFromEcliptic(180) - 180) < 1e-10);
   assert.ok(Math.abs(rightAscensionFromEcliptic(270) - 270) < 1e-10);
+});
+
+test("mean obliquity is date-dependent and near the J2000 reference", () => {
+  assert.ok(Math.abs(meanObliquity("2000-01-01T12:00:00Z") - 23.4392911) < 0.00001);
+  assert.ok(meanObliquity("2100-01-01T00:00:00Z") < meanObliquity("2000-01-01T00:00:00Z"));
+});
+
+test("equatorial conversion accounts for ecliptic latitude", () => {
+  const onEcliptic = equatorialFromEcliptic(90, 0, 23.4);
+  const aboveEcliptic = equatorialFromEcliptic(90, 10, 23.4);
+  assert.notEqual(onEcliptic.rightAscension, aboveEcliptic.rightAscension);
+  assert.notEqual(onEcliptic.declination, aboveEcliptic.declination);
+  assert.ok(Math.abs(equatorialFromEcliptic(0, 0, 23.4).declination) < 1e-10);
 });
 
 test("calculates direct and converse meridian directions to MC and IC", () => {
@@ -23,6 +39,18 @@ test("calculates direct and converse meridian directions to MC and IC", () => {
   assert.ok(result.limitations.some(x => x.includes("не полный набор первичных дирекций")));
 });
 
+test("supports ecliptic-latitude mode and returns declination diagnostics", () => {
+  const base = { natalInstant: "2000-01-01T12:00:00Z", natalPositions: { "Луна": { longitude: 90, latitude: 5 } }, natalAngles: { mc: 0 }, key: "ptolemy", maxYears: 100 };
+  const zodiacal = calculateMeridianPrimaryDirections(base);
+  const ecliptic = calculateMeridianPrimaryDirections({ ...base, latitudeMode: "ecliptic" });
+  const a = zodiacal.directions.find(d => d.promissor === "Луна" && d.significator === "MC" && d.motion === "Прямая");
+  const b = ecliptic.directions.find(d => d.promissor === "Луна" && d.significator === "MC" && d.motion === "Прямая");
+  assert.notEqual(a.arc, b.arc);
+  assert.equal(b.promissorEclipticLatitude, 5);
+  assert.ok(Number.isFinite(b.promissorDeclination));
+  assert.equal(ecliptic.latitudeMode, "ecliptic");
+});
+
 test("supports Naibod key and limits returned directions to selected age window", () => {
   const result = calculateMeridianPrimaryDirections({
     natalInstant: "1990-01-01T00:00:00Z",
@@ -37,9 +65,10 @@ test("supports Naibod key and limits returned directions to selected age window"
   assert.ok(result.directions.every(d => d.motion === "Прямая"));
 });
 
-test("rejects missing birth time, MC, invalid key and invalid age window", () => {
+test("rejects missing birth time, MC, invalid key, latitude mode and age window", () => {
   assert.throws(() => calculateMeridianPrimaryDirections({ natalInstant: "bad", natalPositions: {}, natalAngles: { mc: 0 } }), /момент рождения/);
   assert.throws(() => calculateMeridianPrimaryDirections({ natalInstant: "2000-01-01T00:00:00Z", natalPositions: {}, natalAngles: {} }), /натального MC/);
   assert.throws(() => calculateMeridianPrimaryDirections({ natalInstant: "2000-01-01T00:00:00Z", natalPositions: {}, natalAngles: { mc: 0 }, key: "unknown" }), /ключи/);
+  assert.throws(() => calculateMeridianPrimaryDirections({ natalInstant: "2000-01-01T00:00:00Z", natalPositions: {}, natalAngles: { mc: 0 }, latitudeMode: "mundane" }), /режим широты/);
   assert.throws(() => calculateMeridianPrimaryDirections({ natalInstant: "2000-01-01T00:00:00Z", natalPositions: {}, natalAngles: { mc: 0 }, maxYears: 0 }), /Максимальный возраст/);
 });
