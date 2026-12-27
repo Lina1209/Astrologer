@@ -8,7 +8,7 @@ import { calculateSecondaryProgressions } from "./progressions.js";
 
 const DAY=86400000;
 const signed=a=>((a+180)%360+360)%360-180;
-const date=v=>{if(typeof v==="string"&&!/(?:Z|[+-]\\d{2}:\\d{2})$/i.test(v))throw new TypeError("Строковая дата должна содержать часовой пояс (Z или ±HH:MM).");const d=v instanceof Date?new Date(v.getTime()):new Date(v);if(!Number.isFinite(d.getTime()))throw new TypeError("Укажите корректный момент UTC.");return d;};
+const date=v=>{if(typeof v==="string"&&!/(?:Z|[+-]\d{2}:\d{2})$/i.test(v))throw new TypeError("Строковая дата должна содержать часовой пояс (Z или ±HH:MM).");const d=v instanceof Date?new Date(v.getTime()):new Date(v);if(!Number.isFinite(d.getTime()))throw new TypeError("Укажите корректный момент UTC.");return d;};
 function validatePositionMap(value,label){
  if(value===undefined||value===null)return null;
  if(typeof value!=="object"||Array.isArray(value))throw new TypeError(label+" должны быть объектом.");

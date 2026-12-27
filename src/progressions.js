@@ -15,7 +15,7 @@ const PLANETS = Object.freeze([
 ]);
 
 function toDate(value, label) {
-  if (typeof value === "string" && !/(?:Z|[+-]\\d{2}:\\d{2})$/i.test(value)) {
+  if (typeof value === "string" && !/(?:Z|[+-]\d{2}:\d{2})$/i.test(value)) {
     throw new TypeError("Строковая дата для «" + label + "» должна содержать часовой пояс (Z или ±HH:MM).");
   }
   const date = value instanceof Date ? new Date(value.getTime()) : new Date(value);
