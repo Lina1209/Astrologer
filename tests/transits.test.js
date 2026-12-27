@@ -24,7 +24,7 @@ test("does not invent natal positions or accept an invalid motion interval", () 
     natalPositions: { "Солнце": { longitude: 10 } },
     transitInstant: instant,
     lookAheadDays: 0
-  }), /интервал оценки/);
+  }), /[Ии]нтервал оценки/);
 });
 
 test("reports houses as unknown when cusps are not provided", () => {
