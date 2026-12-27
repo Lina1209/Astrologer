@@ -11,6 +11,7 @@ test("finds exact transit contacts when natal positions are copied from the inte
   assert.ok(result.events.some(e=>e.transitPlanet==="Солнце"&&e.natalPlanet==="Солнце"&&e.name==="Соединение"));
   assert.ok(result.events.every(e=>Number.isFinite(Date.parse(e.instant))&&e.orb===0));
   assert.ok(result.events.every(e=>e.instant>=result.window.start&&e.instant<=result.window.end));
+  assert.ok(result.events.every(e=>["прямое","ретроградное"].includes(e.motion)));
 });
 
 test("validates date ranges, natal data and sampling interval", () => {
