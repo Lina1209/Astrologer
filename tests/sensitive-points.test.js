@@ -16,7 +16,7 @@ test("calculates a finite Vertex on the western prime-vertical intersection", ()
   assert.ok(Number.isFinite(result.vertex));
   assert.ok(result.vertex >= 0 && result.vertex < 360);
   assert.ok(Number.isFinite(result.ramc));
-  assert.match(result.method, /западной половины/);
+  assert.match(result.method, /западной половиной/);
 });
 
 test("uses the day formula for Part of Fortune when the Sun is above the horizon", () => {
