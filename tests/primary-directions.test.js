@@ -74,3 +74,38 @@ test("rejects missing birth time, MC, invalid key, latitude mode and age window"
   assert.throws(() => calculateMeridianPrimaryDirections({ natalInstant: "2000-01-01T00:00:00Z", natalPositions: {}, natalAngles: { mc: 0 }, latitudeMode: "mundane" }), /режим широты/i);
   assert.throws(() => calculateMeridianPrimaryDirections({ natalInstant: "2000-01-01T00:00:00Z", natalPositions: {}, natalAngles: { mc: 0 }, maxYears: 0 }), /Максимальный возраст/);
 });
+
+
+test("ecliptic latitude mode refuses missing or invalid latitude instead of assuming zero", () => {
+  const base = {
+    natalInstant: "2000-01-01T12:00:00Z",
+    natalAngles: { mc: 0 },
+    latitudeMode: "ecliptic"
+  };
+  assert.throws(() => calculateMeridianPrimaryDirections({
+    ...base, natalPositions: { "Луна": { longitude: 45 } }
+  }), /эклиптическая широта/);
+  assert.throws(() => calculateMeridianPrimaryDirections({
+    ...base, natalPositions: { "Луна": { longitude: 45, latitude: 91 } }
+  }), /эклиптическая широта/);
+  assert.doesNotThrow(() => calculateMeridianPrimaryDirections({
+    ...base, natalPositions: { "Луна": { longitude: 45, latitude: -90 } }
+  }));
+});
+
+test("rejects out-of-range MC longitude and non-boolean converse option", () => {
+  const base = {
+    natalInstant: "2000-01-01T12:00:00Z",
+    natalPositions: { "Солнце": { longitude: 90 } },
+    natalAngles: { mc: 0 }
+  };
+  assert.throws(() => calculateMeridianPrimaryDirections({
+    ...base, natalAngles: { mc: 360 }
+  }), /долгота натального MC/);
+  assert.throws(() => calculateMeridianPrimaryDirections({
+    ...base, natalAngles: { mc: -1 }
+  }), /долгота натального MC/);
+  assert.throws(() => calculateMeridianPrimaryDirections({
+    ...base, includeConverse: "false"
+  }), /includeConverse/);
+});

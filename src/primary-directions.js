@@ -64,12 +64,26 @@ export function calculateMeridianPrimaryDirections({
   if (!Number.isFinite(natalAngles?.mc)) {
     throw new TypeError("Для меридианных дирекций нужна долгота натального MC.");
   }
+  if (natalAngles.mc < 0 || natalAngles.mc >= 360) {
+    throw new RangeError("Долгота натального MC должна быть в диапазоне от 0° до 360°.");
+  }
   if (!KEYS[key]) throw new RangeError("Поддерживаемые ключи: Naibod и Ptolemy.");
   if (!Number.isFinite(maxYears) || maxYears <= 0 || maxYears > 150) {
     throw new RangeError("Максимальный возраст должен быть больше 0 и не более 150 лет.");
   }
   if (!["zodiacal", "ecliptic"].includes(latitudeMode)) {
     throw new RangeError("Режим широты должен быть zodiacal или ecliptic.");
+  }
+  if (typeof includeConverse !== "boolean") {
+    throw new TypeError("Параметр includeConverse должен быть логическим значением.");
+  }
+  if (latitudeMode === "ecliptic") {
+    for (const [name, item] of Object.entries(natalPositions)) {
+      if (Number.isFinite(item?.longitude) &&
+          (!Number.isFinite(item.latitude) || Math.abs(item.latitude) > 90)) {
+        throw new TypeError("Для режима ecliptic у объекта «" + name + "» нужна корректная эклиптическая широта от −90° до +90°.");
+      }
+    }
   }
 
   const obliquity = trueObliquity(birth);
@@ -81,7 +95,7 @@ export function calculateMeridianPrimaryDirections({
   const directions = [];
   for (const [promissor, item] of Object.entries(natalPositions)) {
     if (!Number.isFinite(item?.longitude)) continue;
-    const eclipticLatitude = latitudeMode === "ecliptic" && Number.isFinite(item.latitude) ? item.latitude : 0;
+    const eclipticLatitude = latitudeMode === "ecliptic" ? item.latitude : 0;
     const equatorial = equatorialFromEcliptic(item.longitude, eclipticLatitude, obliquity);
     for (const target of targets) {
       const arcs = [{ motion: "Прямая", arc: norm(equatorial.rightAscension - target.rightAscension) }];
