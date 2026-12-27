@@ -54,7 +54,6 @@ test("validates coordinates and absolute moment", () => {
 
 
 test("Ascendant is the eastern, not western, ecliptic-horizon intersection", () => {
-  const epsilon = e_tilt(new AstroTime(instant)).tobl * Math.PI / 180;
   const toRad = Math.PI / 180;
   const cases = [];
   const instant = "2000-01-01T12:00:00Z";
