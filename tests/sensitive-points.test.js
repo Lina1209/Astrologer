@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { calculateSensitivePoints } from "../src/houses.js";
 
 const input = {
-  instant: "2000-01-01T12:00:00Z",
+  instant: "2000-01-01T06:00:00Z",
   latitude: 50.41,
   longitude: 80.23,
   ascendant: 212.5,
@@ -28,7 +28,7 @@ test("uses the day formula for Part of Fortune when the Sun is above the horizon
 test("uses the night formula when the Sun is below the horizon", () => {
   const result = calculateSensitivePoints({
     ...input,
-    instant: "2000-01-01T00:00:00Z"
+    instant: "2000-01-01T18:00:00Z"
   });
   assert.equal(result.sect, "night");
   assert.ok(Math.abs(result.partOfFortune - ((input.ascendant + input.sunLongitude - input.moonLongitude + 720) % 360)) < 1e-9);
