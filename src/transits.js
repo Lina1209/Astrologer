@@ -1,0 +1,82 @@
+/**
+ * Transit-to-natal aspect calculation.
+ * Natal longitudes are held fixed; transit longitudes come from Astronomy Engine.
+ */
+import { ASPECTS, norm } from "./astro-math.js";
+import { calculateGeocentricPositions } from "./ephemeris.js";
+import { houseOf } from "./interpretations.js";
+
+const PLANETS = Object.freeze(["Солнце","Луна","Меркурий","Венера","Марс","Юпитер","Сатурн","Уран","Нептун","Плутон"]);
+const separation = (a, b) => {
+  const delta = Math.abs(norm(a) - norm(b));
+  return Math.min(delta, 360 - delta);
+};
+
+export function calculateTransits({
+  natalPositions,
+  transitInstant,
+  cusps = [],
+  customOrbs = {},
+  lookAheadDays = 0.1
+} = {}) {
+  if (!natalPositions || typeof natalPositions !== "object") {
+    throw new TypeError("Передайте рассчитанные натальные положения планет.");
+  }
+  if (!Number.isFinite(lookAheadDays) || lookAheadDays <= 0 || lookAheadDays > 1) {
+    throw new RangeError("Интервал оценки applying/separating должен быть больше 0 и не более 1 суток.");
+  }
+  const natal = Object.fromEntries(PLANETS
+    .filter(name => Number.isFinite(natalPositions[name]?.longitude))
+    .map(name => [name, natalPositions[name].longitude]));
+  if (!Object.keys(natal).length) throw new RangeError("В натальной карте нет корректных долгот планет.");
+
+  const transitChart = calculateGeocentricPositions(transitInstant);
+  const transits = Object.fromEntries(Object.entries(transitChart.positions).map(([name, item]) => [
+    name,
+    Object.freeze({ ...item, house: houseOf(item.longitude, cusps) })
+  ]));
+  const aspects = [];
+
+  for (const [transitPlanet, transit] of Object.entries(transits)) {
+    for (const [natalPlanet, natalLongitude] of Object.entries(natal)) {
+      const currentSeparation = separation(transit.longitude, natalLongitude);
+      for (const aspect of ASPECTS) {
+        const orb = Math.abs(currentSeparation - aspect.angle);
+        const limit = customOrbs[aspect.name] ?? aspect.orb;
+        if (orb > limit) continue;
+        const futureLongitude = norm(transit.longitude + transit.speed * lookAheadDays);
+        const futureSeparation = separation(futureLongitude, natalLongitude);
+        const futureOrb = Math.abs(futureSeparation - aspect.angle);
+        const motion = Math.abs(futureOrb - orb) < 1e-7 ? "почти точный" :
+          futureOrb < orb ? "сходящийся" : "расходящийся";
+        aspects.push(Object.freeze({
+          transitPlanet,
+          natalPlanet,
+          name: aspect.name,
+          symbol: aspect.symbol,
+          exactAngle: aspect.angle,
+          separation: Number(currentSeparation.toFixed(4)),
+          orb: Number(orb.toFixed(4)),
+          motion,
+          transitLongitude: transit.longitude,
+          natalLongitude
+        }));
+        break;
+      }
+    }
+  }
+
+  aspects.sort((a, b) => a.orb - b.orb);
+  return Object.freeze({
+    instant: transitChart.instant,
+    positions: Object.freeze(transits),
+    aspects: Object.freeze(aspects),
+    source: transitChart.source,
+    limitations: Object.freeze([
+      "Натальные долготы считаются фиксированными; рассчитываются только транзитные планеты к натальным планетам.",
+      "Сходящийся/расходящийся статус оценивается численно на коротком интервале вперёд.",
+      "Даты точных аспектов, повторные проходы и временные окна пока не вычисляются.",
+      "Если куспиды не переданы, дом транзитной планеты остаётся неопределённым."
+    ])
+  });
+}
