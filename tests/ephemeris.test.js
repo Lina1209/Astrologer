@@ -31,13 +31,17 @@ test("accepts Date objects and reports calculation limitations", () => {
 });
 
 test("calculates the separate hypothetical Selena h56 and documents its seven-year convention", () => {
-  const epoch = calculateGeocentricPositions("2000-01-01T11:58:55.816Z").positions["Селена (гипотетическая h56)"];
-  assert.ok(Math.abs(epoch.longitude - 242.2205555) < 0.001);
-  assert.equal(epoch.latitude, 0);
+  const epochDate = new Date("2000-01-01T11:58:55.816Z");
+  const epoch = calculateGeocentricPositions(epochDate).positions["Селена (гипотетическая h56)"];
+  const epochExpected = meanToTrueEcliptic(242.2205555, 0, epochDate);
+  assert.ok(Math.abs(epoch.longitude - epochExpected.longitude) < 1e-10);
+  assert.ok(Math.abs(epoch.latitude - epochExpected.latitude) < 1e-10);
   assert.match(epoch.method, /не физическое небесное тело/);
-  const later = calculateGeocentricPositions(new Date(Date.parse("2000-01-01T11:58:55.816Z") + 2540.8314 * 86400000)).positions["Селена (гипотетическая h56)"];
-  const delta = ((later.longitude - epoch.longitude + 540) % 360) - 180;
-  assert.ok(Math.abs(delta) < 0.01);
+  const laterDate = new Date(epochDate.getTime() + 2540.8314 * 86400000);
+  const later = calculateGeocentricPositions(laterDate).positions["Селена (гипотетическая h56)"];
+  const laterExpected = meanToTrueEcliptic(242.2205555 + 360 * 2540.8314 / 2540.8314, 0, laterDate);
+  assert.ok(Math.abs(later.longitude - laterExpected.longitude) < 1e-10);
+  assert.ok(Number.isFinite(later.latitude));
 });
 
 test("keeps mean lunar perigee distinct and opposite to mean apogee", () => {
