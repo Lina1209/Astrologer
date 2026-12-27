@@ -29,6 +29,6 @@ test("calculates osculating lunar apogee separately from mean Lilith",()=>{
   assert.ok(Number.isFinite(truth.longitude));
   assert.ok(Number.isFinite(truth.latitude));
   assert.ok(Number.isFinite(truth.speed));
-  assert.match(truth.method,/вектор эксцентриситета/);
+  assert.match(truth.method,/вектору эксцентриситета/);
   assert.notEqual(truth.longitude,mean.longitude);
 });
