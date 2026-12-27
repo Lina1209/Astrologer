@@ -2,8 +2,8 @@
  * Convert a wall-clock date/time in an IANA time zone to an absolute UTC instant.
  * Ambiguous and nonexistent DST wall times are rejected instead of guessed.
  */
-const DATE_RE=/^(\\d{4})-(\\d{2})-(\\d{2})$/;
-const TIME_RE=/^(\\d{2}):(\\d{2})$/;
+const DATE_RE=/^(\d{4})-(\d{2})-(\d{2})$/;
+const TIME_RE=/^(\d{2}):(\d{2})$/;
 function parseWallClock(dateText,timeText){
   const d=DATE_RE.exec(dateText||""),t=TIME_RE.exec(timeText||"");
   if(!d||!t) throw new TypeError("Введите дату в формате ГГГГ-ММ-ДД и время ЧЧ:ММ.");
