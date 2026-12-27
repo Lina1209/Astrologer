@@ -14,7 +14,7 @@ test("lunar return solves natal lunar longitude recurrence near target date",()=
  const natalInstant="2000-01-01T12:00:00Z",targetInstant="2025-06-01T00:00:00Z";
  const result=calculateLunarReturn({natalInstant,targetInstant});
  const moon=calculateGeocentricPositions(result.instant).positions["Луна"].longitude;
- assert.ok(Math.abs(((moon-result.natalLongitude+540)%360)-180)<1e-5);
+ assert.ok(Math.abs(((moon-result.natalLongitude+540)%360)-180)<1e-5, JSON.stringify({instant:result.instant,moon,natal:result.natalLongitude,diff:moon-result.natalLongitude}));
  assert.ok(Math.abs(Date.parse(result.instant)-Date.parse(targetInstant))<17*86400000);
 });
 test("solar arc directions shift natal longitudes by progressed solar arc",()=>{
