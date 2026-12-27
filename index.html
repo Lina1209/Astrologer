@@ -183,7 +183,9 @@ document.getElementById("chartForm").addEventListener("submit",e=>{
       if(Boolean(returnLatText)!==Boolean(returnLonText)) throw new Error("Введите обе координаты места возврата или оставьте оба поля пустыми.");
       const returnLatitude=returnLatText?Number(returnLatText):latitude,returnLongitude=returnLonText?Number(returnLonText):longitude;
       if(!Number.isFinite(returnLatitude)||returnLatitude < -66||returnLatitude>66||!Number.isFinite(returnLongitude)||returnLongitude < -180||returnLongitude>180) throw new Error("Проверьте координаты места возврата: широта от −66° до +66°, долгота от −180° до +180°.");
-      const returnPlace=document.getElementById("returnPlace").value.trim()||(returnLatText?"Указанные координаты":"Место рождения");
+      const returnPlaceInput=document.getElementById("returnPlace").value.trim();
+      if(returnPlaceInput&&!returnLatText) throw new Error("Для отдельного места возврата обязательно укажите его широту и долготу.");
+      const returnPlace=returnPlaceInput||(returnLatText?"Указанные координаты":"Место рождения (координаты рождения)");
       const returnHouseSystem=document.getElementById("houseSystem").value;
       const solarHouses=calculateAnglesAndHouses({instant:solar.instant,latitude:returnLatitude,longitude:returnLongitude,houseSystem:returnHouseSystem});
       const lunarHouses=calculateAnglesAndHouses({instant:lunar.instant,latitude:returnLatitude,longitude:returnLongitude,houseSystem:returnHouseSystem});
