@@ -102,7 +102,7 @@ import { localTimeToUtc } from "./src/timezone.js";
 import { listArchivedCharts, saveArchivedChart, deleteArchivedChart, exportArchive, importArchive } from "./src/archive.js";
 const titles={natal:"Данные рождения",synastry:"Данные двух людей",transits:"Натальная карта и выбранный момент",progressions:"Данные для прогрессий",returns:"Возвраты и солнечная дуга",directions:"Первичные дирекции · MC/IC",archive:"Личный архив"};
 let mode="natal";
-document.querySelectorAll("[data-mode]").forEach(b=>b.addEventListener("click",()=>{mode=b.dataset.mode;document.querySelectorAll("[data-mode]").forEach(x=>x.classList.toggle("active",x===b));document.getElementById("formTitle").textContent=titles[mode];document.getElementById("chartForm").classList.toggle("hidden",mode==="archive");document.getElementById("archiveControls").classList.toggle("hidden",mode!=="archive");document.getElementById("synastryFields").classList.toggle("hidden",mode!=="synastry");document.getElementById("transitFields").classList.toggle("hidden",mode!=="transits");document.getElementById("progressionsFields").classList.toggle("hidden",mode!=="progressions");document.getElementById("returnsFields").classList.toggle("hidden",mode!=="returns");document.getElementById("directionsFields").classList.toggle("hidden",mode!=="directions");document.getElementById("welcome").classList.remove("hidden");document.getElementById("result").classList.add("hidden");}));
+document.querySelectorAll("[data-mode]").forEach(b=>b.addEventListener("click",()=>{mode=b.dataset.mode;document.querySelectorAll("[data-mode]").forEach(x=>x.classList.toggle("active",x===b));document.getElementById("formTitle").textContent=titles[mode];document.getElementById("chartForm").classList.toggle("hidden",mode==="archive");document.getElementById("archiveControls").classList.toggle("hidden",mode!=="archive");document.getElementById("synastryFields").classList.toggle("hidden",mode!=="synastry");document.getElementById("transitFields").classList.toggle("hidden",mode!=="transits");document.getElementById("progressionsFields").classList.toggle("hidden",mode!=="progressions");document.getElementById("returnsFields").classList.toggle("hidden",mode!=="returns");document.getElementById("directionsFields").classList.toggle("hidden",mode!=="directions");document.getElementById("welcome").classList.remove("hidden");document.getElementById("result").classList.add("hidden");if(mode==="archive")renderArchive();}));
 
 let pendingArchiveRecord=null;
 function archiveEscape(value){return String(value??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));}
@@ -111,7 +111,7 @@ function renderArchive(){
   try{
     const items=listArchivedCharts();
     if(!items.length){list.innerHTML="<p class='hint'>Архив пока пуст. Рассчитайте натальную карту и нажмите «Сохранить в архив».</p>";return;}
-    list.innerHTML=items.map(item=>"<article class='mini' style='margin:10px 0'><b>"+archiveEscape(item.name)+"</b><span>"+archiveEscape(item.birthDate)+" · "+archiveEscape(item.birthPlace)+"</span><span class='hint'>UTC: "+archiveEscape(item.instant)+" · объектов: "+Object.keys(item.positions).length+"</span><button class='secondary' type='button' data-delete-chart='"+archiveEscape(item.id)+"'>Удалить запись</button></article>").join("");
+    list.innerHTML=items.map(item=>"<article class='mini' style='margin:10px 0'><b>"+archiveEscape(item.name)+"</b><span>"+archiveEscape(item.birthDate)+" · "+archiveEscape(item.birthPlace)+"</span><span class='hint'>UTC: "+archiveEscape(item.instant)+" · объектов: "+Object.keys(item.positions).length+"</span><button class='secondary' type='button' data-open-chart='"+archiveEscape(item.id)+"'>Открыть карту</button><button class='secondary' type='button' data-delete-chart='"+archiveEscape(item.id)+"'>Удалить запись</button></article>").join("");
   }catch(error){list.innerHTML="<p class='notice'>Не удалось прочитать архив: "+archiveEscape(error.message)+"</p>";}
 }
 document.getElementById("exportArchive").addEventListener("click",()=>{
@@ -132,6 +132,25 @@ document.getElementById("importArchiveFile").addEventListener("change",async eve
   event.target.value="";
 });
 document.getElementById("archiveList").addEventListener("click",event=>{
+  const openButton=event.target.closest("[data-open-chart]");
+  if(openButton){
+    try{
+      const record=listArchivedCharts().find(item=>item.id===openButton.dataset.openChart);
+      if(!record)throw new Error("Запись не найдена в архиве.");
+      document.querySelector('[data-mode="natal"]').click();
+      document.getElementById("person").value=record.name;
+      document.getElementById("birthDate").value=record.birthDate;
+      document.getElementById("birthTime").value=record.birthTime;
+      document.getElementById("birthPlace").value=record.birthPlace;
+      document.getElementById("timezone").value=record.timezone;
+      document.getElementById("latitude").value=record.latitude??"";
+      document.getElementById("longitude").value=record.longitude??"";
+      document.getElementById("houseSystem").value=["equal","whole-sign"].includes(record.houseSystem)?record.houseSystem:"whole-sign";
+      document.getElementById("unknownTime").checked=false;
+      document.getElementById("chartForm").requestSubmit();
+    }catch(error){alert("Не удалось открыть карту: "+error.message);}
+    return;
+  }
   const button=event.target.closest("[data-delete-chart]");if(!button)return;
   if(!confirm("Удалить эту запись из локального архива?"))return;
   try{deleteArchivedChart(button.dataset.deleteChart);renderArchive();}catch(error){alert(error.message);}
