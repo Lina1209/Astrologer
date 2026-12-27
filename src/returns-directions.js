@@ -24,7 +24,7 @@ function rootFor(name,target,start,end,stepHours=6){
     const mid=(lo+hi)/2;
     const midLongitude=longitude(name,mid,cache);
     const fm=relative+signed(midLongitude-previous)-crossing;
-    if(Math.abs(fm)<1e-9||hi-lo<500)return new Date(mid);
+    if(Math.abs(fm)<1e-9||hi-lo<1)return new Date(mid);
     if(flo*fm<=0)hi=mid;else{lo=mid;flo=fm;}
    }
    return new Date((lo+hi)/2);
