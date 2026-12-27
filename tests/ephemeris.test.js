@@ -11,6 +11,8 @@ test("calculates finite geocentric ecliptic positions for all classical planets"
     assert.ok(Number.isFinite(item.longitude), name + " longitude");
     assert.ok(item.longitude >= 0 && item.longitude < 360, name + " range");
     assert.ok(Number.isFinite(item.speed), name + " speed");
+    assert.ok(Number.isFinite(item.latitude), name + " latitude");
+    assert.ok(item.latitude >= -90 && item.latitude <= 90, name + " latitude range");
     assert.equal(typeof item.retrograde, "boolean");
   }
   assert.equal(result.instant, "2000-01-01T12:00:00.000Z");

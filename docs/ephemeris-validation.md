@@ -53,3 +53,37 @@ Horizons публикует геоцентрические наблюдател�
 - https://github.com/architest/pymeeus/blob/master/docs/source/examples/ex-Sun.rst
 
 Эти примеры дополняют, но не заменяют запланированную контрольную выборку JPL Horizons.
+
+
+## Точные параметры JPL Horizons для независимой выборки
+
+Для наблюдательной таблицы Horizons параметр `QUANTITIES='31'` возвращает apparent geocentric ecliptic longitude/latitude (поля `ObsEcLon` и `ObsEcLat`). В API следует явно задавать:
+
+- `EPHEM_TYPE='OBSERVER'`, `CENTER='500@399'`;
+- `TIME_TYPE='TT'` и `TLIST_TYPE='JD'`, если тестовая эпоха задана в TT;
+- `QUANTITIES='31'`, `ANG_FORMAT='DEG'`, `EXTRA_PREC='YES'`, `CSV_FORMAT='YES'`;
+- отдельный запрос на каждую цель с её числовым Horizons ID.
+
+Пример формы запроса (значения времени и цели заменяются для каждой строки контрольной выборки):
+
+```text
+format=json
+COMMAND='10'
+OBJ_DATA='NO'
+MAKE_EPHEM='YES'
+EPHEM_TYPE='OBSERVER'
+CENTER='500@399'
+TLIST='2461207.0'
+TLIST_TYPE='JD'
+TIME_TYPE='TT'
+QUANTITIES='31'
+ANG_FORMAT='DEG'
+EXTRA_PREC='YES'
+CSV_FORMAT='YES'
+```
+
+**Важно о сопоставимости:** quantity 31 учитывает световое время, гравитационное отклонение и звёздную аберрацию. Кроме того, руководство Horizons отдельно отмечает, что для определения земных сезонов геоцентрическую apparent долготу Солнца следует брать относительно mean ecliptic-of-date, а не true ecliptic-of-date. Поэтому значения Horizons нельзя механически записывать как эталон для текущего результата приложения: сначала нужно согласовать определение координатной плоскости и набор apparent corrections. Сохранять исходный JSON/текст ответа и все параметры запроса; не подменять отсутствующие параметры настройками по умолчанию.
+
+Ссылки на определения:
+- https://ssd-api.jpl.nasa.gov/doc/horizons.html
+- https://ssd.jpl.nasa.gov/horizons/manual.html (разделы Observer Table Quantities, quantity 31 и Earth seasons).
