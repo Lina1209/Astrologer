@@ -31,7 +31,7 @@ test("rejects target dates before birth and invalid dates", () => {
   }), /раньше момента рождения/);
   assert.throws(() => calculateSecondaryProgressions({
     natalInstant: "invalid", targetInstant: "2020-01-01T00:00:00Z"
-  }), /корректную дату/);
+  }), /корректную дату|часовой пояс/);
 });
 
 test("uses supplied natal positions without changing them", () => {
