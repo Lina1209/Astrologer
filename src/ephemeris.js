@@ -60,7 +60,7 @@ function lunarOsculatingPoints(date) {
   const rmag=Math.hypot(r.x,r.y,r.z);
   const h=cross(r,v),hmag=Math.hypot(h.x,h.y,h.z);
   if(!Number.isFinite(rmag)||!Number.isFinite(hmag)||rmag===0||hmag===0)throw new RangeError("Не удалось определить мгновенную орбиту Луны.");
-  const node={x:-h.y,y:h.x,z:0},nmag=Math.hypot(node.x,node.y);
+  const eclipticNorth={x:0,y:-Math.sin(J2000_OBLIQUITY),z:Math.cos(J2000_OBLIQUITY)};\n  const node=cross(eclipticNorth,h),nmag=Math.hypot(node.x,node.y,node.z);
   if(nmag<1e-14)throw new RangeError("Истинный лунный узел не определён для этой геометрии.");
   const eccentricity=cross(v,h);
   const e={x:eccentricity.x/MU_EARTH_MOON_AU_DAY2-r.x/rmag,y:eccentricity.y/MU_EARTH_MOON_AU_DAY2-r.y/rmag,z:eccentricity.z/MU_EARTH_MOON_AU_DAY2-r.z/rmag};
