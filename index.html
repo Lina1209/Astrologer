@@ -19,7 +19,7 @@ button,input,select{font:inherit}button{cursor:pointer}.shell{max-width:1200px;m
 <body><main class="shell">
 <header class="top"><div class="brand"><div class="logo">✧</div><div><h1>Астролог</h1><div class="sub">Личная астрологическая лаборатория</div></div></div><div class="status">Самостоятельный проект · ранняя разработка</div></header>
 <nav class="nav" aria-label="Разделы">
-<button class="active" data-mode="natal">Натальная карта</button><button data-mode="synastry">Синастрия</button><button data-mode="transits">Транзиты</button><button data-mode="progressions">Прогрессии</button><button data-mode="archive">Архив</button>
+<button class="active" data-mode="natal">Натальная карта</button><button data-mode="synastry">Синастрия</button><button data-mode="transits">Транзиты</button><button data-mode="progressions">Прогрессии</button><button data-mode="returns">Возвраты и дирекции</button><button data-mode="archive">Архив</button>
 </nav>
 <div class="layout">
 <section class="panel" id="formPanel"><h2 id="formTitle">Данные рождения</h2>
@@ -49,6 +49,14 @@ button,input,select{font:inherit}button{cursor:pointer}.shell{max-width:1200px;m
 <p class="hint">Календарь ищет точные контакты транзитных планет с натальными положениями, включая повторные прохождения при ретроградном движении. Для быстрых объектов выбирайте меньший шаг.</p>
 <p class="hint">Можно указать IANA-зону (например, Asia/Almaty): историческое смещение и переходы часов будут учтены. Допустимо и явное UTC-смещение.</p>
 </div>
+<div id="returnsFields" class="hidden">
+<h3>Год солнечного возвращения</h3>
+<div class="field"><label for="returnYear">Год соляра</label><input id="returnYear" type="number" min="1900" max="2200" placeholder="2027"></div>
+<h3>Дата для лунного возвращения и солнечной дуги</h3>
+<div class="field"><label for="returnTargetDateTime">Местная дата и время</label><input id="returnTargetDateTime" type="datetime-local"></div>
+<div class="field"><label for="returnTimezone">Часовой пояс даты (если пусто — пояс рождения)</label><input id="returnTimezone" placeholder="Asia/Almaty или +05:00"></div>
+<p class="hint">Соляр ищется по точному возвращению Солнца к натальной долготе; лунар — Луны. Дирекции — отдельный метод солнечной дуги, не первичные дирекции.</p>
+</div>
 <div id="progressionsFields" class="hidden">
 <h3>Дата прогрессии</h3>
 <div class="field"><label for="progressedDateTime">Местная дата и время, на которые строится прогрессия</label><input id="progressedDateTime" type="datetime-local"></div>
@@ -74,13 +82,14 @@ import { interpretNatalChart, interpretSensitivePoints } from "./src/interpretat
 import { calculateTransits } from "./src/transits.js";
 import { calculateTransitCalendar } from "./src/transit-calendar.js";
 import { calculateSecondaryProgressions } from "./src/progressions.js";
+import { calculateSolarReturn, calculateLunarReturn, calculateSolarArcDirections } from "./src/returns-directions.js";
 import { findSecondaryProgressionEvents, classifyProgressionAspectMotion } from "./src/progression-events.js";
 import { interpretProgressions } from "./src/progression-interpretations.js";
 import { calculateSynastry } from "./src/synastry.js";
 import { localTimeToUtc } from "./src/timezone.js";
-const titles={natal:"Данные рождения",synastry:"Данные двух людей",transits:"Натальная карта и выбранный момент",progressions:"Данные для прогрессий",archive:"Личный архив"};
+const titles={natal:"Данные рождения",synastry:"Данные двух людей",transits:"Натальная карта и выбранный момент",progressions:"Данные для прогрессий",returns:"Возвраты и дирекции",archive:"Личный архив"};
 let mode="natal";
-document.querySelectorAll("[data-mode]").forEach(b=>b.addEventListener("click",()=>{mode=b.dataset.mode;document.querySelectorAll("[data-mode]").forEach(x=>x.classList.toggle("active",x===b));document.getElementById("formTitle").textContent=titles[mode];document.getElementById("chartForm").classList.toggle("hidden",mode==="archive");document.getElementById("archiveControls").classList.toggle("hidden",mode!=="archive");document.getElementById("synastryFields").classList.toggle("hidden",mode!=="synastry");document.getElementById("transitFields").classList.toggle("hidden",mode!=="transits");document.getElementById("progressionsFields").classList.toggle("hidden",mode!=="progressions");document.getElementById("welcome").classList.remove("hidden");document.getElementById("result").classList.add("hidden");}));
+document.querySelectorAll("[data-mode]").forEach(b=>b.addEventListener("click",()=>{mode=b.dataset.mode;document.querySelectorAll("[data-mode]").forEach(x=>x.classList.toggle("active",x===b));document.getElementById("formTitle").textContent=titles[mode];document.getElementById("chartForm").classList.toggle("hidden",mode==="archive");document.getElementById("archiveControls").classList.toggle("hidden",mode!=="archive");document.getElementById("synastryFields").classList.toggle("hidden",mode!=="synastry");document.getElementById("transitFields").classList.toggle("hidden",mode!=="transits");document.getElementById("progressionsFields").classList.toggle("hidden",mode!=="progressions");document.getElementById("returnsFields").classList.toggle("hidden",mode!=="returns");document.getElementById("welcome").classList.remove("hidden");document.getElementById("result").classList.add("hidden");}));
 function parseUtcOffset(value){
   const match=/^([+-])(\d{2}):(\d{2})$/.exec(value.trim());
   if(!match) throw new Error("Введите UTC-смещение в формате +05:00 или -04:00. Историческое смещение нужно проверить для даты рождения.");
@@ -157,6 +166,23 @@ document.getElementById("chartForm").addEventListener("submit",e=>{
     if(!latText||!lonText) throw new Error("Введите широту и долготу места рождения. Приблизительные координаты не подставляются автоматически.");
     const latitude=Number(latText), longitude=Number(lonText);
     const houses=calculateAnglesAndHouses({instant,latitude,longitude,houseSystem:document.getElementById("houseSystem").value});
+    if(mode==="returns"){
+      const year=Number(document.getElementById("returnYear").value),targetValue=document.getElementById("returnTargetDateTime").value;
+      const returnZone=document.getElementById("returnTimezone").value.trim()||timezoneInput;
+      if(!Number.isInteger(year)) throw new Error("Укажите год солнечного возвращения.");
+      if(!targetValue) throw new Error("Укажите дату для лунного возвращения и солнечной дуги.");
+      const targetParts=targetValue.split("T"),target=localBirthInstant(targetParts[0],targetParts[1],returnZone);
+      const solar=calculateSolarReturn({natalInstant:instant,targetYear:year});
+      const lunar=calculateLunarReturn({natalInstant:instant,targetInstant:target});
+      const directions=calculateSolarArcDirections({natalInstant:instant,targetInstant:target,natalPositions:result.positions,natalAngles:{Asc:houses.ascendant,Desc:houses.descendant,MC:houses.midheaven,IC:houses.imumCoeli}});
+      const solarHouses=calculateAnglesAndHouses({instant:solar.instant,latitude,longitude,houseSystem:houses.houseSystem});
+      const lunarHouses=calculateAnglesAndHouses({instant:lunar.instant,latitude,longitude,houseSystem:houses.houseSystem});
+      const returnTable=positions=>Object.entries(positions).map(([name,p])=>"<tr><td>"+esc(name)+"</td><td>"+esc(zodiacPosition(p.longitude).formatted)+"</td><td>"+p.longitude.toFixed(4)+"°</td></tr>").join("");
+      const directedTable=Object.entries(directions.positions).map(([name,p])=>"<tr><td>"+esc(name)+"</td><td>"+esc(zodiacPosition(p.longitude).formatted)+"</td><td>"+p.longitude.toFixed(4)+"°</td></tr>").join("");
+      const angleTable=h=>[["Asc",h.ascendant],["Desc",h.descendant],["MC",h.midheaven],["IC",h.imumCoeli]].map(([name,value])=>"<tr><td>"+name+"</td><td>"+esc(zodiacPosition(value).formatted)+"</td><td>"+value.toFixed(4)+"°</td></tr>").join("");
+      out.innerHTML="<h2>Соляр, лунар и солнечная дуга</h2><h3>Соляр · "+year+"</h3><p>Точный момент UTC: "+solar.instant+"</p><p class='hint'>"+esc(solar.method)+"</p><div style='overflow:auto'><table style='width:100%;font-size:13px'><thead><tr><th>Планета</th><th>Положение</th><th>Долгота</th></tr></thead><tbody>"+returnTable(solar.positions)+"</tbody></table></div><h4>Углы соляра · координаты рождения</h4><table style='width:100%'><tbody>"+angleTable(solarHouses)+"</tbody></table><h3>Лунар</h3><p>Точный момент UTC: "+lunar.instant+"</p><p class='hint'>"+esc(lunar.method)+"</p><div style='overflow:auto'><table style='width:100%;font-size:13px'><thead><tr><th>Планета</th><th>Положение</th><th>Долгота</th></tr></thead><tbody>"+returnTable(lunar.positions)+"</tbody></table></div><h4>Углы лунара · координаты рождения</h4><table style='width:100%'><tbody>"+angleTable(lunarHouses)+"</tbody></table><h3>Дирекции солнечной дуги</h3><p>Возраст: "+directions.ageYears.toFixed(3)+" лет · дуга: "+directions.arc.toFixed(5)+"°</p><p class='hint'>"+esc(directions.method)+"</p><div style='overflow:auto'><table style='width:100%;font-size:13px'><thead><tr><th>Объект</th><th>Направленное положение</th><th>Долгота</th></tr></thead><tbody>"+directedTable+"</tbody></table></div><h4>Направленные углы</h4><table style='width:100%'><tbody>"+Object.entries(directions.angles).map(([n,v])=>"<tr><td>"+esc(n)+"</td><td>"+esc(zodiacPosition(v).formatted)+"</td><td>"+v.toFixed(4)+"°</td></tr>").join("")+"</tbody></table><div class='notice'>"+[...solar.limitations,...lunar.limitations,...directions.limitations,...solarHouses.limitations].map(esc).join(" ")+" Для соляра и лунара углы рассчитаны на координатах места рождения, а не места фактического пребывания в момент возвращения.</div>";
+      return;
+    }
     if(mode==="synastry"){
       const timezoneB=document.getElementById("timezoneB").value.trim();
       const instantB=localBirthInstant(document.getElementById("birthDateB").value,document.getElementById("birthTimeB").value,timezoneB);
