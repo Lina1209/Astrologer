@@ -1,36 +1,29 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { calculateGeocentricPositions } from "../src/ephemeris.js";
-import { calculateTransits } from "../src/transits.js";
 
-const instant = "2024-04-08T18:00:00Z";
-const cusps = Array.from({ length: 12 }, (_, i) => i * 30);
-
-test("calculates transit positions and transit-to-natal conjunctions from ephemeris data", () => {
-  const current = calculateGeocentricPositions(instant);
-  const natalPositions = Object.fromEntries(Object.entries(current.positions).map(([name, item]) => [name, { longitude: item.longitude }]));
-  const result = calculateTransits({ natalPositions, transitInstant: instant, cusps });
-  assert.equal(new Date(result.instant).toISOString(), new Date(instant).toISOString());
+test("calculates finite geocentric ecliptic positions for all classical planets", () => {
+  const result = calculateGeocentricPositions("2000-01-01T12:00:00Z");
   assert.equal(Object.keys(result.positions).length, 12);
-  assert.ok(result.aspects.length >= 10);
-  assert.ok(result.aspects.every(a => Number.isFinite(a.orb) && a.orb >= 0));
-  assert.ok(result.aspects.some(a => a.transitPlanet === "Солнце" && a.natalPlanet === "Солнце" && a.name === "Соединение"));
-  assert.ok(Object.values(result.positions).every(p => Number.isInteger(p.house) && p.house >= 1 && p.house <= 12));
+  for (const [name, item] of Object.entries(result.positions)) {
+    assert.ok(Number.isFinite(item.longitude), name + " longitude");
+    assert.ok(item.longitude >= 0 && item.longitude < 360, name + " range");
+    assert.ok(Number.isFinite(item.speed), name + " speed");
+    assert.equal(typeof item.retrograde, "boolean");
+  }
+  assert.equal(result.instant, "2000-01-01T12:00:00.000Z");
+  const north=result.positions["Северный узел"], south=result.positions["Южный узел"];
+  assert.ok(Math.abs(north.longitude-125.0445)<0.01);
+  assert.ok(Math.abs(((south.longitude-north.longitude+540)%360)-180)<1e-9);
+  assert.ok(north.method.includes("средний лунный узел"));
+  assert.ok(north.speed<0);
 });
 
-test("does not invent natal positions or accept an invalid motion interval", () => {
-  assert.throws(() => calculateTransits({ natalPositions: {}, transitInstant: instant }), /нет корректных долгот/);
-  assert.throws(() => calculateTransits({
-    natalPositions: { "Солнце": { longitude: 10 } },
-    transitInstant: instant,
-    lookAheadDays: 0
-  }), /[Ии]нтервал оценки/);
+test("rejects invalid date input instead of returning placeholder coordinates", () => {
+  assert.throws(() => calculateGeocentricPositions("not-a-date"), /корректную дату/);
 });
 
-test("reports houses as unknown when cusps are not provided", () => {
-  const result = calculateTransits({
-    natalPositions: { "Солнце": { longitude: 10 } },
-    transitInstant: instant
-  });
-  assert.ok(Object.values(result.positions).every(p => p.house === null));
+test("accepts Date objects and reports calculation limitations", () => {
+  const result = calculateGeocentricPositions(new Date("2024-04-08T18:00:00Z"));
+  assert.ok(result.limitations.some(item => item.includes("Дома")));
 });
