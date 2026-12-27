@@ -110,8 +110,8 @@ test("long arc selects the complementary intersection", () => {
     { direction: "long" }
   );
   const meridian = createGreatCircle(
-    { rightAscension: 45, declination: -90 },
-    { rightAscension: 45, declination: 90 }
+    { rightAscension: 45, declination: -45 },
+    { rightAscension: 45, declination: 45 }
   );
   const result = intersectArcWithGreatCircle(arc, meridian);
   assert.equal(result.intersections.length, 1);
@@ -130,6 +130,6 @@ test("invalid arc fractions and direction labels are rejected", () => {
     { rightAscension: 0, declination: 0 },
     { rightAscension: 90, declination: 0 }
   );
-  assert.throws(() => pointOnGreatCircleArc(arc, 1.1), /долю от 0 до 1/);
+  assert.throws(() => pointOnGreatCircleArc(arc, 1.1), /дол[яю] от 0 до 1/);
   assert.throws(() => createGreatCircleArc(arc.start, arc.end, { direction: "sideways" }), /Направление дуги/);
 });
