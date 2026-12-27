@@ -52,6 +52,36 @@ test("validates coordinates and absolute moment", () => {
   }), /широта/);
 });
 
+test("supports equal and whole-sign angles at high non-polar latitudes", () => {
+  const instant = "2000-01-01T12:00:00Z";
+  const toRad = Math.PI / 180;
+  const baseRamc = calculateAnglesAndHouses({ instant, latitude: 0, longitude: 0 }).ramc;
+  for (const latitude of [-89.9, -80, -70, 70, 80, 89.9]) {
+    for (const houseSystem of ["equal", "whole-sign"]) {
+      const result = calculateAnglesAndHouses({
+        instant,
+        latitude,
+        longitude: 0,
+        houseSystem
+      });
+      assert.ok(Number.isFinite(result.ascendant), "Asc at latitude " + latitude);
+      assert.ok(Number.isFinite(result.midheaven), "MC at latitude " + latitude);
+      const epsilon = e_tilt(new AstroTime(new Date(instant))).tobl * toRad;
+      const theta = result.ramc * toRad;
+      const phi = latitude * toRad;
+      const lambda = result.ascendant * toRad;
+      const x = Math.cos(lambda);
+      const y = Math.sin(lambda) * Math.cos(epsilon);
+      const z = Math.sin(lambda) * Math.sin(epsilon);
+      const zenithDot = Math.cos(phi) * (Math.cos(theta) * x + Math.sin(theta) * y)
+        + Math.sin(phi) * z;
+      const eastDot = -Math.sin(theta) * x + Math.cos(theta) * y;
+      assert.ok(Math.abs(zenithDot) < 1e-9, "Asc not on horizon at latitude " + latitude);
+      assert.ok(eastDot > 0, "Asc is not eastern at latitude " + latitude);
+      assert.equal(result.cusps.length, 12);
+    }
+  }
+});
 
 test("Ascendant is the eastern, not western, ecliptic-horizon intersection", () => {
   const toRad = Math.PI / 180;
@@ -69,8 +99,6 @@ test("Ascendant is the eastern, not western, ecliptic-horizon intersection", () 
     const expectedRamc = ((SiderealTime(new AstroTime(new Date(instant))) * 15 + longitude) % 360 + 360) % 360;
     assert.ok(Math.abs(((result.ramc - expectedRamc + 540) % 360) - 180) < 1e-10);
     const epsilon = e_tilt(new AstroTime(new Date(instant))).tobl * toRad;
-    // Isolate the angle routine's RAMC input by comparing the returned
-    // Ascendant against independent local-sphere vector constraints.
     const theta = result.ramc * toRad;
     const phi = latitude * toRad;
     const lambda = result.ascendant * toRad;

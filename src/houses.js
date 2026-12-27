@@ -37,12 +37,13 @@ function eclipticMidheaven(ramcDeg, obliquityDeg) {
 /**
  * @param {{instant: Date|string, latitude:number, longitude:number, houseSystem?:string}} input
  * Longitude is east-positive. instant must be an absolute UTC instant.
+ * Equal and whole-sign houses support all non-polar geographic latitudes.
  */
 export function calculateAnglesAndHouses({ instant, latitude, longitude, houseSystem = "equal" }) {
   const date = instant instanceof Date ? new Date(instant.getTime()) : new Date(instant);
   if (!Number.isFinite(date.getTime())) throw new TypeError("Укажите корректный момент UTC.");
-  if (!Number.isFinite(latitude) || latitude < -66 || latitude > 66) {
-    throw new RangeError("Для расчёта углов широта должна быть от −66° до +66°.");
+  if (!Number.isFinite(latitude) || latitude <= -90 || latitude >= 90) {
+    throw new RangeError("Для расчёта углов широта должна быть строго между −90° и +90°.");
   }
   if (!Number.isFinite(longitude) || longitude < -180 || longitude > 180) {
     throw new RangeError("Долгота должна быть от −180° до +180°; восточная долгота положительная.");
