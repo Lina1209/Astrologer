@@ -56,17 +56,16 @@ test("Ascendant is the eastern, not western, ecliptic-horizon intersection", () 
   const epsilon = 23.4392911 * Math.PI / 180;
   const toRad = Math.PI / 180;
   const cases = [];
+  const instant = "2000-01-01T12:00:00Z";
+  const baseRamc = calculateAnglesAndHouses({ instant, latitude: 0, longitude: 0 }).ramc;
   for (const latitude of [-66, -55, -30, 0, 30, 55, 66]) {
     for (const ramc of [0, 0.01, 45, 89.99, 90, 135, 179.99, 180, 225, 270, 315, 359.99]) {
-      cases.push({ latitude, ramc });
+      const longitude = ((ramc - baseRamc + 540) % 360) - 180;
+      cases.push({ latitude, ramc, longitude });
     }
   }
-  for (const { latitude, ramc } of cases) {
-    const result = calculateAnglesAndHouses({
-      instant: "2000-01-01T12:00:00Z",
-      latitude,
-      longitude: 0
-    });
+  for (const { latitude, ramc, longitude } of cases) {
+    const result = calculateAnglesAndHouses({ instant, latitude, longitude });
     // Isolate the angle routine's RAMC input by comparing the returned
     // Ascendant against independent local-sphere vector constraints.
     const theta = result.ramc * toRad;
@@ -80,7 +79,7 @@ test("Ascendant is the eastern, not western, ecliptic-horizon intersection", () 
     const eastDot = -Math.sin(theta) * x + Math.cos(theta) * y;
     assert.ok(Math.abs(zenithDot) < 1e-10, `not on horizon: lat=${latitude}, RAMC=${result.ramc}`);
     assert.ok(eastDot > 0, `not eastern: lat=${latitude}, RAMC=${result.ramc}`);
-    assert.ok(Math.abs(((result.descendant - result.ascendant + 540) % 360) - 180) < 1e-9);
+    assert.ok(Math.abs(((result.descendant - result.ascendant + 360) % 360) - 180) < 1e-9);
   }
 });
 
