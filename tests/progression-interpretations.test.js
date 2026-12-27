@@ -47,3 +47,11 @@ test("interprets progressed true nodes and both lunar apogee definitions", () =>
   assert.match(result.placements[0].text, /изменчивый вектор развития/);
   assert.match(result.placements[2].text, /автономии/);
 });
+
+test("labels progressed Selena h56 as a hypothetical point", () => {
+  const result = interpretProgressions({
+    positions: { "Селена (гипотетическая h56)": { longitude: 125 } }
+  });
+  assert.equal(result.placements.length, 1);
+  assert.match(result.placements[0].text, /гипотетическая точка/);
+});
