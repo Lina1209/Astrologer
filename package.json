@@ -14,6 +14,6 @@
     "astronomy-engine": "2.1.19"
   },
   "devDependencies": {
-    "vite": "6.3.5"
+    "vite": "6.4.6"
   }
 }
