@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { houseOf, interpretNatalChart } from "../src/interpretations.js";
+import { houseOf, interpretNatalChart, interpretSensitivePoints } from "../src/interpretations.js";
 
 const equalCusps = Array.from({ length: 12 }, (_, i) => i * 30);
 
