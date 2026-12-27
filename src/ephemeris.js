@@ -87,6 +87,10 @@ function asDate(value) {
 function longitudeFor(name, date) {
   if (name === "Северный узел") return meanAscendingNode(date);
   if (name === "Южный узел") return (meanAscendingNode(date) + 180) % 360;
+  if (name === "Лилит (средний апогей)") return meanLunarApogee(date).longitude;
+  if (["Истинный Северный узел", "Истинный Южный узел", "Лилит (истинный апогей)"].includes(name)) {
+    return lunarOsculatingPoints(date)[name].longitude;
+  }
   if (name === "Луна") return EclipticGeoMoon(date).lon;
   const vector = GeoVector(BODY_MAP[name], date, true);
   return Ecliptic(vector).elon;
@@ -109,7 +113,8 @@ export function calculateGeocentricPositions(input) {
       speed,
       retrograde: speed < 0,
       coordinateSystem: "геоцентрическая эклиптическая долгота, эклиптика даты",
-      latitude: name === "Лилит (средний апогей)" ? meanLunarApogee(date).latitude : (name === "Лилит (истинный апогей)" ? lunarOsculatingPoints(date).latitude : 0),\n      method: name === "Северный узел" || name === "Южный узел" ? "средний лунный узел, аналитическая формула" : name === "Истинный Северный узел" || name === "Истинный Южный узел" ? "истинный осцулирующий узел по вектору момента импульса GeoMoonState" : name === "Лилит (средний апогей)" ? "средний лунный апогей по полиномам Meeus, глава 47, с проекцией наклонённой орбиты" : name === "Лилит (истинный апогей)" ? "осцулирующий апогей по вектору эксцентриситета GeoMoonState" : "Astronomy Engine 2.1.19"
+      latitude: name === "Лилит (средний апогей)" ? meanLunarApogee(date).latitude : (name === "Лилит (истинный апогей)" ? lunarOsculatingPoints(date).latitude : 0),
+      method: name === "Северный узел" || name === "Южный узел" ? "средний лунный узел, аналитическая формула" : name === "Истинный Северный узел" || name === "Истинный Южный узел" ? "истинный осцулирующий узел по вектору момента импульса GeoMoonState" : name === "Лилит (средний апогей)" ? "средний лунный апогей по полиномам Meeus, глава 47, с проекцией наклонённой орбиты" : name === "Лилит (истинный апогей)" ? "осцулирующий апогей по вектору эксцентриситета GeoMoonState" : "Astronomy Engine 2.1.19"
     });
   }
   return Object.freeze({
