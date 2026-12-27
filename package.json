@@ -4,12 +4,16 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node --test"
+    "test": "node --test",
+    "build": "vite build"
   },
   "engines": {
     "node": ">=20"
   },
   "dependencies": {
     "astronomy-engine": "2.1.19"
+  },
+  "devDependencies": {
+    "vite": "6.3.5"
   }
 }
