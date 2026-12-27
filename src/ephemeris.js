@@ -11,7 +11,7 @@ import {
   AstroTime,
   GeoMoonState,
   Rotation_EQJ_ECT,
-  RotateState
+  RotateVector
 } from "astronomy-engine";
 
 export const BODY_MAP = Object.freeze({
