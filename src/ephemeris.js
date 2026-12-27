@@ -55,7 +55,7 @@ function meanLunarApogee(date) {
 
 function cross(a,b){return {x:a.y*b.z-a.z*b.y,y:a.z*b.x-a.x*b.z,z:a.x*b.y-a.y*b.x};}
 function lunarOsculatingPoints(date) {
-  const state=RotateState(Rotation_EQJ_ECT(date),GeoMoonState(date));
+  const state=GeoMoonState(date);
   const r={x:state.x,y:state.y,z:state.z},v={x:state.vx,y:state.vy,z:state.vz};
   const rmag=Math.hypot(r.x,r.y,r.z);
   const h=cross(r,v),hmag=Math.hypot(h.x,h.y,h.z);
@@ -66,10 +66,14 @@ function lunarOsculatingPoints(date) {
   const e={x:eccentricity.x/MU_EARTH_MOON_AU_DAY2-r.x/rmag,y:eccentricity.y/MU_EARTH_MOON_AU_DAY2-r.y/rmag,z:eccentricity.z/MU_EARTH_MOON_AU_DAY2-r.z/rmag};
   const emag=Math.hypot(e.x,e.y,e.z);
   if(!Number.isFinite(emag)||emag<1e-10)throw new RangeError("Осцулирующий лунный апогей неустойчиво определён.");
+  const rotation=Rotation_EQJ_ECT(date);
+  const nodeEcl=RotateVector(rotation,node),apogeeEcl=RotateVector(rotation,{x:-e.x,y:-e.y,z:-e.z});
+  const nodeLongitude=(Math.atan2(nodeEcl.y,nodeEcl.x)/DEG+360)%360;
+  const apogeeLongitude=(Math.atan2(apogeeEcl.y,apogeeEcl.x)/DEG+360)%360;
   return {
-    "Истинный Северный узел":{longitude:(Math.atan2(node.y,node.x)/DEG+360)%360,latitude:0},
-    "Истинный Южный узел":{longitude:(Math.atan2(node.y,node.x)/DEG+540)%360,latitude:0},
-    "Лилит (истинный апогей)":{longitude:(Math.atan2(-e.y,-e.x)/DEG+360)%360,latitude:Math.asin(-e.z/emag)/DEG}
+    "Истинный Северный узел":{longitude:nodeLongitude,latitude:0},
+    "Истинный Южный узел":{longitude:(nodeLongitude+180)%360,latitude:0},
+    "Лилит (истинный апогей)":{longitude:apogeeLongitude,latitude:Math.atan2(apogeeEcl.z,Math.hypot(apogeeEcl.x,apogeeEcl.y))/DEG}
   };
 }
 
