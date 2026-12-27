@@ -104,6 +104,7 @@ document.getElementById("chartForm").addEventListener("submit",e=>{
     const timezoneInput=document.getElementById("timezone").value.trim();
     const instant=localBirthInstant(document.getElementById("birthDate").value,document.getElementById("birthTime").value,timezoneInput);
     const result=calculateGeocentricPositions(instant);
+    const esc=v=>String(v).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
     if(mode==="progressions"){
       const targetValue=document.getElementById("progressedDateTime").value;
       if(!targetValue) throw new Error("Выберите дату и время, на которые нужно построить прогрессию.");
@@ -115,14 +116,13 @@ document.getElementById("chartForm").addEventListener("submit",e=>{
       const progressedPoints=Object.fromEntries(Object.entries(progression.positions).map(([name,item])=>[name,item.longitude]));
       const progressedWheel=renderWheel({positions:progressedPoints,title:"Круг вторичных прогрессий"});
       const progressionAspectRows=progression.aspects.map(a=>"<tr><td>"+esc(a.progressedPlanet)+"</td><td>"+esc(a.symbol+" "+a.name)+"</td><td>"+esc(a.natalPlanet)+"</td><td>"+a.separation.toFixed(2)+"°</td><td>"+a.orb.toFixed(2)+"°</td></tr>").join("");
-      out.innerHTML="<h2>Вторичные прогрессии</h2><p class=\\"hint\\">Натальное рождение: "+progression.natalInstant+". Выбранная дата: "+progression.targetInstant+". Прогрессивный эфемеридный момент: "+progression.progressedInstant+".</p><div class=\\"cards\\"><div class=\\"mini\\"><b>Возраст</b><span>"+progression.ageYears.toFixed(3)+" лет</span></div><div class=\\"mini\\"><b>Прогрессивное смещение</b><span>"+progression.progressedDays.toFixed(3)+" суток</span></div><div class=\\"mini\\"><b>Метод</b><span>1 день за 1 год</span></div></div><h3>Круг прогрессивных планет</h3><div style=\\"max-width:560px;margin:0 auto;overflow:hidden\\">"+progressedWheel+"</div><h3>Прогрессивные положения</h3><div style=\\"overflow:auto\\"><table style=\\"width:100%;font-size:13px\\"><thead><tr><th>Объект</th><th>Долгота</th><th>Знак и градус</th><th>Скорость</th><th>Движение</th></tr></thead><tbody>"+progressedRows+"</tbody></table></div><h3>Аспекты прогрессивных планет к натальным</h3><div style=\\"overflow:auto\\"><table style=\\"width:100%;font-size:13px\\"><thead><tr><th>Прогрессивная</th><th>Аспект</th><th>Натальная</th><th>Угол</th><th>Орбис</th></tr></thead><tbody>"+progressionAspectRows+"</tbody></table></div><div class=\\"notice\\">"+esc(progression.method)+". "+progression.limitations.map(esc).join(" ")+"</div>";
+      out.innerHTML="<h2>Вторичные прогрессии</h2><p class=\"hint\">Натальное рождение: "+progression.natalInstant+". Выбранная дата: "+progression.targetInstant+". Прогрессивный эфемеридный момент: "+progression.progressedInstant+".</p><div class=\"cards\"><div class=\"mini\"><b>Возраст</b><span>"+progression.ageYears.toFixed(3)+" лет</span></div><div class=\"mini\"><b>Прогрессивное смещение</b><span>"+progression.progressedDays.toFixed(3)+" суток</span></div><div class=\"mini\"><b>Метод</b><span>1 день за 1 год</span></div></div><h3>Круг прогрессивных планет</h3><div style=\"max-width:560px;margin:0 auto;overflow:hidden\">"+progressedWheel+"</div><h3>Прогрессивные положения</h3><div style=\"overflow:auto\"><table style=\"width:100%;font-size:13px\"><thead><tr><th>Объект</th><th>Долгота</th><th>Знак и градус</th><th>Скорость</th><th>Движение</th></tr></thead><tbody>"+progressedRows+"</tbody></table></div><h3>Аспекты прогрессивных планет к натальным</h3><div style=\"overflow:auto\"><table style=\"width:100%;font-size:13px\"><thead><tr><th>Прогрессивная</th><th>Аспект</th><th>Натальная</th><th>Угол</th><th>Орбис</th></tr></thead><tbody>"+progressionAspectRows+"</tbody></table></div><div class=\"notice\">"+esc(progression.method)+". "+progression.limitations.map(esc).join(" ")+"</div>";
       return;
     }
     const latText=document.getElementById("latitude").value.trim(), lonText=document.getElementById("longitude").value.trim();
     if(!latText||!lonText) throw new Error("Введите широту и долготу места рождения. Приблизительные координаты не подставляются автоматически.");
     const latitude=Number(latText), longitude=Number(lonText);
     const houses=calculateAnglesAndHouses({instant,latitude,longitude,houseSystem:document.getElementById("houseSystem").value});
-    const esc=v=>String(v).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
     if(mode==="synastry"){
       const timezoneB=document.getElementById("timezoneB").value.trim();
       const instantB=localBirthInstant(document.getElementById("birthDateB").value,document.getElementById("birthTimeB").value,timezoneB);
