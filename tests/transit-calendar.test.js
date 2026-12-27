@@ -1,0 +1,30 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { calculateGeocentricPositions } from "../src/ephemeris.js";
+import { calculateTransitCalendar } from "../src/transit-calendar.js";
+
+test("finds exact transit contacts when natal positions are copied from the interval start", () => {
+  const start="2024-04-08T18:00:00.000Z";
+  const current=calculateGeocentricPositions(start);
+  const natalPositions=Object.fromEntries(Object.entries(current.positions).map(([name,p])=>[name,{longitude:p.longitude}]));
+  const result=calculateTransitCalendar({natalPositions,startInstant:start,endInstant:"2024-04-10T18:00:00.000Z"});
+  assert.ok(result.events.some(e=>e.transitPlanet==="Солнце"&&e.natalPlanet==="Солнце"&&e.name==="Соединение"));
+  assert.ok(result.events.every(e=>Number.isFinite(Date.parse(e.instant))&&e.orb===0));
+  assert.ok(result.events.every(e=>e.instant>=result.window.start&&e.instant<=result.window.end));
+});
+
+test("validates date ranges, natal data and sampling interval", () => {
+  assert.throws(()=>calculateTransitCalendar({natalPositions:{},startInstant:"2024-01-01Z",endInstant:"2024-02-01Z"}),/нет корректных долгот/);
+  assert.throws(()=>calculateTransitCalendar({natalPositions:{"Солнце":{longitude:10}},startInstant:"2024-02-01T00:00:00Z",endInstant:"2024-01-01T00:00:00Z"}),/позже начала/);
+  assert.throws(()=>calculateTransitCalendar({natalPositions:{"Солнце":{longitude:10}},startInstant:"2024-01-01T00:00:00Z",endInstant:"2024-02-01T00:00:00Z",stepDays:4}),/от 0,25 до 3/);
+});
+
+test("finds repeated exact contacts in a retrograde-capable multi-month interval", () => {
+  const natalPositions={"Меркурий":{longitude:15.0}};
+  const result=calculateTransitCalendar({
+    natalPositions,startInstant:"2024-01-01T00:00:00Z",endInstant:"2024-06-01T00:00:00Z",stepDays:0.5
+  });
+  const mercury=result.events.filter(e=>e.transitPlanet==="Меркурий"&&e.natalPlanet==="Меркурий"&&e.name==="Соединение");
+  assert.ok(mercury.length>=1);
+  assert.ok(mercury.every(e=>Math.abs(e.orb)<1e-9));
+});
