@@ -81,7 +81,7 @@ export function intersectGreatCircles(circleA, circleB) {
   if (!circleA?.normal || !circleB?.normal) throw new TypeError("Передайте две большие окружности.");
   const direction = normalizeVector(cross(circleA.normal, circleB.normal));
   if (!direction) {
-    return Object.freeze({ status: "coincident-or-parallel", intersections: Object.freeze([]) });
+    return Object.freeze({ status: "coincident", intersections: Object.freeze([]) });
   }
   const opposite = scale(direction, -1);
   return Object.freeze({
@@ -105,4 +105,90 @@ export function greatCircleResidual(circle, point) {
   if (!circle?.normal) throw new TypeError("Передайте большую окружность.");
   const vector = equatorialToUnitVector(point);
   return dot(circle.normal, vector);
+}
+
+
+function signedAngleAroundAxis(from, to, axis) {
+  return Math.atan2(dot(axis, cross(from, to)), dot(from, to));
+}
+function positiveRadians(value) {
+  const full = 2 * Math.PI;
+  return ((value % full) + full) % full;
+}
+
+/**
+ * Construct a directed great-circle arc from start to end.
+ * direction="short" selects the minor arc; "long" selects the complementary
+ * major arc. Coincident and antipodal endpoints are rejected because they
+ * do not determine a unique plane.
+ */
+export function createGreatCircleArc(start, end, { direction = "short" } = {}) {
+  if (!["short", "long"].includes(direction)) {
+    throw new RangeError('Направление дуги должно быть "short" или "long".');
+  }
+  const a = equatorialToUnitVector(start);
+  const b = equatorialToUnitVector(end);
+  const rawNormal = normalizeVector(cross(a, b));
+  if (!rawNormal) {
+    throw new RangeError("Совпадающие или противоположные концы не задают единственную дугу.");
+  }
+  const normal = direction === "short" ? rawNormal : scale(rawNormal, -1);
+  const shortSweep = Math.atan2(magnitude(cross(a, b)), dot(a, b));
+  const sweep = direction === "short" ? shortSweep : 2 * Math.PI - shortSweep;
+  return Object.freeze({
+    type: "directed-great-circle-arc",
+    start: Object.freeze({ rightAscension: normalizeDegrees(start.rightAscension), declination: start.declination }),
+    end: Object.freeze({ rightAscension: normalizeDegrees(end.rightAscension), declination: end.declination }),
+    normal: Object.freeze(normal),
+    sweepDegrees: sweep * RAD,
+    direction
+  });
+}
+
+/** Position on a directed great-circle arc at a fraction from 0 to 1. */
+export function pointOnGreatCircleArc(arc, fraction) {
+  if (arc?.type !== "directed-great-circle-arc" || !Number.isFinite(fraction) ||
+      fraction < 0 || fraction > 1) {
+    throw new RangeError("Нужна корректная дуга и доля от 0 до 1.");
+  }
+  const start = equatorialToUnitVector(arc.start);
+  const axis = arc.normal;
+  const angle = arc.sweepDegrees * fraction * DEG;
+  const c = Math.cos(angle), s = Math.sin(angle);
+  const axisCrossStart = cross(axis, start);
+  const axisProjection = scale(axis, dot(axis, start));
+  const rotated = [
+    start[0] * c + axisCrossStart[0] * s + axisProjection[0] * (1 - c),
+    start[1] * c + axisCrossStart[1] * s + axisProjection[1] * (1 - c),
+    start[2] * c + axisCrossStart[2] * s + axisProjection[2] * (1 - c)
+  ];
+  return unitVectorToEquatorial(rotated);
+}
+
+/** Filter great-circle intersections to the directed arc, preserving order. */
+export function intersectArcWithGreatCircle(arc, circle, toleranceDegrees = 1e-8) {
+  if (arc?.type !== "directed-great-circle-arc" || !circle?.normal ||
+      !Number.isFinite(toleranceDegrees) || toleranceDegrees < 0 || toleranceDegrees > 1) {
+    throw new TypeError("Передайте корректную дугу, большую окружность и допуск от 0° до 1°.");
+  }
+  const arcCircle = { normal: arc.normal };
+  const intersections = intersectGreatCircles(arcCircle, circle);
+  if (intersections.status !== "intersecting") {
+    return Object.freeze({ status: intersections.status, intersections: Object.freeze([]) });
+  }
+  const start = equatorialToUnitVector(arc.start);
+  const axis = arc.normal;
+  const sweep = arc.sweepDegrees * DEG;
+  const tolerance = toleranceDegrees * DEG;
+  const selected = intersections.intersections.map(point => {
+    const vector = equatorialToUnitVector(point);
+    return { point, along: positiveRadians(signedAngleAroundAxis(start, vector, axis)) };
+  }).filter(item => item.along <= sweep + tolerance ||
+    2 * Math.PI - item.along <= tolerance)
+    .sort((a, b) => a.along - b.along)
+    .map(item => item.point);
+  return Object.freeze({
+    status: "intersecting",
+    intersections: Object.freeze(selected)
+  });
 }
