@@ -83,3 +83,73 @@ export function calculateAnglesAndHouses({ instant, latitude, longitude, houseSy
     ])
   });
 }
+
+/**
+ * Calculates the Vertex and Part of Fortune from the local sidereal frame.
+ * The Vertex is the western intersection of the ecliptic and prime vertical.
+ * Fortune uses the traditional day/night formula and geometric solar altitude.
+ */
+export function calculateSensitivePoints({ instant, latitude, longitude, ascendant, sunLongitude, moonLongitude }) {
+  const date = instant instanceof Date ? new Date(instant.getTime()) : new Date(instant);
+  if (!Number.isFinite(date.getTime())) throw new TypeError("Укажите корректный момент UTC.");
+  if (!Number.isFinite(latitude) || latitude < -90 || latitude > 90) throw new RangeError("Широта должна быть от −90° до +90°.");
+  if (!Number.isFinite(longitude) || longitude < -180 || longitude > 180) throw new RangeError("Долгота должна быть от −180° до +180°.");
+  for (const [name, value] of [["Ascendant", ascendant], ["Солнце", sunLongitude], ["Луна", moonLongitude]]) {
+    if (!Number.isFinite(value)) throw new TypeError("Не задана корректная долгота: " + name + ".");
+  }
+
+  const ramc = norm(meanSiderealTimeDegrees(date) + longitude);
+  const theta = ramc * DEG;
+  const phi = latitude * DEG;
+  const epsilon = OBLIQUITY_DEG * DEG;
+
+  // Normal to the local prime-vertical plane (local north), in equatorial XYZ.
+  const primeVerticalNormal = [
+    -Math.sin(phi) * Math.cos(theta),
+    -Math.sin(phi) * Math.sin(theta),
+    Math.cos(phi)
+  ];
+  // North ecliptic pole in equatorial XYZ.
+  const eclipticNormal = [0, -Math.sin(epsilon), Math.cos(epsilon)];
+  const intersection = [
+    primeVerticalNormal[1] * eclipticNormal[2] - primeVerticalNormal[2] * eclipticNormal[1],
+    primeVerticalNormal[2] * eclipticNormal[0] - primeVerticalNormal[0] * eclipticNormal[2],
+    primeVerticalNormal[0] * eclipticNormal[1] - primeVerticalNormal[1] * eclipticNormal[0]
+  ];
+  const norm3 = Math.hypot(...intersection);
+  if (norm3 < 1e-12) throw new RangeError("В этой геометрии Vertex не определён.");
+  const equatorial = intersection.map(v => v / norm3);
+  const east = [-Math.sin(theta), Math.cos(theta), 0];
+  const eastComponent = equatorial.reduce((sum, v, i) => sum + v * east[i], 0);
+  // Select the western of the antipodal intersections.
+  if (eastComponent > 0) for (let i = 0; i < 3; i++) equatorial[i] *= -1;
+  const eclipticY = Math.cos(epsilon) * equatorial[1] + Math.sin(epsilon) * equatorial[2];
+  const vertex = norm(Math.atan2(eclipticY, equatorial[0]) * RAD);
+
+  // Convert the Sun's ecliptic longitude to equatorial right ascension/declination.
+  const lambda = norm(sunLongitude) * DEG;
+  const sunRa = Math.atan2(Math.cos(epsilon) * Math.sin(lambda), Math.cos(lambda));
+  const sunDec = Math.asin(Math.sin(epsilon) * Math.sin(lambda));
+  const hourAngle = theta - sunRa;
+  const sinAltitude = Math.sin(phi) * Math.sin(sunDec) +
+    Math.cos(phi) * Math.cos(sunDec) * Math.cos(hourAngle);
+  const solarAltitude = Math.asin(Math.max(-1, Math.min(1, sinAltitude))) * RAD;
+  const sect = solarAltitude > 0 ? "day" : solarAltitude < 0 ? "night" : "horizon";
+  const partOfFortune = norm(sect === "night"
+    ? ascendant + sunLongitude - moonLongitude
+    : ascendant + moonLongitude - sunLongitude);
+
+  return Object.freeze({
+    vertex,
+    partOfFortune,
+    sect,
+    solarAltitude,
+    ramc,
+    method: "Vertex: пересечение эклиптики с западной половиной первого вертикала; Парс Фортуны: традиционная формула дня/ночи",
+    limitations: Object.freeze([
+      "Используется фиксированное приближение наклона эклиптики.",
+      "Дневная/ночная формула выбирается по геометрической высоте Солнца над математическим горизонтом; рефракция и рельеф не учитываются.",
+      "Парс Фортуны зависит от точности времени рождения, координат, Asc и лунно-солнечных долгот."
+    ])
+  });
+}
