@@ -4,7 +4,7 @@ import { localTimeToUtc } from "../src/timezone.js";
 
 test("converts a Kazakhstan local time using the IANA zone rules",()=>{
   const result=localTimeToUtc({date:"2024-01-15",time:"12:00",timeZone:"Asia/Almaty"});
-  assert.equal(result.toISOString(),"2024-01-15T07:00:00.000Z");
+  assert.equal(result.toISOString(),"2024-01-15T06:00:00.000Z");
 });
 
 test("uses historical IANA rules rather than assuming today's offset",()=>{
