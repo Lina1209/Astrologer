@@ -66,9 +66,9 @@ test("Ascendant is the eastern, not western, ecliptic-horizon intersection", () 
   }
   for (const { latitude, ramc, longitude } of cases) {
     const result = calculateAnglesAndHouses({ instant, latitude, longitude });
-    const expectedRamc = ((SiderealTime(new AstroTime(instant)) * 15 + longitude) % 360 + 360) % 360;
+    const expectedRamc = ((SiderealTime(new AstroTime(new Date(instant))) * 15 + longitude) % 360 + 360) % 360;
     assert.ok(Math.abs(((result.ramc - expectedRamc + 540) % 360) - 180) < 1e-10);
-    const epsilon = e_tilt(new AstroTime(instant)).tobl * toRad;
+    const epsilon = e_tilt(new AstroTime(new Date(instant))).tobl * toRad;
     // Isolate the angle routine's RAMC input by comparing the returned
     // Ascendant against independent local-sphere vector constraints.
     const theta = result.ramc * toRad;
@@ -90,7 +90,7 @@ test("Midheaven has right ascension equal to RAMC", () => {
   const toRad = Math.PI / 180;
   for (const instant of ["1900-01-01T12:00:00Z", "2000-01-01T12:00:00Z", "2024-04-08T18:00:00Z", "2100-06-15T03:27:00Z"]) {
     const result = calculateAnglesAndHouses({ instant, latitude: 51.5, longitude: 0 });
-    const epsilon = e_tilt(new AstroTime(instant)).tobl * toRad;
+    const epsilon = e_tilt(new AstroTime(new Date(instant))).tobl * toRad;
     const lambda = result.midheaven * toRad;
     const ra = Math.atan2(Math.cos(epsilon) * Math.sin(lambda), Math.cos(lambda)) / toRad;
     const angularError = ((ra - result.ramc + 540) % 360) - 180;
