@@ -126,18 +126,53 @@ function asDate(value) {
   return date;
 }
 
-function longitudeFor(name, date) {
+function auxiliaryState(date, cache) {
+  const key = date.getTime();
+  if (!cache.has(key)) cache.set(key, {});
+  return cache.get(key);
+}
+function longitudeFor(name, date, cache) {
+  const aux = auxiliaryState(date, cache);
   if (name === "Северный узел") return meanToTrueEcliptic(meanAscendingNode(date), 0, date).longitude;
   if (name === "Южный узел") return meanToTrueEcliptic((meanAscendingNode(date)+180)%360, 0, date).longitude;
-  if (name === "Лилит (средний апогей)") { const p=meanLunarApogee(date); return meanToTrueEcliptic(p.longitude,p.latitude,date).longitude; }
-  if (name === "Средний лунный перигей") { const p=meanLunarApogee(date); return meanToTrueEcliptic((p.longitude+180)%360,-p.latitude,date).longitude; }
+  if (name === "Лилит (средний апогей)" || name === "Средний лунный перигей") {
+    aux.meanApogee ??= meanLunarApogee(date);
+    const p = aux.meanApogee;
+    return name === "Лилит (средний апогей)"
+      ? meanToTrueEcliptic(p.longitude,p.latitude,date).longitude
+      : meanToTrueEcliptic((p.longitude+180)%360,-p.latitude,date).longitude;
+  }
   if (name === "Селена (гипотетическая h56)") return meanToTrueEcliptic(hypotheticalSelenaH56(date).longitude,0,date).longitude;
   if (["Истинный Северный узел", "Истинный Южный узел", "Лилит (истинный апогей)"].includes(name)) {
-    return lunarOsculatingPoints(date)[name].longitude;
+    aux.osculating ??= lunarOsculatingPoints(date);
+    return aux.osculating[name].longitude;
   }
   if (name === "Луна") return EclipticGeoMoon(date).lon;
   const vector = GeoVector(BODY_MAP[name], date, true);
   return Ecliptic(vector).elon;
+}
+function latitudeFor(name, date, cache) {
+  const aux = auxiliaryState(date, cache);
+  if (name === "Лилит (средний апогей)" || name === "Средний лунный перигей") {
+    aux.meanApogee ??= meanLunarApogee(date);
+    const p = aux.meanApogee;
+    return meanToTrueEcliptic(
+      name === "Лилит (средний апогей)" ? p.longitude : (p.longitude+180)%360,
+      name === "Лилит (средний апогей)" ? p.latitude : -p.latitude,
+      date
+    ).latitude;
+  }
+  if (name === "Истинный Северный узел" || name === "Истинный Южный узел" || name === "Лилит (истинный апогей)") {
+    aux.osculating ??= lunarOsculatingPoints(date);
+    return aux.osculating[name].latitude;
+  }
+  if (name === "Северный узел" || name === "Южный узел") {
+    return meanToTrueEcliptic(meanAscendingNode(date)+(name==="Южный узел"?180:0),0,date).latitude;
+  }
+  if (name === "Селена (гипотетическая h56)") {
+    return meanToTrueEcliptic(hypotheticalSelenaH56(date).longitude,0,date).latitude;
+  }
+  return 0;
 }
 
 /**
@@ -147,17 +182,20 @@ function longitudeFor(name, date) {
 export function calculateGeocentricPositions(input) {
   const date = asDate(input);
   const positions = {};
+  // Cache lunar orbital state and mean apsides once per absolute instant. The
+  // same state is shared by longitude, speed and latitude for each point.
+  const auxiliaryCache = new Map();
   for (const name of ["Солнце", "Луна", ...Object.keys(BODY_MAP).filter(x => x !== "Солнце"), "Северный узел", "Южный узел", "Истинный Северный узел", "Истинный Южный узел", "Лилит (средний апогей)", "Средний лунный перигей", "Лилит (истинный апогей)", "Селена (гипотетическая h56)"]) {
-    const longitude = longitudeFor(name, date);
-    const before = longitudeFor(name, new Date(date.getTime() - DAY_MS / 2));
-    const after = longitudeFor(name, new Date(date.getTime() + DAY_MS / 2));
+    const longitude = longitudeFor(name, date, auxiliaryCache);
+    const before = longitudeFor(name, new Date(date.getTime() - DAY_MS / 2), auxiliaryCache);
+    const after = longitudeFor(name, new Date(date.getTime() + DAY_MS / 2), auxiliaryCache);
     const speed = wrapSigned(after - before);
     positions[name] = Object.freeze({
       longitude,
       speed,
       retrograde: speed < 0,
       coordinateSystem: "геоцентрическая эклиптическая долгота, истинная эклиптика даты",
-      latitude: name === "Лилит (средний апогей)" ? meanToTrueEcliptic(meanLunarApogee(date).longitude,meanLunarApogee(date).latitude,date).latitude : name === "Средний лунный перигей" ? meanToTrueEcliptic((meanLunarApogee(date).longitude+180)%360,-meanLunarApogee(date).latitude,date).latitude : (name === "Лилит (истинный апогей)" ? lunarOsculatingPoints(date)[name].latitude : (name === "Северный узел" || name === "Южный узел" ? meanToTrueEcliptic(meanAscendingNode(date)+(name==="Южный узел"?180:0),0,date).latitude : (name === "Селена (гипотетическая h56)" ? meanToTrueEcliptic(hypotheticalSelenaH56(date).longitude,0,date).latitude : 0))),
+      latitude: latitudeFor(name, date, auxiliaryCache),
       method: name === "Северный узел" || name === "Южный узел" ? "средний лунный узел по аналитической формуле; координаты преобразованы из среднего в истинное равноденствие даты с учётом нутации Astronomy Engine" : name === "Истинный Северный узел" || name === "Истинный Южный узел" ? "истинный осцулирующий узел по вектору момента импульса GeoMoonState" : name === "Лилит (средний апогей)" ? "приближённый средний лунный апогей по основным полиномам Meeus и проекции наклонённой средней орбиты; преобразован в истинное равноденствие даты с учётом нутации" : name === "Средний лунный перигей" ? "точка, противоположная среднему лунному апогею; исходные средние координаты преобразованы в истинное равноденствие даты" : name === "Лилит (истинный апогей)" ? "осцулирующий апогей по вектору эксцентриситета GeoMoonState" : name === "Селена (гипотетическая h56)" ? "гипотетическая геоцентрическая точка h56 по опубликованным элементам Swiss Ephemeris с equinox JDATE; преобразована в истинное равноденствие даты; не физическое небесное тело" : "Astronomy Engine 2.1.19"
     });
   }

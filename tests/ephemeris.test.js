@@ -97,3 +97,21 @@ test("mean lunar points are returned in the same true ecliptic-of-date frame as 
     assert.ok(Number.isFinite(positions[name].latitude));
   }
 });
+
+test("true lunar apogee longitude and latitude follow the independently reconstructed eccentricity vector",()=>{
+  const mu=403503.24187*86400*86400/(149597870.7**3);
+  const cross=(a,b)=>({x:a.y*b.z-a.z*b.y,y:a.z*b.x-a.x*b.z,z:a.x*b.y-a.y*b.x});
+  for(const iso of ["1900-01-01T00:00:00Z","2000-01-01T12:00:00Z","2026-06-15T12:00:00Z","2100-01-01T00:00:00Z"]){
+    const date=new Date(iso),state=GeoMoonState(date);
+    const r={x:state.x,y:state.y,z:state.z},v={x:state.vx,y:state.vy,z:state.vz};
+    const h=cross(r,v),rmag=Math.hypot(r.x,r.y,r.z),vxh=cross(v,h);
+    const e={x:vxh.x/mu-r.x/rmag,y:vxh.y/mu-r.y/rmag,z:vxh.z/mu-r.z/rmag};
+    const apogee=RotateVector(Rotation_EQJ_ECT(date),{x:-e.x,y:-e.y,z:-e.z});
+    const expectedLon=(Math.atan2(apogee.y,apogee.x)*180/Math.PI+360)%360;
+    const expectedLat=Math.atan2(apogee.z,Math.hypot(apogee.x,apogee.y))*180/Math.PI;
+    const actual=calculateGeocentricPositions(date).positions["Лилит (истинный апогей)"];
+    const delta=((actual.longitude-expectedLon+540)%360)-180;
+    assert.ok(Math.abs(delta)<1e-9,iso+" longitude");
+    assert.ok(Math.abs(actual.latitude-expectedLat)<1e-9,iso+" latitude");
+  }
+});
