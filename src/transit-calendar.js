@@ -1,0 +1,108 @@
+/**
+ * Exact transit-to-natal aspect contacts over a UTC date interval.
+ * Finds crossings of exact aspect angles; retrograde motion can create multiple passes.
+ */
+import { ASPECTS, norm } from "./astro-math.js";
+import { calculateGeocentricPositions } from "./ephemeris.js";
+
+const DAY_MS = 86_400_000;
+const PLANETS = Object.freeze(["Солнце","Луна","Меркурий","Венера","Марс","Юпитер","Сатурн","Уран","Нептун","Плутон","Северный узел","Южный узел"]);
+const signed = value => ((value + 180) % 360 + 360) % 360 - 180;
+const dateOf = value => {
+  const date = value instanceof Date ? new Date(value.getTime()) : new Date(value);
+  if (!Number.isFinite(date.getTime())) throw new TypeError("Укажите корректную дату календаря транзитов.");
+  return date;
+};
+const separation = (a,b) => Math.abs(signed(a-b));
+
+function longitudeAt(name, time, cache) {
+  const key = time;
+  if (!cache.has(key)) cache.set(key, calculateGeocentricPositions(new Date(time)).positions);
+  return cache.get(key)[name]?.longitude;
+}
+
+function refineContact({ planet, natalLongitude, target, left, right, cache }) {
+  let lo=left, hi=right;
+  const f=time => signed(longitudeAt(planet,time,cache)-natalLongitude-target);
+  let flo=f(lo), fhi=f(hi);
+  if (Math.abs(flo)<1e-8) return lo;
+  if (Math.abs(fhi)<1e-8) return hi;
+  if (flo*fhi>0) return null;
+  for(let i=0;i<42;i++){
+    const mid=(lo+hi)/2, fm=f(mid);
+    if(Math.abs(fm)<1e-9 || hi-lo<1000) return mid;
+    if(flo*fm<=0){hi=mid;fhi=fm;} else {lo=mid;flo=fm;}
+  }
+  return (lo+hi)/2;
+}
+
+/**
+ * @param {object} options
+ * @param {object} options.natalPositions map of Russian planet names to {longitude}
+ * @param {Date|string} options.startInstant inclusive UTC start
+ * @param {Date|string} options.endInstant inclusive UTC end
+ * @param {number} [options.stepDays=1] sampling interval, 0.25..3 days
+ * @param {object} [options.customOrbs] orb overrides by aspect name
+ */
+export function calculateTransitCalendar({
+  natalPositions, startInstant, endInstant, stepDays=1, customOrbs={}
+}={}) {
+  if(!natalPositions || typeof natalPositions!=="object") throw new TypeError("Передайте натальные положения планет.");
+  const start=dateOf(startInstant).getTime(), end=dateOf(endInstant).getTime();
+  if(end<=start) throw new RangeError("Конец календарного интервала должен быть позже начала.");
+  if(!Number.isFinite(stepDays)||stepDays<0.25||stepDays>3) throw new RangeError("Шаг поиска должен быть от 0,25 до 3 суток.");
+  const natal=Object.entries(natalPositions).filter(([,p])=>Number.isFinite(p?.longitude));
+  if(!natal.length) throw new RangeError("В натальной карте нет корректных долгот.");
+  const cache=new Map(), events=[];
+  const times=[];
+  for(let t=start;t<end;t+=stepDays*DAY_MS) times.push(t);
+  times.push(end);
+  const aspects=ASPECTS.filter(a=>Number.isFinite(customOrbs[a.name]??a.orb));
+  for(const planet of PLANETS){
+    for(const [natalPlanet,natalItem] of natal){
+      const natalLongitude=norm(natalItem.longitude);
+      for(const aspect of aspects){
+        const targets=aspect.angle===0?[0]:[aspect.angle,-aspect.angle];
+        for(const target of targets){
+          for(let i=0;i<times.length-1;i++){
+            const left=times[i],right=times[i+1];
+            const lon0=longitudeAt(planet,left,cache),lon1=longitudeAt(planet,right,cache);
+            if(!Number.isFinite(lon0)||!Number.isFinite(lon1)) continue;
+            const rel0=signed(lon0-natalLongitude);
+            const rel1=rel0+signed(lon1-lon0);
+            const adjustedTarget=target;
+            const low=Math.min(rel0,rel1),high=Math.max(rel0,rel1);
+            const kMin=Math.ceil((low-adjustedTarget)/360),kMax=Math.floor((high-adjustedTarget)/360);
+            for(let k=kMin;k<=kMax;k++){
+              const crossingTarget=adjustedTarget+360*k;
+              if(crossingTarget<low-1e-8||crossingTarget>high+1e-8) continue;
+              const root=refineContact({planet,natalLongitude,target:crossingTarget,left,right,cache});
+              if(root===null) continue;
+              const eventTime=new Date(root).toISOString();
+              const duplicate=events.some(e=>e.transitPlanet===planet&&e.natalPlanet===natalPlanet&&e.name===aspect.name&&Math.abs(Date.parse(e.instant)-root)<6*3600*1000);
+              if(duplicate) continue;
+              events.push(Object.freeze({
+                instant:eventTime, transitPlanet:planet, natalPlanet, name:aspect.name,
+                symbol:aspect.symbol, exactAngle:aspect.angle,
+                natalLongitude, transitLongitude:longitudeAt(planet,root,cache),
+                orb:0, direction:target<0?"обратное направление":"прямое направление"
+              }));
+            }
+          }
+        }
+      }
+    }
+  }
+  events.sort((a,b)=>a.instant.localeCompare(b.instant));
+  return Object.freeze({
+    window:Object.freeze({start:new Date(start).toISOString(),end:new Date(end).toISOString()}),
+    events:Object.freeze(events),
+    method:"Пошаговое сканирование эфемерид с уточнением пересечений точного аспектного угла методом бисекции.",
+    limitations:Object.freeze([
+      "Календарь находит пересечения точных аспектных углов; касания без смены знака функции вблизи стационарной точки могут быть пропущены.",
+      "Точность зависит от шага сканирования; для быстрых объектов используйте меньший шаг. По умолчанию один день.",
+      "События рассчитаны для геоцентрических долгот и средних лунных узлов; углы, дома, Хирон и апогей не включены.",
+      "Это астрологическая символическая хронология, а не научный прогноз."
+    ])
+  });
+}
