@@ -27,9 +27,11 @@ function eclipticAscendant(ramcDeg, latitudeDeg) {
   const theta = ramcDeg * DEG;
   const phi = latitudeDeg * DEG;
   const epsilon = OBLIQUITY_DEG * DEG;
-  const y = -Math.cos(theta);
-  const x = Math.sin(epsilon) * Math.tan(phi) + Math.cos(epsilon) * Math.sin(theta);
-  return norm(Math.atan2(y, x) * RAD);
+  // The eastern horizon intersection is selected by a positive projection
+  // onto the local east vector. The antipodal (western) root is the Descendant.
+  const east = Math.cos(theta);
+  const northTerm = Math.cos(epsilon) * Math.sin(theta) + Math.sin(epsilon) * Math.tan(phi);
+  return norm(Math.atan2(east, -northTerm) * RAD);
 }
 
 function eclipticMidheaven(ramcDeg) {
