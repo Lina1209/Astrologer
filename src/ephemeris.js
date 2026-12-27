@@ -23,7 +23,6 @@ export const BODY_MAP = Object.freeze({
 });
 
 const DAY_MS = 86_400_000;
-const JULIAN_CENTURY_MS = 36525 * DAY_MS;
 function meanAscendingNode(date) {
   const jd = date.getTime() / DAY_MS + 2440587.5;
   const t = (jd - 2451545.0) / 36525;
