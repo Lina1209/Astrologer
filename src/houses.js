@@ -70,7 +70,7 @@ export function calculateAnglesAndHouses({ instant, latitude, longitude, houseSy
     imumCoeli: norm(midheaven + 180),
     houseSystem,
     cusps: Object.freeze(cusps),
-    source: "GAST и истинное наклонение эклиптики даты из Astronomy Engine; сферическая астрономия",
+    source: "Формулы среднего звёздного времени и сферической астрономии",
     limitations: Object.freeze([
       "Используются GAST и истинный наклон эклиптики даты из Astronomy Engine; UT1 приближён UTC в используемой библиотеке.",
       "Равнодомная система отсчитывается от Asc; целые знаки — от начала знака Asc.",
