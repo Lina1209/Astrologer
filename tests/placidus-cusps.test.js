@@ -97,3 +97,33 @@ test("equatorial cusps match independent analytic right-ascension control values
     assert.ok(Math.abs(position.temporalFraction - result.diagnostics[house].targetTemporalFraction) < 1e-8);
   }
 });
+
+
+test("Placidus temporal roots remain stable across a wider latitude and sidereal-time grid", () => {
+  const latitudes = [-50, -35, -15, 15, 35, 50];
+  const siderealTimes = [0, 41.75, 137.2, 228.6, 319.9];
+  for (const geographicLatitude of latitudes) {
+    for (const localSiderealTime of siderealTimes) {
+      const options = {
+        localSiderealTime,
+        geographicLatitude,
+        obliquity: 23.4392911,
+        samples: 1440
+      };
+      const result = calculatePlacidusIntermediateCusps(options);
+      assert.equal(result.status, "solved",
+        "latitude " + geographicLatitude + ", LST " + localSiderealTime);
+      for (const [house, target] of [[5, 1 / 3], [6, 1 / 6], [11, 1 / 3], [12, 1 / 6]]) {
+        const position = calculateLocalSphericalPosition({
+          longitude: result.cusps[house],
+          obliquity: options.obliquity,
+          localSiderealTime,
+          geographicLatitude
+        });
+        assert.ok(Math.abs(position.temporalFraction - target) < 1e-8,
+          "house " + house + ", latitude " + geographicLatitude + ", LST " + localSiderealTime);
+        assert.equal(position.semiArcStatus, "regular");
+      }
+    }
+  }
+});
