@@ -45,5 +45,5 @@ test("omits unknown house placement rather than assigning a fabricated house", (
     cusps: []
   });
   assert.equal(result.placements[0].house, null);
-  assert.match(result.placements[0].text, /дом не определён/);
+  assert.match(result.placements[0].text, /по домам не трактуется/);
 });
