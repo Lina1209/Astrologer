@@ -67,7 +67,10 @@ export function calculateLunarReturn({natalInstant,targetInstant}={}){
 }
 export function calculateSolarArcDirections({natalInstant,targetInstant,natalPositions,natalAngles={}}={}){
  const natal=date(natalInstant),target=date(targetInstant);
- const natalChart=natalPositions?{positions:natalPositions}:calculateGeocentricPositions(natal);
+ if(target<natal)throw new RangeError("Дата солнечной дуги не может быть раньше момента рождения.");
+ const suppliedPositions=validatePositionMap(natalPositions,"натальные положения");
+ const angles=validateAngleMap(natalAngles);
+ const natalChart=suppliedPositions?{positions:suppliedPositions}:calculateGeocentricPositions(natal);
  const sunNatal=natalChart.positions["Солнце"]?.longitude;
  if(!Number.isFinite(sunNatal))throw new TypeError("Нужна натальная долгота Солнца.");
  const progression=calculateSecondaryProgressions({natalInstant:natal,targetInstant:target,natalPositions:natalChart.positions});
