@@ -57,3 +57,17 @@ test("interprets mean lunar nodes as symbolic points without claiming destiny", 
   assert.match(result.placements[0].text, /вектор развития/);
   assert.match(result.placements[1].text, /привычные стратегии/);
 });
+
+test("interprets Vertex and Part of Fortune without predictive certainty", () => {
+  const result = interpretSensitivePoints({
+    vertex: 125,
+    partOfFortune: 250,
+    cusps: equalCusps,
+    sect: "night"
+  });
+  assert.equal(result.length, 2);
+  assert.equal(result[0].point, "Vertex");
+  assert.match(result[0].text, /не означает предопределённость/);
+  assert.equal(result[1].point, "Парс Фортуны");
+  assert.match(result[1].text, /Ночная карта/);
+});
