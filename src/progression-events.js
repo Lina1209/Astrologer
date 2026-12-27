@@ -11,7 +11,7 @@ const TROPICAL_YEAR_MS=365.2422*DAY_MS;
 const POINTS=["Солнце","Луна","Меркурий","Венера","Марс","Юпитер","Сатурн","Уран","Нептун","Плутон","Северный узел","Южный узел"];
 const signed=a=>((a+180)%360+360)%360-180;
 const separation=(a,b)=>{const d=Math.abs(norm(a)-norm(b));return Math.min(d,360-d);};
-const dateOf=v=>{const d=v instanceof Date?new Date(v):new Date(v);if(!Number.isFinite(d.getTime()))throw new TypeError("Укажите корректную дату для поиска аспектов.");return d;};
+const dateOf=v=>{if(typeof v==="string"&&!/(?:Z|[+-]\\d{2}:\\d{2})$/i.test(v))throw new TypeError("Строковая дата должна содержать часовой пояс (Z или ±HH:MM).");const d=v instanceof Date?new Date(v.getTime()):new Date(v);if(!Number.isFinite(d.getTime()))throw new TypeError("Укажите корректную дату для поиска аспектов.");return d;};
 const progressedInstant=(natalMs,targetMs)=>new Date(natalMs+(targetMs-natalMs)/TROPICAL_YEAR_MS*DAY_MS);
 
 function getPositions(targetMs,natalMs,calculator,cache){

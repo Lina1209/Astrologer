@@ -14,6 +14,13 @@ test("finds exact transit contacts when natal positions are copied from the inte
   assert.ok(result.events.every(e=>["прямое","ретроградное"].includes(e.motion)));
 });
 
+test("requires explicit time zones for string date-time inputs", () => {
+  const base={natalPositions:{"Солнце":{longitude:10}},startInstant:"2024-01-01T00:00:00Z",endInstant:"2024-01-03T00:00:00Z"};
+  assert.throws(()=>calculateTransitCalendar({...base,startInstant:"2024-01-01T00:00:00"}),/часовой пояс/);
+  assert.throws(()=>calculateTransitCalendar({...base,endInstant:"2024-01-03T00:00:00"}),/часовой пояс/);
+  assert.doesNotThrow(()=>calculateTransitCalendar({...base,startInstant:"2024-01-01T05:00:00+05:00"}));
+});
+
 test("validates date ranges, natal data and sampling interval", () => {
   assert.throws(()=>calculateTransitCalendar({natalPositions:{},startInstant:"2024-01-01Z",endInstant:"2024-02-01Z"}),/нет корректных долгот/);
   assert.throws(()=>calculateTransitCalendar({natalPositions:{"Солнце":{longitude:10}},startInstant:"2024-02-01T00:00:00Z",endInstant:"2024-01-01T00:00:00Z"}),/позже начала/);

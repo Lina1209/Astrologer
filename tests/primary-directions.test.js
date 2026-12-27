@@ -67,6 +67,12 @@ test("supports Naibod key and limits returned directions to selected age window"
   assert.ok(result.directions.every(d => d.motion === "Прямая"));
 });
 
+test("rejects timezone-less birth date-time strings", () => {
+  assert.throws(() => calculateMeridianPrimaryDirections({
+    natalInstant:"2000-01-01T12:00:00",natalPositions:{"Солнце":{longitude:10}},natalAngles:{mc:0}
+  }),/часовой пояс/);
+});
+
 test("rejects missing birth time, MC, invalid key, latitude mode and age window", () => {
   assert.throws(() => calculateMeridianPrimaryDirections({ natalInstant: "bad", natalPositions: {}, natalAngles: { mc: 0 } }), /момент рождения/);
   assert.throws(() => calculateMeridianPrimaryDirections({ natalInstant: "2000-01-01T00:00:00Z", natalPositions: {}, natalAngles: {} }), /натального MC/);

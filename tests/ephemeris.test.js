@@ -21,8 +21,10 @@ test("calculates finite geocentric ecliptic positions for all classical planets"
   assert.ok(north.speed<0);
 });
 
-test("rejects invalid date input instead of returning placeholder coordinates", () => {
+test("rejects invalid and timezone-less date input instead of interpreting local time", () => {
   assert.throws(() => calculateGeocentricPositions("not-a-date"), /корректную дату/);
+  assert.throws(() => calculateGeocentricPositions("2024-04-08T18:00:00"), /часовой пояс/);
+  assert.doesNotThrow(() => calculateGeocentricPositions("2024-04-08T18:00:00+05:00"));
 });
 
 test("accepts Date objects and reports calculation limitations", () => {

@@ -25,6 +25,13 @@ test("root-solves an exact progressed square and reports both date axes",()=>{
   assert.equal(event.orb,0);
 });
 
+test("rejects timezone-less date-time strings",()=>{
+  const base={natalInstant:"2000-01-01T00:00:00Z",startInstant:"2000-01-02T00:00:00Z",endInstant:"2000-02-01T00:00:00Z"};
+  assert.throws(()=>findSecondaryProgressionEvents({...base,natalInstant:"2000-01-01T00:00:00"}),/часовой пояс/);
+  assert.throws(()=>findSecondaryProgressionEvents({...base,startInstant:"2000-01-02T00:00:00"}),/часовой пояс/);
+  assert.throws(()=>classifyProgressionAspectMotion({natalInstant:base.natalInstant,targetInstant:"2000-01-03T00:00:00"}),/часовой пояс/);
+});
+
 test("rejects invalid event windows and search steps",()=>{
   assert.throws(()=>findSecondaryProgressionEvents({
     natalInstant:"2000-01-01T00:00:00Z",
