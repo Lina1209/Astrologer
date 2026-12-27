@@ -19,7 +19,7 @@ button,input,select{font:inherit}button{cursor:pointer}.shell{max-width:1200px;m
 <body><main class="shell">
 <header class="top"><div class="brand"><div class="logo">✧</div><div><h1>Астролог</h1><div class="sub">Личная астрологическая лаборатория</div></div></div><div class="status">Самостоятельный проект · ранняя разработка</div></header>
 <nav class="nav" aria-label="Разделы">
-<button class="active" data-mode="natal">Натальная карта</button><button data-mode="synastry">Синастрия</button><button data-mode="transits">Транзиты</button><button data-mode="progressions">Прогрессии</button><button data-mode="returns">Возвраты и дирекции</button><button data-mode="archive">Архив</button>
+<button class="active" data-mode="natal">Натальная карта</button><button data-mode="synastry">Синастрия</button><button data-mode="transits">Транзиты</button><button data-mode="progressions">Прогрессии</button><button data-mode="returns">Возвраты и солнечная дуга</button><button data-mode="directions">Первичные дирекции</button><button data-mode="archive">Архив</button>
 </nav>
 <div class="layout">
 <section class="panel" id="formPanel"><h2 id="formTitle">Данные рождения</h2>
@@ -61,7 +61,7 @@ button,input,select{font:inherit}button{cursor:pointer}.shell{max-width:1200px;m
 <p class="hint">Введите координаты места, где человек будет находиться в момент соляра/лунара. Если оставить оба поля пустыми, будут использованы координаты рождения. Место влияет на углы и дома карты возврата, но не на геоцентрический момент точного возвращения.</p>
 <p class="hint">Соляр ищется по точному возвращению Солнца к натальной долготе; лунар — Луны. Дирекции — отдельный метод солнечной дуги, не первичные дирекции.</p>
 </div>
-<div id="progressionsFields" class="hidden">
+<div id="directionsFields" class="hidden">\n<h3>Параметры меридианных дирекций</h3>\n<div class="field"><label for="directionKey">Ключ перевода дуги в возраст</label><select id="directionKey"><option value="naibod">Naibod · 0,985647° в год</option><option value="ptolemy">Ptolemy · 1° в год</option></select></div>\n<div class="field"><label for="directionMaxYears">Максимальный возраст, лет</label><input id="directionMaxYears" type="number" min="1" max="150" value="100"></div>\n<p class="hint">В этом первом проверяемом модуле рассчитываются только zodiacal-меридианные направления к MC и IC. Это не полная Placidus semi-arc система.</p>\n</div>\n<div id="progressionsFields" class="hidden">
 <h3>Дата прогрессии</h3>
 <div class="field"><label for="progressedDateTime">Местная дата и время, на которые строится прогрессия</label><input id="progressedDateTime" type="datetime-local"></div>
 <div class="field"><label for="progressedTimezone">Часовой пояс выбранной даты (если пусто — используется пояс рождения)</label><input id="progressedTimezone" placeholder="Asia/Almaty или +05:00"></div>
@@ -86,15 +86,15 @@ import { interpretNatalChart, interpretSensitivePoints } from "./src/interpretat
 import { calculateTransits } from "./src/transits.js";
 import { calculateTransitCalendar } from "./src/transit-calendar.js";
 import { calculateSecondaryProgressions } from "./src/progressions.js";
-import { calculateSolarReturn, calculateLunarReturn, calculateSolarArcDirections } from "./src/returns-directions.js";
+import { calculateSolarReturn, calculateLunarReturn, calculateSolarArcDirections } from "./src/returns-directions.js";\nimport { calculateMeridianPrimaryDirections } from "./src/primary-directions.js";
 import { findSecondaryProgressionEvents, classifyProgressionAspectMotion } from "./src/progression-events.js";
 import { interpretProgressions } from "./src/progression-interpretations.js";
 import { calculateSynastry } from "./src/synastry.js";
 import { localTimeToUtc } from "./src/timezone.js";
 import { listArchivedCharts, saveArchivedChart, deleteArchivedChart, exportArchive, importArchive } from "./src/archive.js";
-const titles={natal:"Данные рождения",synastry:"Данные двух людей",transits:"Натальная карта и выбранный момент",progressions:"Данные для прогрессий",returns:"Возвраты и дирекции",archive:"Личный архив"};
+const titles={natal:"Данные рождения",synastry:"Данные двух людей",transits:"Натальная карта и выбранный момент",progressions:"Данные для прогрессий",returns:"Возвраты и солнечная дуга",directions:"Первичные дирекции · MC/IC",archive:"Личный архив"};
 let mode="natal";
-document.querySelectorAll("[data-mode]").forEach(b=>b.addEventListener("click",()=>{mode=b.dataset.mode;document.querySelectorAll("[data-mode]").forEach(x=>x.classList.toggle("active",x===b));document.getElementById("formTitle").textContent=titles[mode];document.getElementById("chartForm").classList.toggle("hidden",mode==="archive");document.getElementById("archiveControls").classList.toggle("hidden",mode!=="archive");document.getElementById("synastryFields").classList.toggle("hidden",mode!=="synastry");document.getElementById("transitFields").classList.toggle("hidden",mode!=="transits");document.getElementById("progressionsFields").classList.toggle("hidden",mode!=="progressions");document.getElementById("returnsFields").classList.toggle("hidden",mode!=="returns");document.getElementById("welcome").classList.remove("hidden");document.getElementById("result").classList.add("hidden");}));
+document.querySelectorAll("[data-mode]").forEach(b=>b.addEventListener("click",()=>{mode=b.dataset.mode;document.querySelectorAll("[data-mode]").forEach(x=>x.classList.toggle("active",x===b));document.getElementById("formTitle").textContent=titles[mode];document.getElementById("chartForm").classList.toggle("hidden",mode==="archive");document.getElementById("archiveControls").classList.toggle("hidden",mode!=="archive");document.getElementById("synastryFields").classList.toggle("hidden",mode!=="synastry");document.getElementById("transitFields").classList.toggle("hidden",mode!=="transits");document.getElementById("progressionsFields").classList.toggle("hidden",mode!=="progressions");document.getElementById("returnsFields").classList.toggle("hidden",mode!=="returns");document.getElementById("directionsFields").classList.toggle("hidden",mode!=="directions");document.getElementById("welcome").classList.remove("hidden");document.getElementById("result").classList.add("hidden");}));
 
 let pendingArchiveRecord=null;
 function archiveEscape(value){return String(value??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));}
@@ -211,6 +211,19 @@ document.getElementById("chartForm").addEventListener("submit",e=>{
     if(!latText||!lonText) throw new Error("Введите широту и долготу места рождения. Приблизительные координаты не подставляются автоматически.");
     const latitude=Number(latText), longitude=Number(lonText);
     const houses=calculateAnglesAndHouses({instant,latitude,longitude,houseSystem:document.getElementById("houseSystem").value});
+    if(mode==="directions"){
+      const directionResult=calculateMeridianPrimaryDirections({
+        natalInstant:instant,
+        natalPositions:result.positions,
+        natalAngles:{mc:houses.midheaven},
+        key:document.getElementById("directionKey").value,
+        maxYears:Number(document.getElementById("directionMaxYears").value),
+        includeConverse:true
+      });
+      const rows=directionResult.directions.map(d=>"<tr><td>"+esc(d.promissor)+"</td><td>"+esc(d.motion)+"</td><td>"+esc(d.significator)+"</td><td>"+d.arc.toFixed(5)+"°</td><td>"+d.ageYears.toFixed(3)+"</td><td>"+esc(d.date.slice(0,10))+"</td></tr>").join("");
+      out.innerHTML="<h2>Первичные дирекции · меридианные направления</h2><p class='hint'>Натальный момент: "+esc(directionResult.natalInstant)+" · MC: "+houses.midheaven.toFixed(5)+"° · ключ: "+esc(directionResult.key)+"</p><div class='cards'><div class='mini'><b>Найдено направлений</b><span>"+directionResult.directions.length+"</span></div><div class='mini'><b>Ключ</b><span>"+esc(directionResult.key)+"</span></div><div class='mini'><b>Окно</b><span>0–"+directionResult.maxYears+" лет</span></div></div><div style='overflow:auto'><table style='width:100%;font-size:13px'><thead><tr><th>Промиссор</th><th>Движение</th><th>Сигнификатор</th><th>Дуга</th><th>Возраст</th><th>Дата</th></tr></thead><tbody>"+rows+"</tbody></table></div><p class='hint'>"+esc(directionResult.method)+"</p><div class='notice'>"+directionResult.limitations.map(esc).join(" ")+" Время рождения и координаты должны быть точными; неизвестное или приблизительное время не подходит для дирекций.</div>";
+      return;
+    }
     if(mode==="returns"){
       const year=Number(document.getElementById("returnYear").value),targetValue=document.getElementById("returnTargetDateTime").value;
       const returnZone=document.getElementById("returnTimezone").value.trim()||timezoneInput;
