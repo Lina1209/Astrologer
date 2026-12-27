@@ -69,6 +69,6 @@ test("rejects missing birth time, MC, invalid key, latitude mode and age window"
   assert.throws(() => calculateMeridianPrimaryDirections({ natalInstant: "bad", natalPositions: {}, natalAngles: { mc: 0 } }), /момент рождения/);
   assert.throws(() => calculateMeridianPrimaryDirections({ natalInstant: "2000-01-01T00:00:00Z", natalPositions: {}, natalAngles: {} }), /натального MC/);
   assert.throws(() => calculateMeridianPrimaryDirections({ natalInstant: "2000-01-01T00:00:00Z", natalPositions: {}, natalAngles: { mc: 0 }, key: "unknown" }), /ключи/);
-  assert.throws(() => calculateMeridianPrimaryDirections({ natalInstant: "2000-01-01T00:00:00Z", natalPositions: {}, natalAngles: { mc: 0 }, latitudeMode: "mundane" }), /режим широты/);
+  assert.throws(() => calculateMeridianPrimaryDirections({ natalInstant: "2000-01-01T00:00:00Z", natalPositions: {}, natalAngles: { mc: 0 }, latitudeMode: "mundane" }), /режим широты/i);
   assert.throws(() => calculateMeridianPrimaryDirections({ natalInstant: "2000-01-01T00:00:00Z", natalPositions: {}, natalAngles: { mc: 0 }, maxYears: 0 }), /Максимальный возраст/);
 });
