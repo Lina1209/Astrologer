@@ -69,3 +69,12 @@ test("secondary progressions reject timezone-less date-time strings",()=>{
  assert.throws(()=>calculateSecondaryProgressions({natalInstant:"2000-01-01T00:00:00Z",targetInstant:"2001-01-01T00:00:00"}),/должна содержать часовой пояс/);
  assert.doesNotThrow(()=>calculateSecondaryProgressions({natalInstant:"2000-01-01T00:00:00+05:00",targetInstant:"2001-01-01T00:00:00Z"}));
 });
+
+
+test("secondary progressions are invariant to equivalent ISO timezone representations",()=>{
+ const utc=calculateSecondaryProgressions({natalInstant:"2000-01-01T12:00:00Z",targetInstant:"2030-01-01T12:00:00Z"});
+ const offset=calculateSecondaryProgressions({natalInstant:"2000-01-01T17:00:00+05:00",targetInstant:"2030-01-01T17:00:00+05:00"});
+ assert.equal(offset.progressedInstant,utc.progressedInstant);
+ assert.equal(offset.ageYears,utc.ageYears);
+ assert.deepEqual(offset.positions,utc.positions);
+});
