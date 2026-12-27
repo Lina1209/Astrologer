@@ -68,3 +68,9 @@ test("lunar return chooses the closest root when the search window contains two 
  assert.ok(Math.abs(Date.parse(nearest.instant)-Date.parse(targetInstant)) < 17*86400000);
 });
 
+
+test("return calculations reject timezone-less date-time strings",()=>{
+ assert.throws(()=>calculateSolarReturn({natalInstant:"2000-01-01T12:00:00",targetYear:2025}),/должна содержать часовой пояс/);
+ assert.throws(()=>calculateLunarReturn({natalInstant:"2000-01-01T12:00:00Z",targetInstant:"2025-06-01T00:00:00"}),/должна содержать часовой пояс/);
+ assert.doesNotThrow(()=>calculateLunarReturn({natalInstant:"2000-01-01T12:00:00+05:00",targetInstant:"2025-06-01T00:00:00Z"}));
+});

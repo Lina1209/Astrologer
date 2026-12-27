@@ -63,3 +63,9 @@ test("secondary progressions reject malformed supplied natal position maps",()=>
  assert.throws(()=>calculateSecondaryProgressions({...base,natalPositions:{"Луна":{longitude:NaN}}}),/от 0° включительно до 360°/);
 });
 
+
+test("secondary progressions reject timezone-less date-time strings",()=>{
+ assert.throws(()=>calculateSecondaryProgressions({natalInstant:"2000-01-01T00:00:00",targetInstant:"2001-01-01T00:00:00Z"}),/должна содержать часовой пояс/);
+ assert.throws(()=>calculateSecondaryProgressions({natalInstant:"2000-01-01T00:00:00Z",targetInstant:"2001-01-01T00:00:00"}),/должна содержать часовой пояс/);
+ assert.doesNotThrow(()=>calculateSecondaryProgressions({natalInstant:"2000-01-01T00:00:00+05:00",targetInstant:"2001-01-01T00:00:00Z"}));
+});
