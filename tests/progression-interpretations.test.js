@@ -33,3 +33,17 @@ test("does not invent interpretations for unknown bodies or aspects", () => {
   assert.equal(result.placements.length, 0);
   assert.equal(result.aspects.length, 0);
 });
+
+test("interprets progressed true nodes and both lunar apogee definitions", () => {
+  const result = interpretProgressions({
+    positions: {
+      "Истинный Северный узел": { longitude: 12 },
+      "Истинный Южный узел": { longitude: 192 },
+      "Лилит (средний апогей)": { longitude: 125 },
+      "Лилит (истинный апогей)": { longitude: 250 }
+    }
+  });
+  assert.equal(result.placements.length, 4);
+  assert.match(result.placements[0].text, /изменчивый вектор развития/);
+  assert.match(result.placements[2].text, /автономии/);
+});
