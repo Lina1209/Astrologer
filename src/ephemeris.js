@@ -7,7 +7,11 @@ import {
   Body,
   GeoVector,
   Ecliptic,
-  EclipticGeoMoon
+  EclipticGeoMoon,
+  AstroTime,
+  GeoMoonState,
+  Rotation_EQJ_ECT,
+  RotateState
 } from "astronomy-engine";
 
 export const BODY_MAP = Object.freeze({
@@ -29,6 +33,46 @@ function meanAscendingNode(date) {
   return ((125.0445479 - 1934.1362891*t + 0.0020754*t*t + t*t*t/467441 - t*t*t*t/60616000) % 360 + 360) % 360;
 }
 const wrapSigned = angle => ((angle + 180) % 360 + 360) % 360 - 180;
+const DEG = Math.PI / 180;
+const AU_KM = 149597870.7;
+const MU_EARTH_MOON_AU_DAY2 = 403503.24187 * 86400 * 86400 / (AU_KM ** 3);
+
+function meanLunarApogee(date) {
+  const jdTT = 2451545.0 + new AstroTime(date).tt;
+  const t = (jdTT - 2451545.0) / 36525;
+  const t2=t*t,t3=t2*t,t4=t3*t;
+  const meanLongitude=218.3164477+481267.88123421*t-0.0015786*t2+t3/538841-t4/65194000;
+  const meanAnomaly=134.9633964+477198.8675055*t+0.0087414*t2+t3/69699-t4/14712000;
+  const node=meanAscendingNode(date);
+  const inclination=5.1454*DEG;
+  const argument=((meanLongitude-meanAnomaly+180-node)%360+360)%360*DEG;
+  const omega=node*DEG;
+  const x=Math.cos(omega)*Math.cos(argument)-Math.sin(omega)*Math.sin(argument)*Math.cos(inclination);
+  const y=Math.sin(omega)*Math.cos(argument)+Math.cos(omega)*Math.sin(argument)*Math.cos(inclination);
+  const z=Math.sin(argument)*Math.sin(inclination);
+  return {longitude:((Math.atan2(y,x)/DEG)%360+360)%360,latitude:Math.asin(z)*180/Math.PI};
+}
+
+function cross(a,b){return {x:a.y*b.z-a.z*b.y,y:a.z*b.x-a.x*b.z,z:a.x*b.y-a.y*b.x};}
+function lunarOsculatingPoints(date) {
+  const state=RotateState(Rotation_EQJ_ECT(date),GeoMoonState(date));
+  const r={x:state.x,y:state.y,z:state.z},v={x:state.vx,y:state.vy,z:state.vz};
+  const rmag=Math.hypot(r.x,r.y,r.z);
+  const h=cross(r,v),hmag=Math.hypot(h.x,h.y,h.z);
+  if(!Number.isFinite(rmag)||!Number.isFinite(hmag)||rmag===0||hmag===0)throw new RangeError("Не удалось определить мгновенную орбиту Луны.");
+  const node={x:-h.y,y:h.x,z:0},nmag=Math.hypot(node.x,node.y);
+  if(nmag<1e-14)throw new RangeError("Истинный лунный узел не определён для этой геометрии.");
+  const eccentricity=cross(v,h);
+  const e={x:eccentricity.x/MU_EARTH_MOON_AU_DAY2-r.x/rmag,y:eccentricity.y/MU_EARTH_MOON_AU_DAY2-r.y/rmag,z:eccentricity.z/MU_EARTH_MOON_AU_DAY2-r.z/rmag};
+  const emag=Math.hypot(e.x,e.y,e.z);
+  if(!Number.isFinite(emag)||emag<1e-10)throw new RangeError("Осцулирующий лунный апогей неустойчиво определён.");
+  return {
+    "Истинный Северный узел":{longitude:(Math.atan2(node.y,node.x)/DEG+360)%360,latitude:0},
+    "Истинный Южный узел":{longitude:(Math.atan2(node.y,node.x)/DEG+540)%360,latitude:0},
+    "Лилит (истинный апогей)":{longitude:(Math.atan2(-e.y,-e.x)/DEG+360)%360,latitude:Math.asin(-e.z/emag)/DEG}
+  };
+}
+
 
 function asDate(value) {
   const date = value instanceof Date ? new Date(value.getTime()) : new Date(value);
@@ -51,7 +95,7 @@ function longitudeFor(name, date) {
 export function calculateGeocentricPositions(input) {
   const date = asDate(input);
   const positions = {};
-  for (const name of ["Солнце", "Луна", ...Object.keys(BODY_MAP).filter(x => x !== "Солнце"), "Северный узел", "Южный узел"]) {
+  for (const name of ["Солнце", "Луна", ...Object.keys(BODY_MAP).filter(x => x !== "Солнце"), "Северный узел", "Южный узел", "Истинный Северный узел", "Истинный Южный узел", "Лилит (средний апогей)", "Лилит (истинный апогей)"]) {
     const longitude = longitudeFor(name, date);
     const before = longitudeFor(name, new Date(date.getTime() - DAY_MS / 2));
     const after = longitudeFor(name, new Date(date.getTime() + DAY_MS / 2));
@@ -61,7 +105,7 @@ export function calculateGeocentricPositions(input) {
       speed,
       retrograde: speed < 0,
       coordinateSystem: "геоцентрическая эклиптическая долгота, эклиптика даты",
-      method: name.includes("узел") ? "средний лунный узел, аналитическая формула" : "Astronomy Engine 2.1.19"
+      latitude: name === "Лилит (средний апогей)" ? meanLunarApogee(date).latitude : (name === "Лилит (истинный апогей)" ? lunarOsculatingPoints(date).latitude : 0),\n      method: name === "Северный узел" || name === "Южный узел" ? "средний лунный узел, аналитическая формула" : name === "Истинный Северный узел" || name === "Истинный Южный узел" ? "истинный осцулирующий узел по вектору момента импульса GeoMoonState" : name === "Лилит (средний апогей)" ? "средний лунный апогей по полиномам Meeus, глава 47, с проекцией наклонённой орбиты" : name === "Лилит (истинный апогей)" ? "осцулирующий апогей по вектору эксцентриситета GeoMoonState" : "Astronomy Engine 2.1.19"
     });
   }
   return Object.freeze({
