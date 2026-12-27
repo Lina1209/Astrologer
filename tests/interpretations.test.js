@@ -47,3 +47,13 @@ test("omits unknown house placement rather than assigning a fabricated house", (
   assert.equal(result.placements[0].house, null);
   assert.match(result.placements[0].text, /по домам не трактуется/);
 });
+
+test("interprets mean lunar nodes as symbolic points without claiming destiny", () => {
+  const result = interpretNatalChart({
+    positions: { "Северный узел": { longitude: 15 }, "Южный узел": { longitude: 195 } },
+    cusps: equalCusps
+  });
+  assert.equal(result.placements.length, 2);
+  assert.match(result.placements[0].text, /вектор развития/);
+  assert.match(result.placements[1].text, /привычные стратегии/);
+});
