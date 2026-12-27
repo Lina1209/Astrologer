@@ -54,6 +54,20 @@ function meanLunarApogee(date) {
   return {longitude:((Math.atan2(y,x)/DEG)%360+360)%360,latitude:Math.asin(z)*180/Math.PI};
 }
 
+// Swiss Ephemeris seorbel.txt h56 published geocentric hypothetical orbit.
+const SELENA_H56 = Object.freeze({
+  epochJdTT:2451545.0,
+  meanAnomalyAtEpoch:242.2205555,
+  semiMajorAxisAu:0.05279142865925,
+  eccentricity:0
+});
+function hypotheticalSelenaH56(date) {
+  const jdTT = 2451545.0 + new AstroTime(date).tt;
+  const meanMotion = Math.sqrt(MU_EARTH_MOON_AU_DAY2 / (SELENA_H56.semiMajorAxisAu ** 3));
+  const meanAnomaly = SELENA_H56.meanAnomalyAtEpoch * DEG + meanMotion * (jdTT - SELENA_H56.epochJdTT);
+  return { longitude: ((meanAnomaly / DEG) % 360 + 360) % 360, latitude: 0 };
+}
+
 function cross(a,b){return {x:a.y*b.z-a.z*b.y,y:a.z*b.x-a.x*b.z,z:a.x*b.y-a.y*b.x};}
 function lunarOsculatingPoints(date) {
   const state=GeoMoonState(date);
@@ -90,6 +104,7 @@ function longitudeFor(name, date) {
   if (name === "Северный узел") return meanAscendingNode(date);
   if (name === "Южный узел") return (meanAscendingNode(date) + 180) % 360;
   if (name === "Лилит (средний апогей)") return meanLunarApogee(date).longitude;
+  if (name === "Селена (гипотетическая h56)") return hypotheticalSelenaH56(date).longitude;
   if (["Истинный Северный узел", "Истинный Южный узел", "Лилит (истинный апогей)"].includes(name)) {
     return lunarOsculatingPoints(date)[name].longitude;
   }
@@ -105,7 +120,7 @@ function longitudeFor(name, date) {
 export function calculateGeocentricPositions(input) {
   const date = asDate(input);
   const positions = {};
-  for (const name of ["Солнце", "Луна", ...Object.keys(BODY_MAP).filter(x => x !== "Солнце"), "Северный узел", "Южный узел", "Истинный Северный узел", "Истинный Южный узел", "Лилит (средний апогей)", "Лилит (истинный апогей)"]) {
+  for (const name of ["Солнце", "Луна", ...Object.keys(BODY_MAP).filter(x => x !== "Солнце"), "Северный узел", "Южный узел", "Истинный Северный узел", "Истинный Южный узел", "Лилит (средний апогей)", "Лилит (истинный апогей)", "Селена (гипотетическая h56)"]) {
     const longitude = longitudeFor(name, date);
     const before = longitudeFor(name, new Date(date.getTime() - DAY_MS / 2));
     const after = longitudeFor(name, new Date(date.getTime() + DAY_MS / 2));
@@ -116,7 +131,7 @@ export function calculateGeocentricPositions(input) {
       retrograde: speed < 0,
       coordinateSystem: "геоцентрическая эклиптическая долгота, эклиптика даты",
       latitude: name === "Лилит (средний апогей)" ? meanLunarApogee(date).latitude : (name === "Лилит (истинный апогей)" ? lunarOsculatingPoints(date)[name].latitude : 0),
-      method: name === "Северный узел" || name === "Южный узел" ? "средний лунный узел, аналитическая формула" : name === "Истинный Северный узел" || name === "Истинный Южный узел" ? "истинный осцулирующий узел по вектору момента импульса GeoMoonState" : name === "Лилит (средний апогей)" ? "средний лунный апогей по полиномам Meeus, глава 47, с проекцией наклонённой орбиты" : name === "Лилит (истинный апогей)" ? "осцулирующий апогей по вектору эксцентриситета GeoMoonState" : "Astronomy Engine 2.1.19"
+      method: name === "Северный узел" || name === "Южный узел" ? "средний лунный узел, аналитическая формула" : name === "Истинный Северный узел" || name === "Истинный Южный узел" ? "истинный осцулирующий узел по вектору момента импульса GeoMoonState" : name === "Лилит (средний апогей)" ? "средний лунный апогей по полиномам Meeus, глава 47, с проекцией наклонённой орбиты" : name === "Лилит (истинный апогей)" ? "осцулирующий апогей по вектору эксцентриситета GeoMoonState" : name === "Селена (гипотетическая h56)" ? "гипотетическая геоцентрическая точка h56 по опубликованным орбитальным элементам Swiss Ephemeris; не физическое небесное тело" : "Astronomy Engine 2.1.19"
     });
   }
   return Object.freeze({
@@ -130,7 +145,7 @@ export function calculateGeocentricPositions(input) {
       "Средние узлы рассчитаны аналитически; истинные узлы — осцулирующие пересечения мгновенной плоскости лунной орбиты с эклиптикой.",
       "Средняя Лилит использует сокращённые полиномы Meeus с проекцией наклонённой средней орбиты; это не полная реализация Swiss Ephemeris.",
       "Истинная Лилит — осцулирующий апогей по вектору эксцентриситета и чувствительна к качеству эфемериды скорости Луны.",
-      "Хирон и Селена не рассчитываются: Astronomy Engine не предоставляет их эфемериды; нужен отдельный проверенный источник."
+      "Хирон пока не рассчитывается: для него требуется отдельная эфемерида и проверка лицензионных условий. Селена h56 — отдельная гипотетическая точка, не физическое тело."
     ])
   });
 }
