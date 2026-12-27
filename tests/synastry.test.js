@@ -35,3 +35,11 @@ test("does not fabricate houses or accept empty charts",()=>{
   assert.throws(()=>calculateSynastry({personA:{},personB:chartB}),/нет корректных долгот/);
   assert.throws(()=>calculateSynastry({personA:chartA}),/карта: B/);
 });
+
+test("synastry preserves the distinct hypothetical Selena h56 point", () => {
+  const personA = { "Селена (гипотетическая h56)": { longitude: 10 } };
+  const personB = { "Селена (гипотетическая h56)": { longitude: 12 } };
+  const result = calculateSynastry({ personA, personB });
+  assert.ok(result.aInB.some(item => item.planet === "Селена (гипотетическая h56)"));
+  assert.ok(result.bInA.some(item => item.planet === "Селена (гипотетическая h56)"));
+});
