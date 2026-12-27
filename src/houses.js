@@ -9,11 +9,11 @@ import { AstroTime, SiderealTime, e_tilt } from "astronomy-engine";
 const DEG = Math.PI / 180;
 const RAD = 180 / Math.PI;
 function absoluteDate(value) {
+  const date = value instanceof Date ? new Date(value.getTime()) : new Date(value);
+  if (!Number.isFinite(date.getTime())) throw new TypeError("Укажите корректный момент UTC.");
   if (typeof value === "string" && !/(?:Z|[+-]\d{2}:\d{2})$/i.test(value)) {
     throw new TypeError("Строковая дата должна содержать часовой пояс (Z или ±HH:MM).");
   }
-  const date = value instanceof Date ? new Date(value.getTime()) : new Date(value);
-  if (!Number.isFinite(date.getTime())) throw new TypeError("Укажите корректный момент UTC.");
   return date;
 }
 function localApparentSiderealFrame(date, longitude) {
