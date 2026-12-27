@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   calculateMeridianPrimaryDirections, rightAscensionFromEcliptic,
-  equatorialFromEcliptic, meanObliquity
+  equatorialFromEcliptic, trueObliquity
 } from "../src/primary-directions.js";
 
 test("converts cardinal ecliptic longitudes to right ascension", () => {
@@ -12,9 +12,11 @@ test("converts cardinal ecliptic longitudes to right ascension", () => {
   assert.ok(Math.abs(rightAscensionFromEcliptic(270) - 270) < 1e-10);
 });
 
-test("mean obliquity is date-dependent and near the J2000 reference", () => {
-  assert.ok(Math.abs(meanObliquity("2000-01-01T12:00:00Z") - 23.4392911) < 0.00001);
-  assert.ok(meanObliquity("2100-01-01T00:00:00Z") < meanObliquity("2000-01-01T00:00:00Z"));
+test("true obliquity comes from Astronomy Engine and changes with date", () => {
+  const j2000 = trueObliquity("2000-01-01T12:00:00Z");
+  const later = trueObliquity("2100-01-01T00:00:00Z");
+  assert.ok(j2000 > 23.4 && j2000 < 23.5);
+  assert.ok(later < j2000);
 });
 
 test("equatorial conversion accounts for ecliptic latitude", () => {

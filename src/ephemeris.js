@@ -27,7 +27,6 @@ export const BODY_MAP = Object.freeze({
 });
 
 const DAY_MS = 86_400_000;
-const J2000_OBLIQUITY = 23.4392911 * Math.PI / 180;
 function meanAscendingNode(date) {
   const jd = 2451545.0 + new AstroTime(date).tt;
   const t = (jd - 2451545.0) / 36525;
@@ -75,15 +74,17 @@ function lunarOsculatingPoints(date) {
   const rmag=Math.hypot(r.x,r.y,r.z);
   const h=cross(r,v),hmag=Math.hypot(h.x,h.y,h.z);
   if(!Number.isFinite(rmag)||!Number.isFinite(hmag)||rmag===0||hmag===0)throw new RangeError("Не удалось определить мгновенную орбиту Луны.");
-  const eclipticNorth={x:0,y:-Math.sin(J2000_OBLIQUITY),z:Math.cos(J2000_OBLIQUITY)};
-  const node=cross(eclipticNorth,h),nmag=Math.hypot(node.x,node.y,node.z);
+  const rotation=Rotation_EQJ_ECT(date);
+  // Express angular momentum in the true ecliptic-of-date frame before finding its intersection with that ecliptic.
+  const hEcliptic=RotateVector(rotation,h);
+  const node={x:-hEcliptic.y,y:hEcliptic.x,z:0};
+  const nmag=Math.hypot(node.x,node.y,node.z);
   if(nmag<1e-14)throw new RangeError("Истинный лунный узел не определён для этой геометрии.");
   const eccentricity=cross(v,h);
   const e={x:eccentricity.x/MU_EARTH_MOON_AU_DAY2-r.x/rmag,y:eccentricity.y/MU_EARTH_MOON_AU_DAY2-r.y/rmag,z:eccentricity.z/MU_EARTH_MOON_AU_DAY2-r.z/rmag};
   const emag=Math.hypot(e.x,e.y,e.z);
   if(!Number.isFinite(emag)||emag<1e-10)throw new RangeError("Осцулирующий лунный апогей неустойчиво определён.");
-  const rotation=Rotation_EQJ_ECT(date);
-  const nodeEcl=RotateVector(rotation,node),apogeeEcl=RotateVector(rotation,{x:-e.x,y:-e.y,z:-e.z});
+  const nodeEcl=node,apogeeEcl=RotateVector(rotation,{x:-e.x,y:-e.y,z:-e.z});
   const nodeLongitude=(Math.atan2(nodeEcl.y,nodeEcl.x)/DEG+360)%360;
   const apogeeLongitude=(Math.atan2(apogeeEcl.y,apogeeEcl.x)/DEG+360)%360;
   return {

@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { calculateGeocentricPositions } from "../src/ephemeris.js";
+import { GeoMoonState, Rotation_EQJ_ECT, RotateVector } from "astronomy-engine";
 
 test("calculates finite geocentric ecliptic positions for all classical planets", () => {
   const result = calculateGeocentricPositions("2000-01-01T12:00:00Z");
@@ -46,4 +47,18 @@ test("keeps mean lunar perigee distinct and opposite to mean apogee", () => {
   assert.ok(Math.abs(Math.abs(opposite) - 180) < 1e-8);
   assert.ok(Math.abs(perigee.latitude + apogee.latitude) < 1e-8);
   assert.match(perigee.method, /противоположная/);
+});
+
+
+test("true lunar node is the intersection of the lunar orbital plane and true ecliptic of date", () => {
+  const instant = new Date("2026-06-15T12:00:00Z");
+  const state = GeoMoonState(instant);
+  const r = { x: state.x, y: state.y, z: state.z };
+  const v = { x: state.vx, y: state.vy, z: state.vz };
+  const h = { x: r.y*v.z-r.z*v.y, y: r.z*v.x-r.x*v.z, z: r.x*v.y-r.y*v.x };
+  const hEcliptic = RotateVector(Rotation_EQJ_ECT(instant), h);
+  const expected = (Math.atan2(hEcliptic.x, -hEcliptic.y) * 180 / Math.PI + 360) % 360;
+  const actual = calculateGeocentricPositions(instant).positions["Истинный Северный узел"].longitude;
+  const delta = ((actual - expected + 540) % 360) - 180;
+  assert.ok(Math.abs(delta) < 1e-9, `node longitude mismatch: ${actual} vs ${expected}`);
 });

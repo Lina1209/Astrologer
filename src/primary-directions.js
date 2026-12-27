@@ -4,6 +4,7 @@
  * actual ecliptic latitude. This is not a complete Placidus semi-arc engine.
  */
 import { norm } from "./astro-math.js";
+import { AstroTime, e_tilt } from "astronomy-engine";
 
 const DEG = Math.PI / 180;
 const DAY_MS = 86400000;
@@ -19,13 +20,10 @@ function absoluteDate(value) {
   return date;
 }
 
-/** Mean obliquity of the ecliptic using the Meeus polynomial, centuries from J2000. */
-export function meanObliquity(dateValue) {
+/** True obliquity of date, matching Astronomy Engine ecliptic-of-date longitudes. */
+export function trueObliquity(dateValue) {
   const date = absoluteDate(dateValue);
-  const jd = date.getTime() / DAY_MS + 2440587.5;
-  const t = (jd - 2451545) / 36525;
-  const arcseconds = 84381.448 - 46.8150 * t - 0.00059 * t ** 2 + 0.001813 * t ** 3;
-  return arcseconds / 3600;
+  return e_tilt(new AstroTime(date)).tobl;
 }
 
 /** Convert ecliptic spherical coordinates to equatorial RA/declination. */
@@ -74,7 +72,7 @@ export function calculateMeridianPrimaryDirections({
     throw new RangeError("Режим широты должен быть zodiacal или ecliptic.");
   }
 
-  const obliquity = meanObliquity(birth);
+  const obliquity = trueObliquity(birth);
   const mcEquatorial = equatorialFromEcliptic(natalAngles.mc, 0, obliquity);
   const targets = [
     { name: "MC", ...mcEquatorial },
@@ -124,7 +122,7 @@ export function calculateMeridianPrimaryDirections({
       "Рассчитываются только меридианные направления к MC и IC; это не полный набор первичных дирекций.",
       "Режим ecliptic учитывает эклиптическую широту в преобразовании координат, но не является полной mundane/Placidus semi-arc или position-circle процедурой.",
       "Не рассчитываются Asc/Desc, дома, аспекты промиссоров, параллели, контрпараллели и полные широтные варианты сигнификаторов.",
-      "Используется среднее наклонение эклиптики по полиному Meeus; нутация и истинное наклонение даты не включены.",
+      "Используется истинное наклонение эклиптики даты из Astronomy Engine, согласованное с эклиптическими долготами планет.",
       "Перевод дуги в возраст использует статический ключ Naibod или Ptolemy; выбор ключа — астрологическая конвенция, не астрономический факт.",
       "Результаты требуют независимой сверки с опубликованными контрольными картами перед профессиональным применением."
     ])
