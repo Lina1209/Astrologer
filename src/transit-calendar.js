@@ -9,11 +9,11 @@ const DAY_MS = 86_400_000;
 const PLANETS = Object.freeze(["Солнце","Луна","Меркурий","Венера","Марс","Юпитер","Сатурн","Уран","Нептун","Плутон","Северный узел","Южный узел","Истинный Северный узел","Истинный Южный узел","Лилит (средний апогей)","Средний лунный перигей","Лилит (истинный апогей)","Селена (гипотетическая h56)"]);
 const signed = value => ((value + 180) % 360 + 360) % 360 - 180;
 const dateOf = value => {
+  const date = value instanceof Date ? new Date(value.getTime()) : new Date(value);
+  if (!Number.isFinite(date.getTime())) throw new TypeError("Укажите корректную дату календаря транзитов.");
   if (typeof value === "string" && !/(?:Z|[+-]\d{2}:\d{2})$/i.test(value)) {
     throw new TypeError("Строковая дата календаря должна содержать часовой пояс (Z или ±HH:MM).");
   }
-  const date = value instanceof Date ? new Date(value.getTime()) : new Date(value);
-  if (!Number.isFinite(date.getTime())) throw new TypeError("Укажите корректную дату календаря транзитов.");
   return date;
 };
 const separation = (a,b) => Math.abs(signed(a-b));
