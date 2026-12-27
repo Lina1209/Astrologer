@@ -57,7 +57,7 @@ test("equatorial cusps match independent analytic right-ascension control values
   const epsilon = base.obliquity * Math.PI / 180;
   const longitudeForRa = (ra) => {
     const angle = ra * Math.PI / 180;
-    return (Math.atan2(Math.sin(angle) * Math.cos(epsilon), Math.cos(angle)) * 180 / Math.PI + 360) % 360;
+    return (Math.atan2(Math.sin(angle), Math.cos(angle) * Math.cos(epsilon)) * 180 / Math.PI + 360) % 360;
   };
   const expected = {
     5: longitudeForRa(210),
