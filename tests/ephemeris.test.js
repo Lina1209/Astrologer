@@ -69,16 +69,21 @@ test("mean-to-true ecliptic transform applies the Astronomy Engine nutation rota
     const date = new Date(iso);
     const tilt = e_tilt(new AstroTime(date));
     const psi = tilt.dpsi * Math.PI / (180 * 3600);
-    const eps = tilt.tobl * Math.PI / 180;
-    const x = Math.cos(psi), y = Math.sin(psi) * Math.cos(eps), z = Math.sin(psi) * Math.sin(eps);
-    const expectedLon = (Math.atan2(y, x) * 180 / Math.PI + 360) % 360;
-    const expectedLat = Math.atan2(z, Math.hypot(x, y)) * 180 / Math.PI;
+    const eps0 = tilt.mobl * Math.PI / 180, eps = tilt.tobl * Math.PI / 180;
+    const cp = Math.cos(psi), sp = Math.sin(psi);
+    const c0 = Math.cos(eps0), s0 = Math.sin(eps0), ct = Math.cos(eps), st = Math.sin(eps);
+    const xe = cp;
+    const ye = -sp*c0;
+    const ze = -sp*s0;
+    const expectedY = ye*ct + ze*st;
+    const expectedZ = -ye*st + ze*ct;
+    const expectedLon = (Math.atan2(expectedY, xe) * 180 / Math.PI + 360) % 360;
+    const expectedLat = Math.atan2(expectedZ, Math.hypot(xe, expectedY)) * 180 / Math.PI;
     const actual = meanToTrueEcliptic(0, 0, date);
     assert.ok(Math.abs(actual.longitude - expectedLon) < 1e-10, iso + " longitude");
     assert.ok(Math.abs(actual.latitude - expectedLat) < 1e-10, iso + " latitude");
   }
 });
-
 test("mean lunar points are returned in the same true ecliptic-of-date frame as planets", () => {
   const { positions } = calculateGeocentricPositions("2026-06-15T12:00:00Z");
   for (const name of ["Северный узел", "Южный узел", "Лилит (средний апогей)", "Средний лунный перигей", "Селена (гипотетическая h56)"]) {

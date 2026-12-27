@@ -47,15 +47,19 @@ export function meanToTrueEcliptic(longitude, latitude, date) {
   const cp = Math.cos(psi), sp = Math.sin(psi);
   const c0 = Math.cos(eps0), s0 = Math.sin(eps0);
   const ct = Math.cos(eps), st = Math.sin(eps);
-  const xt = cp*x - sp*c0*y - sp*s0*z;
-  const yt = sp*ct*x + (cp*c0*ct+s0*st)*y + (cp*s0*ct-c0*st)*z;
-  const zt = sp*st*x + (cp*c0*st-s0*ct)*y + (cp*s0*st+c0*ct)*z;
+  // Mean ecliptic -> mean equator of date (same rotation as Astronomy Engine).
+  const xm = x, ym = y*c0 - z*s0, zm = y*s0 + z*c0;
+  // Apply Astronomy Engine's IAU 2000B nutation matrix: mean EQD -> true EQD.
+  const xe = cp*xm + sp*ct*ym + sp*st*zm;
+  const ye = -sp*c0*xm + (cp*c0*ct+s0*st)*ym + (cp*c0*st-s0*ct)*zm;
+  const ze = -sp*s0*xm + (cp*s0*ct-c0*st)*ym + (cp*s0*st+c0*ct)*zm;
+  // True equator of date -> true ecliptic of date.
+  const xt = xe, yt = ye*ct + ze*st, zt = -ye*st + ze*ct;
   return Object.freeze({
     longitude: ((Math.atan2(yt, xt) / DEG) % 360 + 360) % 360,
     latitude: Math.atan2(zt, Math.hypot(xt, yt)) / DEG
   });
 }
-
 function meanAscendingNode(date) {
   const jd = 2451545.0 + new AstroTime(date).tt;
   const t = (jd - 2451545.0) / 36525;
@@ -161,7 +165,7 @@ export function calculateGeocentricPositions(input) {
       speed,
       retrograde: speed < 0,
       coordinateSystem: "геоцентрическая эклиптическая долгота, истинная эклиптика даты",
-      latitude: name === "Лилит (средний апогей)" ? meanToTrueEcliptic(meanLunarApogee(date).longitude, meanLunarApogee(date).latitude, date).latitude : name === "Средний лунный перигей" ? meanToTrueEcliptic((meanLunarApogee(date).longitude + 180) % 360, -meanLunarApogee(date).latitude, date).latitude : (name === "Лилит (истинный апогей)" ? lunarOsculatingPoints(date)[name].latitude : (name === "Северный узел" || name === "Южный узел" ? meanToTrueEcliptic(meanAscendingNode(date) + (name === "Южный узел" ? 180 : 0), 0, date).latitude : 0)),
+      latitude: name === "Лилит (средний апогей)" ? meanToTrueEcliptic(meanLunarApogee(date).longitude, meanLunarApogee(date).latitude, date).latitude : name === "Средний лунный перигей" ? meanToTrueEcliptic((meanLunarApogee(date).longitude + 180) % 360, -meanLunarApogee(date).latitude, date).latitude : (name === "Лилит (истинный апогей)" ? lunarOsculatingPoints(date)[name].latitude : (name === "Северный узел" || name === "Южный узел" ? meanToTrueEcliptic(meanAscendingNode(date) + (name === "Южный узел" ? 180 : 0), 0, date).latitude : (name === "Селена (гипотетическая h56)" ? meanToTrueEcliptic(hypotheticalSelenaH56(date).longitude, 0, date).latitude : 0))),
       method: name === "Северный узел" || name === "Южный узел" ? "средний лунный узел по аналитической формуле; координаты преобразованы из среднего в истинное равноденствие даты с учётом нутации Astronomy Engine" : name === "Истинный Северный узел" || name === "Истинный Южный узел" ? "истинный осцулирующий узел по вектору момента импульса GeoMoonState" : name === "Лилит (средний апогей)" ? "приближённый средний лунный апогей по основным полиномам Meeus и проекции наклонённой средней орбиты; преобразован в истинное равноденствие даты с учётом нутации" : name === "Средний лунный перигей" ? "точка, противоположная среднему лунному апогею; исходные средние координаты преобразованы в истинное равноденствие даты" : name === "Лилит (истинный апогей)" ? "осцулирующий апогей по вектору эксцентриситета GeoMoonState" : name === "Селена (гипотетическая h56)" ? "гипотетическая геоцентрическая точка h56 по опубликованным элементам Swiss Ephemeris с equinox JDATE; преобразована в истинное равноденствие даты; не физическое небесное тело" : "Astronomy Engine 2.1.19"
     });
   }
