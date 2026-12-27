@@ -112,3 +112,28 @@ export function interpretNatalChart({ positions = {}, cusps = [], aspects = [] }
     note: "Это символическая астрологическая интерпретация, а не научно подтверждённое описание личности или прогноз. Значения следует читать в контексте всей карты, а не как отдельные неизбежные характеристики."
   });
 }
+
+/** Symbolic meanings for calculated sensitive points; not predictive claims. */
+export function interpretSensitivePoints({ vertex, partOfFortune, cusps = [], sect = "unknown" } = {}) {
+  const items = [];
+  if (Number.isFinite(vertex)) {
+    const z = zodiacPosition(vertex), house = houseOf(vertex, cusps);
+    items.push(Object.freeze({
+      point: "Vertex", longitude: vertex, sign: z.sign, house,
+      text: "Vertex в " + z.sign + (house ? ", в " + house + "-м доме" : "") +
+        " в традиционной астрологической символике связывают с важными встречами, поворотными контактами и обстоятельствами, которые выводят человека за пределы привычного сценария. Это не означает предопределённость событий; полезно рассматривать положение как повод исследовать значимые союзы и внешние обстоятельства."
+    }));
+  }
+  if (Number.isFinite(partOfFortune)) {
+    const z = zodiacPosition(partOfFortune), house = houseOf(partOfFortune, cusps);
+    const sectText = sect === "day" ? "Дневная карта: применена формула Asc + Луна − Солнце." :
+      sect === "night" ? "Ночная карта: применена формула Asc + Солнце − Луна." :
+      "Солнце находится точно у математического горизонта; применена дневная формула как нейтральное соглашение.";
+    items.push(Object.freeze({
+      point: "Парс Фортуны", longitude: partOfFortune, sign: z.sign, house, sect,
+      text: "Парс Фортуны в " + z.sign + (house ? ", в " + house + "-м доме" : "") +
+        " символически описывает условия, в которых легче соединять личные возможности, действия и внешнюю поддержку. Это не обещание богатства или удачи. " + sectText
+    }));
+  }
+  return Object.freeze(items);
+}
