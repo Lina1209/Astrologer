@@ -24,3 +24,15 @@ test("rejects invalid dates and unknown IANA zones",()=>{
   assert.throws(()=>localTimeToUtc({date:"2024-02-30",time:"12:00",timeZone:"Asia/Almaty"}),/некорректно/);
   assert.throws(()=>localTimeToUtc({date:"2024-01-15",time:"12:00",timeZone:"Mars/Olympus"}));
 });
+
+test("converts explicit UTC offsets without relying on the device time zone",()=>{
+  assert.equal(localTimeToUtc({date:"2024-01-15",time:"12:00",timeZone:"+05:00"}).toISOString(),"2024-01-15T07:00:00.000Z");
+  assert.equal(localTimeToUtc({date:"2024-01-15",time:"12:00",timeZone:"-04:00"}).toISOString(),"2024-01-15T16:00:00.000Z");
+  assert.equal(localTimeToUtc({date:"2024-01-15",time:"12:00",timeZone:"-00:00"}).toISOString(),"2024-01-15T12:00:00.000Z");
+});
+
+test("rejects malformed and out-of-range UTC offsets",()=>{
+  for(const timeZone of ["+5:00","+15:00","+14:01","+05:60","UTC+05:00"]){
+    assert.throws(()=>localTimeToUtc({date:"2024-01-15",time:"12:00",timeZone}),/Недопустимое UTC-смещение|Invalid time zone/);
+  }
+});

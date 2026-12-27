@@ -34,6 +34,14 @@ export function localTimeToUtc({date,time,timeZone}={}){
   const wall=parseWallClock(date,time);
   if(typeof timeZone!=="string"||!timeZone.trim()) throw new TypeError("Укажите часовой пояс IANA, например Asia/Almaty.");
   const zone=timeZone.trim();
+  const fixedOffset=/^([+-])(\\d{2}):(\\d{2})$/.exec(zone);
+  if(fixedOffset){
+    const hours=Number(fixedOffset[2]),minutes=Number(fixedOffset[3]);
+    if(hours>14||minutes>59||(hours===14&&minutes!==0))
+      throw new RangeError("Недопустимое UTC-смещение. Допустимый диапазон: от −14:00 до +14:00.");
+    const offsetMinutes=(fixedOffset[1]==="-"?-1:1)*(hours*60+minutes);
+    return new Date(wall.wallMs-offsetMinutes*60000);
+  }
   // Validate the zone before doing any candidate calculations.
   partsAt(wall.wallMs,zone);
   const offsets=new Set();
