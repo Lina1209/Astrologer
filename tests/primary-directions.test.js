@@ -18,8 +18,8 @@ test("mean obliquity is date-dependent and near the J2000 reference", () => {
 });
 
 test("equatorial conversion accounts for ecliptic latitude", () => {
-  const onEcliptic = equatorialFromEcliptic(90, 0, 23.4);
-  const aboveEcliptic = equatorialFromEcliptic(90, 10, 23.4);
+  const onEcliptic = equatorialFromEcliptic(45, 0, 23.4);
+  const aboveEcliptic = equatorialFromEcliptic(45, 10, 23.4);
   assert.notEqual(onEcliptic.rightAscension, aboveEcliptic.rightAscension);
   assert.notEqual(onEcliptic.declination, aboveEcliptic.declination);
   assert.ok(Math.abs(equatorialFromEcliptic(0, 0, 23.4).declination) < 1e-10);
@@ -40,7 +40,7 @@ test("calculates direct and converse meridian directions to MC and IC", () => {
 });
 
 test("supports ecliptic-latitude mode and returns declination diagnostics", () => {
-  const base = { natalInstant: "2000-01-01T12:00:00Z", natalPositions: { "Луна": { longitude: 90, latitude: 5 } }, natalAngles: { mc: 0 }, key: "ptolemy", maxYears: 100 };
+  const base = { natalInstant: "2000-01-01T12:00:00Z", natalPositions: { "Луна": { longitude: 45, latitude: 5 } }, natalAngles: { mc: 0 }, key: "ptolemy", maxYears: 100 };
   const zodiacal = calculateMeridianPrimaryDirections(base);
   const ecliptic = calculateMeridianPrimaryDirections({ ...base, latitudeMode: "ecliptic" });
   const a = zodiacal.directions.find(d => d.promissor === "Луна" && d.significator === "MC" && d.motion === "Прямая");
