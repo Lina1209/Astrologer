@@ -24,5 +24,6 @@ test("SVG renderer includes accessible planet descriptions and escapes title tex
   const svg=renderWheel({title:"Карта <тест>",positions:{Солнце:10,Луна:130},aspects:findAspects({Солнце:10,Луна:130})});
   assert.match(svg,/aria-label=/);
   assert.match(svg,/<svg/);
-  assert.match(svg,/<title>Солнце —/);\n  assert.match(svg,/Карта &lt;тест&gt;/);
+  assert.match(svg,/<title>Солнце —/);
+  assert.match(svg,/Карта &lt;тест&gt;/);
 });
