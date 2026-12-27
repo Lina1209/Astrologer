@@ -34,7 +34,7 @@ export function localTimeToUtc({date,time,timeZone}={}){
   const wall=parseWallClock(date,time);
   if(typeof timeZone!=="string"||!timeZone.trim()) throw new TypeError("Укажите часовой пояс IANA, например Asia/Almaty.");
   const zone=timeZone.trim();
-  const fixedOffset=/^([+-])(\\d{2}):(\\d{2})$/.exec(zone);
+  const fixedOffset=/^([+-])(\d{2}):(\d{2})$/.exec(zone);
   if(fixedOffset){
     const hours=Number(fixedOffset[2]),minutes=Number(fixedOffset[3]);
     if(hours>14||minutes>59||(hours===14&&minutes!==0))
