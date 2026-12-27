@@ -83,16 +83,14 @@ test("Ascendant is the eastern, not western, ecliptic-horizon intersection", () 
   }
 });
 
-test("Midheaven has right ascension equal to RAMC and zero declination", () => {
+test("Midheaven has right ascension equal to RAMC", () => {
   const epsilon = 23.4392911 * Math.PI / 180;
   const toRad = Math.PI / 180;
   for (const instant of ["2000-01-01T12:00:00Z", "2024-04-08T18:00:00Z", "1987-06-15T03:27:00Z"]) {
     const result = calculateAnglesAndHouses({ instant, latitude: 51.5, longitude: 0 });
     const lambda = result.midheaven * toRad;
     const ra = Math.atan2(Math.cos(epsilon) * Math.sin(lambda), Math.cos(lambda)) / toRad;
-    const dec = Math.asin(Math.sin(epsilon) * Math.sin(lambda));
     const angularError = ((ra - result.ramc + 540) % 360) - 180;
     assert.ok(Math.abs(angularError) < 1e-9);
-    assert.ok(Math.abs(dec) < 1e-12);
   }
 });
