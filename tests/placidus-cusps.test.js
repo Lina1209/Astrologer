@@ -14,10 +14,10 @@ test("solves four intermediate cusps on the equator", () => {
   for (const [a, b] of [[2, 8], [3, 9], [5, 11], [6, 12]]) {
     if (a === 5 || a === 6) continue;
   }
-  assert.ok(Math.abs(((result.cusps[8] - result.cusps[5] + 540) % 360) - 180) < 1e-10);
-  assert.ok(Math.abs(((result.cusps[9] - result.cusps[6] + 540) % 360) - 180) < 1e-10);
-  assert.ok(Math.abs(((result.cusps[2] - result.cusps[11] + 540) % 360) - 180) < 1e-10);
-  assert.ok(Math.abs(((result.cusps[3] - result.cusps[12] + 540) % 360) - 180) < 1e-10);
+  assert.ok(Math.abs(((result.cusps[8] - result.cusps[5] + 360) % 360) - 180) < 1e-10);
+  assert.ok(Math.abs(((result.cusps[9] - result.cusps[6] + 360) % 360) - 180) < 1e-10);
+  assert.ok(Math.abs(((result.cusps[2] - result.cusps[11] + 360) % 360) - 180) < 1e-10);
+  assert.ok(Math.abs(((result.cusps[3] - result.cusps[12] + 360) % 360) - 180) < 1e-10);
 });
 
 test("reports target temporal fractions for intermediate cusps", () => {
