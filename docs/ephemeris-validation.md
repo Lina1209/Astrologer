@@ -87,3 +87,35 @@ CSV_FORMAT='YES'
 Ссылки на определения:
 - https://ssd-api.jpl.nasa.gov/doc/horizons.html
 - https://ssd.jpl.nasa.gov/horizons/manual.html (разделы Observer Table Quantities, quantity 31 и Earth seasons).
+
+
+## Независимая контрольная выборка JPL Horizons: Марс, октябрь 2016
+
+В тестах зафиксированы три опубликованные строки Horizons для геоцентрического Марса (цель `499`, центр `500@399`, Observer quantity 31, TT, градусы, extra precision):
+
+| JD TT | Долгота, ° | Широта, ° |
+|---:|---:|---:|
+| 2457686.5 | 288.9700709 | −2.0525054 |
+| 2457687.5 | 289.6832955 | −2.0365322 |
+| 2457688.5 | 290.3981125 | −2.0204724 |
+
+Источник чисел: документация Swiss Ephemeris 3.02, приложение 8.3.5, где приведены непосредственно строки ответа JPL Horizons и параметры API-запроса (цель Mars 499, центр 500@399, `TIME_TYPE='TT'`, `QUANTITIES='2,31'`). Horizons quantity 31 задаёт apparent ecliptic coordinates в системе IAU 1976/1980. Astronomy Engine использует современную модель ориентации, поэтому тест применяет допуск 0.02° (72″): он проверяет крупные ошибки координат, но не подтверждает точность до угловых секунд и не доказывает эквивалентность систем отсчёта.
+
+Повторить исходный запрос можно через Horizons API с параметрами:
+```text
+COMMAND='499'
+EPHEM_TYPE='OBSERVER'
+CENTER='500@399'
+TLIST='2457686.5' '2457687.5' '2457688.5'
+TLIST_TYPE='JD'
+TIME_TYPE='TT'
+QUANTITIES='2,31'
+ANG_FORMAT='DEG'
+EXTRA_PREC='YES'
+CSV_FORMAT='YES'
+```
+
+Публикации и спецификация:
+- https://www.astro.com/swisseph/swisseph3.pdf (раздел 8.3.5, тест 3)
+- https://ssd-api.jpl.nasa.gov/doc/horizons.html
+- https://ssd.jpl.nasa.gov/horizons/manual.html

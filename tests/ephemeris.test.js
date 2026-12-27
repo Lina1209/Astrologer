@@ -137,6 +137,29 @@ test("matches published Meeus solar apparent-longitude example at a TT epoch",()
   assert.ok(Math.abs(angularDifference)<0.02,"longitude residual: "+angularDifference+" deg");
 });
 
+
+test("matches published JPL Horizons geocentric apparent Mars positions (IAU 1976/1980 frame)",()=>{
+  // Horizons quantity 31, center 500@399, TT JD, target Mars (499).
+  // Published Horizons values reproduced in Swiss Ephemeris 3.02 documentation, section 8.3.5.
+  // Astronomy Engine uses a modern precession/nutation frame, so this is a coarse
+  // independent cross-check, not a milliarcsecond frame-equivalence assertion.
+  const samples=[
+    {jd:2457686.5,longitude:288.9700709,latitude:-2.0525054},
+    {jd:2457687.5,longitude:289.6832955,latitude:-2.0365322},
+    {jd:2457688.5,longitude:290.3981125,latitude:-2.0204724}
+  ];
+  for(const sample of samples){
+    const instant=AstroTime.FromTerrestrialTime(sample.jd-2451545.0).date;
+    const mars=calculateGeocentricPositions(instant).positions["Марс"];
+    const longitudeResidual=((mars.longitude-sample.longitude+540)%360)-180;
+    const latitudeResidual=mars.latitude-sample.latitude;
+    assert.ok(Math.abs(longitudeResidual)<0.02,
+      `JD TT ${sample.jd}: longitude residual ${longitudeResidual} deg`);
+    assert.ok(Math.abs(latitudeResidual)<0.02,
+      `JD TT ${sample.jd}: latitude residual ${latitudeResidual} deg`);
+  }
+});
+
 test("reports physical ecliptic latitudes instead of silently forcing them to zero",()=>{
   const date=new Date("2026-06-15T12:00:00Z");
   const actual=calculateGeocentricPositions(date).positions;
