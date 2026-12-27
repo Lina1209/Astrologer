@@ -65,7 +65,8 @@ button,input,select{font:inherit}button{cursor:pointer}.shell{max-width:1200px;m
 <h3>Параметры меридианных дирекций</h3>
 <div class="field"><label for="directionKey">Ключ перевода дуги в возраст</label><select id="directionKey"><option value="naibod">Naibod · 0,985647° в год</option><option value="ptolemy">Ptolemy · 1° в год</option></select></div>
 <div class="field"><label for="directionMaxYears">Максимальный возраст, лет</label><input id="directionMaxYears" type="number" min="1" max="150" value="100"></div>
-<p class="hint">В этом первом проверяемом модуле рассчитываются только zodiacal-меридианные направления к MC и IC. Это не полная Placidus semi-arc система.</p>
+<div class="field"><label for="directionLatitudeMode">Преобразование координат промиссора</label><select id="directionLatitudeMode"><option value="zodiacal">Зодиакальное · широта = 0°</option><option value="ecliptic">Фактическая эклиптическая широта</option></select></div>
+<p class="hint">Доступны два варианта координатной проекции для меридианных направлений к MC/IC. Ни один из них не заменяет полную Placidus semi-arc систему.</p>
 </div>
 <div id="progressionsFields" class="hidden">
 <h3>Дата прогрессии</h3>
@@ -225,10 +226,11 @@ document.getElementById("chartForm").addEventListener("submit",e=>{
         natalAngles:{mc:houses.midheaven},
         key:document.getElementById("directionKey").value,
         maxYears:Number(document.getElementById("directionMaxYears").value),
-        includeConverse:true
+        includeConverse:true,
+        latitudeMode:document.getElementById("directionLatitudeMode").value
       });
-      const rows=directionResult.directions.map(d=>"<tr><td>"+esc(d.promissor)+"</td><td>"+esc(d.motion)+"</td><td>"+esc(d.significator)+"</td><td>"+d.arc.toFixed(5)+"°</td><td>"+d.ageYears.toFixed(3)+"</td><td>"+esc(d.date.slice(0,10))+"</td></tr>").join("");
-      out.innerHTML="<h2>Первичные дирекции · меридианные направления</h2><p class='hint'>Натальный момент: "+esc(directionResult.natalInstant)+" · MC: "+houses.midheaven.toFixed(5)+"° · ключ: "+esc(directionResult.key)+"</p><div class='cards'><div class='mini'><b>Найдено направлений</b><span>"+directionResult.directions.length+"</span></div><div class='mini'><b>Ключ</b><span>"+esc(directionResult.key)+"</span></div><div class='mini'><b>Окно</b><span>0–"+directionResult.maxYears+" лет</span></div></div><div style='overflow:auto'><table style='width:100%;font-size:13px'><thead><tr><th>Промиссор</th><th>Движение</th><th>Сигнификатор</th><th>Дуга</th><th>Возраст</th><th>Дата</th></tr></thead><tbody>"+rows+"</tbody></table></div><p class='hint'>"+esc(directionResult.method)+"</p><div class='notice'>"+directionResult.limitations.map(esc).join(" ")+" Время рождения и координаты должны быть точными; неизвестное или приблизительное время не подходит для дирекций.</div>";
+      const rows=directionResult.directions.map(d=>"<tr><td>"+esc(d.promissor)+"</td><td>"+esc(d.motion)+"</td><td>"+esc(d.significator)+"</td><td>"+d.arc.toFixed(5)+"°</td><td>"+d.promissorDeclination.toFixed(4)+"°</td><td>"+d.ageYears.toFixed(3)+"</td><td>"+esc(d.date.slice(0,10))+"</td></tr>").join("");
+      out.innerHTML="<h2>Первичные дирекции · меридианные направления</h2><p class='hint'>Натальный момент: "+esc(directionResult.natalInstant)+" · MC: "+houses.midheaven.toFixed(5)+"° · ключ: "+esc(directionResult.key)+" · среднее наклонение эклиптики: "+directionResult.obliquity.toFixed(6)+"°</p><div class='cards'><div class='mini'><b>Найдено направлений</b><span>"+directionResult.directions.length+"</span></div><div class='mini'><b>Ключ</b><span>"+esc(directionResult.key)+"</span></div><div class='mini'><b>Окно</b><span>0–"+directionResult.maxYears+" лет</span></div></div><div style='overflow:auto'><table style='width:100%;font-size:13px'><thead><tr><th>Промиссор</th><th>Движение</th><th>Сигнификатор</th><th>Дуга</th><th>Склонение промиссора</th><th>Возраст</th><th>Дата</th></tr></thead><tbody>"+rows+"</tbody></table></div><p class='hint'>"+esc(directionResult.method)+"</p><div class='notice'>"+directionResult.limitations.map(esc).join(" ")+" Время рождения и координаты должны быть точными; неизвестное или приблизительное время не подходит для дирекций.</div>";
       return;
     }
     if(mode==="returns"){
