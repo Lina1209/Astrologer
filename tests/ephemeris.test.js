@@ -115,3 +115,22 @@ test("true lunar apogee longitude and latitude follow the independently reconstr
     assert.ok(Math.abs(actual.latitude-expectedLat)<1e-9,iso+" latitude");
   }
 });
+
+test("matches published Meeus lunar apparent-position example at a TT epoch",()=>{
+  // Meeus, Astronomical Algorithms, example 47.a: 1992-04-12 0h TD.
+  // AstroTime.FromTerrestrialTime accepts days from J2000 in TT.
+  const epoch=AstroTime.FromTerrestrialTime(-2820.5).date;
+  const moon=calculateGeocentricPositions(epoch).positions["Луна"];
+  const angularDifference=((moon.longitude-133.167264+540)%360)-180;
+  assert.ok(Math.abs(angularDifference)<0.02,"longitude residual: "+angularDifference+" deg");
+  assert.ok(Math.abs(moon.latitude-(-3.229126))<0.02,"latitude residual: "+moon.latitude+" deg");
+});
+
+test("matches published Meeus solar apparent-longitude example at a TT epoch",()=>{
+  // Meeus, Astronomical Algorithms, example 25.a: 1992-10-13 0h TD.
+  const epoch=AstroTime.FromTerrestrialTime(-2636.5).date;
+  const sun=calculateGeocentricPositions(epoch).positions["Солнце"];
+  const expected=199+54/60+21.548/3600;
+  const angularDifference=((sun.longitude-expected+540)%360)-180;
+  assert.ok(Math.abs(angularDifference)<0.02,"longitude residual: "+angularDifference+" deg");
+});
