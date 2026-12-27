@@ -47,47 +47,34 @@ function crossAspects(progressed, natal, customOrbs) {
   return result.sort((a, b) => a.orb - b.orb);
 }
 
-/**
- * @param {{natalInstant: Date|string, targetInstant: Date|string,
- * natalPositions?: object, customOrbs?: object}} input
- */
 export function calculateSecondaryProgressions({
   natalInstant, targetInstant, natalPositions, customOrbs = {}
 } = {}) {
   const natalDate = toDate(natalInstant, "рождения");
   const targetDate = toDate(targetInstant, "прогрессии");
-  if (targetDate < natalDate) {
-    throw new RangeError("Дата прогрессии не может быть раньше момента рождения.");
-  }
+  if (targetDate < natalDate) throw new RangeError("Дата прогрессии не может быть раньше момента рождения.");
   const ageYears = (targetDate.getTime() - natalDate.getTime()) / TROPICAL_YEAR_MS;
   const progressedInstant = new Date(natalDate.getTime() + ageYears * DAY_MS);
   const natalChart = natalPositions
     ? { positions: natalPositions, instant: natalDate.toISOString(), source: "Переданные натальные положения" }
     : calculateGeocentricPositions(natalDate);
   const progressedChart = calculateGeocentricPositions(progressedInstant);
-  const natal = Object.fromEntries(PLANETS
-    .filter(name => Number.isFinite(natalChart.positions[name]?.longitude))
+  const natal = Object.fromEntries(PLANETS.filter(name => Number.isFinite(natalChart.positions[name]?.longitude))
     .map(name => [name, natalChart.positions[name]]));
-  const progressed = Object.fromEntries(PLANETS
-    .filter(name => Number.isFinite(progressedChart.positions[name]?.longitude))
+  const progressed = Object.fromEntries(PLANETS.filter(name => Number.isFinite(progressedChart.positions[name]?.longitude))
     .map(name => [name, progressedChart.positions[name]]));
   if (!Object.keys(natal).length) throw new RangeError("В натальной карте нет рассчитанных долгот планет.");
-
   const aspects = crossAspects(progressed, natal, customOrbs);
   return Object.freeze({
-    natalInstant: natalDate.toISOString(),
-    targetInstant: targetDate.toISOString(),
-    progressedInstant: progressedChart.instant,
-    ageYears,
-    progressedDays: ageYears,
-    positions: Object.freeze(progressed),
-    aspects: Object.freeze(aspects),
+    natalInstant: natalDate.toISOString(), targetInstant: targetDate.toISOString(),
+    progressedInstant: progressedChart.instant, ageYears, progressedDays: ageYears,
+    positions: Object.freeze(progressed), aspects: Object.freeze(aspects),
     source: progressedChart.source,
     method: "Вторичные прогрессии: один средний солнечный год жизни = один эфемеридный день",
     limitations: Object.freeze([
       "Используется тропический год 365,2422 суток для перевода возраста в прогрессивное смещение.",
-      "Расчёт включает геоцентрические долготы планет и средних лунных узлов; прогрессивные углы и дома не рассчитываются.",
-      "Сходящиеся/расходящиеся аспекты, точные даты ингрессий и точные моменты аспектов пока не вычисляются.",
+      "В этом модуле рассчитываются планеты и средние лунные узлы; прогрессивные углы и дома интерфейс вычисляет отдельно при наличии координат рождения.",
+      "Фазы текущих аспектов и точные даты контактов рассчитываются отдельным модулем численного поиска; точность зависит от эфемеридной модели и параметров поиска.",
       "Это астрологическая символическая техника, а не научно подтверждённый прогноз."
     ])
   });
