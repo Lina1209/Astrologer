@@ -29,5 +29,5 @@ test("rejects unsupported backups and invalid planetary longitudes",()=>{
 });
 test("rejects corrupted stored JSON without silently erasing it",()=>{
  const s=memoryStorage();s.setItem(ARCHIVE_KEY,"{bad");
- assert.throws(()=>listArchivedCharts(s),/JSON|position|JSON/);
+ assert.throws(()=>listArchivedCharts(s),SyntaxError);
 });
