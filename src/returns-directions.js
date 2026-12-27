@@ -11,12 +11,22 @@ const signed=a=>((a+180)%360+360)%360-180;
 const date=v=>{const d=v instanceof Date?new Date(v):new Date(v);if(!Number.isFinite(d.getTime()))throw new TypeError("Укажите корректный момент UTC.");return d;};
 function longitude(name,t,cache){if(!cache.has(t))cache.set(t,calculateGeocentricPositions(new Date(t)).positions);return cache.get(t)[name]?.longitude;}
 function rootFor(name,target,start,end,stepHours=6){
- const cache=new Map(),step=stepHours*3600000;let left=start,fl=signed(longitude(name,left,cache)-target);
+ const cache=new Map(),step=stepHours*3600000;
+ let left=start,previous=longitude(name,left,cache),relative=signed(previous-target);
  for(let right=Math.min(left+step,end);left<end;right=Math.min(left+step,end)){
-  const fr=signed(longitude(name,right,cache)-target);
-  if(Math.abs(fl)<1e-8)return new Date(left);
-  if(fl*fr<=0){let lo=left,hi=right,flo=fl;for(let i=0;i<48;i++){const mid=(lo+hi)/2,fm=signed(longitude(name,mid,cache)-target);if(Math.abs(fm)<1e-9||hi-lo<500)return new Date(mid);if(flo*fm<=0)hi=mid;else{lo=mid;flo=fm;}}return new Date((lo+hi)/2);}
-  left=right;fl=fr;
+  const current=longitude(name,right,cache),nextRelative=relative+signed(current-previous);
+  const kMin=Math.ceil(Math.min(relative,nextRelative)/360),kMax=Math.floor(Math.max(relative,nextRelative)/360);
+  if(kMin<=kMax){
+   const crossing=360*kMin+target;
+   let lo=left,hi=right,flo=signed(longitude(name,lo,cache)-crossing);
+   for(let i=0;i<48;i++){
+    const mid=(lo+hi)/2,fm=signed(longitude(name,mid,cache)-crossing);
+    if(Math.abs(fm)<1e-9||hi-lo<500)return new Date(mid);
+    if(flo*fm<=0)hi=mid;else{lo=mid;flo=fm;}
+   }
+   return new Date((lo+hi)/2);
+  }
+  left=right;previous=current;relative=nextRelative;
  }
  throw new RangeError("Точный возврат не найден в заданном окне. Расширьте окно поиска.");
 }
