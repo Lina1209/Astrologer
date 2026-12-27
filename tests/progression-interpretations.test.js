@@ -55,3 +55,11 @@ test("labels progressed Selena h56 as a hypothetical point", () => {
   assert.equal(result.placements.length, 1);
   assert.match(result.placements[0].text, /гипотетическая точка/);
 });
+
+test("includes hypothetical Selena h56 in progressed symbolic placements", () => {
+  const result = interpretProgressions({
+    positions: { "Селена (гипотетическая h56)": { longitude: 125 } }
+  });
+  assert.equal(result.placements.length, 1);
+  assert.match(result.placements[0].text, /гипотетическая точка/);
+});
