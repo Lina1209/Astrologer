@@ -20,6 +20,21 @@ function toDate(value, label) {
   return date;
 }
 
+function validateNatalPositions(value) {
+  if (value === undefined || value === null || typeof value !== "object" || Array.isArray(value)) {
+    throw new TypeError("Натальные положения должны быть объектом.");
+  }
+  const entries = Object.entries(value);
+  if (!entries.length) throw new RangeError("Натальная карта не содержит положений.");
+  for (const [name, position] of entries) {
+    if (!position || typeof position !== "object" ||
+        !Number.isFinite(position.longitude) || position.longitude < 0 || position.longitude >= 360) {
+      throw new RangeError("Долгота объекта «" + name + "» должна быть числом от 0° включительно до 360°.");
+    }
+  }
+  return value;
+}
+
 function angularSeparation(a, b) {
   const delta = Math.abs(norm(a) - norm(b));
   return Math.min(delta, 360 - delta);
@@ -57,8 +72,8 @@ export function calculateSecondaryProgressions({
   if (targetDate < natalDate) throw new RangeError("Дата прогрессии не может быть раньше момента рождения.");
   const ageYears = (targetDate.getTime() - natalDate.getTime()) / TROPICAL_YEAR_MS;
   const progressedInstant = new Date(natalDate.getTime() + ageYears * DAY_MS);
-  const natalChart = natalPositions
-    ? { positions: natalPositions, instant: natalDate.toISOString(), source: "Переданные натальные положения" }
+  const natalChart = natalPositions !== undefined
+    ? { positions: validateNatalPositions(natalPositions), instant: natalDate.toISOString(), source: "Переданные натальные положения" }
     : calculateGeocentricPositions(natalDate);
   const progressedChart = calculateGeocentricPositions(progressedInstant);
   const natal = Object.fromEntries(PLANETS.filter(name => Number.isFinite(natalChart.positions[name]?.longitude))

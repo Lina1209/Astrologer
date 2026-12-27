@@ -56,3 +56,15 @@ test("solar arc rejects a target before birth",()=>{
   natalInstant:"2000-01-01T00:00:00Z",targetInstant:"1999-12-31T00:00:00Z"
  }),/раньше момента рождения/);
 });
+
+test("lunar return chooses the closest root when the search window contains two returns",()=>{
+ const natalInstant="2000-01-01T12:00:00Z";
+ const first=calculateLunarReturn({natalInstant,targetInstant:"2025-06-01T00:00:00Z"});
+ const firstMs=Date.parse(first.instant);
+ const targetInstant=new Date(firstMs+14*86400000).toISOString();
+ const nearest=calculateLunarReturn({natalInstant,targetInstant});
+ assert.ok(Math.abs(Date.parse(nearest.instant)-Date.parse(targetInstant)) <
+   Math.abs(firstMs-Date.parse(targetInstant)));
+ assert.ok(Math.abs(Date.parse(nearest.instant)-Date.parse(targetInstant)) < 17*86400000);
+});
+

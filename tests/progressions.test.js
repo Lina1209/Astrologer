@@ -54,3 +54,12 @@ test("secondary progressions reject malformed custom aspect orbs",()=>{
   assert.throws(()=>calculateSecondaryProgressions({...base,customOrbs:{"Секстиль":"5"}}),/от 0° до 180°/);
   assert.throws(()=>calculateSecondaryProgressions({...base,customOrbs:{"Неизвестный":2}}),/Неизвестный аспект/);
 });
+
+test("secondary progressions reject malformed supplied natal position maps",()=>{
+ const base={natalInstant:"2000-01-01T00:00:00Z",targetInstant:"2001-01-01T00:00:00Z"};
+ assert.throws(()=>calculateSecondaryProgressions({...base,natalPositions:[]}),/должны быть объектом/);
+ assert.throws(()=>calculateSecondaryProgressions({...base,natalPositions:{}}),/не содержит положений/);
+ assert.throws(()=>calculateSecondaryProgressions({...base,natalPositions:{"Солнце":{longitude:360}}}),/от 0° включительно до 360°/);
+ assert.throws(()=>calculateSecondaryProgressions({...base,natalPositions:{"Луна":{longitude:NaN}}}),/от 0° включительно до 360°/);
+});
+

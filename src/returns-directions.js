@@ -28,27 +28,30 @@ function validateAngleMap(value){
 }
 function longitude(name,t,cache){if(!cache.has(t))cache.set(t,calculateGeocentricPositions(new Date(t)).positions);return cache.get(t)[name]?.longitude;}
 function rootFor(name,target,start,end,stepHours=6){
- const cache=new Map(),step=stepHours*3600000;
+ const cache=new Map(),step=stepHours*3600000,candidates=[];
  let left=start,previous=longitude(name,left,cache),relative=signed(previous-target);
  for(let right=Math.min(left+step,end);left<end;right=Math.min(left+step,end)){
   const current=longitude(name,right,cache),nextRelative=relative+signed(current-previous);
   const low=Math.min(relative,nextRelative),high=Math.max(relative,nextRelative);
-  const k=Math.ceil(low/360);
-  if(360*k<=high+1e-10){
+  const firstCrossing=Math.ceil(low/360);
+  for(let k=firstCrossing;360*k<=high+1e-10;k++){
    const crossing=360*k;
    let lo=left,hi=right,flo=relative-crossing;
-   for(let i=0;i<48;i++){
+   for(let i=0;i<52;i++){
     const mid=(lo+hi)/2;
     const midLongitude=longitude(name,mid,cache);
     const fm=relative+signed(midLongitude-previous)-crossing;
-    if(Math.abs(fm)<1e-9||hi-lo<1)return new Date(mid);
+    if(Math.abs(fm)<1e-10||hi-lo<1) { lo=hi=mid; break; }
     if(flo*fm<=0)hi=mid;else{lo=mid;flo=fm;}
    }
-   return new Date((lo+hi)/2);
+   candidates.push(new Date((lo+hi)/2));
   }
   left=right;previous=current;relative=nextRelative;
  }
- throw new RangeError("Точный возврат не найден в заданном окне. Расширьте окно поиска.");
+ if(!candidates.length)throw new RangeError("Точный возврат не найден в заданном окне. Расширьте окно поиска.");
+ const center=(start+end)/2;
+ candidates.sort((a,b)=>Math.abs(a.getTime()-center)-Math.abs(b.getTime()-center));
+ return candidates[0];
 }
 export function calculateSolarReturn({natalInstant,targetYear}={}){
  const natal=date(natalInstant);if(!Number.isInteger(targetYear)||targetYear<natal.getUTCFullYear()-1||targetYear>natal.getUTCFullYear()+200)throw new RangeError("Укажите год возврата в допустимом диапазоне.");
