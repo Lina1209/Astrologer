@@ -35,7 +35,7 @@ test("rejects unsupported house systems instead of silently approximating", () =
     latitude: 50,
     longitude: 80,
     houseSystem: "placidus"
-  }), /пока поддерживаются/);
+  }), /[Пп]ока поддерживаются/);
 });
 
 test("validates coordinates and absolute moment", () => {
