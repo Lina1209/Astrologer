@@ -15,12 +15,15 @@ function rootFor(name,target,start,end,stepHours=6){
  let left=start,previous=longitude(name,left,cache),relative=signed(previous-target);
  for(let right=Math.min(left+step,end);left<end;right=Math.min(left+step,end)){
   const current=longitude(name,right,cache),nextRelative=relative+signed(current-previous);
-  const kMin=Math.ceil(Math.min(relative,nextRelative)/360),kMax=Math.floor(Math.max(relative,nextRelative)/360);
-  if(kMin<=kMax){
-   const crossing=360*kMin+target;
-   let lo=left,hi=right,flo=signed(longitude(name,lo,cache)-crossing);
+  const low=Math.min(relative,nextRelative),high=Math.max(relative,nextRelative);
+  const k=Math.ceil(low/360);
+  if(360*k<=high+1e-10){
+   const crossing=360*k;
+   let lo=left,hi=right,flo=relative-crossing;
    for(let i=0;i<48;i++){
-    const mid=(lo+hi)/2,fm=signed(longitude(name,mid,cache)-crossing);
+    const mid=(lo+hi)/2;
+    const midLongitude=longitude(name,mid,cache);
+    const fm=relative+signed(midLongitude-previous)-crossing;
     if(Math.abs(fm)<1e-9||hi-lo<500)return new Date(mid);
     if(flo*fm<=0)hi=mid;else{lo=mid;flo=fm;}
    }
