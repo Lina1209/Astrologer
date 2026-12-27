@@ -79,13 +79,14 @@ export function calculateTransitCalendar({
               const root=refineContact({planet,natalLongitude,target:crossingTarget,left,right,cache});
               if(root===null) continue;
               const eventTime=new Date(root).toISOString();
+              const contactSpeed=longitudeAt(planet,root,cache);
               const duplicate=events.some(e=>e.transitPlanet===planet&&e.natalPlanet===natalPlanet&&e.name===aspect.name&&Math.abs(Date.parse(e.instant)-root)<6*3600*1000);
               if(duplicate) continue;
               events.push(Object.freeze({
                 instant:eventTime, transitPlanet:planet, natalPlanet, name:aspect.name,
                 symbol:aspect.symbol, exactAngle:aspect.angle,
                 natalLongitude, transitLongitude:longitudeAt(planet,root,cache),
-                orb:0, direction:target<0?"обратное направление":"прямое направление"
+                orb:0, motion:calculateGeocentricPositions(new Date(root)).positions[planet]?.speed < 0 ? "ретроградное" : "прямое"
               }));
             }
           }
