@@ -127,3 +127,58 @@ test("Placidus temporal roots remain stable across a wider latitude and sidereal
     }
   }
 });
+
+
+test("Placidus cusps match independent spherical-equation reference values", () => {
+  // Golden values independently solved from the closed-form ecliptic-to-equatorial
+  // transform, signed hour angle, AD=asin(tan(phi)*tan(delta)), and the
+  // Placidus temporal-fraction equations (not the production helper functions).
+  const options = {
+    localSiderealTime: 73.25,
+    geographicLatitude: 20,
+    obliquity: 23.4392911,
+    samples: 2880
+  };
+  const expected = {
+    5: 284.8844245997,
+    6: 314.8775828448,
+    11: 104.8844245997,
+    12: 134.8775828448
+  };
+  const result = calculatePlacidusIntermediateCusps(options);
+  assert.equal(result.status, "solved");
+  for (const house of [5, 6, 11, 12]) {
+    const error = Math.abs(((result.cusps[house] - expected[house] + 540) % 360) - 180);
+    assert.ok(error < 1e-5,
+      "house " + house + " expected " + expected[house] + " got " + result.cusps[house]);
+  }
+});
+
+test("Placidus roots preserve the correct eastern and western temporal quadrants", () => {
+  const result = calculatePlacidusIntermediateCusps({
+    localSiderealTime: 73.25,
+    geographicLatitude: 20,
+    obliquity: 23.4392911,
+    samples: 2880
+  });
+  assert.equal(result.status, "solved");
+  for (const house of [5, 6]) {
+    assert.ok(result.diagnostics[house].quadrant === "western-nocturnal");
+  }
+  for (const house of [11, 12]) {
+    assert.ok(result.diagnostics[house].quadrant === "eastern-diurnal");
+  }
+  const raForLongitude = longitude => {
+    const lambda = longitude * Math.PI / 180;
+    const epsilon = 23.4392911 * Math.PI / 180;
+    return (Math.atan2(Math.sin(lambda) * Math.cos(epsilon), Math.cos(lambda)) * 180 / Math.PI + 360) % 360;
+  };
+  for (const house of [11, 12]) {
+    const hourAngle = ((73.25 - raForLongitude(result.cusps[house]) + 540) % 360) - 180;
+    assert.ok(hourAngle < 0, "eastern diurnal cusp must have negative hour angle");
+  }
+  for (const house of [5, 6]) {
+    const hourAngle = ((73.25 - raForLongitude(result.cusps[house]) + 540) % 360) - 180;
+    assert.ok(hourAngle > 0, "western nocturnal cusp must have positive hour angle");
+  }
+});
