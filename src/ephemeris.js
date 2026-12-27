@@ -118,7 +118,7 @@ function lunarOsculatingPoints(date) {
 
 
 function asDate(value) {
-  if (typeof value === "string" && !/(?:Z|[+-]\\d{2}:\\d{2})$/i.test(value)) {
+  if (typeof value === "string" && !/(?:Z|[+-]\d{2}:\d{2})$/i.test(value)) {
     throw new TypeError("Строковая дата должна содержать часовой пояс (Z или ±HH:MM).");
   }
   const date = value instanceof Date ? new Date(value.getTime()) : new Date(value);
