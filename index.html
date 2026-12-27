@@ -31,6 +31,20 @@ button,input,select{font:inherit}button{cursor:pointer}.shell{max-width:1200px;m
 <div class="field"><label for="timezone">UTC-смещение местного времени на дату (например, +05:00)</label><input id="timezone" placeholder="+05:00" required></div>
 <div class="field"><label for="houseSystem">Система домов</label><select id="houseSystem"><option value="whole-sign">Целые знаки</option><option value="equal">Равнодомная от Asc</option></select><p class="hint">Плацидус, Кох и Региомонтан появятся после реализации и независимой проверки.</p></div>
 <label class="hint"><input id="unknownTime" type="checkbox"> Время рождения неизвестно или приблизительно</label>
+<div id="synastryFields" class="hidden">
+<h3>Вторая натальная карта</h3>
+<div class="field"><label for="personB">Имя второго человека</label><input id="personB" placeholder="Второй человек"></div>
+<div class="grid"><div class="field"><label for="birthDateB">Дата рождения</label><input id="birthDateB" type="date"></div><div class="field"><label for="birthTimeB">Местное время</label><input id="birthTimeB" type="time" value="12:00"></div></div>
+<div class="field"><label for="birthPlaceB">Место рождения</label><input id="birthPlaceB" placeholder="Город, страна"></div>
+<div class="grid"><div class="field"><label for="latitudeB">Широта</label><input id="latitudeB" type="number" step="any"></div><div class="field"><label for="longitudeB">Долгота</label><input id="longitudeB" type="number" step="any"></div></div>
+<div class="field"><label for="timezoneB">UTC-смещение второго человека</label><input id="timezoneB" placeholder="+05:00"></div>
+</div>
+<div id="transitFields" class="hidden">
+<h3>Выбранный момент транзита</h3>
+<div class="field"><label for="transitDateTime">Местная дата и время</label><input id="transitDateTime" type="datetime-local"></div>
+<div class="field"><label for="transitOffset">UTC-смещение выбранного момента</label><input id="transitOffset" placeholder="+05:00"></div>
+<p class="hint">Смещение вводится вручную и должно соответствовать месту и дате выбранного момента.</p>
+</div>
 <button class="primary" type="submit">Подготовить карту</button>
 <p class="hint">Для точного расчёта необходимы координаты места и исторический часовой пояс. Если время неизвестно, углы и дома нельзя считать достоверными.</p>
 </form>
@@ -46,9 +60,11 @@ import { calculateGeocentricPositions } from "./src/ephemeris.js";
 import { calculateAnglesAndHouses } from "./src/houses.js";
 import { zodiacPosition, findAspects, renderWheel } from "./src/astro-math.js";
 import { interpretNatalChart } from "./src/interpretations.js";
+import { calculateTransits } from "./src/transits.js";
+import { calculateSynastry } from "./src/synastry.js";
 const titles={natal:"Данные рождения",synastry:"Данные двух людей",transits:"Натальная карта и выбранный момент",progressions:"Данные для прогрессий",archive:"Личный архив"};
 let mode="natal";
-document.querySelectorAll("[data-mode]").forEach(b=>b.addEventListener("click",()=>{mode=b.dataset.mode;document.querySelectorAll("[data-mode]").forEach(x=>x.classList.toggle("active",x===b));document.getElementById("formTitle").textContent=titles[mode];document.getElementById("chartForm").classList.toggle("hidden",mode==="archive");document.getElementById("archiveControls").classList.toggle("hidden",mode!=="archive");document.getElementById("welcome").classList.remove("hidden");document.getElementById("result").classList.add("hidden");}));
+document.querySelectorAll("[data-mode]").forEach(b=>b.addEventListener("click",()=>{mode=b.dataset.mode;document.querySelectorAll("[data-mode]").forEach(x=>x.classList.toggle("active",x===b));document.getElementById("formTitle").textContent=titles[mode];document.getElementById("chartForm").classList.toggle("hidden",mode==="archive");document.getElementById("archiveControls").classList.toggle("hidden",mode!=="archive");document.getElementById("synastryFields").classList.toggle("hidden",mode!=="synastry");document.getElementById("transitFields").classList.toggle("hidden",mode!=="transits");document.getElementById("welcome").classList.remove("hidden");document.getElementById("result").classList.add("hidden");}));
 function parseUtcOffset(value){
   const match=/^([+-])(\d{2}):(\d{2})$/.exec(value.trim());
   if(!match) throw new Error("Введите UTC-смещение в формате +05:00 или -04:00. Историческое смещение нужно проверить для даты рождения.");
@@ -69,7 +85,7 @@ document.getElementById("chartForm").addEventListener("submit",e=>{
   const out=document.getElementById("result");
   document.getElementById("welcome").classList.add("hidden");
   out.classList.remove("hidden");
-  if(mode!=="natal"){out.innerHTML="<h2>Раздел в разработке</h2><p>Для этого режима пока не реализован отдельный расчётный процесс. Натальные положения планет доступны в разделе «Натальная карта».</p>";return;}
+  if(mode==="progressions"||mode==="archive"){out.innerHTML="<h2>Раздел в разработке</h2><p>Этот режим пока не имеет законченного расчётного процесса.</p>";return;}
   if(document.getElementById("unknownTime").checked){out.innerHTML="<h2>Время рождения неизвестно</h2><p>Без точного времени нельзя достоверно определить Ascendant, MC и дома. В этой версии расчёт углов отключён.</p>";return;}
   try{
     const offset=parseUtcOffset(document.getElementById("timezone").value);
@@ -80,6 +96,32 @@ document.getElementById("chartForm").addEventListener("submit",e=>{
     const latitude=Number(latText), longitude=Number(lonText);
     const houses=calculateAnglesAndHouses({instant,latitude,longitude,houseSystem:document.getElementById("houseSystem").value});
     const esc=v=>String(v).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+    if(mode==="synastry"){
+      const offsetB=parseUtcOffset(document.getElementById("timezoneB").value);
+      const instantB=localBirthInstant(document.getElementById("birthDateB").value,document.getElementById("birthTimeB").value,offsetB);
+      const latB=Number(document.getElementById("latitudeB").value),lonB=Number(document.getElementById("longitudeB").value);
+      if(!document.getElementById("latitudeB").value.trim()||!document.getElementById("longitudeB").value.trim()) throw new Error("Введите координаты места рождения второго человека.");
+      const chartB=calculateGeocentricPositions(instantB);
+      const housesB=calculateAnglesAndHouses({instant:instantB,latitude:latB,longitude:lonB,houseSystem:document.getElementById("houseSystem").value});
+      const syn=calculateSynastry({personA:result.positions,personB:chartB.positions,cuspsA:houses.cusps,cuspsB:housesB.cusps});
+      const interRows=syn.interAspects.map(a=>"<tr><td>"+esc(a.planetA)+"</td><td>"+esc(a.symbol+" "+a.name)+"</td><td>"+esc(a.planetB)+"</td><td>"+a.separation.toFixed(2)+"°</td><td>"+a.orb.toFixed(2)+"°</td></tr>").join("");
+      const overlayRows=items=>items.map(x=>"<tr><td>"+esc(x.planet)+"</td><td>"+(x.house??"—")+"</td><td>"+esc(zodiacPosition(x.longitude).formatted)+"</td></tr>").join("");
+      out.innerHTML="<h2>Синастрия · "+esc(document.getElementById("person").value)+" и "+esc(document.getElementById("personB").value)+"</h2><p class=\"hint\">Первая карта: "+result.instant+". Вторая карта: "+chartB.instant+".</p><h3>Межпланетные аспекты</h3><div style=\"overflow:auto\"><table style=\"width:100%;font-size:13px\"><thead><tr><th>Планета A</th><th>Аспект</th><th>Планета B</th><th>Угол</th><th>Орбис</th></tr></thead><tbody>"+interRows+"</tbody></table></div><h3>Планеты A в домах B</h3><div style=\"overflow:auto\"><table style=\"width:100%;font-size:13px\"><thead><tr><th>Планета A</th><th>Дом B</th><th>Положение</th></tr></thead><tbody>"+overlayRows(syn.aInB)+"</tbody></table></div><h3>Планеты B в домах A</h3><div style=\"overflow:auto\"><table style=\"width:100%;font-size:13px\"><thead><tr><th>Планета B</th><th>Дом A</th><th>Положение</th></tr></thead><tbody>"+overlayRows(syn.bInA)+"</tbody></table></div><div class=\"notice\">Синастрия показывает символические астрологические связи, а не измеряет качество отношений и не заменяет общение. "+syn.limitations.join(" ")+"</div>";
+      return;
+    }
+    if(mode==="transits"){
+      const value=document.getElementById("transitDateTime").value;
+      if(!value) throw new Error("Выберите дату и время транзита.");
+      const parts=value.split("T");
+      const transitOffset=parseUtcOffset(document.getElementById("transitOffset").value);
+      const transitInstant=localBirthInstant(parts[0],parts[1],transitOffset);
+      const transit=calculateTransits({natalPositions:result.positions,transitInstant,cusps:houses.cusps});
+      const transitRows=Object.entries(transit.positions).map(([name,item])=>"<tr><td>"+esc(name)+"</td><td>"+esc(zodiacPosition(item.longitude).formatted)+"</td><td>"+(item.house??"—")+"</td><td>"+(item.retrograde?"Ретроградное":"Прямое")+"</td></tr>").join("");
+      const transitAspectRows=transit.aspects.map(a=>"<tr><td>"+esc(a.transitPlanet)+"</td><td>"+esc(a.symbol+" "+a.name)+"</td><td>"+esc(a.natalPlanet)+"</td><td>"+a.orb.toFixed(2)+"°</td><td>"+esc(a.motion)+"</td></tr>").join("");
+      out.innerHTML="<h2>Транзиты к натальной карте</h2><p class=\"hint\">Натал: "+result.instant+". Выбранный момент UTC: "+transit.instant+".</p><h3>Транзитные положения</h3><div style=\"overflow:auto\"><table style=\"width:100%;font-size:13px\"><thead><tr><th>Планета</th><th>Знак и градус</th><th>Дом натала</th><th>Движение</th></tr></thead><tbody>"+transitRows+"</tbody></table></div><h3>Аспекты транзитных планет к натальным</h3><div style=\"overflow:auto\"><table style=\"width:100%;font-size:13px\"><thead><tr><th>Транзит</th><th>Аспект</th><th>Натал</th><th>Орбис</th><th>Динамика</th></tr></thead><tbody>"+transitAspectRows+"</tbody></table></div><div class=\"notice\">Сходящийся/расходящийся статус — численная оценка на коротком интервале. "+transit.limitations.join(" ")+"</div>";
+      return;
+    }
+
     const rows=Object.entries(result.positions).map(([name,item])=>{const pos=zodiacPosition(item.longitude);return "<tr><td>"+esc(name)+"</td><td>"+item.longitude.toFixed(5)+"°</td><td>"+esc(pos.formatted)+"</td><td>"+item.speed.toFixed(4)+"°/сутки</td><td>"+(item.retrograde?"Ретроградное":"Прямое")+"</td></tr>";}).join("");
     const angleRows=[["Ascendant",houses.ascendant],["Descendant",houses.descendant],["MC",houses.midheaven],["IC",houses.imumCoeli]].map(([name,value])=>"<tr><td>"+name+"</td><td>"+value.toFixed(5)+"°</td><td>"+esc(zodiacPosition(value).formatted)+"</td></tr>").join("");
     const cuspRows=houses.cusps.map((value,i)=>"<tr><td>"+(i+1)+"</td><td>"+value.toFixed(5)+"°</td><td>"+esc(zodiacPosition(value).formatted)+"</td></tr>").join("");
