@@ -27,3 +27,20 @@ test("SVG renderer includes accessible planet descriptions and escapes title tex
   assert.match(svg,/<title>Солнце —/);
   assert.match(svg,/Карта &lt;тест&gt;/);
 });
+
+test("aspect engine handles wrap-around and reports exact orb",()=>{
+  const aspects=findAspects({A:359,B:1});
+  const conjunction=aspects.find(a=>a.a==="A"&&a.b==="B"&&a.name==="Соединение");
+  assert.ok(conjunction);
+  assert.equal(conjunction.orb,2);
+});
+test("wheel renderer draws house cusps and aspect lines",()=>{
+  const svg=renderWheel({
+    positions:{Солнце:0,Луна:120},
+    cusps:Array.from({length:12},(_,i)=>i*30),
+    aspects:findAspects({Солнце:0,Луна:120})
+  });
+  assert.match(svg,/class="house"/);
+  assert.match(svg,/class="harmonic"/);
+  assert.match(svg,/Солнце/);
+});
