@@ -51,7 +51,8 @@ function crossAspects(progressed, natal, customOrbs) {
 export function calculateSecondaryProgressions({
   natalInstant, targetInstant, natalPositions, customOrbs = {}
 } = {}) {
-  customOrbs = validateCustomOrbs(customOrbs);\n  const natalDate = toDate(natalInstant, "рождения");
+  customOrbs = validateCustomOrbs(customOrbs);
+  const natalDate = toDate(natalInstant, "рождения");
   const targetDate = toDate(targetInstant, "прогрессии");
   if (targetDate < natalDate) throw new RangeError("Дата прогрессии не может быть раньше момента рождения.");
   const ageYears = (targetDate.getTime() - natalDate.getTime()) / TROPICAL_YEAR_MS;

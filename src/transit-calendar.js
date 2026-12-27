@@ -47,7 +47,8 @@ function refineContact({ planet, natalLongitude, target, left, right, cache }) {
 export function calculateTransitCalendar({
   natalPositions, startInstant, endInstant, stepDays=1, customOrbs={}
 }={}) {
-  customOrbs=validateCustomOrbs(customOrbs);\n  if(!natalPositions || typeof natalPositions!=="object" || Array.isArray(natalPositions)) throw new TypeError("Передайте натальные положения планет.");
+  customOrbs=validateCustomOrbs(customOrbs);
+  if(!natalPositions || typeof natalPositions!=="object" || Array.isArray(natalPositions)) throw new TypeError("Передайте натальные положения планет.");
   const start=dateOf(startInstant).getTime(), end=dateOf(endInstant).getTime();
   if(end<=start) throw new RangeError("Конец календарного интервала должен быть позже начала.");
   if(!Number.isFinite(stepDays)||stepDays<0.25||stepDays>3) throw new RangeError("Шаг поиска должен быть от 0,25 до 3 суток.");

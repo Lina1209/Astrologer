@@ -34,6 +34,7 @@ export const zodiacPosition = longitude => {
   return {sign:ZODIAC[sign],signIndex:sign,degree,minute,formatted:`${degree}°${String(minute).padStart(2,"0")}′ ${ZODIAC[sign]}`};
 };
 export function findAspects(points, customOrbs={}) {
+  customOrbs = validateCustomOrbs(customOrbs);
   const list=Object.entries(points).filter(([,v])=>Number.isFinite(v));
   const result=[];
   for(let i=0;i<list.length;i++) for(let j=i+1;j<list.length;j++){
