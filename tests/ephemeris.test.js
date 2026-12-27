@@ -14,7 +14,7 @@ test("calculates finite geocentric ecliptic positions for all classical planets"
   assert.equal(result.instant, "2000-01-01T12:00:00.000Z");
   const north=result.positions["Северный узел"], south=result.positions["Южный узел"];
   assert.ok(Math.abs(north.longitude-125.0445)<0.01);
-  assert.ok(Math.abs(((south.longitude-north.longitude+540)%360)-180)<1e-9);
+  assert.ok(Math.abs((((south.longitude-north.longitude-180)+540)%360)-180)<1e-9);
   assert.ok(north.method.includes("средний лунный узел"));
   assert.ok(north.speed<0);
 });
