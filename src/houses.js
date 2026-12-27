@@ -8,6 +8,14 @@ import { AstroTime, SiderealTime, e_tilt } from "astronomy-engine";
 
 const DEG = Math.PI / 180;
 const RAD = 180 / Math.PI;
+function absoluteDate(value) {
+  if (typeof value === "string" && !/(?:Z|[+-]\d{2}:\d{2})$/i.test(value)) {
+    throw new TypeError("Строковая дата должна содержать часовой пояс (Z или ±HH:MM).");
+  }
+  const date = value instanceof Date ? new Date(value.getTime()) : new Date(value);
+  if (!Number.isFinite(date.getTime())) throw new TypeError("Укажите корректный момент UTC.");
+  return date;
+}
 function localApparentSiderealFrame(date, longitude) {
   const time = new AstroTime(date);
   // Astronomy Engine returns Greenwich Apparent Sidereal Time (GAST) in hours.
@@ -62,8 +70,7 @@ function eclipticMidheaven(ramcDeg, obliquityDeg) {
  * Equal and whole-sign houses support all non-polar geographic latitudes.
  */
 export function calculateAnglesAndHouses({ instant, latitude, longitude, houseSystem = "equal" }) {
-  const date = instant instanceof Date ? new Date(instant.getTime()) : new Date(instant);
-  if (!Number.isFinite(date.getTime())) throw new TypeError("Укажите корректный момент UTC.");
+  const date = absoluteDate(instant);
   if (!Number.isFinite(latitude) || latitude <= -90 || latitude >= 90) {
     throw new RangeError("Для расчёта углов широта должна быть строго между −90° и +90°.");
   }
@@ -108,8 +115,7 @@ export function calculateAnglesAndHouses({ instant, latitude, longitude, houseSy
  * Fortune uses the traditional day/night formula and geometric solar altitude.
  */
 export function calculateSensitivePoints({ instant, latitude, longitude, ascendant, sunLongitude, moonLongitude }) {
-  const date = instant instanceof Date ? new Date(instant.getTime()) : new Date(instant);
-  if (!Number.isFinite(date.getTime())) throw new TypeError("Укажите корректный момент UTC.");
+  const date = absoluteDate(instant);
   if (!Number.isFinite(latitude) || latitude < -90 || latitude > 90) throw new RangeError("Широта должна быть от −90° до +90°.");
   if (!Number.isFinite(longitude) || longitude < -180 || longitude > 180) throw new RangeError("Долгота должна быть от −180° до +180°.");
   for (const [name, value] of [["Ascendant", ascendant], ["Солнце", sunLongitude], ["Луна", moonLongitude]]) {

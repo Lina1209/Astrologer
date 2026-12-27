@@ -39,6 +39,12 @@ test("rejects unsupported house systems instead of silently approximating", () =
   }), /[Пп]ока поддерживаются/);
 });
 
+test("rejects timezone-less date-time strings for chart angles", () => {
+  assert.throws(() => calculateAnglesAndHouses({
+    instant:"2000-01-01T12:00:00",latitude:50,longitude:80
+  }),/часовой пояс/);
+});
+
 test("validates coordinates and absolute moment", () => {
   assert.throws(() => calculateAnglesAndHouses({
     instant: "invalid",
