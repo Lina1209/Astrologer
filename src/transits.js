@@ -6,7 +6,7 @@ import { ASPECTS, norm } from "./astro-math.js";
 import { calculateGeocentricPositions } from "./ephemeris.js";
 import { houseOf } from "./interpretations.js";
 
-const PLANETS = Object.freeze(["Солнце","Луна","Меркурий","Венера","Марс","Юпитер","Сатурн","Уран","Нептун","Плутон"]);
+const PLANETS = Object.freeze(["Солнце","Луна","Меркурий","Венера","Марс","Юпитер","Сатурн","Уран","Нептун","Плутон","Северный узел","Южный узел"]);
 const separation = (a, b) => {
   const delta = Math.abs(norm(a) - norm(b));
   return Math.min(delta, 360 - delta);
@@ -73,7 +73,7 @@ export function calculateTransits({
     aspects: Object.freeze(aspects),
     source: transitChart.source,
     limitations: Object.freeze([
-      "Натальные долготы считаются фиксированными; рассчитываются только транзитные планеты к натальным планетам.",
+      "Натальные долготы считаются фиксированными; рассчитываются транзитные планеты и средние лунные узлы к натальным планетам и узлам.",
       "Сходящийся/расходящийся статус оценивается численно на коротком интервале вперёд.",
       "Даты точных аспектов, повторные проходы и временные окна пока не вычисляются.",
       "Если куспиды не переданы, дом транзитной планеты остаётся неопределённым."
