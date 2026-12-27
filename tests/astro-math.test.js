@@ -1,0 +1,28 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { norm, zodiacPosition, findAspects, wheelPoint, renderWheel } from "../src/astro-math.js";
+
+test("normalizes negative and overflow longitudes",()=>{
+  assert.equal(norm(-10),350);
+  assert.equal(norm(730),10);
+});
+test("converts longitude into sign, degree and minute",()=>{
+  assert.deepEqual(zodiacPosition(0),{sign:"Овен",signIndex:0,degree:0,minute:0,formatted:"0°00′ Овен"});
+  assert.equal(zodiacPosition(359.999).sign,"Рыбы");
+});
+test("finds major aspects and respects custom orbs",()=>{
+  const aspects=findAspects({Солнце:0,Луна:120,Марс:91});
+  assert.ok(aspects.some(a=>a.a==="Солнце"&&a.b==="Луна"&&a.name==="Трин"));
+  assert.ok(aspects.some(a=>a.name==="Квадрат"));
+  assert.equal(findAspects({A:0,B:8},{"Соединение":2}).length,0);
+});
+test("wheel geometry returns finite coordinates",()=>{
+  const p=wheelPoint(90,100);
+  assert.ok(Number.isFinite(p.x)&&Number.isFinite(p.y));
+});
+test("SVG renderer escapes no input by design and produces an accessible SVG for numeric positions",()=>{
+  const svg=renderWheel({positions:{Солнце:10,Луна:130},aspects:findAspects({Солнце:10,Луна:130})});
+  assert.match(svg,/aria-label=/);
+  assert.match(svg,/<svg/);
+  assert.match(svg,/Солнце/);
+});
