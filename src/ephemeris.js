@@ -1,0 +1,69 @@
+/**
+ * Geocentric ecliptic positions from Astronomy Engine.
+ * Longitudes are apparent geocentric ecliptic-of-date values in degrees.
+ * This module does not calculate houses, angles, asteroids, or historical time zones.
+ */
+import {
+  Body,
+  GeoVector,
+  Ecliptic,
+  EclipticGeoMoon
+} from "astronomy-engine";
+
+export const BODY_MAP = Object.freeze({
+  "Солнце": Body.Sun,
+  "Меркурий": Body.Mercury,
+  "Венера": Body.Venus,
+  "Марс": Body.Mars,
+  "Юпитер": Body.Jupiter,
+  "Сатурн": Body.Saturn,
+  "Уран": Body.Uranus,
+  "Нептун": Body.Neptune,
+  "Плутон": Body.Pluto
+});
+
+const DAY_MS = 86_400_000;
+const wrapSigned = angle => ((angle + 180) % 360 + 360) % 360 - 180;
+
+function asDate(value) {
+  const date = value instanceof Date ? new Date(value.getTime()) : new Date(value);
+  if (!Number.isFinite(date.getTime())) throw new TypeError("Укажите корректную дату и время.");
+  return date;
+}
+
+function longitudeFor(name, date) {
+  if (name === "Луна") return EclipticGeoMoon(date).lon;
+  const vector = GeoVector(BODY_MAP[name], date, true);
+  return Ecliptic(vector).elon;
+}
+
+/**
+ * Calculates geocentric ecliptic longitudes and approximate daily speed.
+ * Input must already be an absolute instant (UTC Date/ISO string with Z or offset).
+ */
+export function calculateGeocentricPositions(input) {
+  const date = asDate(input);
+  const positions = {};
+  for (const name of ["Солнце", "Луна", ...Object.keys(BODY_MAP).filter(x => x !== "Солнце")]) {
+    const longitude = longitudeFor(name, date);
+    const before = longitudeFor(name, new Date(date.getTime() - DAY_MS / 2));
+    const after = longitudeFor(name, new Date(date.getTime() + DAY_MS / 2));
+    const speed = wrapSigned(after - before);
+    positions[name] = Object.freeze({
+      longitude,
+      speed,
+      retrograde: speed < 0,
+      coordinateSystem: "геоцентрическая эклиптическая долгота, эклиптика даты"
+    });
+  }
+  return Object.freeze({
+    instant: date.toISOString(),
+    positions: Object.freeze(positions),
+    source: "Astronomy Engine 2.1.19",
+    limitations: Object.freeze([
+      "Дома и углы карты не рассчитываются.",
+      "Исторический часовой пояс должен быть определён до передачи UTC-момента.",
+      "Скорость — центральная численная оценка за интервал около суток."
+    ])
+  });
+}
