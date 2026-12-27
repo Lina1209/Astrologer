@@ -55,6 +55,6 @@ test("zenith has undefined azimuth rather than an invented direction", () => {
 
 test("rejects invalid local-sphere inputs", () => {
   assert.throws(() => calculateLocalSphericalPosition({ ...base, geographicLatitude: 90 }), /широта/);
-  assert.throws(() => calculateLocalSphericalPosition({ ...base, obliquity: 0 }), /наклон/);
+  assert.throws(() => calculateLocalSphericalPosition({ ...base, obliquity: 0 }), /Наклон/);
   assert.throws(() => calculateLocalSphericalPosition({ ...base, longitude: NaN }), /числа/);
 });
