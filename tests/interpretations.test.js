@@ -87,3 +87,13 @@ test("interprets mean and osculating lunar apogees and true nodes distinctly", (
   assert.match(result.placements[2].text, /средний лунный апогей/);
   assert.match(result.placements[3].text, /осциллирующая точка лунного апогея/);
 });
+
+test("interprets hypothetical Selena h56 without equating it to lunar perigee", () => {
+  const result = interpretNatalChart({
+    positions: { "Селена (гипотетическая h56)": { longitude: 125 } },
+    cusps: equalCusps
+  });
+  assert.equal(result.placements.length, 1);
+  assert.match(result.placements[0].text, /гипотетическая точка/);
+  assert.match(result.placements[0].text, /не физическое небесное тело/);
+});
