@@ -28,3 +28,31 @@ test("solar arc directions shift natal longitudes by progressed solar arc",()=>{
 test("solar return validates requested year",()=>{
  assert.throws(()=>calculateSolarReturn({natalInstant:"2000-01-01T00:00:00Z",targetYear:1990}),/допустимом диапазоне/);
 });
+
+
+test("solar arc rejects malformed natal position maps and invalid longitudes",()=>{
+ const base={natalInstant:"2000-01-01T00:00:00Z",targetInstant:"2005-01-01T00:00:00Z"};
+ assert.throws(()=>calculateSolarArcDirections({...base,natalPositions:[]}),/должны быть объектом/);
+ assert.throws(()=>calculateSolarArcDirections({...base,natalPositions:{"Солнце":{longitude:360}}}),/от 0° включительно до 360°/);
+ assert.throws(()=>calculateSolarArcDirections({...base,natalPositions:{"Солнце":{longitude:NaN}}}),/от 0° включительно до 360°/);
+ assert.throws(()=>calculateSolarArcDirections({...base,natalPositions:{"Солнце":{longitude:10}} ,natalAngles:null}),/Натальные углы должны быть объектом/);
+ assert.throws(()=>calculateSolarArcDirections({...base,natalPositions:{"Солнце":{longitude:10}},natalAngles:{Asc:-1}}),/Угол «Asc»/);
+});
+
+test("solar arc preserves supplied natal positions and angles",()=>{
+ const base={natalInstant:"2000-01-01T00:00:00Z",targetInstant:"2005-01-01T00:00:00Z"};
+ const natalPositions={"Солнце":{longitude:280}, "Луна":{longitude:45}};
+ const natalAngles={Asc:123,MC:210};
+ const positionsBefore=JSON.stringify(natalPositions),anglesBefore=JSON.stringify(natalAngles);
+ const result=calculateSolarArcDirections({...base,natalPositions,natalAngles});
+ assert.equal(JSON.stringify(natalPositions),positionsBefore);
+ assert.equal(JSON.stringify(natalAngles),anglesBefore);
+ assert.equal(result.angles.Asc,(123+result.arc+360)%360);
+ assert.equal(result.angles.MC,(210+result.arc+360)%360);
+});
+
+test("solar arc rejects a target before birth",()=>{
+ assert.throws(()=>calculateSolarArcDirections({
+  natalInstant:"2000-01-01T00:00:00Z",targetInstant:"1999-12-31T00:00:00Z"
+ }),/раньше момента рождения/);
+});

@@ -8,7 +8,24 @@ import { calculateSecondaryProgressions } from "./progressions.js";
 
 const DAY=86400000;
 const signed=a=>((a+180)%360+360)%360-180;
-const date=v=>{const d=v instanceof Date?new Date(v):new Date(v);if(!Number.isFinite(d.getTime()))throw new TypeError("Укажите корректный момент UTC.");return d;};
+const date=v=>{const d=v instanceof Date?new Date(v.getTime()):new Date(v);if(!Number.isFinite(d.getTime()))throw new TypeError("Укажите корректный момент UTC.");return d;};
+function validatePositionMap(value,label){
+ if(value===undefined||value===null)return null;
+ if(typeof value!=="object"||Array.isArray(value))throw new TypeError(label+" должны быть объектом.");
+ for(const [name,position] of Object.entries(value)){
+  if(!position||typeof position!=="object"||!Number.isFinite(position.longitude)||position.longitude<0||position.longitude>=360)
+   throw new RangeError("Долгота объекта «"+name+"» в "+label+" должна быть числом от 0° включительно до 360°.");
+ }
+ return value;
+}
+function validateAngleMap(value){
+ if(value===undefined)return {};
+ if(value===null||typeof value!=="object"||Array.isArray(value))throw new TypeError("Натальные углы должны быть объектом.");
+ for(const [name,angle] of Object.entries(value)){
+  if(!Number.isFinite(angle)||angle<0||angle>=360)throw new RangeError("Угол «"+name+"» должен быть числом от 0° включительно до 360°.");
+ }
+ return value;
+}
 function longitude(name,t,cache){if(!cache.has(t))cache.set(t,calculateGeocentricPositions(new Date(t)).positions);return cache.get(t)[name]?.longitude;}
 function rootFor(name,target,start,end,stepHours=6){
  const cache=new Map(),step=stepHours*3600000;
@@ -56,6 +73,6 @@ export function calculateSolarArcDirections({natalInstant,targetInstant,natalPos
  const progression=calculateSecondaryProgressions({natalInstant:natal,targetInstant:target,natalPositions:natalChart.positions});
  const arc=signed(progression.positions["Солнце"].longitude-sunNatal);
  const directedPositions=Object.fromEntries(Object.entries(natalChart.positions).filter(([,p])=>Number.isFinite(p?.longitude)).map(([name,p])=>[name,Object.freeze({...p,longitude:norm(p.longitude+arc),directedFrom:norm(p.longitude)})]));
- const directedAngles=Object.fromEntries(Object.entries(natalAngles).filter(([,v])=>Number.isFinite(v)).map(([name,v])=>[name,norm(v+arc)]));
+ const directedAngles=Object.fromEntries(Object.entries(angles).map(([name,v])=>[name,norm(v+arc)]));
  return Object.freeze({arc,ageYears:progression.ageYears,positions:Object.freeze(directedPositions),angles:Object.freeze(directedAngles),method:"Солнечная дуга: разность между вторично-прогрессивным и натальным Солнцем прибавляется ко всем натальным долготам.",limitations:Object.freeze(["Это символический метод солнечной дуги, не первичные дирекции и не дирекции по Плацидусу.","Скорости и статусы ретроградности не переносятся как направленные скорости; сдвигаются только долготы.","Требуется точная натальная карта для надёжной интерпретации углов."])});
 }
