@@ -74,7 +74,7 @@ export function calculatePlacidusIntermediateCusps({
   const options = { localSiderealTime, geographicLatitude, obliquity };
   const diagnostics = {
     5: solveCusp(1 / 3, "western-nocturnal", options, samples),
-    6: solveCusp(2 / 3, "eastern-nocturnal", options, samples),
+    6: solveCusp(1 / 6, "western-nocturnal", options, samples),
     11: solveCusp(1 / 3, "eastern-diurnal", options, samples),
     12: solveCusp(1 / 6, "eastern-diurnal", options, samples)
   };
