@@ -70,7 +70,7 @@ button,input,select{font:inherit}button{cursor:pointer}.shell{max-width:1200px;m
 <button class="primary" type="submit">Подготовить карту</button>
 <p class="hint">Для точного расчёта необходимы координаты места и исторический часовой пояс. Если время неизвестно, углы и дома нельзя считать достоверными.</p>
 </form>
-<div id="archiveControls" class="hidden"><p class="hint">Локально сохранённые карточки появятся здесь после реализации расчётного архива.</p></div>
+<div id="archiveControls" class="hidden"><p class="hint">Архив хранится только в этом браузере на этом устройстве. Регулярно скачивайте резервную копию: очистка данных сайта может удалить локальные записи.</p><button class="primary" type="button" id="exportArchive">Скачать резервную копию JSON</button><div class="field"><label for="importArchiveFile">Восстановить или объединить архив из JSON</label><input id="importArchiveFile" type="file" accept="application/json,.json"></div><div class="field"><label><input type="checkbox" id="replaceArchive"> Заменить текущий архив вместо объединения</label></div><div id="archiveList" aria-live="polite"></div></div>
 </section>
 <section class="panel workspace"><div id="welcome" class="empty"><div><div class="orb"><span>☉</span></div><h2>Карта начинается с точных данных</h2><p>Выберите раздел и заполните данные. Здесь будут отображаться круг карты, таблицы положений, дома, аспекты и подробная расшифровка.</p><div class="notice">Сейчас создана основа интерфейса. Профессиональное расчётное ядро, графические карты и интерпретации ещё предстоит подключить и проверить на эталонных данных.</div></div></div><div id="result" class="hidden" aria-live="polite"></div></section>
 </div>
@@ -91,9 +91,50 @@ import { findSecondaryProgressionEvents, classifyProgressionAspectMotion } from 
 import { interpretProgressions } from "./src/progression-interpretations.js";
 import { calculateSynastry } from "./src/synastry.js";
 import { localTimeToUtc } from "./src/timezone.js";
+import { listArchivedCharts, saveArchivedChart, deleteArchivedChart, exportArchive, importArchive } from "./src/archive.js";
 const titles={natal:"Данные рождения",synastry:"Данные двух людей",transits:"Натальная карта и выбранный момент",progressions:"Данные для прогрессий",returns:"Возвраты и дирекции",archive:"Личный архив"};
 let mode="natal";
 document.querySelectorAll("[data-mode]").forEach(b=>b.addEventListener("click",()=>{mode=b.dataset.mode;document.querySelectorAll("[data-mode]").forEach(x=>x.classList.toggle("active",x===b));document.getElementById("formTitle").textContent=titles[mode];document.getElementById("chartForm").classList.toggle("hidden",mode==="archive");document.getElementById("archiveControls").classList.toggle("hidden",mode!=="archive");document.getElementById("synastryFields").classList.toggle("hidden",mode!=="synastry");document.getElementById("transitFields").classList.toggle("hidden",mode!=="transits");document.getElementById("progressionsFields").classList.toggle("hidden",mode!=="progressions");document.getElementById("returnsFields").classList.toggle("hidden",mode!=="returns");document.getElementById("welcome").classList.remove("hidden");document.getElementById("result").classList.add("hidden");}));
+
+let pendingArchiveRecord=null;
+function archiveEscape(value){return String(value??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));}
+function renderArchive(){
+  const list=document.getElementById("archiveList");
+  try{
+    const items=listArchivedCharts();
+    if(!items.length){list.innerHTML="<p class='hint'>Архив пока пуст. Рассчитайте натальную карту и нажмите «Сохранить в архив».</p>";return;}
+    list.innerHTML=items.map(item=>"<article class='mini' style='margin:10px 0'><b>"+archiveEscape(item.name)+"</b><span>"+archiveEscape(item.birthDate)+" · "+archiveEscape(item.birthPlace)+"</span><span class='hint'>UTC: "+archiveEscape(item.instant)+" · объектов: "+Object.keys(item.positions).length+"</span><button class='secondary' type='button' data-delete-chart='"+archiveEscape(item.id)+"'>Удалить запись</button></article>").join("");
+  }catch(error){list.innerHTML="<p class='notice'>Не удалось прочитать архив: "+archiveEscape(error.message)+"</p>";}
+}
+document.getElementById("exportArchive").addEventListener("click",()=>{
+  try{
+    const blob=new Blob([exportArchive()],{type:"application/json;charset=utf-8"});
+    const url=URL.createObjectURL(blob),a=document.createElement("a");
+    a.href=url;a.download="astrologer-archive-"+new Date().toISOString().slice(0,10)+".json";a.click();
+    setTimeout(()=>URL.revokeObjectURL(url),1000);
+  }catch(error){alert(error.message);}
+});
+document.getElementById("importArchiveFile").addEventListener("change",async event=>{
+  const file=event.target.files?.[0];if(!file)return;
+  try{
+    const text=await file.text();
+    const items=importArchive(text,{replace:document.getElementById("replaceArchive").checked});
+    renderArchive();alert("Архив восстановлен. Записей: "+items.length+".");
+  }catch(error){alert("Не удалось импортировать архив: "+error.message);}
+  event.target.value="";
+});
+document.getElementById("archiveList").addEventListener("click",event=>{
+  const button=event.target.closest("[data-delete-chart]");if(!button)return;
+  if(!confirm("Удалить эту запись из локального архива?"))return;
+  try{deleteArchivedChart(button.dataset.deleteChart);renderArchive();}catch(error){alert(error.message);}
+});
+document.getElementById("result").addEventListener("click",event=>{
+  const button=event.target.closest("[data-save-chart]");if(!button||!pendingArchiveRecord)return;
+  try{
+    saveArchivedChart(pendingArchiveRecord);
+    button.textContent="Сохранено в архиве";button.disabled=true;
+  }catch(error){alert("Не удалось сохранить карту: "+error.message);}
+});
 function parseUtcOffset(value){
   const match=/^([+-])(\d{2}):(\d{2})$/.exec(value.trim());
   if(!match) throw new Error("Введите UTC-смещение в формате +05:00 или -04:00. Историческое смещение нужно проверить для даты рождения.");
@@ -119,7 +160,7 @@ document.getElementById("chartForm").addEventListener("submit",e=>{
   const out=document.getElementById("result");
   document.getElementById("welcome").classList.add("hidden");
   out.classList.remove("hidden");
-  if(mode==="archive"){out.innerHTML="<h2>Раздел в разработке</h2><p>Локальный архив карт будет реализован отдельным этапом.</p>";return;}
+  if(mode==="archive"){renderArchive();document.getElementById("welcome").classList.add("hidden");out.classList.add("hidden");return;}
   if(document.getElementById("unknownTime").checked && mode!=="progressions"){out.innerHTML="<h2>Время рождения неизвестно</h2><p>Без точного времени нельзя достоверно определить Ascendant, MC и дома. В этой версии расчёт углов отключён.</p>";return;}
   try{
     const timezoneInput=document.getElementById("timezone").value.trim();
@@ -260,7 +301,9 @@ document.getElementById("chartForm").addEventListener("submit",e=>{
     const interpretation=interpretNatalChart({positions:result.positions,cusps:houses.cusps,aspects});
     const placementInterpretations=interpretation.placements.map(item=>"<article style=\"padding:12px 0;border-bottom:1px solid var(--line)\"><h4 style=\"margin:0 0 5px;color:var(--gold2)\">"+esc(item.planet)+" · "+esc(item.sign)+" · "+(item.house?item.house+"-й дом":"дом не определён")+"</h4><p style=\"margin:0\">"+esc(item.text)+"</p></article>").join("");
     const aspectInterpretations=interpretation.aspects.map(item=>"<article style=\"padding:10px 0;border-bottom:1px solid var(--line)\"><strong>"+esc(item.a)+" — "+esc(item.name)+" — "+esc(item.b)+"</strong><p style=\"margin:4px 0 0\">"+esc(item.text)+"</p></article>").join("");
-    out.innerHTML="<h2>Натальная карта · базовые положения</h2><p>Момент UTC: <strong>"+result.instant+"</strong></p><p class=\"hint\">Планетный источник: "+esc(result.source)+". Координаты: "+latitude.toFixed(4)+"°, "+longitude.toFixed(4)+"°. часовой пояс: "+esc(timezoneInput)+". Для IANA-зоны применены исторические правила базы часовых поясов; явное UTC-смещение остаётся ответственностью пользователя.</p><h3>Планеты и лунные узлы</h3><div style=\"overflow:auto\"><table style=\"width:100%;font-size:13px\"><thead><tr><th>Объект</th><th>Долгота</th><th>Знак и градус</th><th>Скорость</th><th>Движение</th></tr></thead><tbody>"+rows+"</tbody></table></div><h3>Круг карты</h3><div style=\"max-width:560px;margin:0 auto;overflow:hidden\">"+wheel+"</div><h3>Углы карты</h3><div style=\"overflow:auto\"><table style=\"width:100%;font-size:13px\"><thead><tr><th>Точка</th><th>Долгота</th><th>Знак и градус</th></tr></thead><tbody>"+angleRows+"</tbody></table></div><h3>Куспиды домов · "+systemLabel+"</h3><div style=\"overflow:auto\"><table style=\"width:100%;font-size:13px\"><thead><tr><th>Дом</th><th>Долгота</th><th>Знак и градус</th></tr></thead><tbody>"+cuspRows+"</tbody></table></div><h3>Аспекты · базовый набор</h3><div style=\"overflow:auto\"><table style=\"width:100%;font-size:13px\"><thead><tr><th>Объект 1</th><th>Аспект</th><th>Объект 2</th><th>Угол</th><th>Орбис</th></tr></thead><tbody>"+aspectRows+"</tbody></table></div><h3>Чувствительные точки</h3><p>Солнечная высота: "+sensitive.solarAltitude.toFixed(2)+"°. Сектор карты: "+(sensitive.sect==="day"?"дневной":sensitive.sect==="night"?"ночной":"Солнце на горизонте")+". "+esc(sensitive.method)+".</p>"+sensitiveInterpretations+"<h3>Подробная символическая интерпретация положений</h3><p class=\"hint\">Каждый текст сформирован по вычисленному положению планеты, знаку и дому. Это отдельные факторы карты; окончательный синтез должен учитывать их взаимосвязь.</p>"+placementInterpretations+"<h3>Смысл аспектных связей</h3>"+aspectInterpretations+"<p class=\"hint\">"+esc(interpretation.note)+"</p><div class=\"notice\"><strong>Ограничения:</strong> использованы среднее звёздное время и фиксированное приближение наклона эклиптики. Плацидус, Кох и Региомонтан не поддерживаются. Северный и Южный узлы показаны как средние лунные узлы по аналитической формуле; истинный узел не рассчитывается. Хирон, Лилит/апогей и Селена пока не реализованы. Vertex и Парс Фортуны рассчитаны отдельно; их точность зависит от корректности времени, координат и принятых астрономических приближений. Аспекты показаны по стандартным орбам базового набора; перед профессиональным использованием необходима независимая проверка.</div>";
+    pendingArchiveRecord={id:crypto.randomUUID(),name:document.getElementById("person").value.trim()||"Натальная карта",instant:result.instant,birthDate:document.getElementById("birthDate").value,birthTime:document.getElementById("birthTime").value,birthPlace:document.getElementById("birthPlace").value,timezone:timezoneInput,latitude,longitude,houseSystem:houses.houseSystem,positions:result.positions,angles:{Asc:houses.ascendant,Desc:houses.descendant,MC:houses.midheaven,IC:houses.imumCoeli,Vertex:sensitive.vertex,PartOfFortune:sensitive.partOfFortune},cusps:houses.cusps,aspects};
+    const saveButton="<button class='primary' type='button' data-save-chart='1'>Сохранить карту в архив</button>";
+    out.innerHTML=saveButton+"<h2>Натальная карта · базовые положения</h2><p>Момент UTC: <strong>"+result.instant+"</strong></p><p class=\"hint\">Планетный источник: "+esc(result.source)+". Координаты: "+latitude.toFixed(4)+"°, "+longitude.toFixed(4)+"°. часовой пояс: "+esc(timezoneInput)+". Для IANA-зоны применены исторические правила базы часовых поясов; явное UTC-смещение остаётся ответственностью пользователя.</p><h3>Планеты и лунные узлы</h3><div style=\"overflow:auto\"><table style=\"width:100%;font-size:13px\"><thead><tr><th>Объект</th><th>Долгота</th><th>Знак и градус</th><th>Скорость</th><th>Движение</th></tr></thead><tbody>"+rows+"</tbody></table></div><h3>Круг карты</h3><div style=\"max-width:560px;margin:0 auto;overflow:hidden\">"+wheel+"</div><h3>Углы карты</h3><div style=\"overflow:auto\"><table style=\"width:100%;font-size:13px\"><thead><tr><th>Точка</th><th>Долгота</th><th>Знак и градус</th></tr></thead><tbody>"+angleRows+"</tbody></table></div><h3>Куспиды домов · "+systemLabel+"</h3><div style=\"overflow:auto\"><table style=\"width:100%;font-size:13px\"><thead><tr><th>Дом</th><th>Долгота</th><th>Знак и градус</th></tr></thead><tbody>"+cuspRows+"</tbody></table></div><h3>Аспекты · базовый набор</h3><div style=\"overflow:auto\"><table style=\"width:100%;font-size:13px\"><thead><tr><th>Объект 1</th><th>Аспект</th><th>Объект 2</th><th>Угол</th><th>Орбис</th></tr></thead><tbody>"+aspectRows+"</tbody></table></div><h3>Чувствительные точки</h3><p>Солнечная высота: "+sensitive.solarAltitude.toFixed(2)+"°. Сектор карты: "+(sensitive.sect==="day"?"дневной":sensitive.sect==="night"?"ночной":"Солнце на горизонте")+". "+esc(sensitive.method)+".</p>"+sensitiveInterpretations+"<h3>Подробная символическая интерпретация положений</h3><p class=\"hint\">Каждый текст сформирован по вычисленному положению планеты, знаку и дому. Это отдельные факторы карты; окончательный синтез должен учитывать их взаимосвязь.</p>"+placementInterpretations+"<h3>Смысл аспектных связей</h3>"+aspectInterpretations+"<p class=\"hint\">"+esc(interpretation.note)+"</p><div class=\"notice\"><strong>Ограничения:</strong> использованы среднее звёздное время и фиксированное приближение наклона эклиптики. Плацидус, Кох и Региомонтан не поддерживаются. Северный и Южный узлы показаны как средние лунные узлы по аналитической формуле; истинный узел не рассчитывается. Хирон, Лилит/апогей и Селена пока не реализованы. Vertex и Парс Фортуны рассчитаны отдельно; их точность зависит от корректности времени, координат и принятых астрономических приближений. Аспекты показаны по стандартным орбам базового набора; перед профессиональным использованием необходима независимая проверка.</div>";
   }catch(error){out.innerHTML=`<h2>Не удалось выполнить расчёт</h2><p>${String(error.message||error).replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]))}</p>`;}
 });
 if("serviceWorker" in navigator && location.protocol.startsWith("http")) window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
