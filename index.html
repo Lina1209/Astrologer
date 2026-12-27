@@ -64,10 +64,12 @@ button,input,select{font:inherit}button{cursor:pointer}.shell{max-width:1200px;m
 <script type="module">
 import { calculateGeocentricPositions } from "./src/ephemeris.js";
 import { calculateAnglesAndHouses, calculateSensitivePoints } from "./src/houses.js";
+import { houseOf as houseOfProgression } from "./src/interpretations.js";
 import { zodiacPosition, findAspects, renderWheel } from "./src/astro-math.js";
 import { interpretNatalChart, interpretSensitivePoints } from "./src/interpretations.js";
 import { calculateTransits } from "./src/transits.js";
 import { calculateSecondaryProgressions } from "./src/progressions.js";
+import { interpretProgressions } from "./src/progression-interpretations.js";
 import { calculateSynastry } from "./src/synastry.js";
 import { localTimeToUtc } from "./src/timezone.js";
 const titles={natal:"Данные рождения",synastry:"Данные двух людей",transits:"Натальная карта и выбранный момент",progressions:"Данные для прогрессий",archive:"Личный архив"};
@@ -112,11 +114,27 @@ document.getElementById("chartForm").addEventListener("submit",e=>{
       const targetZone=document.getElementById("progressedTimezone").value.trim()||timezoneInput;
       const targetInstant=localBirthInstant(targetParts[0],targetParts[1],targetZone);
       const progression=calculateSecondaryProgressions({natalInstant:instant,targetInstant,natalPositions:result.positions});
-      const progressedRows=Object.entries(progression.positions).map(([name,item])=>{const z=zodiacPosition(item.longitude);return "<tr><td>"+esc(name)+"</td><td>"+item.longitude.toFixed(5)+"°</td><td>"+esc(z.formatted)+"</td><td>"+item.speed.toFixed(4)+"°/сутки</td><td>"+(item.retrograde?"Ретроградное":"Прямое")+"</td></tr>";}).join("");
+      const latitudeText=document.getElementById("latitude").value.trim();
+      const longitudeText=document.getElementById("longitude").value.trim();
+      let progressedHouses=null;
+      if(latitudeText&&longitudeText){
+        progressedHouses=calculateAnglesAndHouses({
+          instant:progression.progressedInstant,latitude:Number(latitudeText),longitude:Number(longitudeText),
+          houseSystem:document.getElementById("houseSystem").value
+        });
+      }
+      const cusps=progressedHouses?.cusps||[];
+      const progressedRows=Object.entries(progression.positions).map(([name,item])=>{const z=zodiacPosition(item.longitude);const house=cusps.length?houseOfProgression(item.longitude,cusps):null;return "<tr><td>"+esc(name)+"</td><td>"+item.longitude.toFixed(5)+"°</td><td>"+esc(z.formatted)+"</td><td>"+(house??"—")+"</td><td>"+item.speed.toFixed(4)+"°/сутки</td><td>"+(item.retrograde?"Ретроградное":"Прямое")+"</td></tr>";}).join("");
       const progressedPoints=Object.fromEntries(Object.entries(progression.positions).map(([name,item])=>[name,item.longitude]));
-      const progressedWheel=renderWheel({positions:progressedPoints,title:"Круг вторичных прогрессий"});
+      if(progressedHouses){progressedPoints["Ascendant"]=progressedHouses.ascendant;progressedPoints["MC"]=progressedHouses.midheaven;}
+      const progressedWheel=renderWheel({positions:progressedPoints,cusps,title:"Круг вторичных прогрессий"});
+      const angleRows=progressedHouses?[[ "Ascendant",progressedHouses.ascendant ],[ "Descendant",progressedHouses.descendant ],[ "MC",progressedHouses.midheaven ],[ "IC",progressedHouses.imumCoeli ]].map(([name,value])=>"<tr><td>"+name+"</td><td>"+value.toFixed(5)+"°</td><td>"+esc(zodiacPosition(value).formatted)+"</td></tr>").join(""):"";
+      const cuspRows=cusps.map((value,i)=>"<tr><td>"+(i+1)+"</td><td>"+value.toFixed(5)+"°</td><td>"+esc(zodiacPosition(value).formatted)+"</td></tr>").join("");
       const progressionAspectRows=progression.aspects.map(a=>"<tr><td>"+esc(a.progressedPlanet)+"</td><td>"+esc(a.symbol+" "+a.name)+"</td><td>"+esc(a.natalPlanet)+"</td><td>"+a.separation.toFixed(2)+"°</td><td>"+a.orb.toFixed(2)+"°</td></tr>").join("");
-      out.innerHTML="<h2>Вторичные прогрессии</h2><p class=\"hint\">Натальное рождение: "+progression.natalInstant+". Выбранная дата: "+progression.targetInstant+". Прогрессивный эфемеридный момент: "+progression.progressedInstant+".</p><div class=\"cards\"><div class=\"mini\"><b>Возраст</b><span>"+progression.ageYears.toFixed(3)+" лет</span></div><div class=\"mini\"><b>Прогрессивное смещение</b><span>"+progression.progressedDays.toFixed(3)+" суток</span></div><div class=\"mini\"><b>Метод</b><span>1 день за 1 год</span></div></div><h3>Круг прогрессивных планет</h3><div style=\"max-width:560px;margin:0 auto;overflow:hidden\">"+progressedWheel+"</div><h3>Прогрессивные положения</h3><div style=\"overflow:auto\"><table style=\"width:100%;font-size:13px\"><thead><tr><th>Объект</th><th>Долгота</th><th>Знак и градус</th><th>Скорость</th><th>Движение</th></tr></thead><tbody>"+progressedRows+"</tbody></table></div><h3>Аспекты прогрессивных планет к натальным</h3><div style=\"overflow:auto\"><table style=\"width:100%;font-size:13px\"><thead><tr><th>Прогрессивная</th><th>Аспект</th><th>Натальная</th><th>Угол</th><th>Орбис</th></tr></thead><tbody>"+progressionAspectRows+"</tbody></table></div><div class=\"notice\">"+esc(progression.method)+". "+progression.limitations.map(esc).join(" ")+"</div>";
+      const interpreted=interpretProgressions({positions:progression.positions,cusps,aspects:progression.aspects});
+      const placementTexts=interpreted.placements.map(item=>"<article style=\"padding:12px 0;border-bottom:1px solid var(--line)\"><h4 style=\"margin:0 0 5px;color:var(--gold2)\">"+esc(item.planet)+" · "+esc(item.sign)+" · "+(item.house?item.house+"-й дом":"дом не определён")+"</h4><p style=\"margin:0\">"+esc(item.text)+"</p></article>").join("");
+      const aspectTexts=interpreted.aspects.map(item=>"<article style=\"padding:10px 0;border-bottom:1px solid var(--line)\"><strong>"+esc(item.progressedPlanet)+" — "+esc(item.name)+" — "+esc(item.natalPlanet)+"</strong><p style=\"margin:4px 0 0\">"+esc(item.text)+"</p></article>").join("");
+      out.innerHTML="<h2>Вторичные прогрессии</h2><p class=\"hint\">Натальное рождение: "+progression.natalInstant+". Выбранная дата: "+progression.targetInstant+". Прогрессивный эфемеридный момент: "+progression.progressedInstant+".</p><div class=\"cards\"><div class=\"mini\"><b>Возраст</b><span>"+progression.ageYears.toFixed(3)+" лет</span></div><div class=\"mini\"><b>Прогрессивное смещение</b><span>"+progression.progressedDays.toFixed(3)+" суток</span></div><div class=\"mini\"><b>Метод</b><span>1 день за 1 год</span></div></div><h3>Круг прогрессивной карты</h3><div style=\"max-width:560px;margin:0 auto;overflow:hidden\">"+progressedWheel+"</div><h3>Прогрессивные положения</h3><div style=\"overflow:auto\"><table style=\"width:100%;font-size:13px\"><thead><tr><th>Объект</th><th>Долгота</th><th>Знак и градус</th><th>Дом</th><th>Скорость</th><th>Движение</th></tr></thead><tbody>"+progressedRows+"</tbody></table></div>"+(progressedHouses?"<h3>Прогрессивные углы</h3><div style=\"overflow:auto\"><table style=\"width:100%;font-size:13px\"><thead><tr><th>Угол</th><th>Долгота</th><th>Знак и градус</th></tr></thead><tbody>"+angleRows+"</tbody></table></div><h3>Прогрессивные куспиды домов</h3><div style=\"overflow:auto\"><table style=\"width:100%;font-size:13px\"><thead><tr><th>Дом</th><th>Долгота</th><th>Знак и градус</th></tr></thead><tbody>"+cuspRows+"</tbody></table></div>":"<div class=\"notice\">Прогрессивные углы и дома не показаны: укажите широту и долготу места рождения. Без них планетные прогрессии остаются доступными.</div>")+"<h3>Аспекты прогрессивных планет к натальным</h3><div style=\"overflow:auto\"><table style=\"width:100%;font-size:13px\"><thead><tr><th>Прогрессивная</th><th>Аспект</th><th>Натальная</th><th>Угол</th><th>Орбис</th></tr></thead><tbody>"+progressionAspectRows+"</tbody></table></div><h3>Интерпретация прогрессивных положений</h3>"+placementTexts+"<h3>Интерпретация аспектов к наталу</h3>"+aspectTexts+"<p class=\"hint\">"+esc(interpreted.note)+"</p><div class=\"notice\">"+esc(progression.method)+". "+progression.limitations.map(esc).join(" ")+" Прогрессивные углы и дома вычислены повторным расчётом углов на производный эфемеридный момент при сохранении натальных координат и выбранной системе домов. Это одна из используемых технических конвенций, а не единственный универсальный стандарт вторичных прогрессий. "+(progressedHouses?progressedHouses.limitations.map(esc).join(" "):"")+"</div>";
       return;
     }
     const latText=document.getElementById("latitude").value.trim(), lonText=document.getElementById("longitude").value.trim();
