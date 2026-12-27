@@ -114,6 +114,7 @@ export function calculateSensitivePoints({ instant, latitude, longitude, ascenda
   if (!Number.isFinite(longitude) || longitude < -180 || longitude > 180) throw new RangeError("Долгота должна быть от −180° до +180°.");
   for (const [name, value] of [["Ascendant", ascendant], ["Солнце", sunLongitude], ["Луна", moonLongitude]]) {
     if (!Number.isFinite(value)) throw new TypeError("Не задана корректная долгота: " + name + ".");
+    if (value < 0 || value >= 360) throw new RangeError(name + " должен быть в диапазоне от 0° до 360°.");
   }
 
   const { ramc, obliquity } = localApparentSiderealFrame(date, longitude);
