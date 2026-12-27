@@ -71,3 +71,19 @@ test("interprets Vertex and Part of Fortune without predictive certainty", () =>
   assert.equal(result[1].point, "Парс Фортуны");
   assert.match(result[1].text, /Ночная карта/);
 });
+
+test("interprets mean and osculating lunar apogees and true nodes distinctly", () => {
+  const result = interpretNatalChart({
+    positions: {
+      "Истинный Северный узел": { longitude: 15 },
+      "Истинный Южный узел": { longitude: 195 },
+      "Лилит (средний апогей)": { longitude: 125 },
+      "Лилит (истинный апогей)": { longitude: 250 }
+    },
+    cusps: equalCusps
+  });
+  assert.equal(result.placements.length, 4);
+  assert.match(result.placements[0].text, /изменчивый символический вектор/);
+  assert.match(result.placements[2].text, /средний лунный апогей/);
+  assert.match(result.placements[3].text, /осциллирующая точка лунного апогея/);
+});
