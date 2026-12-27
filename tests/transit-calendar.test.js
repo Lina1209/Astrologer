@@ -29,3 +29,12 @@ test("finds repeated exact contacts in a retrograde-capable multi-month interval
   assert.ok(mercury.length>=1);
   assert.ok(mercury.every(e=>Math.abs(e.orb)<1e-9));
 });
+
+
+test("transit calendar rejects malformed custom aspect orbs before scanning",()=>{
+  const base={natalPositions:{"Солнце":{longitude:10}},startInstant:"2024-01-01T00:00:00Z",endInstant:"2024-01-03T00:00:00Z"};
+  assert.throws(()=>calculateTransitCalendar({...base,customOrbs:null}),/должны быть объектом/);
+  assert.throws(()=>calculateTransitCalendar({...base,customOrbs:{"Соединение":-1}}),/от 0° до 180°/);
+  assert.throws(()=>calculateTransitCalendar({...base,customOrbs:{"Квинконс":NaN}}),/от 0° до 180°/);
+  assert.throws(()=>calculateTransitCalendar({...base,customOrbs:{"Неизвестный":3}}),/Неизвестный аспект/);
+});

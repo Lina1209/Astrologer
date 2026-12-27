@@ -44,3 +44,12 @@ test("wheel renderer draws house cusps and aspect lines",()=>{
   assert.match(svg,/class="harmonic"/);
   assert.match(svg,/Солнце/);
 });
+
+
+test("rejects invalid custom aspect orb overrides",()=>{
+  assert.throws(()=>findAspects({A:0,B:1},null),/должны быть объектом/);
+  assert.throws(()=>findAspects({A:0,B:1},{"Соединение":-1}),/от 0° до 180°/);
+  assert.throws(()=>findAspects({A:0,B:1},{"Соединение":Infinity}),/от 0° до 180°/);
+  assert.throws(()=>findAspects({A:0,B:1},{"Неизвестный аспект":3}),/Неизвестный аспект/);
+  assert.equal(findAspects({A:0,B:1},{"Соединение":0})[0].orb,1);
+});

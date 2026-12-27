@@ -4,7 +4,7 @@
  * ephemeris instant and compared with the natal longitudes.
  */
 import { calculateGeocentricPositions } from "./ephemeris.js";
-import { ASPECTS, norm } from "./astro-math.js";
+import { ASPECTS, norm, validateCustomOrbs } from "./astro-math.js";
 
 const DAY_MS = 86_400_000;
 const TROPICAL_YEAR_MS = 365.2422 * DAY_MS;
@@ -51,7 +51,7 @@ function crossAspects(progressed, natal, customOrbs) {
 export function calculateSecondaryProgressions({
   natalInstant, targetInstant, natalPositions, customOrbs = {}
 } = {}) {
-  const natalDate = toDate(natalInstant, "рождения");
+  customOrbs = validateCustomOrbs(customOrbs);\n  const natalDate = toDate(natalInstant, "рождения");
   const targetDate = toDate(targetInstant, "прогрессии");
   if (targetDate < natalDate) throw new RangeError("Дата прогрессии не может быть раньше момента рождения.");
   const ageYears = (targetDate.getTime() - natalDate.getTime()) / TROPICAL_YEAR_MS;

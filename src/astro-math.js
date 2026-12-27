@@ -10,6 +10,23 @@ export const ASPECTS = [
   {name:"Квинконс",angle:150,orb:3,symbol:"⚻"}
 ];
 export const norm = value => ((value % 360) + 360) % 360;
+
+/** Validate optional aspect orb overrides consistently across all chart tools. */
+export function validateCustomOrbs(customOrbs = {}) {
+  if (customOrbs === null || typeof customOrbs !== "object" || Array.isArray(customOrbs)) {
+    throw new TypeError("Настройки орбисов должны быть объектом.");
+  }
+  const allowed = new Set(ASPECTS.map(aspect => aspect.name));
+  const result = {};
+  for (const [name, value] of Object.entries(customOrbs)) {
+    if (!allowed.has(name)) throw new RangeError("Неизвестный аспект в настройках орбисов: " + name + ".");
+    if (!Number.isFinite(value) || value < 0 || value > 180) {
+      throw new RangeError("Орбис аспекта «" + name + "» должен быть числом от 0° до 180°.");
+    }
+    result[name] = value;
+  }
+  return Object.freeze(result);
+}
 const escapeXml = value => String(value).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll("\"","&quot;").replaceAll("\'","&apos;");
 export const zodiacPosition = longitude => {
   const value=norm(longitude), sign=Math.floor(value/30), within=value-sign*30;

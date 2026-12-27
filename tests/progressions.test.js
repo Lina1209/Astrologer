@@ -44,3 +44,13 @@ test("uses supplied natal positions without changing them", () => {
   assert.ok(result.aspects.some(a => a.natalPlanet === "Солнце"));
   assert.equal(natalPositions["Солнце"].longitude, 15);
 });
+
+
+test("secondary progressions reject malformed custom aspect orbs",()=>{
+  const base={natalInstant:"2000-01-01T00:00:00Z",targetInstant:"2001-01-01T00:00:00Z"};
+  assert.throws(()=>calculateSecondaryProgressions({...base,customOrbs:null}),/должны быть объектом/);
+  assert.throws(()=>calculateSecondaryProgressions({...base,customOrbs:{"Трин":-0.5}}),/от 0° до 180°/);
+  assert.throws(()=>calculateSecondaryProgressions({...base,customOrbs:{"Квадрат":181}}),/от 0° до 180°/);
+  assert.throws(()=>calculateSecondaryProgressions({...base,customOrbs:{"Секстиль":"5"}}),/от 0° до 180°/);
+  assert.throws(()=>calculateSecondaryProgressions({...base,customOrbs:{"Неизвестный":2}}),/Неизвестный аспект/);
+});

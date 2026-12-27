@@ -2,7 +2,7 @@
  * Exact transit-to-natal aspect contacts over a UTC date interval.
  * Finds crossings of exact aspect angles; retrograde motion can create multiple passes.
  */
-import { ASPECTS, norm } from "./astro-math.js";
+import { ASPECTS, norm, validateCustomOrbs } from "./astro-math.js";
 import { calculateGeocentricPositions } from "./ephemeris.js";
 
 const DAY_MS = 86_400_000;
@@ -47,7 +47,7 @@ function refineContact({ planet, natalLongitude, target, left, right, cache }) {
 export function calculateTransitCalendar({
   natalPositions, startInstant, endInstant, stepDays=1, customOrbs={}
 }={}) {
-  if(!natalPositions || typeof natalPositions!=="object") throw new TypeError("Передайте натальные положения планет.");
+  customOrbs=validateCustomOrbs(customOrbs);\n  if(!natalPositions || typeof natalPositions!=="object" || Array.isArray(natalPositions)) throw new TypeError("Передайте натальные положения планет.");
   const start=dateOf(startInstant).getTime(), end=dateOf(endInstant).getTime();
   if(end<=start) throw new RangeError("Конец календарного интервала должен быть позже начала.");
   if(!Number.isFinite(stepDays)||stepDays<0.25||stepDays>3) throw new RangeError("Шаг поиска должен быть от 0,25 до 3 суток.");
