@@ -49,3 +49,21 @@ test("rejects invalid coordinates and hour angles", () => {
   assert.throws(() => calculateSemiArcs({ declination: 0, geographicLatitude: 90 }), /широта/);
   assert.throws(() => semiArcFraction({ hourAngle: 181, declination: 0, geographicLatitude: 0 }), /Часовой угол/);
 });
+
+
+test("nocturnal temporal fraction is continuous through lower culmination", () => {
+  const input = { declination: 30, geographicLatitude: 45 };
+  const arcs = calculateSemiArcs(input);
+  const west = semiArcFraction({ ...input, hourAngle: 150 });
+  const lowerWest = semiArcFraction({ ...input, hourAngle: 180 });
+  const lowerEast = semiArcFraction({ ...input, hourAngle: -180 });
+  const east = semiArcFraction({ ...input, hourAngle: -150 });
+  assert.equal(west.hemisphere, "nocturnal");
+  assert.equal(east.hemisphere, "nocturnal");
+  assert.ok(Math.abs(lowerWest.fraction - 0.5) < 1e-12);
+  assert.ok(Math.abs(lowerEast.fraction - 0.5) < 1e-12);
+  assert.ok(Math.abs(west.fraction + east.fraction - 1) < 1e-12);
+  assert.ok(west.fraction > 0 && west.fraction < 0.5);
+  assert.ok(east.fraction > 0.5 && east.fraction < 1);
+  assert.ok(Math.abs(arcs.diurnal + arcs.nocturnal - 180) < 1e-12);
+});

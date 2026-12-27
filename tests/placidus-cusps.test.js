@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { calculatePlacidusIntermediateCusps } from "../src/placidus-cusps.js";
+import { calculateLocalSphericalPosition } from "../src/local-sphere.js";
 
 const base = { localSiderealTime: 0, geographicLatitude: 0, obliquity: 23.4392911, samples: 2880 };
 
@@ -45,5 +46,36 @@ test("Placidus opposite intermediate cusps are antipodal at several latitudes", 
       const difference = ((result.cusps[a] - result.cusps[b] + 360) % 360);
       assert.ok(Math.abs(difference - 180) < 1e-9, "houses " + a + "/" + b);
     }
+  }
+});
+
+
+test("equatorial cusps match independent analytic right-ascension control values", () => {
+  // At geographic latitude 0°, AD=0 and both semi-arcs are exactly 90°.
+  // The target fractions therefore imply H=150°, 120°, -30° and -60°.
+  // Convert those RA values back to ecliptic longitude independently.
+  const epsilon = base.obliquity * Math.PI / 180;
+  const longitudeForRa = (ra) => {
+    const angle = ra * Math.PI / 180;
+    return (Math.atan2(Math.sin(angle) * Math.cos(epsilon), Math.cos(angle)) * 180 / Math.PI + 360) % 360;
+  };
+  const expected = {
+    5: longitudeForRa(210),
+    6: longitudeForRa(240),
+    11: longitudeForRa(30),
+    12: longitudeForRa(60)
+  };
+  const result = calculatePlacidusIntermediateCusps(base);
+  assert.equal(result.status, "solved");
+  for (const house of [5, 6, 11, 12]) {
+    const error = Math.abs(((result.cusps[house] - expected[house] + 540) % 360) - 180);
+    assert.ok(error < 1e-5, "house " + house + " expected " + expected[house] + " got " + result.cusps[house]);
+    const position = calculateLocalSphericalPosition({
+      longitude: result.cusps[house],
+      obliquity: base.obliquity,
+      localSiderealTime: base.localSiderealTime,
+      geographicLatitude: 0
+    });
+    assert.ok(Math.abs(position.temporalFraction - result.diagnostics[house].targetTemporalFraction) < 1e-8);
   }
 });
