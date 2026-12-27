@@ -10,7 +10,7 @@ test("secondary progression uses one ephemeris day per tropical year of elapsed 
   assert.ok(Math.abs(result.ageYears - expectedAge) < 1e-10);
   assert.ok(Math.abs(Date.parse(result.progressedInstant) -
     (Date.parse(natalInstant) + expectedAge * 86400000)) < 1);
-  assert.equal(Object.keys(result.positions).length, 16);
+  assert.equal(Object.keys(result.positions).length, 17);
   assert.equal(result.targetInstant, new Date(targetInstant).toISOString());
   assert.match(result.method, /один средний солнечный год жизни/);
 });
