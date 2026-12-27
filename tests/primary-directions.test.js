@@ -101,10 +101,10 @@ test("rejects out-of-range MC longitude and non-boolean converse option", () => 
   };
   assert.throws(() => calculateMeridianPrimaryDirections({
     ...base, natalAngles: { mc: 360 }
-  }), /долгота натального MC/);
+  }), /[Дд]олгота натального MC/);
   assert.throws(() => calculateMeridianPrimaryDirections({
     ...base, natalAngles: { mc: -1 }
-  }), /долгота натального MC/);
+  }), /[Дд]олгота натального MC/);
   assert.throws(() => calculateMeridianPrimaryDirections({
     ...base, includeConverse: "false"
   }), /includeConverse/);
