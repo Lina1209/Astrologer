@@ -4,7 +4,7 @@ import { calculateGeocentricPositions } from "../src/ephemeris.js";
 
 test("calculates finite geocentric ecliptic positions for all classical planets", () => {
   const result = calculateGeocentricPositions("2000-01-01T12:00:00Z");
-  assert.equal(Object.keys(result.positions).length, 17);
+  assert.equal(Object.keys(result.positions).length, 18);
   for (const [name, item] of Object.entries(result.positions)) {
     assert.ok(Number.isFinite(item.longitude), name + " longitude");
     assert.ok(item.longitude >= 0 && item.longitude < 360, name + " range");
@@ -36,4 +36,14 @@ test("calculates the separate hypothetical Selena h56 and documents its seven-ye
   const later = calculateGeocentricPositions(new Date(Date.parse("2000-01-01T11:58:55.816Z") + 2540.8314 * 86400000)).positions["Селена (гипотетическая h56)"];
   const delta = ((later.longitude - epoch.longitude + 540) % 360) - 180;
   assert.ok(Math.abs(delta) < 0.01);
+});
+
+test("keeps mean lunar perigee distinct and opposite to mean apogee", () => {
+  const { positions } = calculateGeocentricPositions("2000-01-01T12:00:00Z");
+  const apogee = positions["Лилит (средний апогей)"];
+  const perigee = positions["Средний лунный перигей"];
+  const opposite = ((perigee.longitude - apogee.longitude + 540) % 360) - 180;
+  assert.ok(Math.abs(Math.abs(opposite) - 180) < 1e-8);
+  assert.ok(Math.abs(perigee.latitude + apogee.latitude) < 1e-8);
+  assert.match(perigee.method, /противоположная/);
 });
