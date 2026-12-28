@@ -220,10 +220,10 @@ export function calculateGeocentricPositions(input) {
   const methods = {
     "Северный узел": "Средний лунный узел по Swiss Ephemeris 3.02.00",
     "Южный узел": "Точка, противоположная среднему северному узлу Swiss Ephemeris 3.02.00",
-    "Истинный Северный узел": "Истинный лунный узел по Swiss Ephemeris 3.02.00",
-    "Истинный Южный узел": "Точка, противоположная истинному северному узлу Swiss Ephemeris 3.02.00",
+    "Истинный Северный узел": "Истинный осцулирующий лунный узел по Swiss Ephemeris 3.02.00",
+    "Истинный Южный узел": "Точка, противоположная истинному осцулирующему северному узлу Swiss Ephemeris 3.02.00",
     "Лилит (средний апогей)": "Средний лунный апогей по Swiss Ephemeris 3.02.00",
-    "Лилит (истинный апогей)": "Осцулирующий лунный апогей по Swiss Ephemeris 3.02.00"
+    "Лилит (истинный апогей)": "Осцулирующий лунный апогей по Swiss Ephemeris 3.02.00, направление вектора эксцентриситета"
   };
   for (const [name, method] of Object.entries(methods)) {
     if (positions[name]) positions[name] = Object.freeze({ ...positions[name], method });
