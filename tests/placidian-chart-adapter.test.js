@@ -75,3 +75,19 @@ test("rejects malformed cusps and missing chart geometry", () => {
     ...base, midheaven: 360
   }), /MC/);
 });
+
+
+test("passes direct, classical converse and both direction modes through the chart adapter", () => {
+  const direct = calculatePtolemyNatalDirectionPairs({ ...base, directionMode: "direct" });
+  const converse = calculatePtolemyNatalDirectionPairs({ ...base, directionMode: "converse" });
+  const both = calculatePtolemyNatalDirectionPairs({ ...base, directionMode: "both" });
+  assert.equal(direct.directionMode, "direct");
+  assert.equal(converse.directionMode, "converse");
+  assert.equal(both.directionMode, "both");
+  assert.equal(direct.count, 12);
+  assert.equal(converse.count, 12);
+  assert.equal(both.count, 24);
+  assert.ok(direct.directions.every(item => item.direction === "direct" && item.isConverse === false));
+  assert.ok(converse.directions.every(item => item.direction === "converse" && item.isConverse === true));
+  assert.equal(both.directions.filter(item => item.isConverse).length, 12);
+});
