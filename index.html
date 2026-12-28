@@ -110,6 +110,7 @@ import { calculateTransitCalendar } from "./src/transit-calendar.js";
 import { calculateSecondaryProgressions } from "./src/progressions.js";
 import { calculateSolarReturn, calculateLunarReturn, calculateSolarArcDirections } from "./src/returns-directions.js";
 import { calculateMeridianPrimaryDirections } from "./src/primary-directions.js";
+import { calculatePtolemyNatalDirectionPairs } from "./src/placidian-chart-adapter.js";
 import { findSecondaryProgressionEvents, classifyProgressionAspectMotion } from "./src/progression-events.js";
 import { interpretProgressions } from "./src/progression-interpretations.js";
 import { calculateSynastry } from "./src/synastry.js";
@@ -752,6 +753,33 @@ document.getElementById("chartForm").addEventListener("submit",async e=>{
       out.innerHTML="<h2>Первичные дирекции · меридианные направления</h2><p class='hint'>Натальный момент: "+esc(directionResult.natalInstant)+" · MC: "+houses.midheaven.toFixed(5)+"° · ключ: "+esc(directionResult.key)+" · истинное наклонение эклиптики даты: "+directionResult.obliquity.toFixed(6)+"°</p><div class='cards'><div class='mini'><b>Найдено направлений</b><span>"+directionResult.directions.length+"</span></div><div class='mini'><b>Ключ</b><span>"+esc(directionResult.key)+"</span></div><div class='mini'><b>Окно</b><span>0–"+directionResult.maxYears+" лет</span></div></div><div style='overflow:auto'><table style='width:100%;font-size:13px'><thead><tr><th>Промиссор</th><th>Движение</th><th>Сигнификатор</th><th>Дуга</th><th>Склонение промиссора</th><th>Возраст</th><th>Дата</th></tr></thead><tbody>"+rows+"</tbody></table></div><p class='hint'>"+esc(directionResult.method)+"</p><div class='notice'>"+directionResult.limitations.map(esc).join(" ")+" Время рождения и координаты должны быть точными; неизвестное или приблизительное время не подходит для дирекций.</div>";
       const directionReadings=interpretMeridianDirections(directionResult.directions);
       out.insertAdjacentHTML("beforeend","<h3>Подробная символическая интерпретация меридианных дирекций</h3>"+directionReadings.map(d=>"<article><strong>"+esc(d.heading)+" · "+esc(d.date.slice(0,10))+"</strong><p>"+esc(d.text)+"</p></article>").join(""));
+
+      if(document.getElementById("houseSystem").value==="placidus"){
+        const placidian=calculatePtolemyNatalDirectionPairs({
+          natalInstant:instant.toISOString(),
+          positions:result.positions,
+          cusps:houses.cusps,
+          houseSystem:"placidus",
+          geographicLatitude:latitude,
+          midheaven:houses.midheaven,
+          latitudeMode:document.getElementById("directionLatitudeMode").value
+        });
+        const supported=placidian.directions.filter(item=>item.status==="ok");
+        const unsupported=placidian.directions.filter(item=>item.status!=="ok");
+        const placidianRows=supported.map(item=>"<tr><td>"+esc(item.promissor)+"</td><td>"+esc(item.significator)+"</td><td>"+item.quadrant+"</td><td>"+item.directionalArc.toFixed(5)+"°</td><td>"+item.proportionalRatio.toFixed(5)+"</td></tr>").join("");
+        const unsupportedRows=unsupported.map(item=>"<tr><td>"+esc(item.promissor)+"</td><td>"+esc(item.significator)+"</td><td>"+esc(item.status)+"</td><td>"+esc(item.explanation||"Геометрия не поддерживается")+"</td></tr>").join("");
+        out.insertAdjacentHTML("beforeend",
+          "<h3>Исследовательский расчёт Ptolemy / Placidus-classic</h3>"+
+          "<p class='hint'>Пакетные геометрические дуги для пар натальных объектов. Это отдельный метод, не меридианные направления выше.</p>"+
+          "<div class='cards'><div class='mini'><b>Пары</b><span>"+placidian.count+"</span></div><div class='mini'><b>Поддержанные</b><span>"+placidian.successfulCount+"</span></div><div class='mini'><b>Без числовой дуги</b><span>"+placidian.unsupportedCount+"</span></div></div>"+
+          "<p class='hint'>Проекция: "+esc(placidian.latitudeMode)+" · истинное наклонение: "+placidian.obliquity.toFixed(6)+"° · квадранты определены по домам Placidus.</p>"+
+          "<div style='overflow:auto'><table style='width:100%;font-size:13px'><thead><tr><th>Промиссор</th><th>Сигнификатор</th><th>Квадрант</th><th>Геометрическая дуга</th><th>Доля полу́дуги</th></tr></thead><tbody>"+(placidianRows||"<tr><td colspan='5'>Нет поддержанных пар.</td></tr>")+"</tbody></table></div>"+
+          (unsupportedRows?"<h4>Пары без поддержанной геометрии</h4><div style='overflow:auto'><table style='width:100%;font-size:13px'><thead><tr><th>Промиссор</th><th>Сигнификатор</th><th>Статус</th><th>Причина</th></tr></thead><tbody>"+unsupportedRows+"</tbody></table></div>":"")+
+          "<div class='notice'>"+placidian.limitations.map(esc).join(" ")+" Это исследовательский результат: он не датирует события, не включает аспектные промиссоры и углы как сигнификаторы и не прошёл независимую числовую сверку с GERMES 2.43.</div>"
+        );
+      }else{
+        out.insertAdjacentHTML("beforeend","<h3>Исследовательский расчёт Ptolemy / Placidus-classic</h3><div class='notice'>Этот экспериментальный пакетный метод доступен только при системе домов Placidus: квадранты нельзя корректно выводить из Whole Sign или равнодомной системы. Переключите систему домов на Placidus и пересчитайте карту, если хотите увидеть исследовательские геометрические пары.</div>");
+      }
       out.insertAdjacentHTML("afterbegin",reportExportToolbar+calculationMetadataMarkup());
       return;
     }
