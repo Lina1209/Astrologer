@@ -111,3 +111,30 @@ test("returns all 36 Gauquelin sectors instead of truncating them to 12", async 
   assert.equal(result.cusps.length, 36);
   assert.ok(result.cusps.every(Number.isFinite));
 });
+
+
+test("calculates every documented Swiss Ephemeris house system at a temperate latitude", async () => {
+  const codes = ["B", "Y", "X", "H", "C", "F", "A", "E", "D", "N", "G", "I", "i", "K", "U", "M", "P", "T", "O", "L", "Q", "R", "S", "V", "W"];
+  for (const code of codes) {
+    const result = await calculateSwissHouses(instant, 47.3769, 8.5417, code);
+    const expectedCusps = code === "G" ? 36 : 12;
+    assert.equal(result.cusps.length, expectedCusps, "cusp count for " + code);
+    assert.ok(result.cusps.every(Number.isFinite), "finite cusps for " + code);
+    assert.ok(Number.isFinite(result.angles.ascendant), "Asc for " + code);
+    assert.ok(Number.isFinite(result.angles.midheaven), "MC for " + code);
+  }
+});
+
+test("preserves polar fallback for both Placidus and Koch in northern and southern polar regions", async () => {
+  for (const latitude of [-70, 70]) {
+    for (const code of ["P", "K"]) {
+      const result = await calculateSwissHouses(instant, latitude, 25, code);
+      assert.equal(result.polarFallback, true, code + " at " + latitude);
+      assert.equal(result.effectiveSystem, "O", code + " at " + latitude);
+      assert.equal(result.returnFlag, -1, code + " at " + latitude);
+      assert.match(result.warning, /switched to Porphyry/i);
+      assert.equal(result.cusps.length, 12);
+      assert.ok(result.cusps.every(Number.isFinite));
+    }
+  }
+});
