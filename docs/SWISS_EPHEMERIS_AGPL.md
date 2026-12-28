@@ -19,11 +19,11 @@ Official license and project sources:
 
 ## Selected calculation engine
 
-The project now uses the official Astrodienst-maintained
-`swe3wasm@3.2.0`, which contains Swiss Ephemeris **3.02.00** compiled to
-WebAssembly. It supports browsers, web workers and Node.js. The package
-contains a 5.4 MB WASM module; Vite copies the WASM asset into the production
-build without special configuration.
+The project uses the Astrodienst Swiss Ephemeris **3.02.00** calculation
+library compiled to WebAssembly by the `swe3wasm@3.2.0` binding project
+(maintainer: Alois Treindl). It supports browsers, web workers and Node.js.
+The package contains a 5.4 MB WASM module; Vite bundles it without special
+configuration.
 
 The new adapter is `src/swiss-ephemeris.js` and imports `swe3wasm`.
 It uses the same C API names, constants and result structures as Swiss
@@ -117,9 +117,10 @@ as a successful SE3 result.
 
 - Swiss Ephemeris 3.02.00: copyright Astrodienst AG; dual-licensed under
   AGPL or the Swiss Ephemeris Professional License.
-- `swe3wasm@3.2.0`: WebAssembly and JavaScript binding maintained by
-  Astrodienst; its source repository contains the applicable license and
-  attribution to contributors, including the author of `swisseph-wasm`.
+- `swe3wasm@3.2.0`: WebAssembly and JavaScript binding project by Alois
+  Treindl; it contains the Swiss Ephemeris 3.02.00 C library from Astrodienst.
+  Preserve the upstream copyright and dual-license notice included in the
+  package and its source repository.
 - `astronomy-engine@2.1.19` remains in use for the separately modelled Selena
   h56 point and the restricted primary-direction coordinate transform. It
   must not be removed until those remaining uses have been migrated and verified.
