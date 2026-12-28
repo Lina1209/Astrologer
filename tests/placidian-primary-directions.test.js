@@ -1,0 +1,58 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { calculatePtolemySemiArcDirection } from "../src/placidian-primary-directions.js";
+
+const base = {
+  significator: { rightAscension: 100, declination: 10 },
+  promissor: { rightAscension: 80, declination: 5 },
+  geographicLatitude: 40,
+  rightAscensionMC: 130
+};
+
+test("calculates Ptolemy semi-arc diagnostics above the horizon", () => {
+  const result = calculatePtolemySemiArcDirection({ ...base, quadrant: 4 });
+  assert.equal(result.status, "ok");
+  assert.equal(result.method, "Ptolemy / Placidus-classic proportional semi-arc");
+  assert.ok(result.diurnalSemiArc > 90 && result.diurnalSemiArc < 110);
+  assert.ok(result.proportionalRatio > 0 && result.proportionalRatio < 1);
+  assert.ok(result.directionalArc >= 0 && result.directionalArc < 360);
+  assert.ok(Math.abs(result.src - 20) < 1e-10);
+  assert.ok(Number.isFinite(result.sor));
+});
+
+test("uses nocturnal semi-arc and lower meridian distance below horizon", () => {
+  const result = calculatePtolemySemiArcDirection({
+    significator: { rightAscension: 250, declination: 10 },
+    promissor: { rightAscension: 230, declination: 5 },
+    geographicLatitude: 40, rightAscensionMC: 130, quadrant: 1
+  });
+  assert.equal(result.status, "ok");
+  assert.equal(result.semiArc, result.nocturnalSemiArc);
+  assert.ok(result.meridianDistance < result.semiArc);
+});
+
+test("oblique-descension convention changes the region construction in quadrant 2", () => {
+  const standard = calculatePtolemySemiArcDirection({ ...base, quadrant: 2 });
+  const alternate = calculatePtolemySemiArcDirection({ ...base, quadrant: 2, regionMode: "oblique-descension" });
+  assert.equal(alternate.convention, "oblique-descension");
+  assert.ok(Math.abs(alternate.sor - alternate.obliqueDescensionSignificator +
+    alternate.obliqueDescensionPromissor) < 1e-8 ||
+    Math.abs(alternate.sor - (alternate.obliqueDescensionSignificator -
+      alternate.obliqueDescensionPromissor + 360)) < 1e-8);
+  assert.notEqual(standard.sor, alternate.sor);
+});
+
+test("returns explicit unsupported status for circumpolar points", () => {
+  const result = calculatePtolemySemiArcDirection({
+    significator: { rightAscension: 10, declination: 80 },
+    promissor: { rightAscension: 20, declination: 5 },
+    geographicLatitude: 60, rightAscensionMC: 0, quadrant: 4
+  });
+  assert.equal(result.status, "unsupported-circumpolar");
+  assert.equal(result.arc, null);
+});
+
+test("rejects invalid quadrant and region convention", () => {
+  assert.throws(() => calculatePtolemySemiArcDirection({ ...base, quadrant: 0 }), /Квадрант/);
+  assert.throws(() => calculatePtolemySemiArcDirection({ ...base, quadrant: 1, regionMode: "guess" }), /конвенция/);
+});
