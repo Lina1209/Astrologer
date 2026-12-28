@@ -70,6 +70,17 @@ test("aspect chart context reports missing positions and never invents a house o
  assert.match(item.chartContext,/Ascendant не передан/);
 });
 
+test("synastry aspect context keeps same-named planets in separate charts",()=>{
+ const result=interpretSynastryDetails({
+  interAspects:[{planetA:"Марс",planetB:"Марс",name:"Трин",orb:1.2}],
+  positionsA:{"Марс":{longitude:15}},positionsB:{"Марс":{longitude:95}},
+  cuspsA:cusps,cuspsB:cusps,ascendantA:15,ascendantB:95
+ });
+ assert.match(result.aspects[0].chartContext,/карта A — Марс: Овен · 1-й дом/);
+ assert.match(result.aspects[0].chartContext,/карта B — Марс: Рак · 4-й дом/);
+ assert.match(result.aspects[0].chartContext,/Управитель Ascendant карты A — Марс/);
+ assert.match(result.aspects[0].chartContext,/Управитель Ascendant карты B — Луна/);
+});
 test("synastry interpretation includes cross-chart aspects and both house overlays",()=>{
  const result=interpretSynastryDetails({
   interAspects:[{planetA:"Венера",planetB:"Марс",name:"Трин",orb:1.2}],
