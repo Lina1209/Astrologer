@@ -48,6 +48,8 @@ export function calculateAnglesAndHouses({ instant, latitude, longitude, houseSy
     houseSystem,
     houseSystemCode: code,
     houseSystemName: result.systemName,
+    julianDayUT: result.julianDayUT,
+    julianDayTT: result.julianDayTT,
     cusps: result.cusps,
     source: result.source,
     limitations: Object.freeze([
