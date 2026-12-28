@@ -230,6 +230,31 @@ export function interpretTraditionalDignities({positions={},sect=null}={}) {
  });
 }
 
+
+/** Directed reception by traditional dignity; aspects are evaluated separately. */
+export function interpretTraditionalReceptions({positions={},sect=null}={}) {
+ const available=Object.fromEntries(Object.entries(positions).filter(([name,p])=>Object.hasOwn(TRADITIONAL_DOMICILES,name)&&Number.isFinite(p?.longitude)));
+ const receptions=[],names=Object.keys(available);
+ for(const guest of names)for(const host of names){
+  if(guest===host)continue;
+  const z=zodiacPosition(available[guest].longitude),sign=z.sign,idx=z.signIndex,degree=z.degree+z.minute/60,dignities=[];
+  if(TRADITIONAL_DOMICILES[host].includes(sign))dignities.push("обитель");
+  if(EXALTATIONS[host]===sign)dignities.push("экзальтация");
+  const trip=TRIPLICITY_RULERS[SIGN_ELEMENTS[idx]];
+  if(sect==="day"&&trip.day===host)dignities.push("дневной триплицитет");
+  if(sect==="night"&&trip.night===host)dignities.push("ночной триплицитет");
+  const term=EGYPTIAN_TERMS[idx].find(([from,to])=>degree>=from&&degree<to);
+  if(term?.[2]===host)dignities.push("египетский терм");
+  const face=CHALDEAN_FACES[idx][Math.min(2,Math.floor(degree/10))];
+  if(face===host)dignities.push("халдейский декан");
+  if(dignities.length)receptions.push(Object.freeze({host,guest,sign,degree:Number(degree.toFixed(4)),dignities:Object.freeze(dignities),
+   text:host+" принимает "+guest+": "+guest+" находится в "+sign+", где "+host+" обладает достоинством («"+dignities.join(", ")+"»). Это рецепция по достоинству; наличие и качество аспекта оцениваются отдельно."}));
+ }
+ const mutual=[];
+ for(const r of receptions){if(r.host>=r.guest)continue;const reverse=receptions.find(x=>x.host===r.guest&&x.guest===r.host);if(reverse)mutual.push(Object.freeze({a:r.host,b:r.guest,first:r.dignities,second:reverse.dignities,text:"Взаимная рецепция: "+r.host+" принимает "+r.guest+" по "+r.dignities.join(", ")+", а "+r.guest+" принимает "+r.host+" по "+reverse.dignities.join(", ")+". Реализация связи зависит также от аспектов и контекста карты."}));}
+ return Object.freeze({receptions:Object.freeze(receptions),mutual:Object.freeze(mutual),note:"Рецепция направлена от принимающей планеты к принимаемой. Учтены обитель, экзальтация, египетские термы, халдейские деканы и триплицитет при известном секте. Аспект между планетами не подразумевается."});
+}
+
 /**
  * Traditional seven-planet dispositor chains and domicile mutual receptions.
  * Outer planets and hypothetical points are deliberately excluded from rulership.
@@ -316,7 +341,16 @@ export function interpretHouseRulers({cusps=[],positions={}}={}) {
   const house=index+1,z=zodiacPosition(longitude),ruler=TRADITIONAL_RULERS[z.sign],p=positions[ruler],topic=HOUSES[index][0];
   if(!p||!Number.isFinite(p.longitude))return Object.freeze({house,sign:z.sign,ruler,text:house+"-й дом ("+topic+") начинается в "+z.sign+". Традиционный управитель — "+ruler+", но его положение не передано; цепочка управления не додумывается."});
   const rz=zodiacPosition(p.longitude),rulerHouse=houseOfLongitude(p.longitude,cusps);
-  return Object.freeze({house,sign:z.sign,formatted:z.formatted,ruler,rulerSign:rz.sign,rulerHouse,
-   text:house+"-й дом — "+topic+". Куспид находится в "+z.sign+", поэтому в традиционной схеме управитель дома — "+ruler+". "+ruler+" расположен в "+rz.sign+(rulerHouse?", "+rulerHouse+"-м доме":"; дом управителя не определён")+". Это связывает темы "+topic+" с темами "+PLANETS[ruler][0]+". Для синтеза важно также читать достоинства и аспекты управителя; одно положение не обещает конкретного события."});
+  const chain=[],seen=new Set();let current=ruler,chainStatus="incomplete";
+  while(current&&Object.hasOwn(TRADITIONAL_DOMICILES,current)&&positions[current]&&Number.isFinite(positions[current].longitude)){
+   if(seen.has(current)){chainStatus="cycle";break;} seen.add(current);
+   const currentSign=zodiacPosition(positions[current].longitude).sign,next=TRADITIONAL_RULERS[currentSign];
+   chain.push(Object.freeze({planet:current,sign:currentSign,ruler:next}));
+   if(next===current){chainStatus="domicile";break;}
+   if(!positions[next]||!Number.isFinite(positions[next].longitude)){chainStatus="missing";break;}
+   current=next;
+  }
+  return Object.freeze({house,sign,formatted:z.formatted,ruler,rulerSign:rz.sign,rulerHouse,dispositorChain:Object.freeze(chain),dispositorStatus:chainStatus,
+   text:house+"-й дом — "+topic+". Куспид находится в "+z.sign+", поэтому в традиционной схеме управитель дома — "+ruler+". "+ruler+" расположен в "+rz.sign+(rulerHouse?", "+rulerHouse+"-м доме":"; дом управителя не определён")+". Цепочка диспозиторов управителя: "+(chain.length?chain.map(step=>step.planet+" в "+step.sign+" → "+step.ruler).join(" · "):"не определена")+". Это связывает темы "+topic+" с темами "+PLANETS[ruler][0]+". Для синтеза важно также читать достоинства, рецепции и аспекты управителя; одно положение не обещает конкретное событие."});
  }));
 }
