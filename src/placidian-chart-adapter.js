@@ -213,3 +213,191 @@ export function calculatePtolemyNatalAspectPromissorGeometry({
     ])
   });
 }
+
+
+/**
+ * Calculate direct and/or classical-converse zodiacal aspect directions.
+ * Direct mode directs a natal body to an aspect point of another natal body.
+ * Converse mode exchanges the fixed and moving roles. Only the major aspect
+ * set is enabled by default; this remains a research implementation pending
+ * the published King Edward VII workbook and a GERMES 2.43 control.
+ */
+export function calculatePtolemyNatalAspectDirections({
+  natalInstant, positions, cusps, houseSystem, geographicLatitude,
+  midheaven, latitudeMode = "zodiacal", regionMode = "quadrant-table",
+  directionMode = "direct", aspects
+} = {}) {
+  if (!["direct", "converse", "both"].includes(directionMode)) {
+    throw new RangeError("Режим аспектных дирекций должен быть direct, converse или both.");
+  }
+  if (houseSystem !== "placidus") {
+    throw new RangeError("Для аспектных дирекций требуется система домов Placidus.");
+  }
+  if (typeof natalInstant !== "string" || !Number.isFinite(Date.parse(natalInstant))) {
+    throw new TypeError("Передайте корректный натальный момент ISO.");
+  }
+  if (!positions || typeof positions !== "object" || Array.isArray(positions) ||
+      Object.keys(positions).length < 2) {
+    throw new TypeError("Нужны положения как минимум двух натальных объектов.");
+  }
+  validateCusps(cusps, midheaven);
+  if (!Number.isFinite(geographicLatitude) || geographicLatitude <= -90 || geographicLatitude >= 90) {
+    throw new RangeError("Географическая широта должна быть строго между −90° и +90°.");
+  }
+  if (!Number.isFinite(midheaven) || midheaven < 0 || midheaven >= 360) {
+    throw new RangeError("Нужна корректная долгота натального MC.");
+  }
+  if (!["zodiacal", "ecliptic"].includes(latitudeMode)) {
+    throw new RangeError("Проекция должна быть zodiacal или ecliptic.");
+  }
+  const obliquity = trueObliquity(natalInstant);
+  const mcEquatorial = equatorialFromEcliptic(midheaven, 0, obliquity);
+  const ramc = mcEquatorial.rightAscension;
+  const included = [];
+  const excludedObjects = [];
+  for (const [name, item] of Object.entries(positions)) {
+    if (!item || !Number.isFinite(item.longitude) || item.longitude < 0 || item.longitude >= 360) {
+      excludedObjects.push(Object.freeze({ name, reason: "invalid-ecliptic-longitude" }));
+      continue;
+    }
+    const latitude = latitudeMode === "ecliptic" ? item.latitude : 0;
+    if (!Number.isFinite(latitude) || Math.abs(latitude) > 90) {
+      excludedObjects.push(Object.freeze({ name, reason: "missing-ecliptic-latitude" }));
+      continue;
+    }
+    const house = houseOf(item.longitude, cusps);
+    const quadrant = quadrantForHouse(house);
+    if (!quadrant) {
+      excludedObjects.push(Object.freeze({ name, reason: "house-or-quadrant-undetermined" }));
+      continue;
+    }
+    included.push(Object.freeze({
+      name,
+      longitude: item.longitude,
+      latitude,
+      house,
+      quadrant,
+      ...equatorialFromEcliptic(item.longitude, latitude, obliquity)
+    }));
+  }
+  if (included.length < 2) {
+    throw new RangeError("Нужно не менее двух объектов с определёнными домами и координатами.");
+  }
+  const modes = directionMode === "both" ? ["direct", "converse"] : [directionMode];
+  const directions = [];
+  const skipped = [];
+  const unsupported = [];
+  const signedAngle = value => ((value + 540) % 360) - 180;
+  const rayQuadrant = (ray, altitude) => {
+    const delta = signedAngle(ray.rightAscension - ramc);
+    if (Math.abs(altitude) < 1e-8 || Math.abs(delta) < 1e-8 ||
+        Math.abs(Math.abs(delta) - 180) < 1e-8) return null;
+    if (altitude > 0) return delta < 0 ? 3 : 4;
+    return delta > 0 ? 1 : 2;
+  };
+  for (const natalSignificator of included) {
+    const rays = buildZodiacalAspectPromissors({
+      promissor: {
+        name: natalSignificator.name,
+        longitude: natalSignificator.longitude,
+        latitude: natalSignificator.latitude
+      },
+      obliquity,
+      latitudeMode: latitudeMode === "ecliptic" ? "promissor" : "zero",
+      ...(aspects ? { aspects } : {})
+    });
+    for (const natalPromissor of included) {
+      if (natalPromissor.name === natalSignificator.name) {
+        skipped.push(Object.freeze({
+          promissor: natalPromissor.name,
+          significator: natalSignificator.name,
+          reason: "same-point"
+        }));
+        continue;
+      }
+      for (const ray of rays) {
+        const geometry = placidianAspectRaySemiArc({
+          aspectRay: ray,
+          promissorEquatorial: natalPromissor,
+          geographicLatitude,
+          rightAscensionMC: ramc
+        });
+        for (const mode of modes) {
+          const fixedPoint = mode === "direct" ? ray : natalPromissor;
+          const movingPoint = mode === "direct" ? natalPromissor : ray;
+          const quadrant = mode === "direct"
+            ? rayQuadrant(ray, geometry.altitude)
+            : natalPromissor.quadrant;
+          const common = {
+            promissor: natalPromissor.name,
+            significator: natalSignificator.name,
+            aspect: ray.aspect,
+            aspectAngle: ray.aspectAngle,
+            aspectSide: ray.side,
+            aspectRayLongitude: ray.eclipticLongitude,
+            aspectRayLatitude: ray.eclipticLatitude,
+            aspectRayAltitude: geometry.altitude,
+            direction: mode,
+            isConverse: mode === "converse"
+          };
+          if (mode === "direct" && geometry.status !== "ok") {
+            unsupported.push(Object.freeze({
+              ...common, status: geometry.status,
+              explanation: geometry.explanation
+            }));
+            continue;
+          }
+          if (!quadrant) {
+            unsupported.push(Object.freeze({
+              ...common, status: "unsupported-ray-boundary",
+              explanation: "Аспектный луч находится на горизонте или меридиане; квадрант не назначен."
+            }));
+            continue;
+          }
+          const result = calculatePtolemySemiArcDirection({
+            significator: fixedPoint,
+            promissor: movingPoint,
+            geographicLatitude,
+            rightAscensionMC: ramc,
+            quadrant,
+            regionMode
+          });
+          const row = Object.freeze({ ...common, quadrant, ...result });
+          if (result.status === "ok") directions.push(row);
+          else unsupported.push(row);
+        }
+      }
+    }
+  }
+  directions.sort((a, b) =>
+    a.significator.localeCompare(b.significator, "ru") ||
+    a.promissor.localeCompare(b.promissor, "ru") ||
+    a.aspectAngle - b.aspectAngle ||
+    a.aspectSide.localeCompare(b.aspectSide) ||
+    a.direction.localeCompare(b.direction)
+  );
+  return Object.freeze({
+    natalInstant,
+    method: "Ptolemy / Placidus-classic zodiacal aspect directions",
+    houseSystem: "Placidus",
+    latitudeMode,
+    regionMode,
+    directionMode,
+    obliquity,
+    includedObjects: Object.freeze(included.map(item => item.name)),
+    excludedObjects: Object.freeze(excludedObjects),
+    count: directions.length,
+    unsupportedCount: unsupported.length,
+    skippedCount: skipped.length,
+    directions: Object.freeze(directions),
+    unsupported: Object.freeze(unsupported),
+    skipped: Object.freeze(skipped),
+    limitations: Object.freeze([
+      "Реализованы зодиакальные аспектные лучи к натальным планетам; мунданные аспекты, углы и промежуточные куспиды пока не включены.",
+      "Dexter/sinister пока не подписываются: сохраняются нейтральные стороны луча minus/plus.",
+      "Классический converse реализован перестановкой фиксированной и движущейся точек; современные обратные дуги не рассчитываются.",
+      "Используется геометрическая полу́дуга 90° ± AD; альтернативная запись NSA=180°−AD в Regulus требует отдельной сверки по исходной таблице.",
+      "Ключи датировки, устранение дублей событий и независимая сверка с GERMES 2.43 ещё не выполнены."
+    ])
+  });
+}
