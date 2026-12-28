@@ -31,8 +31,8 @@ test("uses nocturnal semi-arc and lower meridian distance below horizon", () => 
   assert.equal(result.status, "ok");
   assert.equal(result.semiArc, result.nocturnalSemiArc);
   assert.ok(Math.abs(result.nocturnalSemiArc -
-    (180 - result.promissorAscensionalDifference)) < 1e-10);
-  assert.ok(result.nocturnalSemiArc > 90);
+    (90 - result.promissorAscensionalDifference)) < 1e-10);
+  assert.ok(result.nocturnalSemiArc < 90);
   assert.ok(result.meridianDistance < result.semiArc);
 });
 
@@ -74,4 +74,17 @@ test("uses the moving promissor semi-arc, not the fixed significator semi-arc", 
   assert.equal(result.status, "ok");
   assert.ok(Math.abs(result.diurnalSemiArc - (90 + result.promissorAscensionalDifference)) < 1e-10);
   assert.notEqual(result.diurnalSemiArc, 90 + result.significatorAscensionalDifference);
+});
+
+
+test("diurnal and nocturnal semi-arcs are complementary and each is 90 degrees at zero AD", () => {
+  const result = calculatePtolemySemiArcDirection({
+    significator: { rightAscension: 100, declination: 0 },
+    promissor: { rightAscension: 80, declination: 0 },
+    geographicLatitude: 0, rightAscensionMC: 130, quadrant: 4
+  });
+  assert.equal(result.status, "ok");
+  assert.equal(result.diurnalSemiArc, 90);
+  assert.equal(result.nocturnalSemiArc, 90);
+  assert.equal(result.diurnalSemiArc + result.nocturnalSemiArc, 180);
 });
