@@ -14,8 +14,8 @@ test("ephemeris validation status accurately describes the external controls", (
   );
   assert.match(status, /три apparent geocentric положения Марса/);
   assert.match(status, /144 из 144 контрольных точек/);
-  assert.match(status, /24 эпохи 1851–2148/);
-  assert.match(status, /максимальный остаток/);
+  assert.match(status, /по 24 эпохи на тело в диапазоне 1851–2148/);
+  assert.match(status, /Максимальные абсолютные остатки по телам/);
   assert.match(status, /один apparent geocentric пример Венеры/);
   assert.doesNotMatch(status, /Меркурий, Юпитер, Сатурн, Уран, Нептун и Плутон пока не имеют/);
 });
