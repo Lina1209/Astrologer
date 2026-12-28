@@ -71,3 +71,10 @@ test("switching from unknown-time natal mode to moment mode re-enables the time 
 test("restoring an archived chart synchronizes the enabled birth time field before submit", () => {
   assert.match(html, /document\.getElementById\("unknownTime"\)\.checked=false;\s*syncUnknownTimeControl\(\);\s*document\.getElementById\("chartForm"\)\.requestSubmit\(\);/);
 });
+
+
+test("welcome notice accurately distinguishes available Placidus houses from unvalidated full primary directions", () => {
+  assert.match(html, /Placidus также можно выбрать для расчёта домов на поддерживаемых широтах/);
+  assert.match(html, /численная сверка с GERMES ещё не завершена/);
+  assert.match(html, /Полный профессионально проверенный движок первичных дирекций пока не реализован/);
+});
