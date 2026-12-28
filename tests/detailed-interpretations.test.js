@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
-  interpretDetailedPlacements, interpretDetailedAspects, interpretDetailedAngles, interpretHouseCusps, interpretHouseRulers,
+  interpretDetailedPlacements, interpretDetailedAspects, interpretDetailedAngles, interpretHouseCusps, interpretHouseRulers, interpretDispositorChains,
   interpretSynastryDetails, interpretTransitDetails, interpretTraditionalDignities, interpretChartRuler, interpretProgressionAspects, interpretMeridianDirections, detectAspectConfigurations,
   DETAILED_INTERPRETATION_COVERAGE
 } from "../src/detailed-interpretations.js";
@@ -155,4 +155,36 @@ test("detailed placements explain Chiron Pholus and the four main asteroids",()=
   assert.ok(item.text.length>100,item.planet);
   assert.ok(item.planetMeaning.length>10,item.planet);
  }
+});
+
+
+test("builds traditional seven-planet dispositor chains and detects domicile mutual reception",()=>{
+ const positions={
+  "Солнце":{longitude:15},      // Sun in Aries, disposed by Mars
+  "Марс":{longitude:45},        // Mars in Taurus, disposed by Venus
+  "Венера":{longitude:5},       // Venus in Aries: no mutual reception with Mars
+  "Луна":{longitude:95},        // Moon in Cancer, own domicile
+  "Меркурий":{longitude:185},   // Mercury in Libra, disposed by Venus
+  "Юпитер":{longitude:215},     // Jupiter in Scorpio, disposed by Mars
+  "Сатурн":{longitude:275}      // Saturn in Capricorn, own domicile
+ };
+ const result=interpretDispositorChains({positions});
+ const sun=result.chains.find(x=>x.origin==="Солнце");
+ const moon=result.chains.find(x=>x.origin==="Луна");
+ assert.deepEqual(sun.path.slice(0,3).map(x=>x.planet),["Солнце","Марс","Венера"]);
+ assert.equal(moon.status,"domicile");
+ assert.ok(result.chains.some(x=>x.status==="cycle"));
+ assert.equal(result.receptions.length,0);
+ assert.match(result.note,/семь традиционных управителей/);
+});
+
+test("detects a mutual domicile reception without claiming it from modern rulership",()=>{
+ const result=interpretDispositorChains({positions:{
+  "Венера":{longitude:15}, // Aries, ruled by Mars
+  "Марс":{longitude:45}    // Taurus, ruled by Venus
+ }});
+ assert.equal(result.receptions.length,1);
+ assert.equal(result.receptions[0].type,"взаимная рецепция по обители");
+ assert.deepEqual(result.receptions[0].a,"Венера");
+ assert.deepEqual(result.receptions[0].b,"Марс");
 });
