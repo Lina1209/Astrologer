@@ -2,7 +2,7 @@
  * Transit-to-natal aspect calculation.
  * Natal longitudes are held fixed; transit longitudes come from Astronomy Engine.
  */
-import { ASPECTS, norm } from "./astro-math.js";
+import { ASPECTS, norm, validateCustomOrbs } from "./astro-math.js";
 import { calculateGeocentricPositions } from "./ephemeris.js";
 import { houseOf } from "./interpretations.js";
 
@@ -19,12 +19,13 @@ export function calculateTransits({
   customOrbs = {},
   lookAheadDays = 0.1
 } = {}) {
-  if (!natalPositions || typeof natalPositions !== "object") {
+  if (!natalPositions || typeof natalPositions !== "object" || Array.isArray(natalPositions)) {
     throw new TypeError("Передайте рассчитанные натальные положения планет.");
   }
   if (!Number.isFinite(lookAheadDays) || lookAheadDays <= 0 || lookAheadDays > 1) {
     throw new RangeError("Интервал оценки applying/separating должен быть больше 0 и не более 1 суток.");
   }
+  customOrbs = validateCustomOrbs(customOrbs);
   const natal = Object.fromEntries(PLANETS
     .filter(name => Number.isFinite(natalPositions[name]?.longitude))
     .map(name => [name, natalPositions[name].longitude]));

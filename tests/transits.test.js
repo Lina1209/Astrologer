@@ -36,3 +36,12 @@ test("reports houses as unknown when cusps are not provided", () => {
   });
   assert.ok(Object.values(result.positions).every(p => p.house === null));
 });
+
+
+test("validates custom aspect orbs and rejects array-shaped natal data", () => {
+  assert.throws(() => calculateTransits({ natalPositions: [], transitInstant: instant }), /Передайте рассчитанные натальные положения/);
+  const natalPositions = { "Солнце": { longitude: 10 } };
+  assert.throws(() => calculateTransits({ natalPositions, transitInstant: instant, customOrbs: null }), /должны быть объектом/);
+  assert.throws(() => calculateTransits({ natalPositions, transitInstant: instant, customOrbs: { "Квадрат": -1 } }), /от 0° до 180°/);
+  assert.throws(() => calculateTransits({ natalPositions, transitInstant: instant, customOrbs: { "Неизвестный": 3 } }), /Неизвестный аспект/);
+});
