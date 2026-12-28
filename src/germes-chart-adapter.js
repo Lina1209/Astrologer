@@ -3,7 +3,19 @@
  * normalized GERMES comparison schema. No values are copied from the
  * imported reference and no missing calculation fields are invented.
  */
+function fixedOffsetMinutes(timeZone) {
+  const match = /^([+-])(\\d{2}):(\\d{2})$/.exec(timeZone);
+  if (!match) return null;
+  const hours = Number(match[2]), minutes = Number(match[3]);
+  if (hours > 14 || minutes > 59 || (hours === 14 && minutes !== 0)) {
+    throw new RangeError("Недопустимое UTC-смещение для сравнения GERMES.");
+  }
+  return (match[1] === "-" ? -1 : 1) * (hours * 60 + minutes);
+}
+
 function offsetAt(instant, timeZone) {
+  const fixed = fixedOffsetMinutes(timeZone);
+  if (fixed !== null) return fixed;
   const parts = new Intl.DateTimeFormat("en-GB", {
     timeZone, year: "numeric", month: "2-digit", day: "2-digit",
     hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23"
@@ -20,6 +32,7 @@ function formatOffset(minutes) {
 }
 
 function isDaylightSaving(instant, timeZone, currentOffset) {
+  if (fixedOffsetMinutes(timeZone) !== null) return false;
   const year = instant.getUTCFullYear();
   const seasonalOffsets = [0, 3, 6, 9].map(month =>
     offsetAt(new Date(Date.UTC(year, month, 15, 12)), timeZone)
