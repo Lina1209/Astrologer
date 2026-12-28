@@ -1,6 +1,6 @@
 /**
  * Transit-to-natal aspect calculation.
- * Natal longitudes are held fixed; transit longitudes come from Astronomy Engine.
+ * Natal longitudes are held fixed; transit longitudes come from Swiss Ephemeris 3.02.00.
  */
 import { ASPECTS, norm, validateCustomOrbs } from "./astro-math.js";
 import { calculateGeocentricPositions } from "./ephemeris.js";
