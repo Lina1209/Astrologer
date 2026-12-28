@@ -62,3 +62,13 @@ test("requires an explicit host before loading extended ephemeris files", async 
     /URL собственного хранилища/
   );
 });
+
+
+test("accepts equivalent explicit UTC offsets without changing geocentric positions", async () => {
+  const utc = await calculateSwissGeocentricPositions("2026-12-11T12:00:00Z");
+  const offset = await calculateSwissGeocentricPositions("2026-12-11T17:00:00+05:00");
+  assert.equal(utc.instant, offset.instant);
+  for (const name of ["Солнце", "Луна", "Марс", "Хирон"]) {
+    assert.ok(Math.abs(utc.positions[name].longitude - offset.positions[name].longitude) < 1e-10, name);
+  }
+});
