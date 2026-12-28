@@ -16,6 +16,16 @@ test("finds major aspects and respects custom orbs",()=>{
   assert.ok(aspects.some(a=>a.name==="Квадрат"));
   assert.equal(findAspects({A:0,B:8},{"Соединение":2}).length,0);
 });
+test("findAspects accepts ephemeris position records as well as numeric longitudes",()=>{
+  const aspects=findAspects({
+    Солнце:{longitude:10,speed:0.98},
+    Луна:{longitude:130,speed:13.1},
+    Марс:{longitude:101,speed:0.5}
+  });
+  assert.ok(aspects.some(a=>a.a==="Солнце"&&a.b==="Луна"&&a.name==="Трин"));
+  assert.ok(aspects.some(a=>a.a==="Солнце"&&a.b==="Марс"&&a.name==="Квадрат"));
+});
+
 test("wheel geometry returns finite coordinates",()=>{
   const p=wheelPoint(90,100);
   assert.ok(Number.isFinite(p.x)&&Number.isFinite(p.y));
