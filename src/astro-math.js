@@ -35,7 +35,12 @@ export const zodiacPosition = longitude => {
 };
 export function findAspects(points, customOrbs={}) {
   customOrbs = validateCustomOrbs(customOrbs);
-  const list=Object.entries(points).filter(([,v])=>Number.isFinite(v));
+  // Accept both plain longitude maps and ephemeris records ({ longitude, speed, ... }).
+  // The latter is the native shape returned by calculateGeocentricPositions().
+  const list=Object.entries(points).map(([name,value])=>[
+    name,
+    value && typeof value === "object" ? value.longitude : value
+  ]).filter(([,longitude])=>Number.isFinite(longitude));
   const result=[];
   for(let i=0;i<list.length;i++) for(let j=i+1;j<list.length;j++){
     const [a,av]=list[i],[b,bv]=list[j];
