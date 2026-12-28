@@ -44,6 +44,7 @@ test("empty comparisons return explicit null statistics", () => {
     { count: result.longitude.count, median: result.longitude.median, p95: result.longitude.p95, maximum: result.longitude.maximum },
     { count: 0, median: null, p95: null, maximum: null }
   );
+  assert.equal(result.compatibility.comparable, true);
 });
 
 test("compares all twelve house cusps with circular residuals", () => {
@@ -66,4 +67,39 @@ test("rejects non-array cusp data", () => {
     { angles: { houseCuspsDeg: "invalid" } },
     { angles: { houseCuspsDeg: [] } }
   ), /массивами/);
+});
+
+test("reports incompatible chart settings and epochs instead of presenting misleading residuals", () => {
+  const result = compareReferenceCharts(
+    { settings: { houseSystem: "P", zodiac: "tropical", latitudeDeg: 47.38 }, epochs: { jdUT: 2451545 } },
+    { settings: { houseSystem: "K", zodiac: "tropical", latitudeDeg: 47.38 }, epochs: { jdUT: 2451546 } }
+  );
+  assert.equal(result.compatibility.comparable, false);
+  assert.deepEqual(result.compatibility.mismatches.map(item => item.field), ["settings.houseSystem", "epochs.jdUT"]);
+});
+
+test("reports positions present in only one export", () => {
+  const result = compareReferenceCharts(
+    { positions: { Sun: { longitudeDeg: 1 }, Moon: { longitudeDeg: 2 } } },
+    { positions: { Sun: { longitudeDeg: 1 }, Mars: { longitudeDeg: 3 } } }
+  );
+  assert.deepEqual(result.unmatchedPositions, [
+    { name: "Moon", missingFrom: "observed" },
+    { name: "Mars", missingFrom: "reference" }
+  ]);
+});
+
+test("reports metadata fields that cannot be checked because one side is missing", () => {
+  const result = compareReferenceCharts(
+    { settings: { houseSystem: "P" } },
+    { settings: {} }
+  );
+  assert.equal(result.compatibility.comparable, true);
+  assert.deepEqual(result.compatibility.missing, ["settings.houseSystem"]);
+});
+
+test("rejects non-object planet collections", () => {
+  assert.throws(() => compareReferenceCharts(
+    { positions: [] }, { positions: {} }
+  ), /объектами/);
 });
