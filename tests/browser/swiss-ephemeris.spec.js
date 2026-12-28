@@ -27,6 +27,7 @@ test("production browser loads Swiss Ephemeris WASM and builds a natal chart", a
   await page.locator("#birthPlace").evaluate(element => element.removeAttribute("required"));
   await page.locator("#latitude").fill("50.41");
   await page.locator("#longitude").fill("80.23");
+  await page.locator("#houseSystem").selectOption("placidus");
   await page.locator("#timezone").evaluate(element => {
     element.value = "Asia/Almaty";
     element.dispatchEvent(new Event("input", { bubbles: true }));
