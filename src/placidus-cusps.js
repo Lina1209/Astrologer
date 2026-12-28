@@ -33,7 +33,9 @@ function solveCusp(target, quadrant, options, samples) {
       ? h < -1e-8 && h > -d - 1e-7
       : quadrant === "western-nocturnal"
         ? h > d + 1e-7 && h < 180
-        : h < -d - 1e-7 && h > -180);
+        : quadrant === "eastern-nocturnal"
+          ? h < -d - 1e-7 && h > -180
+          : false);
     const current = inQuadrant ? { longitude, value: p.temporalFraction - target } : null;
     if (current && Math.abs(current.value) < 1e-8) candidates.push(norm(longitude));
     if (previous && current && Math.sign(previous.value) !== Math.sign(current.value)) {
@@ -57,7 +59,7 @@ function solveCusp(target, quadrant, options, samples) {
   };
 }
 
-/** Solve only the four intermediate cusps 5, 6, 11 and 12. */
+/** Solve the six independently positioned intermediate cusps; derive their true antipodes. */
 export function calculatePlacidusIntermediateCusps({
   localSiderealTime, geographicLatitude, obliquity, samples = 1440
 } = {}) {
@@ -73,6 +75,8 @@ export function calculatePlacidusIntermediateCusps({
   }
   const options = { localSiderealTime, geographicLatitude, obliquity };
   const diagnostics = {
+    2: solveCusp(5 / 6, "eastern-nocturnal", options, samples),
+    3: solveCusp(2 / 3, "eastern-nocturnal", options, samples),
     5: solveCusp(1 / 3, "western-nocturnal", options, samples),
     6: solveCusp(1 / 6, "western-nocturnal", options, samples),
     11: solveCusp(1 / 3, "eastern-diurnal", options, samples),
@@ -80,8 +84,12 @@ export function calculatePlacidusIntermediateCusps({
   };
   const solved = Object.values(diagnostics).every(item => item.status === "solved");
   const cusps = solved ? Object.freeze({
+    2: diagnostics[2].longitude,
+    3: diagnostics[3].longitude,
     5: diagnostics[5].longitude,
     6: diagnostics[6].longitude,
+    8: norm(diagnostics[2].longitude + 180),
+    9: norm(diagnostics[3].longitude + 180),
     11: diagnostics[11].longitude,
     12: diagnostics[12].longitude
   }) : null;
@@ -92,7 +100,7 @@ export function calculatePlacidusIntermediateCusps({
     geographicLatitude, obliquity, cusps,
     diagnostics: Object.freeze(diagnostics),
     limitations: Object.freeze([
-      "Рассчитаны только промежуточные куспиды 5, 6, 11 и 12; остальные промежуточные куспиды пока не вычисляются.",
+      "Независимо решаются промежуточные куспиды 2, 3, 5, 6, 11 и 12; 8 и 9 получаются строго противоположными к 2 и 3.",
       "Куспиды 1, 4, 7 и 10 должны поступать из отдельно проверенного расчёта Asc/IC/Desc/MC.",
       "Местное звёздное время и наклон эклиптики передаются вызывающей стороной.",
       "При отсутствии единственного корня возвращается incomplete; неоднозначность не маскируется произвольным выбором.",

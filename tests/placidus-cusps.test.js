@@ -8,20 +8,26 @@ const base = { localSiderealTime: 0, geographicLatitude: 0, obliquity: 23.439291
 test("solves four intermediate cusps on the equator", () => {
   const result = calculatePlacidusIntermediateCusps(base);
   assert.equal(result.status, "solved");
-  for (const house of [5, 6, 11, 12]) {
+  for (const house of [2, 3, 5, 6, 8, 9, 11, 12]) {
     assert.ok(Number.isFinite(result.cusps[house]), `house ${house}`);
     assert.ok(result.cusps[house] >= 0 && result.cusps[house] < 360);
   }
-  assert.deepEqual(Object.keys(result.cusps).sort(), ["11", "12", "5", "6"]);
-  assert.equal(result.cusps[2], undefined);
-  assert.equal(result.cusps[3], undefined);
-  assert.equal(result.cusps[8], undefined);
-  assert.equal(result.cusps[9], undefined);
+  assert.deepEqual(Object.keys(result.cusps).sort(), ["11", "12", "2", "3", "5", "6", "8", "9"]);
+  for (const [a, b] of [[2, 8], [3, 9], [5, 11], [6, 12]]) {
+    const error = Math.abs(((result.cusps[b] - result.cusps[a] + 540) % 360) - 180);
+    assert.ok(error < 1e-10, "opposite houses " + a + "/" + b);
+  }
 });
 
 test("reports target temporal fractions for intermediate cusps", () => {
   const result = calculatePlacidusIntermediateCusps({ ...base, geographicLatitude: 35 });
   for (const house of [5, 6, 11, 12]) assert.equal(result.diagnostics[house].status, "solved");
+  assert.equal(result.diagnostics[2].status, "solved");
+  assert.equal(result.diagnostics[3].status, "solved");
+  assert.equal(result.diagnostics[2].targetTemporalFraction, 5 / 6);
+  assert.equal(result.diagnostics[3].targetTemporalFraction, 2 / 3);
+  assert.equal(result.diagnostics[2].quadrant, "eastern-nocturnal");
+  assert.equal(result.diagnostics[3].quadrant, "eastern-nocturnal");
   assert.equal(result.diagnostics[5].targetTemporalFraction, 1 / 3);
   assert.equal(result.diagnostics[6].targetTemporalFraction, 1 / 6);
   assert.equal(result.diagnostics[11].targetTemporalFraction, 1 / 3);
@@ -33,7 +39,7 @@ test("non-equatorial Placidus roots satisfy the requested temporal fractions", (
     const options = { localSiderealTime: 73.25, geographicLatitude, obliquity: 23.4392911, samples: 2880 };
     const result = calculatePlacidusIntermediateCusps(options);
     assert.equal(result.status, "solved", "latitude " + geographicLatitude);
-    for (const [house, target] of [[5, 1 / 3], [6, 1 / 6], [11, 1 / 3], [12, 1 / 6]]) {
+    for (const [house, target] of [[2, 5 / 6], [3, 2 / 3], [5, 1 / 3], [6, 1 / 6], [11, 1 / 3], [12, 1 / 6]]) {
       const position = calculateLocalSphericalPosition({
         longitude: result.cusps[house],
         obliquity: options.obliquity,
@@ -61,11 +67,10 @@ test("Placidus cusp solver does not fabricate uncomputed opposite houses", () =>
   for (const geographicLatitude of [-55, -20, 0, 20, 55]) {
     const result = calculatePlacidusIntermediateCusps({ localSiderealTime: 73.25, geographicLatitude, obliquity: 23.4392911, samples: 2880 });
     assert.equal(result.status, "solved", "latitude " + geographicLatitude);
-    assert.deepEqual(Object.keys(result.cusps).sort(), ["11", "12", "5", "6"]);
-    assert.equal(result.cusps[2], undefined);
-    assert.equal(result.cusps[3], undefined);
-    assert.equal(result.cusps[8], undefined);
-    assert.equal(result.cusps[9], undefined);
+    assert.deepEqual(Object.keys(result.cusps).sort(), ["11", "12", "2", "3", "5", "6", "8", "9"]);
+    for (const [a, b] of [[2, 8], [3, 9], [5, 11], [6, 12]]) {
+      assert.ok(Math.abs(((result.cusps[b] - result.cusps[a] + 540) % 360) - 180) < 1e-10);
+    }
   }
 });
 
@@ -115,7 +120,7 @@ test("Placidus temporal roots remain stable across a wider latitude and sidereal
       const result = calculatePlacidusIntermediateCusps(options);
       assert.equal(result.status, "solved",
         "latitude " + geographicLatitude + ", LST " + localSiderealTime);
-      for (const [house, target] of [[5, 1 / 3], [6, 1 / 6], [11, 1 / 3], [12, 1 / 6]]) {
+      for (const [house, target] of [[2, 5 / 6], [3, 2 / 3], [5, 1 / 3], [6, 1 / 6], [11, 1 / 3], [12, 1 / 6]]) {
         const position = calculateLocalSphericalPosition({
           longitude: result.cusps[house],
           obliquity: options.obliquity,
@@ -232,5 +237,30 @@ test("Placidus house 11 agrees with published Swiss Ephemeris table controls", (
     assert.ok(error <= 0.01,
       "published cusp 11 at latitude " + control.latitude +
       ": expected " + control.cusp11 + ", got " + result.cusps[11]);
+  }
+});
+
+
+test("Placidus eastern nocturnal cusps occupy the correct quadrant and temporal fractions", () => {
+  for (const geographicLatitude of [-55, -35, -15, 15, 35, 55]) {
+    for (const localSiderealTime of [0, 73.25, 137.2, 228.6, 319.9]) {
+      const result = calculatePlacidusIntermediateCusps({
+        localSiderealTime, geographicLatitude, obliquity: 23.4392911, samples: 2880
+      });
+      assert.equal(result.status, "solved",
+        "latitude " + geographicLatitude + ", LST " + localSiderealTime);
+      for (const [house, target] of [[2, 5 / 6], [3, 2 / 3]]) {
+        const p = calculateLocalSphericalPosition({
+          longitude: result.cusps[house], obliquity: 23.4392911,
+          localSiderealTime, geographicLatitude
+        });
+        assert.equal(p.semiArcType, "nocturnal");
+        assert.ok(p.hourAngle < -p.diurnalSemiArc && p.hourAngle > -180);
+        assert.ok(Math.abs(p.temporalFraction - target) < 1e-8);
+      }
+      for (const [a, b] of [[2, 8], [3, 9], [5, 11], [6, 12]]) {
+        assert.ok(Math.abs(((result.cusps[b] - result.cusps[a] + 540) % 360) - 180) < 1e-10);
+      }
+    }
   }
 });
