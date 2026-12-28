@@ -60,5 +60,5 @@ test("supports an explicitly supplied fixed UTC offset without inventing DST", (
 test("rejects missing houses, invalid time zones and missing Julian epochs", () => {
   assert.throws(() => buildObservedGermesChart({ ...fixture(), houses: null }), /дома/);
   assert.throws(() => buildObservedGermesChart({ ...fixture(), timeZone: "" }), /зона IANA/);
-  assert.throws(() => buildObservedGermesChart({ ...fixture(), houses: { ...fixture().houses, julianDayTT: null } }), /юлианские шкалы/);
+  assert.throws(() => buildObservedGermesChart({ ...fixture(), houses: { ...fixture().houses, julianDayTT: null } }), /юлианских шкал/);
 });
