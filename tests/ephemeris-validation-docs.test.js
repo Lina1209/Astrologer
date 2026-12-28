@@ -13,7 +13,7 @@ test("ephemeris validation status accurately describes the external controls", (
     documentation.indexOf("## Опубликованные контрольные примеры Меюса")
   );
   assert.match(status, /три apparent geocentric положения Марса/);
-  assert.match(status, /144 внешние контрольные точки/);
+  assert.match(status, /144 из 144 контрольных точек/);
   assert.match(status, /24 эпохи 1851–2148/);
   assert.match(status, /максимальный остаток/);
   assert.match(status, /один apparent geocentric пример Венеры/);
