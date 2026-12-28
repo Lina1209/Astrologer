@@ -81,3 +81,16 @@ test("exposes consistent opposite angles", () => {
   assert.equal(result.descendant, (result.ascendant + 180) % 360);
   assert.equal(result.imumCoeli, (result.midheaven + 180) % 360);
 });
+
+
+test("accepts equivalent explicit UTC offsets for house angles", () => {
+  const utc = calculateAnglesAndHouses({
+    instant:"2000-01-01T12:00:00Z",latitude:50.41,longitude:80.23,houseSystem:"placidus"
+  });
+  const offset = calculateAnglesAndHouses({
+    instant:"2000-01-01T17:00:00+05:00",latitude:50.41,longitude:80.23,houseSystem:"placidus"
+  });
+  assert.equal(utc.ascendant, offset.ascendant);
+  assert.equal(utc.midheaven, offset.midheaven);
+  assert.deepEqual(utc.cusps, offset.cusps);
+});
