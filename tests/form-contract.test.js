@@ -1,0 +1,25 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+
+const html = await readFile(new URL("../index.html", import.meta.url), "utf8");
+
+test("unknown birth time disables the native time requirement without inventing a time", () => {
+  assert.match(html, /id="unknownTime"[^>]*type="checkbox"|type="checkbox"[^>]*id="unknownTime"/);
+  assert.match(html, /birthTimeControl\.required=!unknownTimeControl\.checked/);
+  assert.match(html, /birthTimeControl\.disabled=unknownTimeControl\.checked/);
+  assert.match(html, /unknownTimeControl\.addEventListener\("change",syncUnknownTimeControl\)/);
+});
+
+test("unknown-time natal chart shows planetary positions only and explicitly omits angles and houses", () => {
+  assert.match(html, /if\(birthTimeUnknown && mode==="natal"\)/);
+  assert.match(html, /interpretNatalChart\(\{positions:result\.positions,cusps:\[\],aspects\}\)/);
+  assert.match(html, /renderWheel\(\{positions:wheelPoints,cusps:\[\],title:"Натальная карта · без времени рождения"\}\)/);
+  assert.match(html, /Ascendant, MC, дома, Vertex и Парс Фортуны не рассчитаны/);
+});
+
+test("unknown-time birth is rejected for modes that require natal angles or houses", () => {
+  assert.match(html, /birthTimeUnknown && !\["natal","progressions"\]\.includes\(mode\)/);
+  assert.match(html, /требуются точные углы или дома натальной карты/);
+  assert.match(html, /Неизвестное время нельзя заменять полуднем для расчёта углов/);
+});

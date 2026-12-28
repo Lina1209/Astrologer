@@ -32,7 +32,7 @@ button,input,select{font:inherit}button{cursor:pointer}.shell{max-width:1200px;m
 <div class="grid"><div class="field"><label for="latitude">Широта</label><input id="latitude" type="number" step="any" placeholder="50.41"></div><div class="field"><label for="longitude">Долгота</label><input id="longitude" type="number" step="any" placeholder="80.23"></div></div>
 <div class="field"><label for="timezone">Часовой пояс IANA или UTC-смещение</label><input id="timezone" placeholder="Asia/Almaty или +05:00" required></div>
 <div class="field"><label for="houseSystem">Система домов</label><select id="houseSystem"><option value="whole-sign">Целые знаки</option><option value="equal">Равнодомная от Asc</option></select><p class="hint">Плацидус, Кох и Региомонтан появятся после реализации и независимой проверки.</p></div>
-<label class="hint"><input id="unknownTime" type="checkbox"> Время рождения неизвестно или приблизительно</label>
+<label class="hint"><input id="unknownTime" type="checkbox"> Время рождения неизвестно или приблизительно</label><p class="hint" id="unknownTimeHint">При неизвестном времени можно построить планетную часть натальной карты без Asc, MC, домов и чувствительных точек.</p>
 <div id="synastryFields" class="hidden">
 <h3>Вторая натальная карта</h3>
 <div class="field"><label for="personB">Имя второго человека</label><input id="personB" placeholder="Второй человек"></div>
@@ -104,6 +104,11 @@ import { localTimeToUtc } from "./src/timezone.js";
 import { listArchivedCharts, saveArchivedChart, deleteArchivedChart, exportArchive, importArchive } from "./src/archive.js";
 const titles={natal:"Данные рождения",synastry:"Данные двух людей",transits:"Натальная карта и выбранный момент",progressions:"Данные для прогрессий",returns:"Возвраты и солнечная дуга",directions:"Первичные дирекции · MC/IC",archive:"Личный архив"};
 let mode="natal";
+const unknownTimeControl=document.getElementById("unknownTime");
+const birthTimeControl=document.getElementById("birthTime");
+function syncUnknownTimeControl(){birthTimeControl.required=!unknownTimeControl.checked;birthTimeControl.disabled=unknownTimeControl.checked;document.getElementById("unknownTimeHint").classList.toggle("hidden",!unknownTimeControl.checked);}
+unknownTimeControl.addEventListener("change",syncUnknownTimeControl);
+syncUnknownTimeControl();
 document.querySelectorAll("[data-mode]").forEach(b=>b.addEventListener("click",()=>{mode=b.dataset.mode;document.querySelectorAll("[data-mode]").forEach(x=>x.classList.toggle("active",x===b));document.getElementById("formTitle").textContent=titles[mode];document.getElementById("chartForm").classList.toggle("hidden",mode==="archive");document.getElementById("archiveControls").classList.toggle("hidden",mode!=="archive");document.getElementById("synastryFields").classList.toggle("hidden",mode!=="synastry");document.getElementById("transitFields").classList.toggle("hidden",mode!=="transits");document.getElementById("progressionsFields").classList.toggle("hidden",mode!=="progressions");document.getElementById("returnsFields").classList.toggle("hidden",mode!=="returns");document.getElementById("directionsFields").classList.toggle("hidden",mode!=="directions");document.getElementById("welcome").classList.remove("hidden");document.getElementById("result").classList.add("hidden");if(mode==="archive")renderArchive();}));
 
 let pendingArchiveRecord=null;
@@ -198,13 +203,27 @@ document.getElementById("chartForm").addEventListener("submit",e=>{
   out.classList.remove("hidden");
   if(mode==="archive"){renderArchive();document.getElementById("welcome").classList.add("hidden");out.classList.add("hidden");return;}
   const birthTimeUnknown=document.getElementById("unknownTime").checked;
-  if(birthTimeUnknown && mode!=="progressions"){out.innerHTML="<h2>Время рождения неизвестно</h2><p>Без точного времени нельзя достоверно определить Ascendant, MC и дома. В этой версии расчёт углов отключён.</p>";return;}
+  if(birthTimeUnknown && !["natal","progressions"].includes(mode)){
+    out.innerHTML="<h2>Недостаточно данных для выбранного режима</h2><p>Время рождения отмечено как неизвестное. В этом режиме требуются точные углы или дома натальной карты. Снимите отметку и укажите подтверждённое местное время. Неизвестное время нельзя заменять полуднем для расчёта углов.</p>";
+    return;
+  }
   try{
     const timezoneInput=document.getElementById("timezone").value.trim();
     const birthTime=birthTimeUnknown?"12:00":document.getElementById("birthTime").value;
     const instant=localBirthInstant(document.getElementById("birthDate").value,birthTime,timezoneInput);
     const result=calculateGeocentricPositions(instant);
     const esc=v=>String(v).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+    if(birthTimeUnknown && mode==="natal"){
+      const aspects=findAspects(result.positions);
+      const reading=interpretNatalChart({positions:result.positions,cusps:[],aspects});
+      const wheelPoints=Object.fromEntries(Object.entries(result.positions).map(([name,item])=>[name,item.longitude]));
+      const wheel=renderWheel({positions:wheelPoints,cusps:[],title:"Натальная карта · без времени рождения"});
+      const rows=reading.placements.map(item=>"<tr><td>"+esc(item.planet)+"</td><td>"+esc(item.sign)+" "+item.degree.toFixed(2)+"°</td><td>"+item.longitude.toFixed(5)+"°</td><td>—</td><td>"+esc(item.text)+"</td></tr>").join("");
+      const aspectRows=reading.aspects.map(item=>"<tr><td>"+esc(item.a)+"</td><td>"+esc(item.name)+"</td><td>"+esc(item.b)+"</td><td>"+item.orb.toFixed(2)+"°</td><td>"+esc(item.text)+"</td></tr>").join("");
+      out.innerHTML="<h2>Натальная карта без известного времени</h2><p class='hint'>Местная дата: "+esc(document.getElementById("birthDate").value)+" · условный расчётный момент 12:00 · UTC: "+esc(instant.toISOString())+"</p><div class='notice'>Показаны только планетные положения и аспекты. Ascendant, MC, дома, Vertex и Парс Фортуны не рассчитаны. Положение Луны и быстрых объектов может заметно отличаться в течение суток; трактуйте их осторожно. Круг без домов не является полной картой с углами.</div>"+wheel+"<h3>Планетные положения и символическая интерпретация</h3><div style='overflow:auto'><table style='width:100%;font-size:13px'><thead><tr><th>Объект</th><th>Знак</th><th>Долгота</th><th>Дом</th><th>Интерпретация</th></tr></thead><tbody>"+rows+"</tbody></table></div><h3>Аспекты между планетами</h3><div style='overflow:auto'><table style='width:100%;font-size:13px'><thead><tr><th>Объект A</th><th>Аспект</th><th>Объект B</th><th>Орбис</th><th>Символическое чтение</th></tr></thead><tbody>"+aspectRows+"</tbody></table></div><p class='hint'>"+esc(reading.note)+"</p>";
+      out.insertAdjacentHTML("afterbegin",reportExportToolbar);
+      return;
+    }
     let latitude=null,longitude=null,houses=null;
     if(mode!=="progressions"){
       const latText=document.getElementById("latitude").value.trim();
