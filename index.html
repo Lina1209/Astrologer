@@ -291,7 +291,8 @@ document.getElementById("chartForm").addEventListener("submit",e=>{
   out.classList.remove("hidden");
   if(mode==="archive"){renderArchive();document.getElementById("welcome").classList.add("hidden");out.classList.add("hidden");return;}
   const birthTimeUnknown=document.getElementById("unknownTime").checked;
-  if(birthTimeUnknown && mode==="moment"){out.innerHTML="<h2>Для карты момента требуется точное время</h2><p>Укажите местное время выбранного момента и снимите отметку о неизвестном времени рождения.</p>";return;}\n  if(birthTimeUnknown && !["natal","progressions","synastry"].includes(mode)){
+  if(birthTimeUnknown && mode==="moment"){out.innerHTML="<h2>Для карты момента требуется точное время</h2><p>Укажите местное время выбранного момента и снимите отметку о неизвестном времени рождения.</p>";return;}
+  if(birthTimeUnknown && !["natal","progressions","synastry"].includes(mode)){
     out.innerHTML="<h2>Недостаточно данных для выбранного режима</h2><p>Время рождения отмечено как неизвестное. В этом режиме требуются точные углы или дома натальной карты. Снимите отметку и укажите подтверждённое местное время. Неизвестное время нельзя заменять полуднем для расчёта углов.</p>";
     return;
   }
