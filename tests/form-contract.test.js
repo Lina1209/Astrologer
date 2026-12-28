@@ -66,3 +66,8 @@ test("switching from unknown-time natal mode to moment mode re-enables the time 
   assert.match(html, /if\(mode==="moment"\)document\.getElementById\("unknownTime"\)\.checked=false;syncUnknownTimeControl\(\);/);
   assert.match(html, /function syncUnknownTimeControl\(\)\{birthTimeControl\.required=!unknownTimeControl\.checked;birthTimeControl\.disabled=unknownTimeControl\.checked;/);
 });
+
+
+test("restoring an archived chart synchronizes the enabled birth time field before submit", () => {
+  assert.match(html, /document\.getElementById\("unknownTime"\)\.checked=false;\s*syncUnknownTimeControl\(\);\s*document\.getElementById\("chartForm"\)\.requestSubmit\(\);/);
+});
