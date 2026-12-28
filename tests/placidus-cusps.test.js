@@ -63,13 +63,13 @@ test("never fabricates cusps when a unique root is unavailable", () => {
   if (result.status === "incomplete") assert.equal(result.cusps, null);
 });
 
-test("Placidus cusp solver does not fabricate uncomputed opposite houses", () => {
+test("Placidus cusp solver returns all eight intermediate cusps with exact antipodes", () => {
   for (const geographicLatitude of [-55, -20, 0, 20, 55]) {
     const result = calculatePlacidusIntermediateCusps({ localSiderealTime: 73.25, geographicLatitude, obliquity: 23.4392911, samples: 2880 });
     assert.equal(result.status, "solved", "latitude " + geographicLatitude);
     assert.deepEqual(Object.keys(result.cusps).sort(), ["11", "12", "2", "3", "5", "6", "8", "9"]);
     for (const [a, b] of [[2, 8], [3, 9], [5, 11], [6, 12]]) {
-      assert.ok(Math.abs(((result.cusps[b] - result.cusps[a] + 540) % 360) - 180) < 1e-10);
+      assert.ok(Math.abs(Math.abs(((result.cusps[b] - result.cusps[a] + 540) % 360) - 180) - 180) < 1e-10);
     }
   }
 });
@@ -259,7 +259,7 @@ test("Placidus eastern nocturnal cusps occupy the correct quadrant and temporal 
         assert.ok(Math.abs(p.temporalFraction - target) < 1e-8);
       }
       for (const [a, b] of [[2, 8], [3, 9], [5, 11], [6, 12]]) {
-        assert.ok(Math.abs(((result.cusps[b] - result.cusps[a] + 540) % 360) - 180) < 1e-10);
+        assert.ok(Math.abs(Math.abs(((result.cusps[b] - result.cusps[a] + 540) % 360) - 180) - 180) < 1e-10);
       }
     }
   }
