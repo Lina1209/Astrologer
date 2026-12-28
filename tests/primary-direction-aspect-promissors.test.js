@@ -73,7 +73,8 @@ test("selects the promissor nocturnal semi-arc when its aspect ray is below hori
   assert.equal(result.status, "ok");
   assert.equal(result.aspectRaySide, "below-horizon");
   assert.equal(result.selectedSemiArc, "nocturnal");
-  assert.ok(result.semiArc < 90);
+  assert.ok(Math.abs(result.semiArc - (180 - result.ascensionalDifference)) < 1e-10);
+  assert.ok(result.semiArc > 90);
 });
 
 test("does not guess the semi-arc at the horizon or for a circumpolar promissor", () => {
