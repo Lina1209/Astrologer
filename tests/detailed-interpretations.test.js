@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
-  interpretDetailedPlacements, interpretDetailedAspects, interpretDetailedAngles, interpretHouseCusps,
+  interpretDetailedPlacements, interpretDetailedAspects, interpretDetailedAngles, interpretHouseCusps, interpretHouseRulers,
   interpretSynastryDetails, interpretTransitDetails, interpretTraditionalDignities, interpretChartRuler, interpretProgressionAspects, interpretMeridianDirections, detectAspectConfigurations,
   DETAILED_INTERPRETATION_COVERAGE
 } from "../src/detailed-interpretations.js";
@@ -126,4 +126,14 @@ test("detects major aspect configurations independent of planet ordering",()=>{
   {a:"Луна",b:"Венера",name:"Секстиль"}
  ]);
  assert.equal(yod[0].type,"Йод");
+});
+
+test("house rulers trace each cusp sign to the ruler's calculated placement",()=>{
+ const positions={"Марс":{longitude:95},"Венера":{longitude:45},"Меркурий":{longitude:75},"Луна":{longitude:105},"Солнце":{longitude:135},"Юпитер":{longitude:255},"Сатурн":{longitude:285}};
+ const result=interpretHouseRulers({cusps,positions});
+ assert.equal(result.length,12);
+ assert.equal(result[0].ruler,"Марс");
+ assert.equal(result[0].rulerHouse,4);
+ assert.match(result[0].text,/управитель дома — Марс/);
+ assert.deepEqual(interpretHouseRulers({cusps:[],positions}),[]);
 });
