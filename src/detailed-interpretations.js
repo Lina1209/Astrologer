@@ -76,7 +76,7 @@ const aspectPair = (a,b,name,orb,kind="Натальный аспект",meta={})
  const exact=Number.isFinite(meta?.exactAngle)?meta.exactAngle:ASPECT_ANGLES[name];
  const separation=Number.isFinite(meta?.separation)?meta.separation:null;
  return Object.freeze({a,b,name,orb,exactAngle:exact,separation,precision:tight,heading:a+" — "+name+" — "+b,
-  text:kind+": "+a+" ("+left+") взаимодействует с "+b+" ("+right+"). Аспект описывает "+g[0]+". "+g[1]+". Точный угол аспекта — "+fmt(exact)+"°"+(separation===null?"":", рассчитанное расстояние — "+fmt(separation)+"°")+"; орбис "+fmt(orb)+"° — "+tight. Чем меньше орбис, тем точнее геометрическое совпадение. Практический фокус: "+g[2]+". Это символическая модель, а не неизбежное событие."});
+  text:kind+": "+a+" ("+left+") взаимодействует с "+b+" ("+right+"). Аспект описывает "+g[0]+". "+g[1]+". Точный угол аспекта — "+fmt(exact)+"°"+(separation===null?"":", рассчитанное расстояние — "+fmt(separation)+"°")+"; орбис "+fmt(orb)+"° — "+tight+". Чем меньше орбис, тем точнее геометрическое совпадение. Практический фокус: "+g[2]+". Это символическая модель, а не неизбежное событие."});
 };
 
 export function interpretDetailedPlacements({positions={},cusps=[]}={}) {
