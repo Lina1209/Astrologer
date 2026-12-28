@@ -132,3 +132,31 @@ test("rejects an empty natal position map for primary directions", () => {
     natalInstant: "2000-01-01T12:00:00Z", natalPositions: {}, natalAngles: {mc: 0}
   }), /не содержит объектов/);
 });
+
+
+test("does not duplicate coincident or exactly opposite meridian directions", () => {
+  const base = {
+    natalInstant: "2000-01-01T12:00:00Z",
+    natalAngles: { mc: 0 },
+    key: "ptolemy",
+    maxYears: 100,
+    includeConverse: true
+  };
+  const coincident = calculateMeridianPrimaryDirections({
+    ...base, natalPositions: { "Солнце": { longitude: 0 } }
+  });
+  const mcCoincidence = coincident.directions.filter(d => d.promissor === "Солнце" && d.significator === "MC");
+  assert.equal(mcCoincidence.length, 1);
+  assert.equal(mcCoincidence[0].motion, "Совпадение");
+  assert.equal(mcCoincidence[0].arc, 0);
+  assert.equal(mcCoincidence[0].ageYears, 0);
+
+  const opposite = calculateMeridianPrimaryDirections({
+    ...base, natalPositions: { "Солнце": { longitude: 180 } }
+  });
+  const mcOpposition = opposite.directions.filter(d => d.promissor === "Солнце" && d.significator === "MC");
+  assert.equal(mcOpposition.length, 1);
+  assert.equal(mcOpposition[0].motion, "Прямая/обратная");
+  assert.equal(mcOpposition[0].arc, 180);
+  assert.equal(mcOpposition[0].ageYears, 180);
+});

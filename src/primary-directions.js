@@ -117,8 +117,18 @@ export function calculateMeridianPrimaryDirections({
     const eclipticLatitude = latitudeMode === "ecliptic" ? item.latitude : 0;
     const equatorial = equatorialFromEcliptic(item.longitude, eclipticLatitude, obliquity);
     for (const target of targets) {
-      const arcs = [{ motion: "Прямая", arc: norm(equatorial.rightAscension - target.rightAscension) }];
-      if (includeConverse) arcs.push({ motion: "Обратная", arc: norm(target.rightAscension - equatorial.rightAscension) });
+      const directArc = norm(equatorial.rightAscension - target.rightAscension);
+      const coincident = directArc < 1e-10 || 360 - directArc < 1e-10;
+      const semicircle = Math.abs(directArc - 180) < 1e-10;
+      // At 0° and 180° the converse arc is identical to the direct arc.
+      // Keep one record rather than reporting the same event twice.
+      const arcs = [{
+        motion: coincident ? "Совпадение" : semicircle ? "Прямая/обратная" : "Прямая",
+        arc: coincident ? 0 : semicircle ? 180 : directArc
+      }];
+      if (includeConverse && !coincident && !semicircle) {
+        arcs.push({ motion: "Обратная", arc: norm(target.rightAscension - equatorial.rightAscension) });
+      }
       for (const entry of arcs) {
         const ageYears = entry.arc / KEYS[key].degreesPerYear;
         if (ageYears > maxYears) continue;
