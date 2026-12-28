@@ -57,7 +57,7 @@ test("birth timezone remains manually editable when external place lookup is una
   const timezoneField = html.match(/<input id="timezone"[^>]*>/)?.[0] || "";
   assert.match(timezoneField, /required/);
   assert.doesNotMatch(timezoneField, /readonly|disabled/);
-  assert.match(timezoneField, /Asia\\/Almaty/);
+  assert.ok(timezoneField.includes("Asia/Almaty"));
   assert.match(html, /Можно продолжить с ручным вводом координат и часового пояса/);
 });
 
