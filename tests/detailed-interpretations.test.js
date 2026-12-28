@@ -90,7 +90,7 @@ test("traditional dignity and chart ruler explanations are traceable to the sele
  const ruler=interpretChartRuler({ascendant:15,positions:{"Марс":{longitude:95}},cusps});
  assert.equal(ruler.ruler,"Марс");
  assert.equal(ruler.house,4);
- assert.match(ruler.text,/управитель карты/);
+ assert.match(ruler.text,/управитель карты/i);
 });
 
 test("secondary progression aspects identify the progressed and natal factors",()=>{
