@@ -103,3 +103,31 @@ test("wheel without houses remains in its neutral orientation",()=>{
   const svg=renderWheel({positions:{Солнце:10}});
   assert.match(svg,/data-wheel-rotation="0"/);
 });
+
+
+test("wheel renderer accepts Swiss Ephemeris position records, including aspect geometry and Ascendant",()=>{
+  const positions={
+    Солнце:{longitude:10,speed:0.98},
+    Луна:{longitude:130,speed:13.1},
+    Ascendant:{longitude:42.5,speed:0}
+  };
+  const aspects=findAspects(positions);
+  const svg=renderWheel({positions,aspects});
+  assert.match(svg,/data-wheel-planet="Солнце"/);
+  assert.match(svg,/data-wheel-planet="Луна"/);
+  assert.match(svg,/data-wheel-rotation="227\.5"/);
+  assert.match(svg,/data-wheel-aspect-name="Трин"/);
+  assert.match(svg,/class="harmonic wheel-aspect"/);
+});
+
+test("synastry wheel accepts ephemeris records in both chart rings",()=>{
+  const positions={Солнце:{longitude:10},Луна:{longitude:130}};
+  const secondaryPositions={Солнце:{longitude:20},Марс:{longitude:250}};
+  const svg=renderWheel({
+    positions,secondaryPositions,
+    secondaryAspects:[{a:"Солнце",b:"Марс",exactAngle:120,name:"Трин",orb:0.5}]
+  });
+  assert.match(svg,/data-wheel-ring="primary"/);
+  assert.match(svg,/data-wheel-ring="secondary"/);
+  assert.match(svg,/data-wheel-aspect-name="Трин"/);
+});
