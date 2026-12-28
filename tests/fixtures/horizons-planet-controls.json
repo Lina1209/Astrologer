@@ -1,0 +1,1023 @@
+{
+  "source": "https://github.com/zodiacs-org/engine/blob/cabe0e15cc2650e47d46419ff72ec180a14979e5/conformance/vectors/0.2.0/L1-positions.json",
+  "sourceCommit": "cabe0e15cc2650e47d46419ff72ec180a14979e5",
+  "sourceLicense": "CC0-1.0 (conformance/ directory)",
+  "arbiter": "NASA JPL Horizons DE441; apparent geocentric ecliptic positions, transformed from Horizons IAU 1976/1980 frame to IAU 2006/2000A true ecliptic of date",
+  "center": "Earth geocentre (500@399)",
+  "targets": "Mercury (199); Jupiter, Saturn, Uranus, Neptune and Pluto system barycentres (5–9)",
+  "timeScale": "TT",
+  "epochCount": 24,
+  "dateRange": "1851–2148",
+  "expectedCoordinateSystem": "true ecliptic and equinox of date, IAU 2006/2000A",
+  "initialToleranceDegrees": 0.02,
+  "vectors": [
+    {
+      "body": "Mercury",
+      "jdTT": 2397195.6924745925,
+      "longitude": 336.6774566974,
+      "latitude": -2.2347668808,
+      "sourceId": "L1-POS-0003"
+    },
+    {
+      "body": "Jupiter",
+      "jdTT": 2397195.6924745925,
+      "longitude": 201.1335373362,
+      "latitude": 1.5577428355,
+      "sourceId": "L1-POS-0006"
+    },
+    {
+      "body": "Saturn",
+      "jdTT": 2397195.6924745925,
+      "longitude": 20.1141376997,
+      "latitude": -2.2802803674,
+      "sourceId": "L1-POS-0007"
+    },
+    {
+      "body": "Uranus",
+      "jdTT": 2397195.6924745925,
+      "longitude": 28.2204245985,
+      "latitude": -0.5101784118,
+      "sourceId": "L1-POS-0008"
+    },
+    {
+      "body": "Neptune",
+      "jdTT": 2397195.6924745925,
+      "longitude": 337.3304712927,
+      "latitude": -0.7765298878,
+      "sourceId": "L1-POS-0009"
+    },
+    {
+      "body": "Pluto",
+      "jdTT": 2397195.6924745925,
+      "longitude": 28.5179373033,
+      "latitude": -16.5857744434,
+      "sourceId": "L1-POS-0010"
+    },
+    {
+      "body": "Mercury",
+      "jdTT": 2402908.300075087,
+      "longitude": 238.1272375601,
+      "latitude": -2.0144625369,
+      "sourceId": "L1-POS-0013"
+    },
+    {
+      "body": "Jupiter",
+      "jdTT": 2402908.300075087,
+      "longitude": 295.5481572504,
+      "latitude": -0.5837621457,
+      "sourceId": "L1-POS-0016"
+    },
+    {
+      "body": "Saturn",
+      "jdTT": 2402908.300075087,
+      "longitude": 224.452516615,
+      "latitude": 2.0948765174,
+      "sourceId": "L1-POS-0017"
+    },
+    {
+      "body": "Uranus",
+      "jdTT": 2402908.300075087,
+      "longitude": 98.2259396339,
+      "latitude": 0.3022651346,
+      "sourceId": "L1-POS-0018"
+    },
+    {
+      "body": "Neptune",
+      "jdTT": 2402908.300075087,
+      "longitude": 10.6500081042,
+      "latitude": -1.6098832553,
+      "sourceId": "L1-POS-0019"
+    },
+    {
+      "body": "Pluto",
+      "jdTT": 2402908.300075087,
+      "longitude": 44.2466279098,
+      "latitude": -15.8576476623,
+      "sourceId": "L1-POS-0020"
+    },
+    {
+      "body": "Mercury",
+      "jdTT": 2408647.9082867857,
+      "longitude": 98.451849932,
+      "latitude": -2.0327426448,
+      "sourceId": "L1-POS-0023"
+    },
+    {
+      "body": "Jupiter",
+      "jdTT": 2408647.9082867857,
+      "longitude": 80.4474127418,
+      "latitude": -0.4981151188,
+      "sourceId": "L1-POS-0026"
+    },
+    {
+      "body": "Saturn",
+      "jdTT": 2408647.9082867857,
+      "longitude": 54.1670105067,
+      "latitude": -2.1499500782,
+      "sourceId": "L1-POS-0027"
+    },
+    {
+      "body": "Uranus",
+      "jdTT": 2408647.9082867857,
+      "longitude": 165.9350362934,
+      "latitude": 0.7424375281,
+      "sourceId": "L1-POS-0028"
+    },
+    {
+      "body": "Neptune",
+      "jdTT": 2408647.9082867857,
+      "longitude": 48.5653902404,
+      "latitude": -1.7504967328,
+      "sourceId": "L1-POS-0029"
+    },
+    {
+      "body": "Pluto",
+      "jdTT": 2408647.9082867857,
+      "longitude": 59.9934511241,
+      "latitude": -13.1133098323,
+      "sourceId": "L1-POS-0030"
+    },
+    {
+      "body": "Mercury",
+      "jdTT": 2413934.4200875396,
+      "longitude": 308.5592149441,
+      "latitude": -0.0945731272,
+      "sourceId": "L1-POS-0033"
+    },
+    {
+      "body": "Jupiter",
+      "jdTT": 2413934.4200875396,
+      "longitude": 159.8379536111,
+      "latitude": 1.1895470583,
+      "sourceId": "L1-POS-0036"
+    },
+    {
+      "body": "Saturn",
+      "jdTT": 2413934.4200875396,
+      "longitude": 237.9923557308,
+      "latitude": 2.0235812353,
+      "sourceId": "L1-POS-0037"
+    },
+    {
+      "body": "Uranus",
+      "jdTT": 2413934.4200875396,
+      "longitude": 237.8294825857,
+      "latitude": 0.2326611667,
+      "sourceId": "L1-POS-0038"
+    },
+    {
+      "body": "Neptune",
+      "jdTT": 2413934.4200875396,
+      "longitude": 78.0867419482,
+      "latitude": -1.4345805121,
+      "sourceId": "L1-POS-0039"
+    },
+    {
+      "body": "Pluto",
+      "jdTT": 2413934.4200875396,
+      "longitude": 72.0966675466,
+      "latitude": -10.4734293283,
+      "sourceId": "L1-POS-0040"
+    },
+    {
+      "body": "Mercury",
+      "jdTT": 2418092.141078796,
+      "longitude": 90.6509641101,
+      "latitude": 2.1690521292,
+      "sourceId": "L1-POS-0043"
+    },
+    {
+      "body": "Jupiter",
+      "jdTT": 2418092.141078796,
+      "longitude": 128.7889814636,
+      "latitude": 0.7581200886,
+      "sourceId": "L1-POS-0046"
+    },
+    {
+      "body": "Saturn",
+      "jdTT": 2418092.141078796,
+      "longitude": 7.9290242881,
+      "latitude": -2.2297816464,
+      "sourceId": "L1-POS-0047"
+    },
+    {
+      "body": "Uranus",
+      "jdTT": 2418092.141078796,
+      "longitude": 286.3045501162,
+      "latitude": -0.4141262372,
+      "sourceId": "L1-POS-0048"
+    },
+    {
+      "body": "Neptune",
+      "jdTT": 2418092.141078796,
+      "longitude": 103.2659403828,
+      "latitude": -0.7697158288,
+      "sourceId": "L1-POS-0049"
+    },
+    {
+      "body": "Pluto",
+      "jdTT": 2418092.141078796,
+      "longitude": 83.9111051517,
+      "latitude": -7.223420648,
+      "sourceId": "L1-POS-0050"
+    },
+    {
+      "body": "Mercury",
+      "jdTT": 2422296.612055316,
+      "longitude": 248.1812635152,
+      "latitude": 1.5649981971,
+      "sourceId": "L1-POS-0053"
+    },
+    {
+      "body": "Jupiter",
+      "jdTT": 2422296.612055316,
+      "longitude": 138.1398280997,
+      "latitude": 0.687184574,
+      "sourceId": "L1-POS-0056"
+    },
+    {
+      "body": "Saturn",
+      "jdTT": 2422296.612055316,
+      "longitude": 161.3394919939,
+      "latitude": 1.6819321775,
+      "sourceId": "L1-POS-0057"
+    },
+    {
+      "body": "Uranus",
+      "jdTT": 2422296.612055316,
+      "longitude": 328.0648408292,
+      "latitude": -0.74586162,
+      "sourceId": "L1-POS-0058"
+    },
+    {
+      "body": "Neptune",
+      "jdTT": 2422296.612055316,
+      "longitude": 131.4418996509,
+      "latitude": -0.0345950461,
+      "sourceId": "L1-POS-0059"
+    },
+    {
+      "body": "Pluto",
+      "jdTT": 2422296.612055316,
+      "longitude": 97.2268193728,
+      "latitude": -3.926074397,
+      "sourceId": "L1-POS-0060"
+    },
+    {
+      "body": "Mercury",
+      "jdTT": 2427301.997503209,
+      "longitude": 125.5269330003,
+      "latitude": -1.0446171032,
+      "sourceId": "L1-POS-0063"
+    },
+    {
+      "body": "Jupiter",
+      "jdTT": 2427301.997503209,
+      "longitude": 175.0892832184,
+      "latitude": 1.118389702,
+      "sourceId": "L1-POS-0066"
+    },
+    {
+      "body": "Saturn",
+      "jdTT": 2427301.997503209,
+      "longitude": 312.1780477671,
+      "latitude": -0.9596225717,
+      "sourceId": "L1-POS-0067"
+    },
+    {
+      "body": "Uranus",
+      "jdTT": 2427301.997503209,
+      "longitude": 27.3299674496,
+      "latitude": -0.5971498968,
+      "sourceId": "L1-POS-0068"
+    },
+    {
+      "body": "Neptune",
+      "jdTT": 2427301.997503209,
+      "longitude": 159.3226366351,
+      "latitude": 0.8283875627,
+      "sourceId": "L1-POS-0069"
+    },
+    {
+      "body": "Pluto",
+      "jdTT": 2427301.997503209,
+      "longitude": 113.8335901989,
+      "latitude": 1.1153960972,
+      "sourceId": "L1-POS-0070"
+    },
+    {
+      "body": "Mercury",
+      "jdTT": 2431875.3433746113,
+      "longitude": 345.2243484367,
+      "latitude": -0.9224294397,
+      "sourceId": "L1-POS-0073"
+    },
+    {
+      "body": "Jupiter",
+      "jdTT": 2431875.3433746113,
+      "longitude": 207.1213907067,
+      "latitude": 1.4685955719,
+      "sourceId": "L1-POS-0076"
+    },
+    {
+      "body": "Saturn",
+      "jdTT": 2431875.3433746113,
+      "longitude": 108.4980246994,
+      "latitude": -0.0081698207,
+      "sourceId": "L1-POS-0077"
+    },
+    {
+      "body": "Uranus",
+      "jdTT": 2431875.3433746113,
+      "longitude": 73.4144160937,
+      "latitude": 0.0349877799,
+      "sourceId": "L1-POS-0078"
+    },
+    {
+      "body": "Neptune",
+      "jdTT": 2431875.3433746113,
+      "longitude": 188.0936777933,
+      "latitude": 1.5106972532,
+      "sourceId": "L1-POS-0079"
+    },
+    {
+      "body": "Pluto",
+      "jdTT": 2431875.3433746113,
+      "longitude": 130.1013392429,
+      "latitude": 6.5068932225,
+      "sourceId": "L1-POS-0080"
+    },
+    {
+      "body": "Mercury",
+      "jdTT": 2436116.311482087,
+      "longitude": 177.212824298,
+      "latitude": 1.9141461411,
+      "sourceId": "L1-POS-0083"
+    },
+    {
+      "body": "Jupiter",
+      "jdTT": 2436116.311482087,
+      "longitude": 191.958153882,
+      "latitude": 1.1036006883,
+      "sourceId": "L1-POS-0086"
+    },
+    {
+      "body": "Saturn",
+      "jdTT": 2436116.311482087,
+      "longitude": 249.9182649996,
+      "latitude": 1.4777395843,
+      "sourceId": "L1-POS-0087"
+    },
+    {
+      "body": "Uranus",
+      "jdTT": 2436116.311482087,
+      "longitude": 130.8236346882,
+      "latitude": 0.61225797,
+      "sourceId": "L1-POS-0088"
+    },
+    {
+      "body": "Neptune",
+      "jdTT": 2436116.311482087,
+      "longitude": 211.5573642167,
+      "latitude": 1.6990827867,
+      "sourceId": "L1-POS-0089"
+    },
+    {
+      "body": "Pluto",
+      "jdTT": 2436116.311482087,
+      "longitude": 151.4497296797,
+      "latitude": 11.1070680394,
+      "sourceId": "L1-POS-0090"
+    },
+    {
+      "body": "Mercury",
+      "jdTT": 2440423.3455988024,
+      "longitude": 115.8429117191,
+      "latitude": 1.4588123082,
+      "sourceId": "L1-POS-0093"
+    },
+    {
+      "body": "Jupiter",
+      "jdTT": 2440423.3455988024,
+      "longitude": 180.7462424596,
+      "latitude": 1.2191771838,
+      "sourceId": "L1-POS-0096"
+    },
+    {
+      "body": "Saturn",
+      "jdTT": 2440423.3455988024,
+      "longitude": 38.0979993355,
+      "latitude": -2.4284351973,
+      "sourceId": "L1-POS-0097"
+    },
+    {
+      "body": "Uranus",
+      "jdTT": 2440423.3455988024,
+      "longitude": 180.6900241688,
+      "latitude": 0.7107075939,
+      "sourceId": "L1-POS-0098"
+    },
+    {
+      "body": "Neptune",
+      "jdTT": 2440423.3455988024,
+      "longitude": 236.0229234615,
+      "latitude": 1.7299141948,
+      "sourceId": "L1-POS-0099"
+    },
+    {
+      "body": "Pluto",
+      "jdTT": 2440423.3455988024,
+      "longitude": 173.0071929005,
+      "latitude": 15.3060798074,
+      "sourceId": "L1-POS-0100"
+    },
+    {
+      "body": "Mercury",
+      "jdTT": 2443210.752635514,
+      "longitude": 340.4312496731,
+      "latitude": -2.062788824,
+      "sourceId": "L1-POS-0103"
+    },
+    {
+      "body": "Jupiter",
+      "jdTT": 2443210.752635514,
+      "longitude": 55.3873121314,
+      "latitude": -0.6960623773,
+      "sourceId": "L1-POS-0106"
+    },
+    {
+      "body": "Saturn",
+      "jdTT": 2443210.752635514,
+      "longitude": 130.9603528399,
+      "latitude": 0.9872721572,
+      "sourceId": "L1-POS-0107"
+    },
+    {
+      "body": "Uranus",
+      "jdTT": 2443210.752635514,
+      "longitude": 221.5816344941,
+      "latitude": 0.4560647404,
+      "sourceId": "L1-POS-0108"
+    },
+    {
+      "body": "Neptune",
+      "jdTT": 2443210.752635514,
+      "longitude": 256.1175449152,
+      "latitude": 1.4933371568,
+      "sourceId": "L1-POS-0109"
+    },
+    {
+      "body": "Pluto",
+      "jdTT": 2443210.752635514,
+      "longitude": 193.5020500221,
+      "latitude": 17.514561688,
+      "sourceId": "L1-POS-0110"
+    },
+    {
+      "body": "Mercury",
+      "jdTT": 2446748.07494517,
+      "longitude": 229.9615449989,
+      "latitude": 0.2673637731,
+      "sourceId": "L1-POS-0113"
+    },
+    {
+      "body": "Jupiter",
+      "jdTT": 2446748.07494517,
+      "longitude": 343.0143415352,
+      "latitude": -1.377075621,
+      "sourceId": "L1-POS-0116"
+    },
+    {
+      "body": "Saturn",
+      "jdTT": 2446748.07494517,
+      "longitude": 249.7335927859,
+      "latitude": 1.5218297151,
+      "sourceId": "L1-POS-0117"
+    },
+    {
+      "body": "Uranus",
+      "jdTT": 2446748.07494517,
+      "longitude": 260.7270410344,
+      "latitude": -0.1058542584,
+      "sourceId": "L1-POS-0118"
+    },
+    {
+      "body": "Neptune",
+      "jdTT": 2446748.07494517,
+      "longitude": 273.9774489407,
+      "latitude": 1.0264359815,
+      "sourceId": "L1-POS-0119"
+    },
+    {
+      "body": "Pluto",
+      "jdTT": 2446748.07494517,
+      "longitude": 217.8385946101,
+      "latitude": 15.9020761452,
+      "sourceId": "L1-POS-0120"
+    },
+    {
+      "body": "Mercury",
+      "jdTT": 2451401.9528206224,
+      "longitude": 120.156063514,
+      "latitude": -2.0135720076,
+      "sourceId": "L1-POS-0123"
+    },
+    {
+      "body": "Jupiter",
+      "jdTT": 2451401.9528206224,
+      "longitude": 34.68062178,
+      "latitude": -1.3658422458,
+      "sourceId": "L1-POS-0126"
+    },
+    {
+      "body": "Saturn",
+      "jdTT": 2451401.9528206224,
+      "longitude": 46.8763009677,
+      "latitude": -2.3988557613,
+      "sourceId": "L1-POS-0127"
+    },
+    {
+      "body": "Uranus",
+      "jdTT": 2451401.9528206224,
+      "longitude": 314.6695031426,
+      "latitude": -0.7109602652,
+      "sourceId": "L1-POS-0128"
+    },
+    {
+      "body": "Neptune",
+      "jdTT": 2451401.9528206224,
+      "longitude": 302.5472039073,
+      "latitude": 0.2770879115,
+      "sourceId": "L1-POS-0129"
+    },
+    {
+      "body": "Pluto",
+      "jdTT": 2451401.9528206224,
+      "longitude": 247.7537438646,
+      "latitude": 11.5076383642,
+      "sourceId": "L1-POS-0130"
+    },
+    {
+      "body": "Mercury",
+      "jdTT": 2452878.911163686,
+      "longitude": 176.2599821723,
+      "latitude": -3.9188012372,
+      "sourceId": "L1-POS-0133"
+    },
+    {
+      "body": "Jupiter",
+      "jdTT": 2452878.911163686,
+      "longitude": 150.0037635905,
+      "latitude": 0.8257031214,
+      "sourceId": "L1-POS-0136"
+    },
+    {
+      "body": "Saturn",
+      "jdTT": 2452878.911163686,
+      "longitude": 100.1940434637,
+      "latitude": -0.7476743928,
+      "sourceId": "L1-POS-0137"
+    },
+    {
+      "body": "Uranus",
+      "jdTT": 2452878.911163686,
+      "longitude": 330.7203434889,
+      "latitude": -0.7920159518,
+      "sourceId": "L1-POS-0138"
+    },
+    {
+      "body": "Neptune",
+      "jdTT": 2452878.911163686,
+      "longitude": 311.1862569112,
+      "latitude": -0.0030828665,
+      "sourceId": "L1-POS-0139"
+    },
+    {
+      "body": "Pluto",
+      "jdTT": 2452878.911163686,
+      "longitude": 257.2360106771,
+      "latitude": 9.1662255037,
+      "sourceId": "L1-POS-0140"
+    },
+    {
+      "body": "Mercury",
+      "jdTT": 2456068.523688819,
+      "longitude": 52.6480884415,
+      "latitude": -0.6175793915,
+      "sourceId": "L1-POS-0143"
+    },
+    {
+      "body": "Jupiter",
+      "jdTT": 2456068.523688819,
+      "longitude": 54.9459158707,
+      "latitude": -0.7905564752,
+      "sourceId": "L1-POS-0146"
+    },
+    {
+      "body": "Saturn",
+      "jdTT": 2456068.523688819,
+      "longitude": 203.7526634571,
+      "latitude": 2.7138637601,
+      "sourceId": "L1-POS-0147"
+    },
+    {
+      "body": "Uranus",
+      "jdTT": 2456068.523688819,
+      "longitude": 7.4369014543,
+      "latitude": -0.6999448331,
+      "sourceId": "L1-POS-0148"
+    },
+    {
+      "body": "Neptune",
+      "jdTT": 2456068.523688819,
+      "longitude": 333.092043789,
+      "latitude": -0.5821569474,
+      "sourceId": "L1-POS-0149"
+    },
+    {
+      "body": "Pluto",
+      "jdTT": 2456068.523688819,
+      "longitude": 279.1704966161,
+      "latitude": 3.8974888788,
+      "sourceId": "L1-POS-0150"
+    },
+    {
+      "body": "Mercury",
+      "jdTT": 2459205.264691673,
+      "longitude": 271.2691022549,
+      "latitude": -1.5782302317,
+      "sourceId": "L1-POS-0153"
+    },
+    {
+      "body": "Jupiter",
+      "jdTT": 2459205.264691673,
+      "longitude": 300.4860124076,
+      "latitude": -0.4802910397,
+      "sourceId": "L1-POS-0156"
+    },
+    {
+      "body": "Saturn",
+      "jdTT": 2459205.264691673,
+      "longitude": 300.4860606079,
+      "latitude": -0.3785184397,
+      "sourceId": "L1-POS-0157"
+    },
+    {
+      "body": "Uranus",
+      "jdTT": 2459205.264691673,
+      "longitude": 36.9592313973,
+      "latitude": -0.4554078289,
+      "sourceId": "L1-POS-0158"
+    },
+    {
+      "body": "Neptune",
+      "jdTT": 2459205.264691673,
+      "longitude": 348.3116438632,
+      "latitude": -1.0857470169,
+      "sourceId": "L1-POS-0159"
+    },
+    {
+      "body": "Pluto",
+      "jdTT": 2459205.264691673,
+      "longitude": 293.8617400788,
+      "latitude": -1.1820574439,
+      "sourceId": "L1-POS-0160"
+    },
+    {
+      "body": "Mercury",
+      "jdTT": 2461306.20912987,
+      "longitude": 199.0400116872,
+      "latitude": -0.7162971888,
+      "sourceId": "L1-POS-0163"
+    },
+    {
+      "body": "Jupiter",
+      "jdTT": 2461306.20912987,
+      "longitude": 138.0610813538,
+      "latitude": 0.5763262197,
+      "sourceId": "L1-POS-0166"
+    },
+    {
+      "body": "Saturn",
+      "jdTT": 2461306.20912987,
+      "longitude": 12.2189080154,
+      "latitude": -2.7034280777,
+      "sourceId": "L1-POS-0167"
+    },
+    {
+      "body": "Uranus",
+      "jdTT": 2461306.20912987,
+      "longitude": 65.6368836469,
+      "latitude": -0.1536903053,
+      "sourceId": "L1-POS-0168"
+    },
+    {
+      "body": "Neptune",
+      "jdTT": 2461306.20912987,
+      "longitude": 3.0918782633,
+      "latitude": -1.4193297878,
+      "sourceId": "L1-POS-0169"
+    },
+    {
+      "body": "Pluto",
+      "jdTT": 2461306.20912987,
+      "longitude": 303.1953687452,
+      "latitude": -4.2969729684,
+      "sourceId": "L1-POS-0170"
+    },
+    {
+      "body": "Mercury",
+      "jdTT": 2465442.6356283394,
+      "longitude": 283.9042013537,
+      "latitude": -0.8939200972,
+      "sourceId": "L1-POS-0173"
+    },
+    {
+      "body": "Jupiter",
+      "jdTT": 2465442.6356283394,
+      "longitude": 114.1686545964,
+      "latitude": 0.394647435,
+      "sourceId": "L1-POS-0176"
+    },
+    {
+      "body": "Saturn",
+      "jdTT": 2465442.6356283394,
+      "longitude": 165.7378289677,
+      "latitude": 1.9766833971,
+      "sourceId": "L1-POS-0177"
+    },
+    {
+      "body": "Uranus",
+      "jdTT": 2465442.6356283394,
+      "longitude": 111.8495930897,
+      "latitude": 0.5025621661,
+      "sourceId": "L1-POS-0178"
+    },
+    {
+      "body": "Neptune",
+      "jdTT": 2465442.6356283394,
+      "longitude": 26.360800232,
+      "latitude": -1.7126608683,
+      "sourceId": "L1-POS-0179"
+    },
+    {
+      "body": "Pluto",
+      "jdTT": 2465442.6356283394,
+      "longitude": 321.6748879859,
+      "latitude": -8.9277911955,
+      "sourceId": "L1-POS-0180"
+    },
+    {
+      "body": "Mercury",
+      "jdTT": 2471790.000882015,
+      "longitude": 54.9989855915,
+      "latitude": -3.9811016109,
+      "sourceId": "L1-POS-0183"
+    },
+    {
+      "body": "Jupiter",
+      "jdTT": 2471790.000882015,
+      "longitude": 275.5568437234,
+      "latitude": 0.2563176478,
+      "sourceId": "L1-POS-0186"
+    },
+    {
+      "body": "Saturn",
+      "jdTT": 2471790.000882015,
+      "longitude": 7.997975081,
+      "latitude": -2.2279240612,
+      "sourceId": "L1-POS-0187"
+    },
+    {
+      "body": "Uranus",
+      "jdTT": 2471790.000882015,
+      "longitude": 190.6038045216,
+      "latitude": 0.6914232132,
+      "sourceId": "L1-POS-0188"
+    },
+    {
+      "body": "Neptune",
+      "jdTT": 2471790.000882015,
+      "longitude": 67.3816602401,
+      "latitude": -1.5515230803,
+      "sourceId": "L1-POS-0189"
+    },
+    {
+      "body": "Pluto",
+      "jdTT": 2471790.000882015,
+      "longitude": 346.9690679843,
+      "latitude": -14.0901514631,
+      "sourceId": "L1-POS-0190"
+    },
+    {
+      "body": "Mercury",
+      "jdTT": 2477779.403028457,
+      "longitude": 240.2307732046,
+      "latitude": -2.8183798714,
+      "sourceId": "L1-POS-0193"
+    },
+    {
+      "body": "Jupiter",
+      "jdTT": 2477779.403028457,
+      "longitude": 64.0805766345,
+      "latitude": -1.0691647101,
+      "sourceId": "L1-POS-0196"
+    },
+    {
+      "body": "Saturn",
+      "jdTT": 2477779.403028457,
+      "longitude": 214.7929132735,
+      "latitude": 2.2196486171,
+      "sourceId": "L1-POS-0197"
+    },
+    {
+      "body": "Uranus",
+      "jdTT": 2477779.403028457,
+      "longitude": 265.2250837468,
+      "latitude": -0.1696368848,
+      "sourceId": "L1-POS-0198"
+    },
+    {
+      "body": "Neptune",
+      "jdTT": 2477779.403028457,
+      "longitude": 105.4100420146,
+      "latitude": -0.8641244884,
+      "sourceId": "L1-POS-0199"
+    },
+    {
+      "body": "Pluto",
+      "jdTT": 2477779.403028457,
+      "longitude": 3.9649487291,
+      "latitude": -16.7636237449,
+      "sourceId": "L1-POS-0200"
+    },
+    {
+      "body": "Mercury",
+      "jdTT": 2483778.7274076417,
+      "longitude": 17.1455037234,
+      "latitude": -0.6247838912,
+      "sourceId": "L1-POS-0203"
+    },
+    {
+      "body": "Jupiter",
+      "jdTT": 2483778.7274076417,
+      "longitude": 194.0796828846,
+      "latitude": 1.5889381144,
+      "sourceId": "L1-POS-0206"
+    },
+    {
+      "body": "Saturn",
+      "jdTT": 2483778.7274076417,
+      "longitude": 42.5817249928,
+      "latitude": -2.1181328653,
+      "sourceId": "L1-POS-0207"
+    },
+    {
+      "body": "Uranus",
+      "jdTT": 2483778.7274076417,
+      "longitude": 336.1083530859,
+      "latitude": -0.7328002314,
+      "sourceId": "L1-POS-0208"
+    },
+    {
+      "body": "Neptune",
+      "jdTT": 2483778.7274076417,
+      "longitude": 138.3257116258,
+      "latitude": 0.2227173864,
+      "sourceId": "L1-POS-0209"
+    },
+    {
+      "body": "Pluto",
+      "jdTT": 2483778.7274076417,
+      "longitude": 21.7345382553,
+      "latitude": -16.7951583926,
+      "sourceId": "L1-POS-0210"
+    },
+    {
+      "body": "Mercury",
+      "jdTT": 2489788.089993089,
+      "longitude": 175.1901071386,
+      "latitude": 1.4605934445,
+      "sourceId": "L1-POS-0213"
+    },
+    {
+      "body": "Jupiter",
+      "jdTT": 2489788.089993089,
+      "longitude": 323.7418479074,
+      "latitude": -1.1708639476,
+      "sourceId": "L1-POS-0216"
+    },
+    {
+      "body": "Saturn",
+      "jdTT": 2489788.089993089,
+      "longitude": 248.2343921743,
+      "latitude": 1.5877168546,
+      "sourceId": "L1-POS-0217"
+    },
+    {
+      "body": "Uranus",
+      "jdTT": 2489788.089993089,
+      "longitude": 41.5325761214,
+      "latitude": -0.4610562331,
+      "sourceId": "L1-POS-0218"
+    },
+    {
+      "body": "Neptune",
+      "jdTT": 2489788.089993089,
+      "longitude": 175.722783899,
+      "latitude": 1.159436972,
+      "sourceId": "L1-POS-0219"
+    },
+    {
+      "body": "Pluto",
+      "jdTT": 2489788.089993089,
+      "longitude": 38.9236207633,
+      "latitude": -16.7173110905,
+      "sourceId": "L1-POS-0220"
+    },
+    {
+      "body": "Mercury",
+      "jdTT": 2497242.4908116646,
+      "longitude": 340.9612222153,
+      "latitude": 0.196924946,
+      "sourceId": "L1-POS-0223"
+    },
+    {
+      "body": "Jupiter",
+      "jdTT": 2497242.4908116646,
+      "longitude": 240.1818443936,
+      "latitude": 1.0165904032,
+      "sourceId": "L1-POS-0226"
+    },
+    {
+      "body": "Saturn",
+      "jdTT": 2497242.4908116646,
+      "longitude": 146.6761092221,
+      "latitude": 1.4574805872,
+      "sourceId": "L1-POS-0227"
+    },
+    {
+      "body": "Uranus",
+      "jdTT": 2497242.4908116646,
+      "longitude": 126.5508412354,
+      "latitude": 0.6502509104,
+      "sourceId": "L1-POS-0228"
+    },
+    {
+      "body": "Neptune",
+      "jdTT": 2497242.4908116646,
+      "longitude": 221.8580119359,
+      "latitude": 1.7678403226,
+      "sourceId": "L1-POS-0229"
+    },
+    {
+      "body": "Pluto",
+      "jdTT": 2497242.4908116646,
+      "longitude": 56.1246433575,
+      "latitude": -14.1413771471,
+      "sourceId": "L1-POS-0230"
+    },
+    {
+      "body": "Mercury",
+      "jdTT": 2505964.8145946246,
+      "longitude": 263.3206236689,
+      "latitude": 3.1004792495,
+      "sourceId": "L1-POS-0233"
+    },
+    {
+      "body": "Jupiter",
+      "jdTT": 2505964.8145946246,
+      "longitude": 240.9482260367,
+      "latitude": 0.8400807873,
+      "sourceId": "L1-POS-0236"
+    },
+    {
+      "body": "Saturn",
+      "jdTT": 2505964.8145946246,
+      "longitude": 67.9659971805,
+      "latitude": -1.8979702503,
+      "sourceId": "L1-POS-0237"
+    },
+    {
+      "body": "Uranus",
+      "jdTT": 2505964.8145946246,
+      "longitude": 240.5678418401,
+      "latitude": 0.2050027452,
+      "sourceId": "L1-POS-0238"
+    },
+    {
+      "body": "Neptune",
+      "jdTT": 2505964.8145946246,
+      "longitude": 271.9389524187,
+      "latitude": 1.1320611299,
+      "sourceId": "L1-POS-0239"
+    },
+    {
+      "body": "Pluto",
+      "jdTT": 2505964.8145946246,
+      "longitude": 79.8127411873,
+      "latitude": -9.4943163688,
+      "sourceId": "L1-POS-0240"
+    }
+  ]
+}
