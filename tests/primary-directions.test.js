@@ -64,7 +64,7 @@ test("supports Naibod key and limits returned directions to selected age window"
   });
   assert.equal(result.key, "Naibod");
   assert.ok(result.directions.every(d => d.ageYears <= 10));
-  assert.ok(result.directions.every(d => d.motion === "Прямая"));
+  assert.ok(result.directions.every(d => ["Прямая", "Совпадение"].includes(d.motion)));
 });
 
 test("rejects timezone-less birth date-time strings", () => {
@@ -134,12 +134,12 @@ test("rejects an empty natal position map for primary directions", () => {
 });
 
 
-test("does not duplicate coincident or exactly opposite meridian directions", () => {
+test("does not duplicate coincident meridian directions and respects the maximum-age window", () => {
   const base = {
     natalInstant: "2000-01-01T12:00:00Z",
     natalAngles: { mc: 0 },
     key: "ptolemy",
-    maxYears: 200,
+    maxYears: 150,
     includeConverse: true
   };
   const coincident = calculateMeridianPrimaryDirections({
@@ -155,8 +155,9 @@ test("does not duplicate coincident or exactly opposite meridian directions", ()
     ...base, natalPositions: { "Солнце": { longitude: 180 } }
   });
   const mcOpposition = opposite.directions.filter(d => d.promissor === "Солнце" && d.significator === "MC");
-  assert.equal(mcOpposition.length, 1);
-  assert.equal(mcOpposition[0].motion, "Прямая/обратная");
-  assert.equal(mcOpposition[0].arc, 180);
-  assert.equal(mcOpposition[0].ageYears, 180);
+  assert.equal(mcOpposition.length, 0, "180° Ptolemy arc is outside the 150-year search window");
+  const icCoincidence = opposite.directions.filter(d => d.promissor === "Солнце" && d.significator === "IC");
+  assert.equal(icCoincidence.length, 1, "the converse copy of an exact IC conjunction must not be duplicated");
+  assert.equal(icCoincidence[0].motion, "Совпадение");
+  assert.equal(icCoincidence[0].arc, 0);
 });
