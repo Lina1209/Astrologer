@@ -31,6 +31,10 @@ This is a research adapter, not a complete or professionally validated primary-d
 
 Do not label solar arc or secondary progressions as primary directions. Do not mix the zodiacal semi-arc construction with Mundo or Under-the-Pole methods.
 
+## Formula convention requiring external control
+
+The kernel uses the geometrical half-arcs DSA = 90° + AD and NSA = 90° − AD. The Regulus technical note's page 4 prints “NSA = 180 − AD” while also describing the denominator as a semi-arc. That notation is not identical to the conventional half nocturnal arc. This discrepancy must be resolved against the accompanying worked spreadsheet and a known Placidus/Germes chart before treating the current proportional ratio as numerically validated. Do not silently substitute one convention for the other.
+
 ## Validation status
 
 Unit tests cover pair enumeration, input validation, quadrant assignment and explicit unsupported cases. They are software regression tests, not independent numerical controls. The adapter has not been validated against a published complete-chart result, native Swiss Ephemeris C output, or a supplied GERMES 2.43 export. It must remain clearly marked as research until those controls pass.
