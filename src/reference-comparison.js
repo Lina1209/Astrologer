@@ -47,7 +47,9 @@ function compareMetadata(reference, observed) {
   for (const field of COMPATIBILITY_FIELDS) {
     const expected = reference?.settings?.[field];
     const actual = observed?.settings?.[field];
-    if (expected == null || actual == null) {
+    const hasExpected = Object.prototype.hasOwnProperty.call(reference?.settings ?? {}, field);
+    const hasActual = Object.prototype.hasOwnProperty.call(observed?.settings ?? {}, field);
+    if (!hasExpected || !hasActual) {
       missing.push("settings." + field);
       continue;
     }
@@ -56,7 +58,9 @@ function compareMetadata(reference, observed) {
   for (const field of ["jdUT", "jdTT"]) {
     const expected = reference?.epochs?.[field];
     const actual = observed?.epochs?.[field];
-    if (expected == null || actual == null) {
+    const hasExpected = Object.prototype.hasOwnProperty.call(reference?.epochs ?? {}, field);
+    const hasActual = Object.prototype.hasOwnProperty.call(observed?.epochs ?? {}, field);
+    if (!hasExpected || !hasActual || expected == null || actual == null) {
       missing.push("epochs." + field);
       continue;
     }
