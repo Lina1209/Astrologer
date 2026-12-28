@@ -27,6 +27,18 @@ test("validates date ranges, natal data and sampling interval", () => {
   assert.throws(()=>calculateTransitCalendar({natalPositions:{"Солнце":{longitude:10}},startInstant:"2024-01-01T00:00:00Z",endInstant:"2024-02-01T00:00:00Z",stepDays:4}),/от 0,25 до 3/);
 });
 
+test("rejects every malformed natal coordinate instead of silently dropping it", () => {
+  const base={startInstant:"2024-01-01T00:00:00Z",endInstant:"2024-01-03T00:00:00Z"};
+  for (const bad of [
+    {"Солнце":{longitude:-0.01}}, {"Солнце":{longitude:360}},
+    {"Солнце":{longitude:"10"}}, {"Солнце":null},
+    {"Солнце":[]}, {"Солнце":{longitude:NaN}}
+  ]) {
+    assert.throws(()=>calculateTransitCalendar({...base,natalPositions:bad}),/Долгота натального объекта/);
+  }
+  assert.throws(()=>calculateTransitCalendar({...base,natalPositions:[]}),/в виде объекта/);
+});
+
 test("finds repeated exact contacts in a retrograde-capable multi-month interval", () => {
   const natalPositions={"Меркурий":{longitude:15.0}};
   const result=calculateTransitCalendar({
@@ -37,7 +49,6 @@ test("finds repeated exact contacts in a retrograde-capable multi-month interval
   assert.ok(mercury.every(e=>Math.abs(e.orb)<1e-9));
 });
 
-
 test("transit calendar rejects malformed custom aspect orbs before scanning",()=>{
   const base={natalPositions:{"Солнце":{longitude:10}},startInstant:"2024-01-01T00:00:00Z",endInstant:"2024-01-03T00:00:00Z"};
   assert.throws(()=>calculateTransitCalendar({...base,customOrbs:null}),/должны быть объектом/);
@@ -45,7 +56,6 @@ test("transit calendar rejects malformed custom aspect orbs before scanning",()=
   assert.throws(()=>calculateTransitCalendar({...base,customOrbs:{"Квинконс":NaN}}),/от 0° до 180°/);
   assert.throws(()=>calculateTransitCalendar({...base,customOrbs:{"Неизвестный":3}}),/Неизвестный аспект/);
 });
-
 
 test("describes the exact object scope without claiming apogee points are excluded", () => {
   const result=calculateTransitCalendar({

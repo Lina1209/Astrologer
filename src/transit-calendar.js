@@ -51,12 +51,19 @@ export function calculateTransitCalendar({
   natalPositions, startInstant, endInstant, stepDays=1, customOrbs={}
 }={}) {
   customOrbs=validateCustomOrbs(customOrbs);
-  if(!natalPositions || typeof natalPositions!=="object" || Array.isArray(natalPositions)) throw new TypeError("Передайте натальные положения планет.");
+  if(!natalPositions || typeof natalPositions!=="object" || Array.isArray(natalPositions)) throw new TypeError("Передайте натальные положения планет в виде объекта.");
+  const natalEntries=Object.entries(natalPositions);
+  if(!natalEntries.length) throw new RangeError("В натальной карте нет корректных долгот.");
+  for(const [name,position] of natalEntries){
+    if(!position || typeof position!=="object" || Array.isArray(position) ||
+       !Number.isFinite(position.longitude) || position.longitude<0 || position.longitude>=360){
+      throw new RangeError("Долгота натального объекта «"+name+"» должна быть числом от 0° включительно до 360°.");
+    }
+  }
   const start=dateOf(startInstant).getTime(), end=dateOf(endInstant).getTime();
   if(end<=start) throw new RangeError("Конец календарного интервала должен быть позже начала.");
   if(!Number.isFinite(stepDays)||stepDays<0.25||stepDays>3) throw new RangeError("Шаг поиска должен быть от 0,25 до 3 суток.");
-  const natal=Object.entries(natalPositions).filter(([,p])=>Number.isFinite(p?.longitude));
-  if(!natal.length) throw new RangeError("В натальной карте нет корректных долгот.");
+  const natal=natalEntries;
   const cache=new Map(), events=[];
   const eventTimesByKey=new Map();
   const times=[];
@@ -75,11 +82,10 @@ export function calculateTransitCalendar({
             if(!Number.isFinite(lon0)||!Number.isFinite(lon1)) continue;
             const rel0=signed(lon0-natalLongitude);
             const rel1=rel0+signed(lon1-lon0);
-            const adjustedTarget=target;
             const low=Math.min(rel0,rel1),high=Math.max(rel0,rel1);
-            const kMin=Math.ceil((low-adjustedTarget)/360),kMax=Math.floor((high-adjustedTarget)/360);
+            const kMin=Math.ceil((low-target)/360),kMax=Math.floor((high-target)/360);
             for(let k=kMin;k<=kMax;k++){
-              const crossingTarget=adjustedTarget+360*k;
+              const crossingTarget=target+360*k;
               if(crossingTarget<low-1e-8||crossingTarget>high+1e-8) continue;
               const root=refineContact({planet,natalLongitude,target:crossingTarget,left,right,cache});
               if(root===null) continue;
