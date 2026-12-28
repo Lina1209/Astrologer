@@ -45,3 +45,15 @@ test("validates custom aspect orbs and rejects array-shaped natal data", () => {
   assert.throws(() => calculateTransits({ natalPositions, transitInstant: instant, customOrbs: { "Квадрат": -1 } }), /от 0° до 180°/);
   assert.throws(() => calculateTransits({ natalPositions, transitInstant: instant, customOrbs: { "Неизвестный": 3 } }), /Неизвестный аспект/);
 });
+
+
+test("distinguishes the selected-moment report from the separate exact-contact calendar", () => {
+  const result=calculateTransits({
+    natalPositions:{"Солнце":{longitude:10}},
+    transitInstant:instant
+  });
+  const notes=result.limitations.join(" ");
+  assert.match(notes,/только выбранный момент/);
+  assert.match(notes,/отдельным модулем календаря транзитов/);
+  assert.doesNotMatch(notes,/пока не вычисляются/);
+});
