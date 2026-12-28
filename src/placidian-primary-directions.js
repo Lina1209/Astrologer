@@ -1,0 +1,113 @@
+/**
+ * Ptolemy / Placidus-classic proportional semi-arc direction kernel.
+ * One promissor/significator pair only; this is not yet a chart-wide engine.
+ * Convention reference: Regulus Astrology, Technical Notes, pp. 4–5.
+ */
+const DEG = Math.PI / 180;
+const RAD = 180 / Math.PI;
+const norm = value => ((value % 360) + 360) % 360;
+const signed = value => ((value + 540) % 360) - 180;
+
+function validateEquatorial(point, label) {
+  if (!point || !Number.isFinite(point.rightAscension) ||
+      !Number.isFinite(point.declination) ||
+      point.declination < -90 || point.declination > 90) {
+    throw new TypeError(label + " должны содержать конечные RA и склонение от −90° до +90°.");
+  }
+}
+function ascensionalDifference(declination, geographicLatitude) {
+  const product = Math.tan(geographicLatitude * DEG) * Math.tan(declination * DEG);
+  if (Math.abs(product) >= 1) return null;
+  return Math.asin(product) * RAD;
+}
+function obliqueAscension(point, geographicLatitude) {
+  const ad = ascensionalDifference(point.declination, geographicLatitude);
+  return ad === null ? null : norm(point.rightAscension - ad);
+}
+function obliqueDescension(point, geographicLatitude) {
+  const ad = ascensionalDifference(point.declination, geographicLatitude);
+  return ad === null ? null : norm(point.rightAscension + ad);
+}
+
+/**
+ * quadrant: 1=houses 1–3, 2=4–6, 3=7–9, 4=10–12.
+ * Use quadrant-house positions, never Whole Sign houses, for this input.
+ * regionMode selects the eight quadrant formulas or the equivalent
+ * oblique-descension convention in quadrants 2 and 3.
+ */
+export function calculatePtolemySemiArcDirection({
+  significator, promissor, geographicLatitude, rightAscensionMC,
+  quadrant, regionMode = "quadrant-table"
+} = {}) {
+  validateEquatorial(significator, "Сигнификатор");
+  validateEquatorial(promissor, "Промиссор");
+  if (!Number.isFinite(geographicLatitude) || geographicLatitude <= -90 || geographicLatitude >= 90) {
+    throw new RangeError("Географическая широта должна быть строго между −90° и +90°.");
+  }
+  if (!Number.isFinite(rightAscensionMC)) throw new TypeError("Нужно прямое восхождение MC (RAMC).");
+  if (![1, 2, 3, 4].includes(quadrant)) throw new RangeError("Квадрант сигнификатора должен быть 1, 2, 3 или 4.");
+  if (!["quadrant-table", "oblique-descension"].includes(regionMode)) {
+    throw new RangeError("Неизвестная конвенция региона дирекции.");
+  }
+
+  const sigAD = ascensionalDifference(significator.declination, geographicLatitude);
+  const promAD = ascensionalDifference(promissor.declination, geographicLatitude);
+  if (sigAD === null || promAD === null) {
+    return Object.freeze({ status: "unsupported-circumpolar", arc: null,
+      explanation: "Сигнификатор или промиссор циркумполярен: конечная полу́дуга не определена." });
+  }
+
+  const diurnalSemiArc = 90 + sigAD;
+  const nocturnalSemiArc = 90 - sigAD;
+  const raSig = norm(significator.rightAscension);
+  const raProm = norm(promissor.rightAscension);
+  const raMC = norm(rightAscensionMC);
+  const raIC = norm(raMC + 180);
+  const belowHorizon = quadrant === 1 || quadrant === 2;
+  const meridianDistance = belowHorizon
+    ? Math.abs(signed(raIC - raSig))
+    : Math.abs(signed(raMC - raSig));
+  const semiArc = belowHorizon ? nocturnalSemiArc : diurnalSemiArc;
+  if (semiArc <= 1e-10 || meridianDistance > semiArc + 1e-8) {
+    return Object.freeze({ status: "unsupported-semi-arc-position", arc: null,
+      meridianDistance, semiArc,
+      explanation: "Квадрант не согласуется с полу́дугой и расстоянием до меридиана; проверьте исходную карту." });
+  }
+  const ratio = meridianDistance / semiArc;
+  const oaSig = obliqueAscension(significator, geographicLatitude);
+  const oaProm = obliqueAscension(promissor, geographicLatitude);
+  const odSig = obliqueDescension(significator, geographicLatitude);
+  const odProm = obliqueDescension(promissor, geographicLatitude);
+  const useOD = regionMode === "oblique-descension" && (quadrant === 2 || quadrant === 3);
+  const regionSig = useOD ? odSig : oaSig;
+  const regionProm = useOD ? odProm : oaProm;
+  const src = norm(raSig - raProm);
+  const sor = norm(regionSig - regionProm);
+  const difference = Math.abs(src - sor);
+  const proportionalPart = difference * ratio;
+  let arc;
+  if (regionMode === "oblique-descension") {
+    arc = src < sor ? src + proportionalPart : src - proportionalPart;
+  } else {
+    const add = quadrant === 1 || quadrant === 4 ? src < sor : src > sor;
+    arc = add ? src + proportionalPart : src - proportionalPart;
+  }
+  arc = norm(arc);
+
+  return Object.freeze({
+    status: "ok",
+    method: "Ptolemy / Placidus-classic proportional semi-arc",
+    convention: regionMode, quadrant,
+    ascensionalDifference: sigAD,
+    promissorAscensionalDifference: promAD,
+    diurnalSemiArc, nocturnalSemiArc,
+    meridianDistance, semiArc, proportionalRatio: ratio,
+    obliqueAscensionSignificator: oaSig,
+    obliqueAscensionPromissor: oaProm,
+    obliqueDescensionSignificator: odSig,
+    obliqueDescensionPromissor: odProm,
+    src, sor, srcSorDifference: difference, proportionalPart,
+    directionalArc: arc, rightAscensionMC: raMC, rightAscensionIC: raIC,
+    explanation: "Дуга получена по SRC/SOR и пропорциональной части полу́дуги. Для датировки отдельно выберите временной ключ."
+  });
+}
