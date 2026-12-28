@@ -45,3 +45,17 @@ test("transit calendar rejects malformed custom aspect orbs before scanning",()=
   assert.throws(()=>calculateTransitCalendar({...base,customOrbs:{"Квинконс":NaN}}),/от 0° до 180°/);
   assert.throws(()=>calculateTransitCalendar({...base,customOrbs:{"Неизвестный":3}}),/Неизвестный аспект/);
 });
+
+
+test("describes the exact object scope without claiming apogee points are excluded", () => {
+  const result=calculateTransitCalendar({
+    natalPositions:{"Солнце":{longitude:10}},
+    startInstant:"2024-01-01T00:00:00Z",
+    endInstant:"2024-01-02T00:00:00Z"
+  });
+  const notes=result.limitations.join(" ");
+  assert.match(notes,/средние и истинные узлы/);
+  assert.match(notes,/лунного апогея\/перигея/);
+  assert.match(notes,/Углы карты, куспиды домов и Хирон не включены/);
+  assert.doesNotMatch(notes,/апогей не включен/i);
+});
