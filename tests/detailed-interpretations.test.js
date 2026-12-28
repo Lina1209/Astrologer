@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
-  interpretDetailedPlacements, interpretDetailedAspects, interpretDetailedAngles, interpretHouseCusps, interpretHouseRulers, interpretDispositorChains,
+  interpretDetailedPlacements, interpretDetailedAspects, interpretDetailedAngles, interpretHouseCusps, interpretHouseRulers, interpretDispositorChains, interpretTraditionalReceptions,
   interpretSynastryDetails, interpretTransitDetails, interpretTraditionalDignities, interpretChartRuler, interpretProgressionAspects, interpretMeridianDirections, detectAspectConfigurations,
   DETAILED_INTERPRETATION_COVERAGE
 } from "../src/detailed-interpretations.js";
@@ -188,4 +188,39 @@ test("detects a mutual domicile reception without claiming it from modern rulers
  assert.equal(result.receptions[0].type,"взаимная рецепция по обители");
  assert.deepEqual(result.receptions[0].a,"Венера");
  assert.deepEqual(result.receptions[0].b,"Марс");
+});
+
+
+test("exaltation receptions are directed and mutual reception is detected",()=>{
+ const result=interpretTraditionalReceptions({positions:{
+  "Марс":{longitude:95},   // Mars in Cancer: Jupiter's exaltation
+  "Юпитер":{longitude:275} // Jupiter in Capricorn: Mars's exaltation
+ }});
+ const jupiterReceivesMars=result.receptions.find(x=>x.host==="Юпитер"&&x.guest==="Марс");
+ const marsReceivesJupiter=result.receptions.find(x=>x.host==="Марс"&&x.guest==="Юпитер");
+ assert.ok(jupiterReceivesMars?.dignities.includes("экзальтация"));
+ assert.ok(marsReceivesJupiter?.dignities.includes("экзальтация"));
+ assert.ok(result.mutual.some(x=>x.a==="Марс"&&x.b==="Юпитер"));
+ assert.match(result.note,/Аспект между планетами не подразумевается/);
+});
+
+test("reception triplicity is sect-aware and absent when sect is unknown",()=>{
+ const positions={"Солнце":{longitude:15},"Юпитер":{longitude:15}};
+ const day=interpretTraditionalReceptions({positions,sect:"day"});
+ const unknown=interpretTraditionalReceptions({positions});
+ assert.ok(day.receptions.some(x=>x.host==="Солнце"&&x.guest==="Юпитер"&&x.dignities.includes("дневной триплицитет")));
+ assert.ok(!unknown.receptions.some(x=>x.host==="Солнце"&&x.guest==="Юпитер"&&x.dignities.includes("дневной триплицитет")));
+});
+
+test("house ruler interpretation includes the ruler's own dispositor chain",()=>{
+ const positions={
+  "Марс":{longitude:45},      // Taurus -> Venus
+  "Венера":{longitude:75},    // Gemini -> Mercury
+  "Меркурий":{longitude:105}, // Cancer -> Moon
+  "Луна":{longitude:105}      // Cancer, own domicile
+ };
+ const result=interpretHouseRulers({cusps,positions});
+ assert.deepEqual(result[0].dispositorChain.map(x=>x.planet),["Марс","Венера","Меркурий","Луна"]);
+ assert.equal(result[0].dispositorStatus,"domicile");
+ assert.match(result[0].text,/Цепочка диспозиторов управителя/);
 });
