@@ -73,7 +73,7 @@ test("selects the promissor nocturnal semi-arc when its aspect ray is below hori
   assert.equal(result.status, "ok");
   assert.equal(result.aspectRaySide, "below-horizon");
   assert.equal(result.selectedSemiArc, "nocturnal");
-  assert.ok(Math.abs(result.semiArc - (180 - result.ascensionalDifference)) < 1e-10);
+  assert.ok(Math.abs(result.semiArc - (90 - result.ascensionalDifference)) < 1e-10);
   assert.ok(result.semiArc > 90);
 });
 
@@ -95,4 +95,17 @@ test("does not guess the semi-arc at the horizon or for a circumpolar promissor"
   });
   assert.equal(circumpolar.status, "unsupported-circumpolar-promissor");
   assert.equal(circumpolar.semiArc, null);
+});
+
+
+test("nocturnal semi-arc is complementary to diurnal semi-arc at zero latitude", () => {
+  const result = placidianAspectRaySemiArc({
+    aspectRay: { rightAscension: 180, declination: 0 },
+    promissorEquatorial: { declination: 0 },
+    geographicLatitude: 0, rightAscensionMC: 0
+  });
+  assert.equal(result.status, "ok");
+  assert.equal(result.diurnalSemiArc, 90);
+  assert.equal(result.nocturnalSemiArc, 90);
+  assert.equal(result.diurnalSemiArc + result.nocturnalSemiArc, 180);
 });
