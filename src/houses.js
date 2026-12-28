@@ -1,73 +1,26 @@
 /**
- * Angles and supported house systems.
- * Uses apparent sidereal time (GAST), true obliquity of date and spherical-astronomy formulae.
- * Placidus/Koch/Regiomontanus are deliberately not approximated here.
+ * House cusps, chart angles and sensitive points from Swiss Ephemeris 3.02.00.
+ * The UI currently exposes Equal and Whole Sign; other Swiss house systems
+ * are supported by the adapter but must be enabled only after product tests.
  */
 import { norm } from "./astro-math.js";
-import { AstroTime, SiderealTime, e_tilt } from "astronomy-engine";
+import { calculateSwissHousesSync, swissEphemeris } from "./swiss-ephemeris.js";
 
 const DEG = Math.PI / 180;
 const RAD = 180 / Math.PI;
+
 function absoluteDate(value) {
   const date = value instanceof Date ? new Date(value.getTime()) : new Date(value);
   if (!Number.isFinite(date.getTime())) throw new TypeError("Укажите корректный момент UTC.");
-  if (typeof value === "string" && !/(?:Z|[+-]\d{2}:\d{2})$/i.test(value)) {
+  if (typeof value === "string" && !/(?:Z|[+-]\\d{2}:\\d{2})$/i.test(value)) {
     throw new TypeError("Строковая дата должна содержать часовой пояс (Z или ±HH:MM).");
   }
   return date;
-}
-function localApparentSiderealFrame(date, longitude) {
-  const time = new AstroTime(date);
-  // Astronomy Engine returns Greenwich Apparent Sidereal Time (GAST) in hours.
-  const ramc = norm(SiderealTime(time) * 15 + longitude);
-  // Match the true ecliptic-of-date frame used by the planetary ephemeris.
-  const obliquity = e_tilt(time).tobl;
-  return { ramc, obliquity };
-}
-
-function eclipticAscendant(ramcDeg, latitudeDeg, obliquityDeg) {
-  const theta = ramcDeg * DEG;
-  const phi = latitudeDeg * DEG;
-  const epsilon = obliquityDeg * DEG;
-  // Intersect the local horizon plane (zenith normal) with the ecliptic plane.
-  // A vector cross product avoids the branch/selection failure of the compact
-  // atan2 formula at high latitudes.
-  const zenith = [
-    Math.cos(phi) * Math.cos(theta),
-    Math.cos(phi) * Math.sin(theta),
-    Math.sin(phi)
-  ];
-  const eclipticPole = [0, -Math.sin(epsilon), Math.cos(epsilon)];
-  const point = [
-    zenith[1] * eclipticPole[2] - zenith[2] * eclipticPole[1],
-    zenith[2] * eclipticPole[0] - zenith[0] * eclipticPole[2],
-    zenith[0] * eclipticPole[1] - zenith[1] * eclipticPole[0]
-  ];
-  const magnitude = Math.hypot(...point);
-  if (magnitude < 1e-12) {
-    throw new RangeError("Ascendant не определён: эклиптика совпадает с местным горизонтом.");
-  }
-  for (let i = 0; i < 3; i++) point[i] /= magnitude;
-
-  const east = [-Math.sin(theta), Math.cos(theta), 0];
-  const eastProjection = point.reduce((sum, value, i) => sum + value * east[i], 0);
-  if (eastProjection < 0) for (let i = 0; i < 3; i++) point[i] *= -1;
-
-  // Rotate the equatorial vector back into the ecliptic plane (beta = 0).
-  const eclipticY = point[1] * Math.cos(epsilon) + point[2] * Math.sin(epsilon);
-  return norm(Math.atan2(eclipticY, point[0]) * RAD);
-}
-
-function eclipticMidheaven(ramcDeg, obliquityDeg) {
-  const theta = ramcDeg * DEG;
-  const epsilon = obliquityDeg * DEG;
-  return norm(Math.atan2(Math.sin(theta), Math.cos(theta) * Math.cos(epsilon)) * RAD);
 }
 
 /**
  * @param {{instant: Date|string, latitude:number, longitude:number, houseSystem?:string}} input
  * Longitude is east-positive. instant must be an absolute UTC instant.
- * Equal and whole-sign houses support all non-polar geographic latitudes.
  */
 export function calculateAnglesAndHouses({ instant, latitude, longitude, houseSystem = "equal" }) {
   const date = absoluteDate(instant);
@@ -77,42 +30,38 @@ export function calculateAnglesAndHouses({ instant, latitude, longitude, houseSy
   if (!Number.isFinite(longitude) || longitude < -180 || longitude > 180) {
     throw new RangeError("Долгота должна быть от −180° до +180°; восточная долгота положительная.");
   }
-  if (!["equal", "whole-sign"].includes(houseSystem)) {
-    throw new RangeError("Пока поддерживаются только равнодомная система и целые знаки. Плацидус, Кох и Региомонтан не подменяются приближённым расчётом.");
+  const systemCodes = { equal: "E", "whole-sign": "W" };
+  const code = systemCodes[houseSystem];
+  if (!code) {
+    throw new RangeError("Пока в интерфейсе поддерживаются равнодомная система и целые знаки; другие системы включаются после проверки.");
   }
 
-  const { ramc, obliquity } = localApparentSiderealFrame(date, longitude);
-  const ascendant = eclipticAscendant(ramc, latitude, obliquity);
-  const midheaven = eclipticMidheaven(ramc, obliquity);
-  const ascSignStart = Math.floor(ascendant / 30) * 30;
-  const cusps = Array.from({ length: 12 }, (_, i) =>
-    houseSystem === "equal"
-      ? norm(ascendant + i * 30)
-      : norm(ascSignStart + i * 30)
-  );
-
+  const result = calculateSwissHousesSync(date, latitude, longitude, code);
   return Object.freeze({
-    instant: date.toISOString(),
-    ramc,
-    ascendant,
-    descendant: norm(ascendant + 180),
-    midheaven,
-    imumCoeli: norm(midheaven + 180),
+    instant: result.instant,
+    ramc: result.angles.ramc,
+    ascendant: result.angles.ascendant,
+    descendant: result.angles.descendant,
+    midheaven: result.angles.midheaven,
+    imumCoeli: result.angles.imumCoeli,
+    vertex: result.angles.vertex,
     houseSystem,
-    cusps: Object.freeze(cusps),
-    source: "Формулы среднего звёздного времени и сферической астрономии",
+    houseSystemCode: code,
+    houseSystemName: result.systemName,
+    cusps: result.cusps,
+    source: result.source,
     limitations: Object.freeze([
-      "Используются GAST и истинный наклон эклиптики даты из Astronomy Engine; UT1 приближён UTC в используемой библиотеке.",
-      "Равнодомная система отсчитывается от Asc; целые знаки — от начала знака Asc.",
-      "Плацидус, Кох и Региомонтан пока не реализованы."
+      "Куспиды, Ascendant, MC, Vertex и ARMC рассчитаны Swiss Ephemeris 3.02.00.",
+      "Равнодомная система использует код E; целые знаки — код W.",
+      "Если Swiss Ephemeris не может рассчитать выбранную систему или момент, расчёт завершается ошибкой без подмены результата."
     ])
   });
 }
 
 /**
- * Calculates the Vertex and Part of Fortune from the local sidereal frame.
- * The Vertex is the western intersection of the ecliptic and prime vertical.
- * Fortune uses the traditional day/night formula and geometric solar altitude.
+ * Calculates Vertex and Part of Fortune from Swiss Ephemeris chart geometry.
+ * The Vertex is taken from houses_ex2; solar altitude uses equatorial Sun
+ * coordinates and the same ARMC returned for the selected UTC instant.
  */
 export function calculateSensitivePoints({ instant, latitude, longitude, ascendant, sunLongitude, moonLongitude }) {
   const date = absoluteDate(instant);
@@ -123,41 +72,27 @@ export function calculateSensitivePoints({ instant, latitude, longitude, ascenda
     if (value < 0 || value >= 360) throw new RangeError(name + " должен быть в диапазоне от 0° до 360°.");
   }
 
-  const { ramc, obliquity } = localApparentSiderealFrame(date, longitude);
+  const frame = calculateSwissHousesSync(date, latitude, longitude, "E");
+  const vertex = frame.angles.vertex;
+  const ramc = frame.angles.ramc;
+  if (!Number.isFinite(vertex) || !Number.isFinite(ramc)) {
+    throw new RangeError("Swiss Ephemeris не вернул Vertex или ARMC для этой геометрии.");
+  }
+  const sun = swissEphemeris.calc_ut(
+    frame.julianDayUT,
+    swissEphemeris.SE_SUN,
+    swissEphemeris.SEFLG_SWIEPH | swissEphemeris.SEFLG_SPEED | swissEphemeris.SEFLG_EQUATORIAL
+  );
+  if (sun.retflag === swissEphemeris.ERR) {
+    throw new Error(sun.serr || "Swiss Ephemeris не смог рассчитать экваториальные координаты Солнца.");
+  }
+  const rightAscension = sun.xx[0] * DEG;
+  const declination = sun.xx[1] * DEG;
   const theta = ramc * DEG;
   const phi = latitude * DEG;
-  const epsilon = obliquity * DEG;
-
-  // Normal to the local prime-vertical plane (local north), in equatorial XYZ.
-  const primeVerticalNormal = [
-    -Math.sin(phi) * Math.cos(theta),
-    -Math.sin(phi) * Math.sin(theta),
-    Math.cos(phi)
-  ];
-  // North ecliptic pole in equatorial XYZ.
-  const eclipticNormal = [0, -Math.sin(epsilon), Math.cos(epsilon)];
-  const intersection = [
-    primeVerticalNormal[1] * eclipticNormal[2] - primeVerticalNormal[2] * eclipticNormal[1],
-    primeVerticalNormal[2] * eclipticNormal[0] - primeVerticalNormal[0] * eclipticNormal[2],
-    primeVerticalNormal[0] * eclipticNormal[1] - primeVerticalNormal[1] * eclipticNormal[0]
-  ];
-  const norm3 = Math.hypot(...intersection);
-  if (norm3 < 1e-12) throw new RangeError("В этой геометрии Vertex не определён.");
-  const equatorial = intersection.map(v => v / norm3);
-  const east = [-Math.sin(theta), Math.cos(theta), 0];
-  const eastComponent = equatorial.reduce((sum, v, i) => sum + v * east[i], 0);
-  // Select the western of the antipodal intersections.
-  if (eastComponent > 0) for (let i = 0; i < 3; i++) equatorial[i] *= -1;
-  const eclipticY = Math.cos(epsilon) * equatorial[1] + Math.sin(epsilon) * equatorial[2];
-  const vertex = norm(Math.atan2(eclipticY, equatorial[0]) * RAD);
-
-  // Convert the Sun's ecliptic longitude to equatorial right ascension/declination.
-  const lambda = norm(sunLongitude) * DEG;
-  const sunRa = Math.atan2(Math.cos(epsilon) * Math.sin(lambda), Math.cos(lambda));
-  const sunDec = Math.asin(Math.sin(epsilon) * Math.sin(lambda));
-  const hourAngle = theta - sunRa;
-  const sinAltitude = Math.sin(phi) * Math.sin(sunDec) +
-    Math.cos(phi) * Math.cos(sunDec) * Math.cos(hourAngle);
+  const hourAngle = theta - rightAscension;
+  const sinAltitude = Math.sin(phi) * Math.sin(declination)
+    + Math.cos(phi) * Math.cos(declination) * Math.cos(hourAngle);
   const solarAltitude = Math.asin(Math.max(-1, Math.min(1, sinAltitude))) * RAD;
   const sect = solarAltitude > 0 ? "day" : solarAltitude < 0 ? "night" : "horizon";
   const partOfFortune = norm(sect === "night"
@@ -170,9 +105,9 @@ export function calculateSensitivePoints({ instant, latitude, longitude, ascenda
     sect,
     solarAltitude,
     ramc,
-    method: "Vertex: пересечение эклиптики с западной половиной первого вертикала; Парс Фортуны: традиционная формула дня/ночи",
+    method: "Vertex из Swiss Ephemeris houses_ex2; Парс Фортуны по традиционной формуле дня/ночи и геометрической высоте Солнца",
     limitations: Object.freeze([
-      "Используются GAST и истинный наклон эклиптики даты из Astronomy Engine.",
+      "Vertex, ARMC и экваториальные координаты Солнца рассчитаны Swiss Ephemeris 3.02.00.",
       "Дневная/ночная формула выбирается по геометрической высоте Солнца над математическим горизонтом; рефракция и рельеф не учитываются.",
       "Парс Фортуны зависит от точности времени рождения, координат, Asc и лунно-солнечных долгот."
     ])
