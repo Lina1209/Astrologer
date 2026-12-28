@@ -138,6 +138,13 @@ test("enumerates direct zodiacal aspect directions from natal significators", ()
     ["conjunction", "sextile", "square", "trine", "opposition"].includes(item.aspect)
   ));
   assert.ok(result.directions.every(item => item.semiArcPoint === "promissor"));
+  assert.ok(result.directions.every(item =>
+    Math.abs(item.nocturnalSemiArc - (180 - item.promissorAscensionalDifference)) < 1e-10
+  ));
+  assert.ok(result.directions.every(item =>
+    Math.abs(item.semiArc - (item.aspectRayAltitude > 0
+      ? item.diurnalSemiArc : item.nocturnalSemiArc)) < 1e-10
+  ));
   assert.ok(result.directions.every(item => {
     if (item.aspectRayAltitude > 0) {
       return item.quadrant === (item.aspectRayMeridianDelta < 0 ? 3 : 4);
