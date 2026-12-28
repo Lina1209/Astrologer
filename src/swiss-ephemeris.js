@@ -2,8 +2,8 @@
  * Swiss Ephemeris 3.02.00 browser adapter.
  *
  * Uses Astrodienst's official swe3wasm WebAssembly build. All calculations
- * are explicitly requested from Swiss Ephemeris files; Moshier fallback is
- * rejected. The built-in DE441-derived data covers 1200–2400 CE.
+ * are explicitly requested from Swiss Ephemeris files. Missing out-of-range
+ * files are reported as errors. Built-in DE441-derived data covers 1200–2400 CE.
  */
 import initSwe3 from "swe3wasm";
 
@@ -146,7 +146,7 @@ export async function calculateSwissGeocentricPositions(input) {
     positions: Object.freeze(positions),
     source: "Swiss Ephemeris 3.02.00 via swe3wasm 3.2.0",
     engineVersion: engine.version(),
-    ephemeris: "Swiss Ephemeris DE441-derived built-in data; Moshier fallback rejected",
+    ephemeris: "Swiss Ephemeris DE441-derived built-in data; missing files are errors",
     builtInCoverage: "1200–2400 CE"
   });
 }
