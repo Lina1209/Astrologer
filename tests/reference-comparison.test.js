@@ -30,7 +30,7 @@ test("reference comparison reports grouped residual statistics and ignores missi
   assert.equal(result.angles.count, 5);
   assert.ok(result.angles.maximum > 0.019 && result.angles.maximum < 0.021);
   assert.deepEqual(result.missingNumericValues.map(item => item.key), [
-    "Moon.latitudeDeg", "Vertex"
+    "Луна.latitudeDeg", "Vertex"
   ]);
   assert.equal(result.numericCoverage.complete, false);
   assert.equal(result.numericCoverage.missing, 2);
@@ -74,8 +74,8 @@ test("reports omitted numeric fields instead of silently dropping them", () => {
     }
   );
   assert.deepEqual(result.missingNumericValues, [
-    { key: "Sun.latitudeDeg", missingFrom: "reference" },
-    { key: "Sun.longitudeSpeedDegPerDay", missingFrom: "reference" },
+    { key: "Солнце.latitudeDeg", missingFrom: "reference" },
+    { key: "Солнце.longitudeSpeedDegPerDay", missingFrom: "reference" },
     { key: "Vertex", missingFrom: "both" },
     { key: "ARMC", missingFrom: "both" }
   ]);
