@@ -81,8 +81,17 @@ const aspectPair = (a,b,name,orb,kind="Натальный аспект",meta={})
  const tight=Number.isFinite(orb)?(orb<=1?"очень точный":orb<=3?"точный":orb<=5?"умеренный":"широкий"):"не определён";
  const exact=Number.isFinite(meta?.exactAngle)?meta.exactAngle:ASPECT_ANGLES[name];
  const separation=Number.isFinite(meta?.separation)?meta.separation:null;
- return Object.freeze({a,b,name,orb,exactAngle:exact,separation,precision:tight,heading:a+" — "+name+" — "+b,
-  text:kind+": "+a+" ("+left+") взаимодействует с "+b+" ("+right+"). Аспект описывает "+g[0]+". "+g[1]+". Точный угол аспекта — "+fmt(exact)+"°"+(separation===null?"":", рассчитанное расстояние — "+fmt(separation)+"°")+"; орбис "+fmt(orb)+"° — "+tight+". Чем меньше орбис, тем точнее геометрическое совпадение. Практический фокус: "+g[2]+". Это символическая модель, а не неизбежное событие."});
+ const motion=String(meta?.motion||"").toLowerCase();
+ let phase="";
+ if(Number.isFinite(orb)&&orb<=1e-8) phase=" Аспект находится в точном геометрическом контакте; разделение на сходящуюся и расходящуюся фазу в этот момент не применяется.";
+ else if(motion.includes("сход")) phase=" Аспект сходящийся: орбис уменьшается и геометрическая точность контакта растёт.";
+ else if(motion.includes("расход")) phase=" Аспект расходящийся: орбис увеличивается после точного контакта.";
+ else if(meta?.applying===true) phase=" Аспект сходящийся: орбис уменьшается.";
+ else if(meta?.applying===false) phase=" Аспект расходящийся: орбис увеличивается.";
+ else if(motion.includes("скорость")||meta?.applying===null) phase=" Фаза не определена: в переданных данных недостаточно сведений о скоростях.";
+ if(Number.isFinite(meta?.orbChangeDegPerDay)) phase+=" Изменение орбиса: "+fmt(Math.abs(meta.orbChangeDegPerDay))+"° в сутки "+(meta.orbChangeDegPerDay<0?"в сторону уменьшения.":meta.orbChangeDegPerDay>0?"в сторону увеличения.":"; сейчас изменение близко к нулю.");
+ return Object.freeze({a,b,name,orb,exactAngle:exact,separation,precision:tight,motion:meta?.motion??null,orbChangeDegPerDay:Number.isFinite(meta?.orbChangeDegPerDay)?meta.orbChangeDegPerDay:null,heading:a+" — "+name+" — "+b,
+  text:kind+": "+a+" ("+left+") взаимодействует с "+b+" ("+right+"). Аспект описывает "+g[0]+". "+g[1]+". Точный угол аспекта — "+fmt(exact)+"°"+(separation===null?"":", рассчитанное расстояние — "+fmt(separation)+"°")+"; орбис "+fmt(orb)+"° — "+tight+". Чем меньше орбис, тем точнее геометрическое совпадение."+phase+" Практический фокус: "+g[2]+". Это символическая модель, а не неизбежное событие."});
 };
 
 export function interpretDetailedPlacements({positions={},cusps=[]}={}) {
@@ -106,8 +115,27 @@ function houseOfLongitude(longitude,cusps){
  return null;
 }
 
-export function interpretDetailedAspects(aspects=[],kind="Натальный аспект"){
- return aspects.map(a=>aspectPair(a.a||a.planetA||a.transitPlanet,a.b||a.planetB||a.natalPlanet,a.name,a.orb,kind,a)).filter(Boolean);
+export function interpretDetailedAspects(aspects=[],kind="Натальный аспект",context={}){
+ const positions=context?.positions&&typeof context.positions==="object"&&!Array.isArray(context.positions)?context.positions:{};
+ const cusps=Array.isArray(context?.cusps)&&context.cusps.length===12&&context.cusps.every(Number.isFinite)?context.cusps:[];
+ const dignityMap=new Map(interpretTraditionalDignities({positions,sect:context?.sect??null}).map(x=>[x.planet,x]));
+ const ruler=interpretChartRuler({ascendant:context?.ascendant,positions,cusps});
+ return aspects.map(a=>{
+  const item=aspectPair(a.a||a.planetA||a.transitPlanet,a.b||a.planetB||a.natalPlanet,a.name,a.orb,kind,a);
+  if(!item||!Object.keys(positions).length)return item;
+  const describe=name=>{
+   const p=positions[name];
+   if(!p||!Number.isFinite(p.longitude))return name+": положение отсутствует в переданных данных";
+   const sign=zodiacPosition(p.longitude).sign;
+   const house=cusps.length===12?houseOfLongitude(p.longitude,cusps):(Number.isInteger(p.house)?p.house:null);
+   const dignity=dignityMap.get(name);
+   return name+": "+sign+(house?" · "+house+"-й дом":" · дом не определён")+(dignity?" · "+dignity.state:" · достоинство не рассчитано");
+  };
+  const names=[item.a,item.b];
+  const rulerNote=ruler?(names.includes(ruler.ruler)?"Участник аспекта — управитель Ascendant ("+ruler.ruler+").":"Управитель Ascendant ("+ruler.ruler+") не является участником этой пары."):"Управитель Ascendant не определён: Ascendant не передан.";
+  const contextText="Контекст карты: "+describe(item.a)+"; "+describe(item.b)+". "+rulerNote+" Знак, дом и достоинство добавляют контекст, но не меняют рассчитанные угол и орбис.";
+  return Object.freeze({...item,chartContext:contextText,text:item.text+" "+contextText});
+ }).filter(Boolean);
 }
 
 export function interpretSynastryDetails({interAspects=[],aInB=[],bInA=[]}={}) {
