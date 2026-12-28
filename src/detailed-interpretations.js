@@ -69,12 +69,12 @@ const ROLE = Object.fromEntries(Object.entries(PLANETS).map(([name,v])=>[name,v[
 const fmt = n => Number(n).toFixed(2);
 const ASPECT_ANGLES=Object.freeze({"Соединение":0,"Секстиль":60,"Квадрат":90,"Трин":120,"Квинконс":150,"Оппозиция":180});
 const signDetail = sign => SIGNS.find(x=>x[0]===sign);
-const aspectPair = (a,b,name,orb,kind="Натальный аспект") => {
+const aspectPair = (a,b,name,orb,kind="Натальный аспект",meta={}) => {
  const g=ASPECTS[name]; if(!g)return null;
  const left=ROLE[a]||"символическая функция "+a, right=ROLE[b]||"символическая функция "+b;
  const tight=Number.isFinite(orb)?(orb<=1?"очень точный":orb<=3?"точный":orb<=5?"умеренный":"широкий"):"не определён";
- const exact=Number.isFinite(a?.exactAngle)?a.exactAngle:ASPECT_ANGLES[name];
- const separation=Number.isFinite(a?.separation)?a.separation:null;
+ const exact=Number.isFinite(meta?.exactAngle)?meta.exactAngle:ASPECT_ANGLES[name];
+ const separation=Number.isFinite(meta?.separation)?meta.separation:null;
  return Object.freeze({a,b,name,orb,exactAngle:exact,separation,precision:tight,heading:a+" — "+name+" — "+b,
   text:kind+": "+a+" ("+left+") взаимодействует с "+b+" ("+right+"). Аспект описывает "+g[0]+". "+g[1]+". Точный угол аспекта — "+fmt(exact)+"°"+(separation===null?"":", рассчитанное расстояние — "+fmt(separation)+"°")+"; орбис "+fmt(orb)+"° — "+tight. Чем меньше орбис, тем точнее геометрическое совпадение. Практический фокус: "+g[2]+". Это символическая модель, а не неизбежное событие."});
 };
@@ -101,7 +101,7 @@ function houseOfLongitude(longitude,cusps){
 }
 
 export function interpretDetailedAspects(aspects=[],kind="Натальный аспект"){
- return aspects.map(a=>aspectPair(a.a||a.planetA||a.transitPlanet,a.b||a.planetB||a.natalPlanet,a.name,a.orb,kind)).filter(Boolean);
+ return aspects.map(a=>aspectPair(a.a||a.planetA||a.transitPlanet,a.b||a.planetB||a.natalPlanet,a.name,a.orb,kind,a)).filter(Boolean);
 }
 
 export function interpretSynastryDetails({interAspects=[],aInB=[],bInA=[]}={}) {
