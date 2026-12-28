@@ -568,8 +568,9 @@ document.getElementById("chartForm").addEventListener("submit",async e=>{
     const chartTitle=mode==="moment"?"Карта выбранного момента":"Натальная карта";
     const wheel=renderWheel({positions:chartPoints,cusps:houses.cusps,aspects,title:chartTitle});
     const interpretation=interpretNatalChart({positions:result.positions,cusps:houses.cusps,aspects});
-    out.__wheelContext={placements:interpretation.placements,aspects:interpretation.aspects};
-    const placementInterpretations=interpretation.placements.map(item=>"<article style=\"padding:12px 0;border-bottom:1px solid var(--line)\"><h4 style=\"margin:0 0 5px;color:var(--gold2)\">"+esc(item.planet)+" · "+esc(item.sign)+" · "+(item.house?item.house+"-й дом":"дом не определён")+"</h4><p style=\"margin:0\">"+esc(item.text)+"</p></article>").join("");
+    const detailedNatal=interpretDetailedPlacements({positions:result.positions,cusps:houses.cusps});
+    out.__wheelContext={placements:detailedNatal,aspects:interpretation.aspects};
+    const placementInterpretations=detailedNatal.map(item=>"<article style=\"padding:12px 0;border-bottom:1px solid var(--line)\"><h4 style=\"margin:0 0 5px;color:var(--gold2)\">"+esc(item.planet)+" · "+esc(item.sign)+" · "+(item.house?item.house+"-й дом":"дом не определён")+"</h4><p style=\"margin:0\">"+esc(item.text)+"</p></article>").join("");
     const aspectInterpretations=interpretation.aspects.map(item=>"<article style=\"padding:10px 0;border-bottom:1px solid var(--line)\"><strong>"+esc(item.a)+" — "+esc(item.name)+" — "+esc(item.b)+"</strong><p style=\"margin:4px 0 0\">"+esc(item.text)+"</p></article>").join("");
     const patternTable=(label,values)=>"<div class='mini'><b>"+label+"</b><span>"+Object.entries(values).map(([name,count])=>esc(name)+": "+count).join(" · ")+"</span></div>";
     const synthesis=synthesizeNatalChart({positions:result.positions,cusps:houses.cusps,aspects});
