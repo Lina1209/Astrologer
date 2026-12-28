@@ -35,7 +35,7 @@ Do not label solar arc or secondary progressions as primary directions. Do not m
 
 For the Ptolemy / Placidus-classic worksheet implementation, the kernel uses the astronomical complementary semi-arcs: DSA = 90° + AD and NSA = 90° − AD. The pair sums to 180°; 180° − AD is not a semi-arc. Page 13 of the same PDF contains an explicit horizon-side example, but it belongs to the separate Placidian Mundo section (pp. 11–13), not the Ptolemy zodiacal method. It must not be cited as a worked validation of this zodiacal kernel. For Ptolemy, the selection follows the fixed significator's above/below-horizon position as described on p. 4; when the fixed significator is an aspect point, its own calculated position is used to classify that point.
 
-Other semi-arc formulations use a complementary 90° − AD quantity for a nocturnal *half*-arc. That is a different convention and must not be silently mixed into the Regulus Ptolemy worksheet method. The current implementation follows Regulus terminology and formula; numerical parity still requires reproducing the accompanying workbook's worked example and a GERMES 2.43 control chart.
+The nocturnal semi-arc is the complementary half-arc, NSA = 90° − AD. A value of 180° − AD is not a semi-arc; it exceeds the 180° day/night cycle for many declinations and was removed from the implementation. Numerical parity still requires reproducing an independently specified worked example and a GERMES 2.43 control chart.
 
 ## Validation status
 
