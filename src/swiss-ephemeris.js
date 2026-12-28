@@ -19,6 +19,10 @@ export function initializeSwissEphemeris() {
   return enginePromise;
 }
 
+// Top-level initialization keeps the existing chart APIs synchronous after
+// the application module graph has loaded; no calculation runs before WASM is ready.
+export const swissEphemeris = await initializeSwissEphemeris();
+
 const PLANETS = Object.freeze([
   ["Солнце", "SE_SUN"],
   ["Луна", "SE_MOON"],
@@ -42,7 +46,8 @@ const ADDITIONAL_BODIES = Object.freeze([
   ["Церера", "SE_CERES"],
   ["Паллада", "SE_PALLAS"],
   ["Юнона", "SE_JUNO"],
-  ["Веста", "SE_VESTA"]
+  ["Веста", "SE_VESTA"],
+  ["Селена (гипотетическая h56)", "SE_FICT_OFFSET", 56]
 ]);
 
 function asDate(input) {
@@ -117,15 +122,16 @@ function calculatePoint(engine, jdUT, body, name) {
  * The built-in SE3 planetary files cover 1200–2400 CE; dates outside this
  * range require explicit loading with loadSwissEphemerisFilesForRange().
  */
-export async function calculateSwissGeocentricPositions(input) {
-  const engine = await initializeSwissEphemeris();
+export function calculateSwissGeocentricPositionsSync(input) {
+  const engine = swissEphemeris;
   const { date, jdTT, jdUT } = julianDays(engine, input);
   const positions = {};
-  for (const [name, constant] of [...PLANETS, ...ADDITIONAL_BODIES]) {
-    const body = engine[constant];
-    if (!Number.isInteger(body)) {
+  for (const [name, constant, offset = 0] of [...PLANETS, ...ADDITIONAL_BODIES]) {
+    const base = engine[constant];
+    if (!Number.isInteger(base)) {
       throw new Error("В Swiss Ephemeris 3 отсутствует константа " + constant + ".");
     }
+    const body = base + offset;
     positions[name] = calculatePoint(engine, jdUT, body, name);
   }
   for (const [north, south] of [
@@ -151,8 +157,12 @@ export async function calculateSwissGeocentricPositions(input) {
   });
 }
 
+export async function calculateSwissGeocentricPositions(input) {
+  return calculateSwissGeocentricPositionsSync(input);
+}
+
 /** Calculate the 12 house cusps and angles with a Swiss Ephemeris house code. */
-export async function calculateSwissHouses(input, latitude, longitude, houseSystem = "P") {
+export function calculateSwissHousesSync(input, latitude, longitude, houseSystem = "P") {
   if (![latitude, longitude].every(Number.isFinite)
       || latitude < -90 || latitude > 90
       || longitude < -180 || longitude > 180) {
@@ -161,7 +171,7 @@ export async function calculateSwissHouses(input, latitude, longitude, houseSyst
   if (typeof houseSystem !== "string" || !/^[A-Za-z]$/.test(houseSystem)) {
     throw new TypeError("Система домов должна быть задана однобуквенным кодом Swiss Ephemeris.");
   }
-  const engine = await initializeSwissEphemeris();
+  const engine = swissEphemeris;
   const { date, jdTT, jdUT } = julianDays(engine, input);
   const result = engine.houses_ex2(jdUT, 0, latitude, longitude, houseSystem);
   if (result.retflag === engine.ERR) {
@@ -194,6 +204,10 @@ export async function calculateSwissHouses(input, latitude, longitude, houseSyst
     julianDayUT: jdUT,
     source: "Swiss Ephemeris 3.02.00 via swe3wasm 3.2.0"
   });
+}
+
+export async function calculateSwissHouses(input, latitude, longitude, houseSystem = "P") {
+  return calculateSwissHousesSync(input, latitude, longitude, houseSystem);
 }
 
 /**
