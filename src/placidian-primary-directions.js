@@ -57,6 +57,11 @@ export function calculatePtolemySemiArcDirection({
       explanation: "Сигнификатор или промиссор циркумполярен: конечная полу́дуга не определена." });
   }
 
+  // Geometric half-arcs: DSA = 90° + AD; NSA = 90° - AD.
+  // Some secondary technical notes label 180° - AD as "NSA"; that value
+  // is not the half nocturnal semi-arc used in this proportional ratio.
+  // Keep the convention explicit and require a worked-chart control before
+  // claiming parity with any external program.
   const diurnalSemiArc = 90 + sigAD;
   const nocturnalSemiArc = 90 - sigAD;
   const raSig = norm(significator.rightAscension);
