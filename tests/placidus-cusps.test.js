@@ -8,14 +8,15 @@ const base = { localSiderealTime: 0, geographicLatitude: 0, obliquity: 23.439291
 test("solves four intermediate cusps on the equator", () => {
   const result = calculatePlacidusIntermediateCusps(base);
   assert.equal(result.status, "solved");
-  for (const house of [2, 3, 5, 6, 8, 9, 11, 12]) {
+  for (const house of [5, 6, 11, 12]) {
     assert.ok(Number.isFinite(result.cusps[house]), `house ${house}`);
     assert.ok(result.cusps[house] >= 0 && result.cusps[house] < 360);
   }
-  assert.ok(Math.abs(((result.cusps[8] - result.cusps[5] + 360) % 360) - 180) < 1e-10);
-  assert.ok(Math.abs(((result.cusps[9] - result.cusps[6] + 360) % 360) - 180) < 1e-10);
-  assert.ok(Math.abs(((result.cusps[2] - result.cusps[11] + 360) % 360) - 180) < 1e-10);
-  assert.ok(Math.abs(((result.cusps[3] - result.cusps[12] + 360) % 360) - 180) < 1e-10);
+  assert.deepEqual(Object.keys(result.cusps).sort(), ["11", "12", "5", "6"]);
+  assert.equal(result.cusps[2], undefined);
+  assert.equal(result.cusps[3], undefined);
+  assert.equal(result.cusps[8], undefined);
+  assert.equal(result.cusps[9], undefined);
 });
 
 test("reports target temporal fractions for intermediate cusps", () => {
@@ -56,14 +57,15 @@ test("never fabricates cusps when a unique root is unavailable", () => {
   if (result.status === "incomplete") assert.equal(result.cusps, null);
 });
 
-test("Placidus opposite intermediate cusps are antipodal at several latitudes", () => {
+test("Placidus cusp solver does not fabricate uncomputed opposite houses", () => {
   for (const geographicLatitude of [-55, -20, 0, 20, 55]) {
     const result = calculatePlacidusIntermediateCusps({ localSiderealTime: 73.25, geographicLatitude, obliquity: 23.4392911, samples: 2880 });
     assert.equal(result.status, "solved", "latitude " + geographicLatitude);
-    for (const [a, b] of [[2, 11], [3, 12], [8, 5], [9, 6]]) {
-      const difference = ((result.cusps[a] - result.cusps[b] + 360) % 360);
-      assert.ok(Math.abs(difference - 180) < 1e-9, "houses " + a + "/" + b);
-    }
+    assert.deepEqual(Object.keys(result.cusps).sort(), ["11", "12", "5", "6"]);
+    assert.equal(result.cusps[2], undefined);
+    assert.equal(result.cusps[3], undefined);
+    assert.equal(result.cusps[8], undefined);
+    assert.equal(result.cusps[9], undefined);
   }
 });
 

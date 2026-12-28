@@ -57,7 +57,7 @@ function solveCusp(target, quadrant, options, samples) {
   };
 }
 
-/** Solve cusps 5, 6, 11, 12; opposite cusps 2, 3, 8, 9 follow by 180°. */
+/** Solve only the four intermediate cusps 5, 6, 11 and 12. */
 export function calculatePlacidusIntermediateCusps({
   localSiderealTime, geographicLatitude, obliquity, samples = 1440
 } = {}) {
@@ -80,12 +80,8 @@ export function calculatePlacidusIntermediateCusps({
   };
   const solved = Object.values(diagnostics).every(item => item.status === "solved");
   const cusps = solved ? Object.freeze({
-    2: norm(diagnostics[11].longitude + 180),
-    3: norm(diagnostics[12].longitude + 180),
     5: diagnostics[5].longitude,
     6: diagnostics[6].longitude,
-    8: norm(diagnostics[5].longitude + 180),
-    9: norm(diagnostics[6].longitude + 180),
     11: diagnostics[11].longitude,
     12: diagnostics[12].longitude
   }) : null;
@@ -96,7 +92,7 @@ export function calculatePlacidusIntermediateCusps({
     geographicLatitude, obliquity, cusps,
     diagnostics: Object.freeze(diagnostics),
     limitations: Object.freeze([
-      "Рассчитаны только промежуточные куспиды 5, 6, 11 и 12; противоположные 8, 9, 2 и 3 получены добавлением 180°.",
+      "Рассчитаны только промежуточные куспиды 5, 6, 11 и 12; остальные промежуточные куспиды пока не вычисляются.",
       "Куспиды 1, 4, 7 и 10 должны поступать из отдельно проверенного расчёта Asc/IC/Desc/MC.",
       "Местное звёздное время и наклон эклиптики передаются вызывающей стороной.",
       "При отсутствии единственного корня возвращается incomplete; неоднозначность не маскируется произвольным выбором.",
