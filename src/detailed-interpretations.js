@@ -177,3 +177,7 @@ export function interpretChartRuler({ascendant,positions={},cusps=[]}={}) {
  const z=zodiacPosition(item.longitude),house=houseOfLongitude(item.longitude,cusps),h=house?HOUSES[house-1]:null;
  return Object.freeze({sign,ruler,planetSign:z.sign,house,text:"Управитель Ascendant: знак восхода "+sign+" традиционно управляется "+ruler+". "+ruler+" расположен в "+z.sign+(house?", "+house+"-м доме ("+h[0]+")":"; дом не определён")+". В символическом синтезе это связывает способ входить в жизнь с темами "+PLANETS[ruler][0]+". Для целостного чтения далее учитываются достоинства и аспекты управителя; само положение не задаёт судьбу."});
 }
+
+export function interpretProgressionAspects(aspects=[]) {
+ return Object.freeze(aspects.map(a=>aspectPair(a.progressedPlanet,a.natalPlanet,a.name,a.orb,"Прогрессивная связь")).filter(Boolean));
+}
