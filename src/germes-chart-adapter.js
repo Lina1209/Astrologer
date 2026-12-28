@@ -68,6 +68,7 @@ export function buildObservedGermesChart({
   if (!Number.isFinite(houses.julianDayUT) || !Number.isFinite(houses.julianDayTT)) throw new TypeError("Нет обеих юлианских шкал Swiss Ephemeris.");
 
   const utcOffsetMinutes = offsetAt(date, timeZone);
+  const normalizedLocalTime = /^\d{2}:\d{2}$/.test(timeLocal) ? timeLocal + ":00" : timeLocal;
   const normalizedPositions = Object.fromEntries(Object.entries(positions).map(([name, point]) => [
     name,
     {
@@ -81,7 +82,7 @@ export function buildObservedGermesChart({
     schemaVersion: 1,
     reference: Object.freeze({ software: "APPLICATION", version: "Swiss Ephemeris 3.02.00" }),
     settings: Object.freeze({
-      dateLocal, timeLocal, timeZone,
+      dateLocal, timeLocal: normalizedLocalTime, timeZone,
       utcOffset: formatOffset(utcOffsetMinutes),
       daylightSaving: isDaylightSaving(date, timeZone, utcOffsetMinutes),
       latitudeDeg: latitude, longitudeDeg: longitude,
@@ -90,7 +91,7 @@ export function buildObservedGermesChart({
       // The application calculates both node/apogee variants and preserves
       // them separately; it does not silently choose one variant.
       nodeType: "both", apogeeType: "both",
-      deltaTSource: "Swiss Ephemeris 3.02.00"
+      deltaTSource: "Swiss Ephemeris"
     }),
     epochs: Object.freeze({ jdUT: houses.julianDayUT, jdTT: houses.julianDayTT }),
     positions: Object.freeze(normalizedPositions),
