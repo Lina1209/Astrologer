@@ -14,6 +14,8 @@ test("calculates Ptolemy semi-arc diagnostics above the horizon", () => {
   assert.equal(result.status, "ok");
   assert.equal(result.method, "Ptolemy / Placidus-classic proportional semi-arc");
   assert.ok(result.diurnalSemiArc > 90 && result.diurnalSemiArc < 110);
+  assert.equal(result.semiArcPoint, "promissor");
+  assert.ok(Math.abs(result.diurnalSemiArc - (90 + result.promissorAscensionalDifference)) < 1e-10);
   assert.ok(result.proportionalRatio > 0 && result.proportionalRatio < 1);
   assert.ok(result.directionalArc >= 0 && result.directionalArc < 360);
   assert.ok(Math.abs(result.src - 20) < 1e-10);
@@ -56,4 +58,17 @@ test("returns explicit unsupported status for circumpolar points", () => {
 test("rejects invalid quadrant and region convention", () => {
   assert.throws(() => calculatePtolemySemiArcDirection({ ...base, quadrant: 0 }), /Квадрант/);
   assert.throws(() => calculatePtolemySemiArcDirection({ ...base, quadrant: 1, regionMode: "guess" }), /конвенция/);
+});
+
+test("uses the moving promissor semi-arc, not the fixed significator semi-arc", () => {
+  const result = calculatePtolemySemiArcDirection({
+    significator: { rightAscension: 100, declination: 20 },
+    promissor: { rightAscension: 80, declination: 5 },
+    geographicLatitude: 40,
+    rightAscensionMC: 130,
+    quadrant: 4
+  });
+  assert.equal(result.status, "ok");
+  assert.ok(Math.abs(result.diurnalSemiArc - (90 + result.promissorAscensionalDifference)) < 1e-10);
+  assert.notEqual(result.diurnalSemiArc, 90 + result.significatorAscensionalDifference);
 });
