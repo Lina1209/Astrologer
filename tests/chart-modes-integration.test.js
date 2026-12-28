@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { localTimeToUtc } from "../src/timezone.js";
 import { calculateGeocentricPositions } from "../src/ephemeris.js";
-import { calculateAnglesAndHouses } from "../src/houses.js";
+import { calculateAnglesAndHouses, calculateSensitivePoints } from "../src/houses.js";
 import { calculateSynastry } from "../src/synastry.js";
 import { calculateTransits } from "../src/transits.js";
 import { calculateSecondaryProgressions } from "../src/progressions.js";
