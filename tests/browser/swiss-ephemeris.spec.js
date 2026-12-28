@@ -17,6 +17,7 @@ test("production browser loads Swiss Ephemeris WASM and builds a natal chart", a
   await page.goto("/", { waitUntil: "commit", timeout: 10_000 });
   await expect(page.getByRole("heading", { name: "Астролог" })).toBeVisible();
   await page.waitForLoadState("load", { timeout: 10_000 });
+  await expect.poll(() => page.locator("html").getAttribute("data-app-ready"), { timeout: 10_000 }).toBe("true");
   await expect(page.getByRole("heading", { name: "Эталон GERMES 2.43" })).toBeVisible();
   const germesSample = {
     schemaVersion: 1,
@@ -34,7 +35,6 @@ test("production browser loads Swiss Ephemeris WASM and builds a natal chart", a
   await expect(page.locator("#germesReferenceStatus")).toContainText("Эталон принят: GERMES 2.43");
   await expect(page.locator("#germesReferenceDetails")).toContainText("Sun");
   await expect(page.locator("#germesReferenceDetails")).toContainText("294.50000000");
-  await expect.poll(() => page.locator("html").getAttribute("data-app-ready"), { timeout: 10_000 }).toBe("true");
 
   // Manual coordinates and IANA timezone keep this test independent of
   // third-party geocoding and timezone lookup services.
