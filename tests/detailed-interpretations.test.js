@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   interpretDetailedPlacements, interpretDetailedAspects, interpretDetailedAngles, interpretHouseCusps,
-  interpretSynastryDetails, interpretTransitDetails, interpretTraditionalDignities, interpretChartRuler, interpretProgressionAspects,
+  interpretSynastryDetails, interpretTransitDetails, interpretTraditionalDignities, interpretChartRuler, interpretProgressionAspects, interpretMeridianDirections,
   DETAILED_INTERPRETATION_COVERAGE
 } from "../src/detailed-interpretations.js";
 
@@ -97,4 +97,12 @@ test("secondary progression aspects identify the progressed and natal factors",(
  const [item]=interpretProgressionAspects([{progressedPlanet:"Венера",natalPlanet:"Сатурн",name:"Оппозиция",orb:1.1}]);
  assert.match(item.heading,/Венера — Оппозиция — Сатурн/);
  assert.match(item.text,/Прогрессивная связь/);
+});
+
+test("meridian direction interpretation reports only supplied promissor, significator, arc and key age",()=>{
+ const [item]=interpretMeridianDirections([{promissor:"Солнце",significator:"MC",arc:12.5,ageYears:12.3,motion:"direct",date:"1982-12-01"}]);
+ assert.match(item.text,/Солнце/);
+ assert.match(item.text,/MC/);
+ assert.match(item.text,/12.50°/);
+ assert.match(item.text,/полной системы первичных дирекций Плацидуса/);
 });
