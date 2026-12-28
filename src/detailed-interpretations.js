@@ -82,14 +82,18 @@ const aspectPair = (a,b,name,orb,kind="Натальный аспект",meta={})
  const exact=Number.isFinite(meta?.exactAngle)?meta.exactAngle:ASPECT_ANGLES[name];
  const separation=Number.isFinite(meta?.separation)?meta.separation:null;
  const motion=String(meta?.motion||"").toLowerCase();
+ const orbChange=Number.isFinite(meta?.orbChangeDegPerDay)?meta.orbChangeDegPerDay:null;
  let phase="";
  if(Number.isFinite(orb)&&orb<=1e-8) phase=" Аспект находится в точном геометрическом контакте; разделение на сходящуюся и расходящуюся фазу в этот момент не применяется.";
- else if(motion.includes("сход")) phase=" Аспект сходящийся: орбис уменьшается и геометрическая точность контакта растёт.";
- else if(motion.includes("расход")) phase=" Аспект расходящийся: орбис увеличивается после точного контакта.";
- else if(meta?.applying===true) phase=" Аспект сходящийся: орбис уменьшается.";
- else if(meta?.applying===false) phase=" Аспект расходящийся: орбис увеличивается.";
+ else if(orbChange!==null&&orbChange< -1e-10) phase=" Аспект сходящийся: рассчитанное изменение орбиса показывает его уменьшение.";
+ else if(orbChange!==null&&orbChange>1e-10) phase=" Аспект расходящийся: рассчитанное изменение орбиса показывает его увеличение.";
+ else if(orbChange!==null) phase=" Изменение орбиса близко к нулю; фазу по текущей скорости однозначно определить нельзя.";
+ else if(motion.includes("сход")) phase=" Аспект сходящийся согласно переданной оценке движения.";
+ else if(motion.includes("расход")) phase=" Аспект расходящийся согласно переданной оценке движения.";
+ else if(meta?.applying===true) phase=" Аспект сходящийся согласно переданному признаку applying.";
+ else if(meta?.applying===false) phase=" Аспект расходящийся согласно переданному признаку separating.";
  else if(motion.includes("скорость")||meta?.applying===null) phase=" Фаза не определена: в переданных данных недостаточно сведений о скоростях.";
- if(Number.isFinite(meta?.orbChangeDegPerDay)) phase+=" Изменение орбиса: "+fmt(Math.abs(meta.orbChangeDegPerDay))+"° в сутки "+(meta.orbChangeDegPerDay<0?"в сторону уменьшения.":meta.orbChangeDegPerDay>0?"в сторону увеличения.":"; сейчас изменение близко к нулю.");
+ if(orbChange!==null) phase+=" Изменение орбиса: "+fmt(Math.abs(orbChange))+"° в сутки "+(orbChange< -1e-10?"в сторону уменьшения.":orbChange>1e-10?"в сторону увеличения.":"; сейчас изменение близко к нулю.");
  return Object.freeze({a,b,name,orb,exactAngle:exact,separation,precision:tight,motion:meta?.motion??null,orbChangeDegPerDay:Number.isFinite(meta?.orbChangeDegPerDay)?meta.orbChangeDegPerDay:null,heading:a+" — "+name+" — "+b,
   text:kind+": "+a+" ("+left+") взаимодействует с "+b+" ("+right+"). Аспект описывает "+g[0]+". "+g[1]+". Точный угол аспекта — "+fmt(exact)+"°"+(separation===null?"":", рассчитанное расстояние — "+fmt(separation)+"°")+"; орбис "+fmt(orb)+"° — "+tight+". Чем меньше орбис, тем точнее геометрическое совпадение."+phase+" Практический фокус: "+g[2]+". Это символическая модель, а не неизбежное событие."});
 };
