@@ -35,8 +35,10 @@ Ephemeris 3:
 
 The adapter uses `utc_to_jd()` to derive both TT and UT1, calculates
 geocentric positions with `calc_ut()`, and obtains house cusps/angles from
-`houses_ex2()`. It requests `SEFLG_SWIEPH | SEFLG_SPEED` and rejects a
-Moshier result instead of silently degrading the calculation.
+`houses_ex2()`. It requests `SEFLG_SWIEPH | SEFLG_SPEED` and verifies the returned
+Swiss Ephemeris flag. SE3 reports missing out-of-range ephemeris files as
+calculation errors; the adapter surfaces these errors instead of silently
+claiming a result.
 
 ## Ephemeris data coverage
 
