@@ -154,3 +154,26 @@ export function interpretHouseCusps(cusps=[]) {
    text:(index+1)+"-й дом — "+h[0]+". Куспид в знаке "+z.sign+" задаёт символический стиль "+s[1]+". Ресурс: "+s[2]+". Зона внимания: "+s[3]+". Сам знак куспида не определяет события и не заменяет анализ управителя дома."});
  }));
 }
+
+const TRADITIONAL_RULERS=Object.freeze({
+ Овен:"Марс",Телец:"Венера",Близнецы:"Меркурий",Рак:"Луна",Лев:"Солнце",Дева:"Меркурий",
+ Весы:"Венера",Скорпион:"Марс",Стрелец:"Юпитер",Козерог:"Сатурн",Водолей:"Сатурн",Рыбы:"Юпитер"
+});
+const EXALTATIONS=Object.freeze({
+ Солнце:"Овен",Луна:"Телец",Меркурий:"Дева",Венера:"Рыбы",Марс:"Козерог",Юпитер:"Рак",Сатурн:"Весы"
+});
+const oppositeSign=Object.freeze({Овен:"Весы",Телец:"Скорпион",Близнецы:"Стрелец",Рак:"Козерог",Лев:"Водолей",Дева:"Рыбы",Весы:"Овен",Скорпион:"Телец",Стрелец:"Близнецы",Козерог:"Рак",Водолей:"Лев",Рыбы:"Дева"});
+export function interpretTraditionalDignities({positions={}}={}) {
+ return Object.entries(positions).filter(([planet,p])=>Object.hasOwn(EXALTATIONS,planet)&&Number.isFinite(p?.longitude)).map(([planet,p])=>{
+  const sign=zodiacPosition(p.longitude).sign,home=Object.entries(TRADITIONAL_RULERS).find(([,r])=>r===planet)?.[0],exalt=EXALTATIONS[planet],detriment=oppositeSign[home],fall=oppositeSign[exalt];
+  const state=sign===home?"обитель":sign===exalt?"экзальтация":sign===detriment?"изгнание":sign===fall?"падение":"без одной из четырёх основных эссенциальных достоинств в этой схеме";
+  return Object.freeze({planet,sign,state,text:planet+" в "+sign+": по традиционной схеме семи планет статус — «"+state+"». Обитель связана с привычной для планеты средой, экзальтация — с символически усиленным выражением, изгнание — с противоположным знаком обители, падение — с противоположным знаком экзальтации. Это доктринальная классификация конкретной школы, не измерение физической силы планеты и не оценка человека."});
+ });
+}
+export function interpretChartRuler({ascendant,positions={},cusps=[]}={}) {
+ if(!Number.isFinite(ascendant))return null;
+ const sign=zodiacPosition(ascendant).sign,ruler=TRADITIONAL_RULERS[sign],item=positions[ruler];
+ if(!item||!Number.isFinite(item.longitude))return Object.freeze({sign,ruler,text:"Восходящий знак "+sign+"; традиционный управитель карты — "+ruler+". Его положение не передано, поэтому знак, дом и аспекты управителя не интерпретируются."});
+ const z=zodiacPosition(item.longitude),house=houseOfLongitude(item.longitude,cusps),h=house?HOUSES[house-1]:null;
+ return Object.freeze({sign,ruler,planetSign:z.sign,house,text:"Управитель Ascendant: знак восхода "+sign+" традиционно управляется "+ruler+". "+ruler+" расположен в "+z.sign+(house?", "+house+"-м доме ("+h[0]+")":"; дом не определён")+". В символическом синтезе это связывает способ входить в жизнь с темами "+PLANETS[ruler][0]+". Для целостного чтения далее учитываются достоинства и аспекты управителя; само положение не задаёт судьбу."});
+}
