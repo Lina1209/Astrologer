@@ -190,3 +190,11 @@ export function interpretChartRuler({ascendant,positions={},cusps=[]}={}) {
 export function interpretProgressionAspects(aspects=[]) {
  return Object.freeze(aspects.map(a=>aspectPair(a.progressedPlanet,a.natalPlanet,a.name,a.orb,"Прогрессивная связь",a)).filter(Boolean));
 }
+
+export function interpretMeridianDirections(directions=[]) {
+ return Object.freeze(directions.map(d=>{
+  const p=ROLE[d.promissor]||("символическая точка "+d.promissor),s=ROLE[d.significator]||("угол или точка "+d.significator);
+  return Object.freeze({...d,heading:d.promissor+" → "+d.significator,
+   text:"Меридианная первичная дирекция: "+d.promissor+" ("+p+") направляется к "+d.significator+" ("+s+"). Рассчитанная дуга — "+fmt(d.arc)+"°, возраст по выбранному ключу — "+fmt(d.ageYears)+" лет; направление — "+d.motion+". В рамках этого ограниченного метода событие фиксирует геометрическое соответствие промиссора и MC/IC, а не обещает конкретное событие. Символически можно исследовать, как темы "+d.promissor+" соотносятся с общественной ролью, целями и внутренним основанием карты. Метод не равен полной системе первичных дирекций Плацидуса."});
+ }));
+}
