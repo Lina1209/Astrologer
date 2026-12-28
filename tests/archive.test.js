@@ -71,6 +71,22 @@ test("validates individual aspect records before importing an archive",()=> {
  assert.equal(listArchivedCharts(s).length,1,"invalid imports must not alter an existing archive");
 });
 
+test("rejects internally inconsistent aspect geometry in archive records",()=> {
+ const s=memoryStorage();
+ const valid={a:"Солнце",b:"Луна",name:"Трин",angle:120,symbol:"△",separation:121.25,orb:1.25,applying:null};
+ const payload=item=>JSON.stringify({schema:"astrologer-chart-archive",version:1,items:[{...chart("aspect-geometry"),aspects:[item]}]});
+ assert.equal(importArchive(payload(valid),{storage:s})[0].aspects[0].name,"Трин");
+ const invalid=[
+  {...valid,angle:0},
+  {...valid,symbol:"☌"},
+  {...valid,orb:2},
+  {...valid,separation:180},
+  {...valid,a:"Луна",b:"Луна"}
+ ];
+ for(const item of invalid) assert.throws(()=>importArchive(payload(item),{storage:s}),/аспект/i);
+ assert.equal(listArchivedCharts(s).length,1,"inconsistent imports must not alter the archive");
+});
+
 test("accepts archives without optional angles and coordinates",()=> {
  const s=memoryStorage(),item=chart("minimal");
  delete item.angles;delete item.latitude;delete item.longitude;delete item.cusps;

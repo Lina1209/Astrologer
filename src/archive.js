@@ -66,7 +66,14 @@ function validateCusps(value) {
   return [...value];
 }
 
-const VALID_ASPECTS = new Set(["Соединение", "Оппозиция", "Трин", "Квадрат", "Секстиль", "Квинконс"]);
+const VALID_ASPECTS = Object.freeze({
+  "Соединение": { angle: 0, symbol: "☌" },
+  "Оппозиция": { angle: 180, symbol: "☍" },
+  "Трин": { angle: 120, symbol: "△" },
+  "Квадрат": { angle: 90, symbol: "□" },
+  "Секстиль": { angle: 60, symbol: "⚹" },
+  "Квинконс": { angle: 150, symbol: "⚻" }
+});
 
 function validateAspects(value) {
   if (value === undefined) return [];
@@ -74,16 +81,17 @@ function validateAspects(value) {
     throw new TypeError("Аспекты архива должны быть массивом записей.");
   }
   for (const [index, item] of value.entries()) {
-    if (!item || typeof item !== "object" || Array.isArray(item) ||
-        typeof item.a !== "string" || !item.a.trim() ||
-        typeof item.b !== "string" || !item.b.trim() ||
-        !VALID_ASPECTS.has(item.name) ||
-        typeof item.symbol !== "string" || !item.symbol ||
-        !Number.isFinite(item.angle) || item.angle < 0 || item.angle > 180 ||
-        !Number.isFinite(item.separation) || item.separation < 0 || item.separation > 180 ||
-        !Number.isFinite(item.orb) || item.orb < 0 || item.orb > 180 ||
-        (item.applying !== undefined && item.applying !== null && typeof item.applying !== "boolean")) {
-      throw new TypeError("Некорректная запись аспекта в архиве (позиция " + (index + 1) + ").");
+    const definition = item && VALID_ASPECTS[item.name];
+    const validShape = item && typeof item === "object" && !Array.isArray(item) &&
+      typeof item.a === "string" && item.a.trim() &&
+      typeof item.b === "string" && item.b.trim() && item.a !== item.b &&
+      definition && item.angle === definition.angle && item.symbol === definition.symbol &&
+      Number.isFinite(item.separation) && item.separation >= 0 && item.separation <= 180 &&
+      Number.isFinite(item.orb) && item.orb >= 0 && item.orb <= 180 &&
+      Math.abs(item.orb - Math.abs(item.separation - definition.angle)) <= 0.011 &&
+      (item.applying === undefined || item.applying === null || typeof item.applying === "boolean");
+    if (!validShape) {
+      throw new TypeError("Некорректная или противоречивая запись аспекта в архиве (позиция " + (index + 1) + ").");
     }
   }
   return structuredClone(value);
