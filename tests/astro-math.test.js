@@ -87,3 +87,19 @@ test("wheel markers and aspect lines are keyboard-accessible selectable elements
   assert.match(svg,/data-wheel-aspect-orb=/);
   assert.match(svg,/wheel-aspect/);
 });
+
+test("natal wheel rotates the Ascendant to the left and renders a colored zodiac band",()=>{
+  const svg=renderWheel({
+    positions:{Солнце:10,Луна:130},
+    cusps:[0,30,60,90,120,150,180,210,240,270,300,330]
+  });
+  assert.match(svg,/data-wheel-rotation="270"/);
+  assert.match(svg,/class="wheel-orientation"/);
+  assert.match(svg,/fill="#b84d55"/);
+  assert.match(svg,/<title>Овен<\/title>/);
+});
+
+test("wheel without houses remains in its neutral orientation",()=>{
+  const svg=renderWheel({positions:{Солнце:10}});
+  assert.match(svg,/data-wheel-rotation="0"/);
+});
