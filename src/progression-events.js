@@ -4,7 +4,7 @@
  * not an assertion of physical or predictive certainty.
  */
 import { calculateGeocentricPositions } from "./ephemeris.js";
-import { ASPECTS, norm } from "./astro-math.js";
+import { ASPECTS, norm, validateCustomOrbs } from "./astro-math.js";
 
 const DAY_MS=86400000;
 const TROPICAL_YEAR_MS=365.2422*DAY_MS;
@@ -32,6 +32,11 @@ export function findSecondaryProgressionEvents({
   if(startMs<natalMs||endMs<startMs)throw new RangeError("Интервал прогрессий должен начинаться не раньше рождения и иметь корректный порядок дат.");
   if(!Number.isFinite(stepYears)||stepYears<=0||stepYears>2)throw new RangeError("Шаг поиска должен быть больше 0 и не более 2 лет.");
   if(!Number.isInteger(maxIterations)||maxIterations<8||maxIterations>60)throw new RangeError("Число итераций уточнения должно быть от 8 до 60.");
+  if (typeof positionCalculator !== "function") throw new TypeError("Калькулятор эфемерид должен быть функцией.");
+  customOrbs=validateCustomOrbs(customOrbs);
+  if (natalPositions !== undefined && (!natalPositions || typeof natalPositions !== "object" || Array.isArray(natalPositions))) {
+    throw new TypeError("Натальные положения должны быть объектом с долготами.");
+  }
   const natalMap=natalPositions||positionCalculator(natal).positions;
   const natalNames=POINTS.filter(n=>Number.isFinite(natalMap[n]?.longitude));
   if(!natalNames.length)throw new RangeError("Для поиска аспектов нужны рассчитанные натальные долготы.");
