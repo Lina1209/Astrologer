@@ -48,3 +48,50 @@ test("Placidus intermediate cusps agree with independent ERFA house vectors", ()
     stats.maxResidualDegrees * 3600, "arcsec across", stats.count, "intermediate cusps");
   assert.equal(stats.count, 20);
 });
+
+
+test("full twelve-cusp Placidus assembly agrees with independent ERFA vectors", () => {
+  assert.equal(fixture.controls.length, 5);
+  let count = 0;
+  let maxResidualArcsec = 0;
+  for (const control of fixture.controls) {
+    const instant = new Date((control.jdUt1 - JD_UNIX_EPOCH) * DAY_MS);
+    const frame = calculateAnglesAndHouses({
+      instant,
+      latitude: control.latitude,
+      longitude: control.longitude
+    });
+    const intermediate = calculatePlacidusIntermediateCusps({
+      localSiderealTime: frame.ramc,
+      geographicLatitude: control.latitude,
+      obliquity: e_tilt(new AstroTime(instant)).tobl,
+      samples: 2880
+    });
+    assert.equal(intermediate.status, "solved", control.id);
+    const assembled = [
+      frame.ascendant,
+      intermediate.cusps[2],
+      intermediate.cusps[3],
+      frame.imumCoeli,
+      intermediate.cusps[5],
+      intermediate.cusps[6],
+      frame.descendant,
+      intermediate.cusps[8],
+      intermediate.cusps[9],
+      frame.midheaven,
+      intermediate.cusps[11],
+      intermediate.cusps[12]
+    ];
+    assert.equal(assembled.length, 12);
+    for (let index = 0; index < 12; index++) {
+      const residualArcsec = difference(assembled[index], control.cusps[index]) * 3600;
+      maxResidualArcsec = Math.max(maxResidualArcsec, residualArcsec);
+      count++;
+      assert.ok(residualArcsec < fixture.toleranceArcsec,
+        control.id + " house " + (index + 1) + " residual " + residualArcsec + " arcsec");
+    }
+  }
+  console.log("Full twelve-cusp Placidus maximum residual:",
+    maxResidualArcsec, "arcsec across", count, "cusps");
+  assert.equal(count, 60);
+});
