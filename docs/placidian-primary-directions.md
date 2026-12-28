@@ -50,7 +50,7 @@ Unit tests cover pair enumeration, input validation, quadrant assignment and exp
 
 The latitude policy is explicit: `zero` projects the aspect ray onto the ecliptic; `promissor` retains the natal promissor's ecliptic latitude. The neutral `minus` / `plus` labels are intentional: dexter/sinister naming is not assigned until the chosen historical convention is fixed.
 
-This is a coordinate-construction building block only. It does not yet connect aspect rays to the semi-arc direction kernel, decide which side of the horizon controls the ray's semi-arc, resolve direct/converse event semantics, or convert arcs into dates. A full Placidus aspect-promissor engine must handle those items and be validated against worked charts before use.
+This is a coordinate-construction building block; it does not itself calculate a directional arc, resolve direct/converse event semantics, or convert arcs into dates. The chart adapter now uses these coordinates in a separate horizon/semi-arc diagnostic described below. That diagnostic must not be mistaken for a completed aspect-promissor engine.
 
 ### Aspect-ray horizon and semi-arc selection
 
@@ -73,3 +73,10 @@ This behavior follows the worked-example note in Regulus Technical Notes, p. 13,
 This follows the classical distinction described by Martin Gansten: direct carries the promissor to the significator, while classical converse carries the significator to the promissor under the same primary motion. Some modern programs instead define converse as moving the promissor backwards; that is a different convention and is not silently mixed into this implementation. See https://astrology.martingansten.com/wp-content/uploads/2020/08/PrimaryDirectionsChapter.pdf and https://docs.rhythmseven.com/aquila/direction-profection-studies/primary-direction-settings.
 
 The direct/converse switch is currently exposed by the calculation module API; the chart adapter and UI retain direct mode by default until the exact convention and output labels are reviewed against GERMES 2.43. This is a software-supported research option, not a verified numerical parity claim.
+
+
+## Natal chart aspect-ray diagnostics
+
+`calculatePtolemyNatalAspectPromissorGeometry` in `src/placidian-chart-adapter.js` now connects each included natal point to its major zodiacal aspect-ray coordinates and runs the horizon/semi-arc diagnostic for each ray. The Placidus directions report displays the ray longitude, actual altitude, selected diurnal/nocturnal semi-arc and explicit unsupported cases. The ecliptic-latitude option is respected; the zodiacal projection uses zero latitude.
+
+This is deliberately a diagnostic layer, not yet a directional-arc calculation. It does not feed aspect rays into the proportional SRC/SOR kernel, because the exact aspect-ray proportional formula, ray/significator role, dexter/sinister naming and direct/converse treatment still require a fixed historical convention and a numerical worked-chart control. No aspect-ray row is presented as a dated event or as a completed primary direction.
