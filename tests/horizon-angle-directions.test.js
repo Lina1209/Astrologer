@@ -30,6 +30,9 @@ test("returns an explicit unsupported status for circumpolar and tangent points"
     supported: false, reason: "circumpolar"
   });
   assert.deepEqual(horizonAscensionalDifference(90, 45), {
+    supported: false, reason: "circumpolar"
+  });
+  assert.deepEqual(horizonAscensionalDifference(90, 0), {
     supported: false, reason: "horizon-tangent"
   });
 });
@@ -80,4 +83,5 @@ test("rejects invalid chart inputs and unsupported keys", () => {
   assert.throws(() => calculateHorizonAnglePrimaryDirections({ ...base, geographicLatitude: 90 }), /Географическая широта/);
   assert.throws(() => calculateHorizonAnglePrimaryDirections({ ...base, natalAngles: {} }), /натального MC/);
   assert.throws(() => calculateHorizonAnglePrimaryDirections({ ...base, natalInstant: "2000-01-01T12:00:00" }), /часовым поясом/);
+  assert.throws(() => calculateHorizonAnglePrimaryDirections({ ...base, natalInstant: "2026-02-30T12:00:00Z" }), /существующую календарную дату/);
 });
