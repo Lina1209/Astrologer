@@ -35,6 +35,43 @@ function summarize(values) {
   });
 }
 
+const BODY_NAME_ALIASES = new Map([
+  ["sun", "Солнце"], ["солнце", "Солнце"],
+  ["moon", "Луна"], ["луна", "Луна"],
+  ["mercury", "Меркурий"], ["меркурий", "Меркурий"],
+  ["venus", "Венера"], ["венера", "Венера"],
+  ["mars", "Марс"], ["марс", "Марс"],
+  ["jupiter", "Юпитер"], ["юпитер", "Юпитер"],
+  ["saturn", "Сатурн"], ["сатурн", "Сатурн"],
+  ["uranus", "Уран"], ["уран", "Уран"],
+  ["neptune", "Нептун"], ["нептун", "Нептун"],
+  ["pluto", "Плутон"], ["плутон", "Плутон"],
+  ["chiron", "Хирон"], ["хирон", "Хирон"],
+  ["pholus", "Фол"], ["фол", "Фол"],
+  ["ceres", "Церера"], ["церера", "Церера"],
+  ["pallas", "Паллада"], ["паллада", "Паллада"],
+  ["juno", "Юнона"], ["юнона", "Юнона"],
+  ["vesta", "Веста"], ["веста", "Веста"],
+  ["mean north node", "Северный узел"], ["средний северный узел", "Северный узел"],
+  ["true north node", "Истинный Северный узел"], ["истинный северный узел", "Истинный Северный узел"],
+  ["mean south node", "Южный узел"], ["средний южный узел", "Южный узел"],
+  ["true south node", "Истинный Южный узел"], ["истинный южный узел", "Истинный Южный узел"],
+  ["mean apogee", "Лилит (средний апогей)"], ["mean lilith", "Лилит (средний апогей)"],
+  ["osculating apogee", "Лилит (истинный апогей)"], ["true lilith", "Лилит (истинный апогей)"]
+]);
+
+function normalizePositionEntries(positions, sourceLabel) {
+  const normalized = new Map();
+  for (const [sourceName, value] of Object.entries(positions)) {
+    const key = BODY_NAME_ALIASES.get(sourceName.trim().toLocaleLowerCase("ru-RU")) || sourceName.trim();
+    if (normalized.has(key)) {
+      throw new TypeError("Два названия одного объекта в наборе " + sourceLabel + ": " + key);
+    }
+    normalized.set(key, { sourceName, value });
+  }
+  return normalized;
+}
+
 const COMPATIBILITY_FIELDS = [
   "dateLocal", "timeLocal", "timeZone", "utcOffset", "daylightSaving",
   "latitudeDeg", "longitudeDeg", "zodiac", "ayanamsha", "center",
@@ -100,16 +137,20 @@ export function compareReferenceCharts(reference, observed) {
       typeof observedPositions !== "object" || Array.isArray(observedPositions)) {
     throw new TypeError("Позиции планет должны быть объектами.");
   }
-  const names = new Set([...Object.keys(referencePositions), ...Object.keys(observedPositions)]);
+  const normalizedReference = normalizePositionEntries(referencePositions, "GERMES");
+  const normalizedObserved = normalizePositionEntries(observedPositions, "приложения");
+  const names = new Set([...normalizedReference.keys(), ...normalizedObserved.keys()]);
   const unmatchedPositions = [];
   const missingNumericValues = [];
   const groups = { longitude: [], latitude: [], speed: [], angles: [] };
   for (const name of names) {
-    const expected = referencePositions[name];
-    const actual = observedPositions[name];
+    const expectedEntry = normalizedReference.get(name);
+    const actualEntry = normalizedObserved.get(name);
+    const expected = expectedEntry?.value;
+    const actual = actualEntry?.value;
     if (!expected || !actual) {
       unmatchedPositions.push(Object.freeze({
-        name,
+        name: expectedEntry?.sourceName || actualEntry?.sourceName || name,
         missingFrom: !expected ? "reference" : "observed"
       }));
       continue;
