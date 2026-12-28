@@ -113,13 +113,20 @@ The latest GitHub Actions run passed:
 The browser smoke currently covers the natal-chart path only. It does not
 replace per-mode browser checks or independent astronomical comparison.
 
+Natal archive records now preserve validated calculation metadata (engine,
+version, ephemeris, built-in coverage, coordinate frame, zodiac, house system
+and extended-file status) through local storage and JSON backup round-trips.
+Automated tests cover preservation and rejection of malformed metadata.
+
 ## Remaining validation
 
 1. Compare identical full chart inputs against GERMES 2.43 and native Swiss
    Ephemeris C reference values, including house cusps, angles, speeds,
    Chiron, asteroids, nodes and apsides.
-2. Add full per-chart metadata (engine version, data range, coordinate frame,
-   zodiac, house system and data-file status) to every report and archive item.
+2. Display calculation metadata in every report mode (synastry, transits,
+   progressions, returns, solar arc and directions). The natal archive now
+   preserves metadata through backup/restore; archive support for other chart
+   types remains to be designed alongside their save workflows.
 3. Choose a self-hosted location and integrity/version strategy for the
    extended `.se3` files before enabling dates outside 1200–2400.
 4. Finish the full Placidus semi-arc primary-direction implementation before
