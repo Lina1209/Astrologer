@@ -61,10 +61,23 @@ export function calculateMeridianPrimaryDirections({
   maxYears = 100, includeConverse = true, latitudeMode = "zodiacal"
 } = {}) {
   const birth = absoluteDate(natalInstant);
-  if (!natalPositions || typeof natalPositions !== "object") {
-    throw new TypeError("Передайте натальные положения объектов.");
+  if (!natalPositions || typeof natalPositions !== "object" || Array.isArray(natalPositions)) {
+    throw new TypeError("Передайте натальные положения объектов в виде объекта, не массива.");
   }
-  if (!Number.isFinite(natalAngles?.mc)) {
+  if (!natalAngles || typeof natalAngles !== "object" || Array.isArray(natalAngles)) {
+    throw new TypeError("Натальные углы должны быть объектом.");
+  }
+  for (const [name, item] of Object.entries(natalPositions)) {
+    if (!item || typeof item !== "object" ||
+        !Number.isFinite(item.longitude) || item.longitude < 0 || item.longitude >= 360) {
+      throw new RangeError("Долгота объекта «" + name + "» должна быть числом от 0° включительно до 360°.");
+    }
+    if (item.latitude !== undefined &&
+        (!Number.isFinite(item.latitude) || Math.abs(item.latitude) > 90)) {
+      throw new RangeError("Эклиптическая широта объекта «" + name + "» должна быть от −90° до +90°.");
+    }
+  }
+  if (!Number.isFinite(natalAngles.mc)) {
     throw new TypeError("Для меридианных дирекций нужна долгота натального MC.");
   }
   if (natalAngles.mc < 0 || natalAngles.mc >= 360) {

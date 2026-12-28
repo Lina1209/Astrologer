@@ -115,3 +115,13 @@ test("rejects out-of-range MC longitude and non-boolean converse option", () => 
     ...base, includeConverse: "false"
   }), /includeConverse/);
 });
+
+
+test("rejects array maps and invalid supplied coordinates instead of silently skipping them", () => {
+  const base = { natalInstant: "2000-01-01T12:00:00Z", natalPositions: {"Солнце": {longitude: 90}}, natalAngles: {mc: 0} };
+  assert.throws(() => calculateMeridianPrimaryDirections({...base, natalPositions: []}), /объекта, не массива/);
+  assert.throws(() => calculateMeridianPrimaryDirections({...base, natalAngles: []}), /углы должны быть объектом/);
+  assert.throws(() => calculateMeridianPrimaryDirections({...base, natalPositions: {"Солнце": {longitude: 360}}}), /Долгота объекта/);
+  assert.throws(() => calculateMeridianPrimaryDirections({...base, natalPositions: {"Луна": {longitude: 90, latitude: NaN}}}), /широта объекта/);
+  assert.throws(() => calculateMeridianPrimaryDirections({...base, natalPositions: {"Луна": null}}), /Долгота объекта/);
+});
