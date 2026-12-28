@@ -61,3 +61,15 @@ Horizon-boundary and circumpolar cases return explicit unsupported statuses inst
 This behavior follows the worked-example note in Regulus Technical Notes, p. 13, which explicitly distinguishes the Moon's natal house from the side of the horizon occupied by its dexter sextile when selecting Venus's semi-arc. Astro Gold's method overview likewise describes Placidus semi-arc as proportional travel along each point's own diurnal or nocturnal semi-arc. See:
 - https://regulus-astrology.com/pdf/PD%20-%20Technical%20Notes%20on%20Primary%20Directions.pdf
 - https://www.astrogold.io/AG-MacOS-Help/primary_directions_options.html
+
+
+## Direct and classical converse pair modes
+
+`calculatePtolemyDirectionSet` accepts `directionMode`:
+- `direct` (default): the supplied significator remains fixed and the promissor is the moving point;
+- `converse`: classical converse exchanges those roles, so the original promissor becomes fixed and its own chart quadrant is required;
+- `both`: returns both rows for every non-self pair.
+
+This follows the classical distinction described by Martin Gansten: direct carries the promissor to the significator, while classical converse carries the significator to the promissor under the same primary motion. Some modern programs instead define converse as moving the promissor backwards; that is a different convention and is not silently mixed into this implementation. See https://astrology.martingansten.com/wp-content/uploads/2020/08/PrimaryDirectionsChapter.pdf and https://docs.rhythmseven.com/aquila/direction-profection-studies/primary-direction-settings.
+
+The direct/converse switch is currently exposed by the calculation module API; the chart adapter and UI retain direct mode by default until the exact convention and output labels are reviewed against GERMES 2.43. This is a software-supported research option, not a verified numerical parity claim.
