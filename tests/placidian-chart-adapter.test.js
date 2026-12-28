@@ -91,3 +91,32 @@ test("passes direct, classical converse and both direction modes through the cha
   assert.ok(converse.directions.every(item => item.direction === "converse" && item.isConverse === true));
   assert.equal(both.directions.filter(item => item.isConverse).length, 12);
 });
+
+
+import { calculatePtolemyNatalAspectPromissorGeometry } from "../src/placidian-chart-adapter.js";
+
+test("builds natal aspect-ray horizon diagnostics without pretending to calculate direction arcs", () => {
+  const result = calculatePtolemyNatalAspectPromissorGeometry(base);
+  assert.equal(result.method, "Zodiacal aspect-ray horizon and semi-arc diagnostics");
+  assert.equal(result.count, 32);
+  assert.equal(result.candidates.length, 32);
+  assert.ok(result.candidates.some(item =>
+    item.sourcePromissor === "Солнце" && item.aspect === "sextile" && item.side === "minus"
+  ));
+  assert.ok(result.candidates.every(item =>
+    ["ok", "horizon-boundary", "unsupported-circumpolar-promissor"].includes(item.status)
+  ));
+  assert.ok(result.candidates.every(item => !("directionalArc" in item)));
+  assert.ok(result.limitations.some(item => item.includes("не рассчитанные первичные дирекции")));
+});
+
+test("aspect-ray geometry rejects non-Placidus houses and missing ecliptic latitude", () => {
+  assert.throws(() => calculatePtolemyNatalAspectPromissorGeometry({
+    ...base, houseSystem: "whole-sign"
+  }), /Placidus/);
+  assert.throws(() => calculatePtolemyNatalAspectPromissorGeometry({
+    ...base,
+    latitudeMode: "ecliptic",
+    positions: { "Луна": { longitude: 100 } }
+  }), /корректная широта/);
+});
