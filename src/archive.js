@@ -55,12 +55,43 @@ function parseRecord(value) {
     latitude: validateCoordinate(value.latitude, "Широта места рождения", -90, 90),
     longitude: validateCoordinate(value.longitude, "Долгота места рождения", -180, 180),
     houseSystem: String(value.houseSystem || "unknown"),
+    ...(value.calculationMetadata === undefined
+      ? {}
+      : { calculationMetadata: validateCalculationMetadata(value.calculationMetadata) }),
     positions: structuredClone(value.positions),
     angles: validateAngleMap(value.angles),
     cusps: validateCusps(value.cusps),
     aspects: validateAspects(value.aspects),
     createdAt: value.createdAt && Number.isFinite(Date.parse(value.createdAt)) ? new Date(value.createdAt).toISOString() : new Date().toISOString()
   };
+}
+
+const CALCULATION_METADATA_FIELDS = Object.freeze([
+  "engine", "engineVersion", "ephemeris", "builtInCoverage",
+  "coordinateFrame", "zodiac", "houseSystem", "extendedFiles"
+]);
+
+function validateCalculationMetadata(value) {
+  if (!value || typeof value !== "object" || Array.isArray(value)) {
+    throw new TypeError("Метаданные эфемеридного расчёта должны быть объектом.");
+  }
+  const entries = Object.entries(value);
+  if (!entries.length || entries.some(([key]) => !CALCULATION_METADATA_FIELDS.includes(key))) {
+    throw new TypeError("Метаданные содержат неизвестные или отсутствующие поля.");
+  }
+  for (const required of ["engine", "engineVersion"]) {
+    if (typeof value[required] !== "string" || !value[required].trim()) {
+      throw new TypeError("В метаданных расчёта обязательно указать " + required + ".");
+    }
+  }
+  const metadata = {};
+  for (const [key, item] of entries) {
+    if (typeof item !== "string" || !item.trim() || item.length > 512) {
+      throw new TypeError("Поле метаданных «" + key + "» должно быть непустой строкой до 512 символов.");
+    }
+    metadata[key] = item.trim();
+  }
+  return metadata;
 }
 
 function validateAngleMap(value) {
