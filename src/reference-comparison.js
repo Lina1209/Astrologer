@@ -93,7 +93,13 @@ function compareMetadata(reference, observed) {
     const bothVariantsCalculated =
       (field === "nodeType" || field === "apogeeType") &&
       actual === "both" && ["true", "mean"].includes(expected);
-    if (expected !== actual && !bothVariantsCalculated) {
+    const tropicalAyanamshaNotApplicable =
+      field === "ayanamsha" &&
+      reference?.settings?.zodiac === "tropical" &&
+      observed?.settings?.zodiac === "tropical" &&
+      [null, "none", "n/a", ""].includes(expected) &&
+      [null, "none", "n/a", ""].includes(actual);
+    if (expected !== actual && !bothVariantsCalculated && !tropicalAyanamshaNotApplicable) {
       mismatches.push({ field: "settings." + field, reference: expected, observed: actual });
     }
   }
