@@ -80,13 +80,13 @@ export function calculateMeridianPrimaryDirections({
   if (!Number.isFinite(natalAngles.mc)) {
     throw new TypeError("Для меридианных дирекций нужна долгота натального MC.");
   }
-  if (Object.keys(natalPositions).length === 0) {
-    throw new RangeError("Натальная карта не содержит объектов для дирекций.");
-  }
   if (natalAngles.mc < 0 || natalAngles.mc >= 360) {
     throw new RangeError("Долгота натального MC должна быть в диапазоне от 0° до 360°.");
   }
   if (!KEYS[key]) throw new RangeError("Поддерживаемые ключи: Naibod и Ptolemy.");
+  if (Object.keys(natalPositions).length === 0) {
+    throw new RangeError("Натальная карта не содержит объектов для дирекций.");
+  }
   if (!Number.isFinite(maxYears) || maxYears <= 0 || maxYears > 150) {
     throw new RangeError("Максимальный возраст должен быть больше 0 и не более 150 лет.");
   }

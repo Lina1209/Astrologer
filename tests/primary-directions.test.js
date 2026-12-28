@@ -93,7 +93,7 @@ test("ecliptic latitude mode refuses missing or invalid latitude instead of assu
   }), /[Ээ]клиптическая широта/);
   assert.throws(() => calculateMeridianPrimaryDirections({
     ...base, natalPositions: { "Луна": { longitude: 45, latitude: 91 } }
-  }), /эклиптическая широта/);
+  }), /[Ээ]клиптическая широта/);
   assert.doesNotThrow(() => calculateMeridianPrimaryDirections({
     ...base, natalPositions: { "Луна": { longitude: 45, latitude: -90 } }
   }));
