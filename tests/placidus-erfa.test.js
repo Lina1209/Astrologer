@@ -13,7 +13,11 @@ const fixture = JSON.parse(readFileSync(
 ));
 const JD_UNIX_EPOCH = 2440587.5;
 const DAY_MS = 86400000;
-const utcDateFromUt1 = jd => {\n  const u = swe.jdut1_to_utc(jd, swe.SE_GREG_CAL);\n  return new Date(Date.UTC(u.iyear, u.imonth - 1, u.iday, u.ihour, u.imin, Math.floor(u.dsec), Math.round((u.dsec % 1) * 1000)));\n};\nconst difference = (actual, expected) =>
+const utcDateFromUt1 = jd => {
+  const u = swe.jdut1_to_utc(jd, swe.SE_GREG_CAL);
+  return new Date(Date.UTC(u.iyear, u.imonth - 1, u.iday, u.ihour, u.imin, Math.floor(u.dsec), Math.round((u.dsec % 1) * 1000)));
+};
+const difference = (actual, expected) =>
   Math.abs(((actual - expected + 540) % 360) - 180);
 
 test("Placidus intermediate cusps agree with independent ERFA house vectors", () => {
