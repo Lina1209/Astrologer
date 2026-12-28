@@ -30,6 +30,9 @@ test("uses nocturnal semi-arc and lower meridian distance below horizon", () => 
   });
   assert.equal(result.status, "ok");
   assert.equal(result.semiArc, result.nocturnalSemiArc);
+  assert.ok(Math.abs(result.nocturnalSemiArc -
+    (180 - result.promissorAscensionalDifference)) < 1e-10);
+  assert.ok(result.nocturnalSemiArc > 90);
   assert.ok(result.meridianDistance < result.semiArc);
 });
 
