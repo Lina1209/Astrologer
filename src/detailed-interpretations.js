@@ -173,11 +173,54 @@ const EXALTATIONS=Object.freeze({
  Солнце:"Овен",Луна:"Телец",Меркурий:"Дева",Венера:"Рыбы",Марс:"Козерог",Юпитер:"Рак",Сатурн:"Весы"
 });
 const oppositeSign=Object.freeze({Овен:"Весы",Телец:"Скорпион",Близнецы:"Стрелец",Рак:"Козерог",Лев:"Водолей",Дева:"Рыбы",Весы:"Овен",Скорпион:"Телец",Стрелец:"Близнецы",Козерог:"Рак",Водолей:"Лев",Рыбы:"Дева"});
-export function interpretTraditionalDignities({positions={}}={}) {
+const TRIPLICITY_RULERS=Object.freeze({
+ Огонь:{day:"Солнце",night:"Юпитер",participating:"Сатурн"},
+ Земля:{day:"Венера",night:"Луна",participating:"Марс"},
+ Воздух:{day:"Сатурн",night:"Меркурий",participating:"Юпитер"},
+ Вода:{day:"Венера",night:"Марс",participating:"Луна"}
+});
+const SIGN_ELEMENTS=Object.freeze(["Огонь","Земля","Воздух","Вода","Огонь","Земля","Воздух","Вода","Огонь","Земля","Воздух","Вода"]);
+const EGYPTIAN_TERMS=Object.freeze([
+ [[0,6,"Юпитер"],[6,14,"Венера"],[14,21,"Меркурий"],[21,26,"Марс"],[26,30,"Сатурн"]],
+ [[0,8,"Венера"],[8,14,"Меркурий"],[14,22,"Юпитер"],[22,27,"Сатурн"],[27,30,"Марс"]],
+ [[0,7,"Меркурий"],[7,14,"Юпитер"],[14,21,"Венера"],[21,25,"Марс"],[25,30,"Сатурн"]],
+ [[0,7,"Марс"],[7,13,"Венера"],[13,19,"Меркурий"],[19,26,"Юпитер"],[26,30,"Сатурн"]],
+ [[0,6,"Юпитер"],[6,11,"Венера"],[11,18,"Сатурн"],[18,24,"Меркурий"],[24,30,"Марс"]],
+ [[0,7,"Меркурий"],[7,17,"Венера"],[17,21,"Юпитер"],[21,28,"Марс"],[28,30,"Сатурн"]],
+ [[0,6,"Сатурн"],[6,14,"Меркурий"],[14,21,"Юпитер"],[21,28,"Венера"],[28,30,"Марс"]],
+ [[0,7,"Марс"],[7,11,"Венера"],[11,19,"Меркурий"],[19,24,"Юпитер"],[24,30,"Сатурн"]],
+ [[0,12,"Юпитер"],[12,17,"Венера"],[17,21,"Меркурий"],[21,26,"Сатурн"],[26,30,"Марс"]],
+ [[0,7,"Меркурий"],[7,14,"Юпитер"],[14,22,"Венера"],[22,26,"Сатурн"],[26,30,"Марс"]],
+ [[0,7,"Меркурий"],[7,13,"Венера"],[13,20,"Юпитер"],[20,25,"Марс"],[25,30,"Сатурн"]],
+ [[0,12,"Венера"],[12,16,"Юпитер"],[16,19,"Меркурий"],[19,28,"Марс"],[28,30,"Сатурн"]]
+]);
+const CHALDEAN_FACES=Object.freeze([
+ ["Марс","Солнце","Венера"],["Меркурий","Луна","Сатурн"],["Юпитер","Марс","Солнце"],["Венера","Меркурий","Луна"],
+ ["Сатурн","Юпитер","Марс"],["Солнце","Венера","Меркурий"],["Луна","Сатурн","Юпитер"],["Марс","Солнце","Венера"],
+ ["Меркурий","Луна","Сатурн"],["Юпитер","Марс","Солнце"],["Венера","Меркурий","Луна"],["Сатурн","Юпитер","Марс"]
+]);
+export function interpretTraditionalDignities({positions={},sect=null}={}) {
  return Object.entries(positions).filter(([planet,p])=>Object.hasOwn(EXALTATIONS,planet)&&Number.isFinite(p?.longitude)).map(([planet,p])=>{
-  const sign=zodiacPosition(p.longitude).sign,homes=TRADITIONAL_DOMICILES[planet],detriments=TRADITIONAL_DETRIMENTS[planet],exalt=EXALTATIONS[planet],fall=oppositeSign[exalt];
-  const statuses=[];if(homes.includes(sign))statuses.push("обитель");if(sign===exalt)statuses.push("экзальтация");if(detriments.includes(sign))statuses.push("изгнание");if(sign===fall)statuses.push("падение");const state=statuses.length?statuses.join(" и "):"без одной из четырёх основных эссенциальных достоинств в этой схеме";
-  return Object.freeze({planet,sign,state,text:planet+" в "+sign+": по традиционной схеме семи планет статус — «"+state+"». Обитель связана с привычной для планеты средой, экзальтация — с символически усиленным выражением, изгнание — с противоположным знаком обители, падение — с противоположным знаком экзальтации. Это доктринальная классификация конкретной школы, не измерение физической силы планеты и не оценка человека."});
+  const z=zodiacPosition(p.longitude),sign=z.sign,homes=TRADITIONAL_DOMICILES[planet],detriments=TRADITIONAL_DETRIMENTS[planet],exalt=EXALTATIONS[planet],fall=oppositeSign[exalt];
+  const statuses=[];if(homes.includes(sign))statuses.push("обитель");if(sign===exalt)statuses.push("экзальтация");if(detriments.includes(sign))statuses.push("изгнание");if(sign===fall)statuses.push("падение");
+  const state=statuses.length?statuses.join(" и "):"без одной из четырёх основных эссенциальных достоинств в этой схеме";
+  const signIndex=zodiacPosition(p.longitude).signIndex,element=SIGN_ELEMENTS[signIndex],trip=TRIPLICITY_RULERS[element];
+  const tripRuler=sect==="day"?trip.day:sect==="night"?trip.night:null;
+  const term=EGYPTIAN_TERMS[signIndex].find(([from,to])=>z.degree+z.minute/60>=from&&(z.degree+z.minute/60)<to);
+  const face=CHALDEAN_FACES[signIndex][Math.min(2,Math.floor((z.degree+z.minute/60)/10))];
+  const modifiers=[];
+  if(tripRuler===planet)modifiers.push("управитель "+(sect==="day"?"дневного":"ночного")+" триплицитета стихии "+element);
+  if(trip.participating===planet)modifiers.push("участвующий управитель триплицитета стихии "+element);
+  if(term?.[2]===planet)modifiers.push("управитель египетского терма");
+  if(face===planet)modifiers.push("управитель декана в халдейском порядке");
+  const termText=term?"Терм "+fmt(term[0])+"–"+fmt(term[1])+"° управляется "+term[2]+".":"Терм не определён.";
+  const tripText="Стихия знака — "+element+"; дневной управитель триплицитета — "+trip.day+", ночной — "+trip.night+", участвующий — "+trip.participating+"."+(tripRuler?" Для "+(sect==="day"?"дневной":"ночной")+" карты учитывается "+tripRuler+".":" Сект карты не определён, поэтому дневной/ночной управитель не выбирается.");
+  return Object.freeze({planet,sign,state,modifiers:Object.freeze(modifiers),triplicity:tripText,term:termText,face:"Декан "+(Math.floor((z.degree+z.minute/60)/10)+1)+" в знаке управляется "+face+".",
+   text:planet+" в "+sign+" ("+z.formatted+"): по традиционной схеме семи планет статус — «"+state+"»."+
+    " Обитель означает знак управления планетой, экзальтация — знак её традиционного возвышения, изгнание — знак напротив обители, падение — знак напротив экзальтации."+
+    " "+tripText+" "+termText+" "+ "Декан: "+face+". "+
+    (modifiers.length?"Дополнительные достоинства: "+modifiers.join("; ")+".":"В этой позиции планета не управляет своим триплицитетом, термом или деканом по указанным таблицам.")+
+    " Использованы египетские термы и халдейская последовательность деканов; это одна традиционная доктринальная система, а не измерение физической силы планеты или оценка человека."});
  });
 }
 export function interpretChartRuler({ascendant,positions={},cusps=[]}={}) {
