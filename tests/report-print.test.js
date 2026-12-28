@@ -22,5 +22,5 @@ test("all secondary report modes render a print action", () => {
 });
 
 test("print action is hidden in the printed document", () => {
-  assert.ok(printBlock.includes(".export-tools{display:none!important}"));
+  assert.ok(printBlock.includes("footer,.export-tools,[data-save-chart]{display:none!important}"));
 });
