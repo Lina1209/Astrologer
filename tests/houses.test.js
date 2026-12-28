@@ -49,7 +49,7 @@ test("rejects timezone-less date-time strings for chart angles", () => {
 test("validates coordinates and absolute moment", () => {
   assert.throws(() => calculateAnglesAndHouses({
     instant: "invalid", latitude: 50, longitude: 80
-  }), /корректную дату/);
+  }), /корректный момент UTC/);
   assert.throws(() => calculateAnglesAndHouses({
     instant: "2000-01-01T12:00:00Z", latitude: 90, longitude: 80
   }), /широта/);
@@ -79,6 +79,6 @@ test("exposes consistent opposite angles", () => {
   const result = calculateAnglesAndHouses({
     instant: "2026-06-15T12:00:00Z", latitude: 51.5, longitude: 0
   });
-  assert.ok(Math.abs(((result.descendant - result.ascendant + 540) % 360) - 180) < 1e-9);
-  assert.ok(Math.abs(((result.imumCoeli - result.midheaven + 540) % 360) - 180) < 1e-9);
+  assert.equal(result.descendant, (result.ascendant + 180) % 360);
+  assert.equal(result.imumCoeli, (result.midheaven + 180) % 360);
 });
