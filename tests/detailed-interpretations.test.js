@@ -81,7 +81,7 @@ test("angle and cusp interpretations explain each supplied calculated value",()=
 
 test("traditional dignity and chart ruler explanations are traceable to the selected traditional scheme",()=>{
  const dignities=interpretTraditionalDignities({positions:{
-  "Солнце":{longitude:15},"Луна":{longitude:45},"Венера":{longitude:345},"Сатурн":{longitude:285}
+  "Солнце":{longitude:125},"Луна":{longitude:45},"Венера":{longitude:165},"Сатурн":{longitude:105}
  }});
  assert.equal(dignities.length,4);
  assert.equal(dignities[0].state,"обитель");
