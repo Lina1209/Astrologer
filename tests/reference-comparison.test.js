@@ -44,7 +44,7 @@ test("empty comparisons return explicit null statistics", () => {
     { count: result.longitude.count, median: result.longitude.median, p95: result.longitude.p95, maximum: result.longitude.maximum },
     { count: 0, median: null, p95: null, maximum: null }
   );
-  assert.equal(result.compatibility.comparable, true);
+  assert.equal(result.compatibility.comparable, false);
 });
 
 test("compares all twelve house cusps with circular residuals", () => {
