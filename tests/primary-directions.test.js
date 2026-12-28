@@ -36,6 +36,9 @@ test("calculates direct and converse meridian directions to MC and IC", () => {
     maxYears: 100
   });
   assert.equal(result.key, "Ptolemy");
+  assert.match(result.source,/Swiss Ephemeris 3\.02\.00/);
+  assert.equal(result.engineVersion,"3.02.00");
+  assert.match(result.ephemeris,/DE441-derived/);
   assert.ok(result.directions.some(d => d.promissor === "Солнце" && d.significator === "MC" && d.motion === "Прямая" && Math.abs(d.arc - 90) < 1e-7 && Math.abs(d.ageYears - 90) < 1e-7));
   assert.ok(result.directions.some(d => d.promissor === "Солнце" && d.significator === "IC" && d.motion === "Обратная" && Math.abs(d.arc - 90) < 1e-7));
   assert.ok(result.limitations.some(x => x.includes("не полный набор первичных дирекций")));
