@@ -1,4 +1,10 @@
 const finiteOrNull = value => value === null || Number.isFinite(value);
+
+function deepFreeze(value) {
+  if (!value || typeof value !== "object" || Object.isFrozen(value)) return value;
+  for (const child of Object.values(value)) deepFreeze(child);
+  return Object.freeze(value);
+}
 const REQUIRED_SETTINGS = ["dateLocal","timeLocal","timeZone","utcOffset","daylightSaving","latitudeDeg","longitudeDeg","zodiac","ayanamsha","center","houseSystem","nodeType","apogeeType","deltaTSource"];
 
 function validatePosition(name, position, errors) {
@@ -58,7 +64,7 @@ export function parseGermesReferenceJSON(source) {
   const populatedValues=[...values,...angles].filter(Number.isFinite).length;
   if (!populatedValues) throw new TypeError("Загружен пустой шаблон. Заполните его реальными значениями из GERMES 2.43.");
   return Object.freeze({
-    document:Object.freeze(document),validation,populatedValues,
+    document:deepFreeze(document),validation,populatedValues,
     missingValues:values.length+angles.length-populatedValues,
     provenance:Object.freeze({software:"GERMES",version:"2.43",sourceFile:document.reference.sourceFile,capturedAt:document.reference.capturedAt})
   });
