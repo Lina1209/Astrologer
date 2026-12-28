@@ -11,3 +11,8 @@ src/germes-reference-import.js validates a populated JSON snapshot using the pro
 The browser now includes a conservative tabular preview for CSV, TSV and HTML exports. It preserves cell text, supports quoted delimited fields and multiple HTML tables, and deliberately does not guess column meaning, units, zodiac sign encoding, or angle notation. The preview is not yet a normalized GERMES chart importer and cannot be used for numeric comparison by itself. A real sample export is still required to establish the exact GERMES 2.43 column conventions and safely add column mapping/conversion. The parser deliberately does not guess proprietary .gdb/.dat formats. The official site states that GERMES Lite excludes forecast charts (progressions, directions, returns), while other basic functions correspond to the full edition.
 
 No real GERMES reference chart is committed yet. The checked-in JSON file is a blank template, not reference data.
+
+
+## Numeric comparison coverage
+
+The comparison module reports missing numeric fields explicitly in `missingNumericValues`, including whether a value is absent from the reference, the observed chart, or both. `numericCoverage.complete` is false when any numeric field or whole object is missing. A missing latitude, speed, angle or cusp is never treated as zero and is not silently included in residual statistics. `unmatchedPositions` separately identifies objects present in only one dataset. A chart must also pass the settings and UT/TT metadata compatibility gate before its residuals can be interpreted as a like-for-like comparison.
