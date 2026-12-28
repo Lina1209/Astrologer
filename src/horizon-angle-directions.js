@@ -8,7 +8,19 @@ import { equatorialFromEcliptic, trueObliquity } from "./primary-directions.js";
 
 const DEG = Math.PI / 180;
 const DAY_MS = 86400000;
-const TROPICAL_YEAR_DAYS = 365.2422;\n\n/** Normalize an equatorial angle to [0, 360). */\nexport function normalizeHorizonAngle(angle) {\n  if (!Number.isFinite(angle)) throw new TypeError("Угол должен быть конечным числом.");\n  return ((angle % 360) + 360) % 360;\n}\n\n/** Short signed angular distance in [-180, 180). */\nexport function signedHorizonArc(from, to) {\n  if (![from, to].every(Number.isFinite)) throw new TypeError("Координаты дуги должны быть конечными числами.");\n  return ((normalizeHorizonAngle(from - to) + 540) % 360) - 180;\n}
+const TROPICAL_YEAR_DAYS = 365.2422;
+
+/** Normalize an equatorial angle to [0, 360). */
+export function normalizeHorizonAngle(angle) {
+  if (!Number.isFinite(angle)) throw new TypeError("Угол должен быть конечным числом.");
+  return ((angle % 360) + 360) % 360;
+}
+
+/** Short signed angular distance in [-180, 180). */
+export function signedHorizonArc(from, to) {
+  if (![from, to].every(Number.isFinite)) throw new TypeError("Координаты дуги должны быть конечными числами.");
+  return ((normalizeHorizonAngle(from - to) + 540) % 360) - 180;
+}
 const KEYS = Object.freeze({
   ptolemy: Object.freeze({ label: "Ptolemy", degreesPerYear: 1 }),
   naibod: Object.freeze({ label: "Naibod", degreesPerYear: 0.98564736 })
@@ -148,7 +160,8 @@ export function calculateHorizonAnglePrimaryDirections({
     limitations: Object.freeze([
       "This is the zodiacal OA/OD horizon-angle method, not the Ptolemy proportional semi-arc pair kernel.",
       "It does not implement mundane directions, Placidus under-the-pole, aspect projections to ASC/DSC, or directions of the angles as promissors.",
-      "Equatorial coordinates are normalized to 0–360°; signed arcs use the shortest directed interval [−180°, +180°).",\n      "Circumpolar and tangent-to-horizon promissors are excluded explicitly.",
+      "Equatorial coordinates are normalized to 0–360°; signed arcs use the shortest directed interval [−180°, +180°).",
+      "Circumpolar and tangent-to-horizon promissors are excluded explicitly.",
       "Age conversion uses the selected static Ptolemy or Naibod key; this is a convention, not an astronomical result.",
       "The published worked example is reproduced by formula-level tests; numerical parity against GERMES 2.43 remains unverified."
     ])
