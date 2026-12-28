@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   initializeSwissEphemeris,
+  calculateSwissTrueObliquity,
   calculateSwissGeocentricPositions,
   calculateSwissHouses,
   loadSwissEphemerisFilesForRange
@@ -12,6 +13,20 @@ const instant = "2026-12-11T12:00:00Z";
 test("initializes the official Swiss Ephemeris 3.02.00 WASM build", async () => {
   const engine = await initializeSwissEphemeris();
   assert.equal(engine.version(), "3.02.00");
+});
+
+test("calculates true obliquity directly with Swiss Ephemeris SE_ECL_NUT", async () => {
+  const obliquity = calculateSwissTrueObliquity(instant);
+  assert.ok(Number.isFinite(obliquity));
+  assert.ok(obliquity > 23.4 && obliquity < 23.5);
+  const engine = await initializeSwissEphemeris();
+  const { retflag, xx, serr } = engine.calc_ut(
+    engine.julday(2026, 12, 11, 12),
+    engine.SE_ECL_NUT,
+    engine.SEFLG_SWIEPH
+  );
+  assert.notEqual(retflag, engine.ERR, serr);
+  assert.equal(obliquity, xx[0]);
 });
 
 test("calculates geocentric positions and speeds from Swiss Ephemeris files", async () => {
