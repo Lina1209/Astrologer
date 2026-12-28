@@ -52,7 +52,7 @@ Unit tests cover pair enumeration, input validation, quadrant assignment and exp
 
 The latitude policy is explicit: `zero` projects the aspect ray onto the ecliptic; `promissor` retains the natal promissor's ecliptic latitude. The neutral `minus` / `plus` labels are intentional: dexter/sinister naming is not assigned until the chosen historical convention is fixed.
 
-This is a coordinate-construction building block; it does not itself calculate a directional arc, resolve direct/converse event semantics, or convert arcs into dates. The chart adapter now uses these coordinates in a separate horizon/semi-arc diagnostic described below. That diagnostic must not be mistaken for a completed aspect-promissor engine.
+This is a coordinate-construction building block. The chart adapter now uses these coordinates in the aspect-direction kernel described below; this builder itself does not resolve event dates.
 
 ### Aspect-ray horizon and semi-arc selection
 
@@ -81,13 +81,13 @@ The chart adapter and Placidus directions UI now expose `direct`, `converse` and
 
 `calculatePtolemyNatalAspectPromissorGeometry` in `src/placidian-chart-adapter.js` now connects each included natal point to its major zodiacal aspect-ray coordinates and runs the horizon/semi-arc diagnostic for each ray. The Placidus directions report displays the ray longitude, actual altitude, selected diurnal/nocturnal semi-arc and explicit unsupported cases. The ecliptic-latitude option is respected; the zodiacal projection uses zero latitude.
 
-This is deliberately a diagnostic layer, not yet a directional-arc calculation. It does not feed aspect rays into the proportional SRC/SOR kernel, because the exact aspect-ray proportional formula, ray/significator role, dexter/sinister naming and direct/converse treatment still require a fixed historical convention and a numerical worked-chart control. No aspect-ray row is presented as a dated event or as a completed primary direction.
+This diagnostic is retained as a reusable geometry API and regression surface. The production-facing aspect-direction calculation is performed separately by `calculatePtolemyNatalAspectDirections`; neither API converts arcs into dates.
 
 
 ## Zodiacal aspect primary directions
 
 `calculatePtolemyNatalAspectDirections` now enumerates directions from each natal body to the major zodiacal aspect points of every other natal body. In direct mode, the natal body is the moving promissor and the aspect point of the other body is the fixed significator. In classical converse mode, the fixed and moving roles are exchanged. The `both` mode emits both sets. The UI uses the existing direct/converse selector for this calculation as well.
 
-The aspect ray's actual local position determines the fixed point's quadrant in direct mode. The ray's side of the horizon selects the moving planet's day/night semi-arc; the moving planet's own declination supplies AD. The pair kernel therefore uses the moving promissor's semi-arc as the proportional denominator. This matches the worked note in Regulus Technical Notes, p. 13: the Moon's dexter sextile can fall below the horizon even when the Moon itself is above it, and the nocturnal semi-arc of moving Venus is then used. The code deliberately does not infer dexter/sinister from the neutral `minus`/`plus` coordinate label.
+The aspect ray's actual local position determines the fixed point's quadrant in direct mode. The ray's side of the horizon selects the moving planet's day/night semi-arc; the moving planet's own declination supplies AD. The pair kernel therefore uses the moving promissor's semi-arc as the proportional denominator, with DSA = 90° + AD and NSA = 180° − AD as specified in Regulus Technical Notes, p. 4. This matches the worked note in Regulus Technical Notes, p. 13: the Moon's dexter sextile can fall below the horizon even when the Moon itself is above it, and the nocturnal semi-arc of moving Venus is then used. The code deliberately does not infer dexter/sinister from the neutral `minus`/`plus` coordinate label.
 
-This is a first software implementation of zodiacal aspect directions, not a claim of numerical parity. It follows the Regulus Ptolemy worksheet convention DSA = 90° + AD and NSA = 180° − AD. This formula choice is now explicit in code and regression tests; independent numerical validation against the original workbook and GERMES 2.43 is still pending. The calculation also still lacks angle/cusp significators, additional aspect families, event de-duplication, time-key conversion and GERMES 2.43 comparison.
+This is a first software implementation of zodiacal aspect directions, not a claim of numerical parity. It follows the Regulus Ptolemy worksheet convention DSA = 90° + AD and NSA = 180° − AD. This formula choice is explicit in code and regression tests; independent numerical validation against the original workbook and GERMES 2.43 is still pending. The calculation also still lacks angle/cusp significators, additional aspect families, event de-duplication and time-key conversion.
