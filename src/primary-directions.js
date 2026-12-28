@@ -4,7 +4,7 @@
  * actual ecliptic latitude. This is not a complete Placidus semi-arc engine.
  */
 import { norm } from "./astro-math.js";
-import { AstroTime, e_tilt } from "astronomy-engine";
+import { calculateSwissTrueObliquity } from "./swiss-ephemeris.js";
 
 const DEG = Math.PI / 180;
 const DAY_MS = 86400000;
@@ -43,10 +43,9 @@ function absoluteDate(value) {
   return date;
 }
 
-/** True obliquity of date, matching Astronomy Engine ecliptic-of-date longitudes. */
+/** True obliquity of date calculated by Swiss Ephemeris 3.02.00. */
 export function trueObliquity(dateValue) {
-  const date = absoluteDate(dateValue);
-  return e_tilt(new AstroTime(date)).tobl;
+  return calculateSwissTrueObliquity(absoluteDate(dateValue));
 }
 
 /** Convert ecliptic spherical coordinates to equatorial RA/declination. */
@@ -197,7 +196,7 @@ export function calculateMeridianPrimaryDirections({
       "Рассчитываются только меридианные направления к MC и IC; это не полный набор первичных дирекций.",
       "Режим ecliptic учитывает эклиптическую широту в преобразовании координат, но не является полной mundane/Placidus semi-arc или position-circle процедурой.",
       "Не рассчитываются Asc/Desc, дома, аспекты промиссоров, параллели, контрпараллели и полные широтные варианты сигнификаторов.",
-      "Используется истинное наклонение эклиптики даты из Astronomy Engine, согласованное с эклиптическими долготами планет.",
+      "Истинное наклонение эклиптики даты рассчитано Swiss Ephemeris 3.02.00 через SE_ECL_NUT.",
       "Перевод дуги в возраст использует статический ключ Naibod или Ptolemy; выбор ключа — астрологическая конвенция, не астрономический факт.",
       "Результаты требуют независимой сверки с опубликованными контрольными картами перед профессиональным применением."
     ])
