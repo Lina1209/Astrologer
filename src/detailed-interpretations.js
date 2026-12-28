@@ -199,3 +199,22 @@ export function interpretMeridianDirections(directions=[]) {
    text:"Меридианная первичная дирекция: "+d.promissor+" ("+p+") направляется к "+d.significator+" ("+s+"). Рассчитанная дуга — "+fmt(d.arc)+"°, возраст по выбранному ключу — "+fmt(d.ageYears)+" лет; направление — "+d.motion+". В рамках этого ограниченного метода событие фиксирует геометрическое соответствие промиссора и MC/IC, а не обещает конкретное событие. Символически можно исследовать, как темы "+d.promissor+" соотносятся с общественной ролью, целями и внутренним основанием карты. Метод не равен полной системе первичных дирекций Плацидуса."});
  }));
 }
+
+export function detectAspectConfigurations(aspects=[]) {
+ const pairs=new Map(),names=new Set();
+ for(const a of aspects){if(!a||!ASPECTS[a.name]||!a.a||!a.b)continue;const key=[a.a,a.b].sort().join("|");pairs.set(key,a.name);names.add(a.a);names.add(a.b);}
+ const has=(a,b,type)=>pairs.get([a,b].sort().join("|"))===type;
+ const list=[...names].sort(),found=new Map();
+ const add=(type,items,description)=>{const planets=[...items].sort(),key=type+":"+planets.join("|");if(!found.has(key))found.set(key,Object.freeze({type,planets:Object.freeze(planets),text:description+" Учитываются только переданные аспекты и их орбисы; конфигурация не является прогнозом."}));};
+ for(let i=0;i<list.length;i++)for(let j=i+1;j<list.length;j++)for(let k=j+1;k<list.length;k++){
+  const [a,b,c]=[list[i],list[j],list[k]];
+  if(has(a,b,"Оппозиция")&&has(a,c,"Квадрат")&&has(b,c,"Квадрат"))add("Тау-квадрат",[a,b,c],"Тау-квадрат объединяет оппозицию "+a+"—"+b+" и квадраты к "+c+". В символическом чтении это концентрированное напряжение между тремя функциями и необходимость искать конструктивный выход.");
+  if(has(a,b,"Трин")&&has(a,c,"Трин")&&has(b,c,"Трин"))add("Большой трин",[a,b,c],"Большой трин связывает три функции взаимными тринами. Его трактуют как согласованный поток ресурсов; важно не полагаться только на лёгкость и переводить возможности в действия.");
+  if(has(a,b,"Секстиль")&&has(a,c,"Квинконс")&&has(b,c,"Квинконс"))add("Йод",[a,b,c],"Йод образован секстилем "+a+"—"+b+" и квинконсами к "+c+". В символической традиции это фигура настройки и необходимости согласовывать разные способы действия.");
+ }
+ for(let i=0;i<list.length;i++)for(let j=i+1;j<list.length;j++)for(let k=j+1;k<list.length;k++)for(let m=k+1;m<list.length;m++){
+  const [a,b,c,d]=[list[i],list[j],list[k],list[m]];
+  if(has(a,b,"Оппозиция")&&has(c,d,"Оппозиция")&&has(a,c,"Квадрат")&&has(a,d,"Квадрат")&&has(b,c,"Квадрат")&&has(b,d,"Квадрат"))add("Большой крест",[a,b,c,d],"Большой крест соединяет две оппозиции и четыре квадрата между четырьмя функциями. Символически он подчёркивает необходимость распределять усилия и удерживать несколько требований одновременно.");
+ }
+ return Object.freeze([...found.values()]);
+}
