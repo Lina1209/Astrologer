@@ -37,7 +37,6 @@ test("rejects malformed and out-of-range UTC offsets",()=>{
   }
 });
 
-
 test("uses Kazakhstan's 2024 national time-zone change and rejects the repeated local hour",()=>{
   const before=localTimeToUtc({date:"2024-02-29",time:"22:30",timeZone:"Asia/Almaty"});
   assert.equal(before.toISOString(),"2024-02-29T16:30:00.000Z");
@@ -54,4 +53,11 @@ test("IANA Kazakhstan time and explicit UTC+05 agree after the 2024 change",()=>
   const offset=localTimeToUtc({date:"2025-01-15",time:"12:00",timeZone:"+05:00"});
   assert.equal(iana.toISOString(),"2025-01-15T07:00:00.000Z");
   assert.equal(iana.getTime(),offset.getTime());
+});
+
+test("preserves Gregorian years 0001–0099 instead of shifting them into 1901–1999",()=>{
+  const year0099=localTimeToUtc({date:"0099-01-15",time:"12:00",timeZone:"+05:00"});
+  assert.equal(year0099.toISOString(),"0099-01-15T07:00:00.000Z");
+  const year0001=localTimeToUtc({date:"0001-01-15",time:"12:00",timeZone:"+05:00"});
+  assert.equal(year0001.toISOString(),"0001-01-15T07:00:00.000Z");
 });

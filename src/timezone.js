@@ -1,14 +1,25 @@
 /**
+ * Build a UTC timestamp without Date.UTC's special handling of years 0–99.
+ * Date.UTC(99, ...) means 1999; setUTCFullYear preserves the supplied year.
+ */
+function utcMilliseconds(year, monthIndex, day, hour = 0, minute = 0, second = 0) {
+  const date = new Date(0);
+  date.setUTCFullYear(year, monthIndex, day);
+  date.setUTCHours(hour, minute, second, 0);
+  return date.getTime();
+}
+
+/**
  * Convert a wall-clock date/time in an IANA time zone to an absolute UTC instant.
  * Ambiguous and nonexistent DST wall times are rejected instead of guessed.
  */
-const DATE_RE=/^(\d{4})-(\d{2})-(\d{2})$/;
-const TIME_RE=/^(\d{2}):(\d{2})$/;
+const DATE_RE=/^(\\d{4})-(\\d{2})-(\\d{2})$/;
+const TIME_RE=/^(\\d{2}):(\\d{2})$/;
 function parseWallClock(dateText,timeText){
   const d=DATE_RE.exec(dateText||""),t=TIME_RE.exec(timeText||"");
   if(!d||!t) throw new TypeError("Введите дату в формате ГГГГ-ММ-ДД и время ЧЧ:ММ.");
   const [year,month,day]=d.slice(1).map(Number),[hour,minute]=t.slice(1).map(Number);
-  const ms=Date.UTC(year,month-1,day,hour,minute);
+  const ms=utcMilliseconds(year,month-1,day,hour,minute);
   const check=new Date(ms);
   if(check.getUTCFullYear()!==year||check.getUTCMonth()!==month-1||check.getUTCDate()!==day||hour>23||minute>59)
     throw new RangeError("Дата или местное время указаны некорректно.");
@@ -27,14 +38,14 @@ function sameWall(parts,wall){
 }
 function offsetAt(instant,timeZone){
   const p=partsAt(instant,timeZone);
-  const represented=Date.UTC(p.year,p.month-1,p.day,p.hour,p.minute,p.second);
+  const represented=utcMilliseconds(p.year,p.month-1,p.day,p.hour,p.minute,p.second);
   return Math.round((represented-instant)/60000);
 }
 export function localTimeToUtc({date,time,timeZone}={}){
   const wall=parseWallClock(date,time);
   if(typeof timeZone!=="string"||!timeZone.trim()) throw new TypeError("Укажите часовой пояс IANA, например Asia/Almaty.");
   const zone=timeZone.trim();
-  const fixedOffset=/^([+-])(\d{2}):(\d{2})$/.exec(zone);
+  const fixedOffset=/^([+-])(\\d{2}):(\\d{2})$/.exec(zone);
   if(fixedOffset){
     const hours=Number(fixedOffset[2]),minutes=Number(fixedOffset[3]);
     if(hours>14||minutes>59||(hours===14&&minutes!==0))
