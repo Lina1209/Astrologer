@@ -72,7 +72,7 @@ This behavior follows the worked-example note in Regulus Technical Notes, p. 13,
 
 This follows the classical distinction described by Martin Gansten: direct carries the promissor to the significator, while classical converse carries the significator to the promissor under the same primary motion. Some modern programs instead define converse as moving the promissor backwards; that is a different convention and is not silently mixed into this implementation. See https://astrology.martingansten.com/wp-content/uploads/2020/08/PrimaryDirectionsChapter.pdf and https://docs.rhythmseven.com/aquila/direction-profection-studies/primary-direction-settings.
 
-The direct/converse switch is currently exposed by the calculation module API; the chart adapter and UI retain direct mode by default until the exact convention and output labels are reviewed against GERMES 2.43. This is a software-supported research option, not a verified numerical parity claim.
+The chart adapter and Placidus directions UI now expose `direct`, `converse` and `both`; the default remains `direct`. The UI labels converse as classical role exchange, not as the modern convention of moving the promissor backwards. These are software-supported research options, not verified numerical parity claims against GERMES 2.43.
 
 
 ## Natal chart aspect-ray diagnostics
