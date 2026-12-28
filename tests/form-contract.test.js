@@ -44,3 +44,10 @@ test("natal aspect table labels match all seven rendered data columns", () => {
   assert.match(html, /a\.motion===\"Сходящийся\"\?\"Сходящийся\"/);
   assert.match(html, /a\.orbChangeDegPerDay\.toFixed\(5\)/);
 });
+
+
+test("changing birth date reuses the resolved birthplace and does not repeat geocoding", () => {
+  assert.match(html, /function currentBirthPlaceKey\(\)\{return document\.getElementById\("birthPlace"\)\.value\.trim\(\)\.toLocaleLowerCase\("ru"\);\}/);
+  assert.match(html, /document\.getElementById\("birthDate"\)\.addEventListener\("change",\(\)=>\{\s*showBirthZoneOffset\(\);\s*\}\);/);
+  assert.doesNotMatch(html, /birthDate"\)\.addEventListener\("change",\(\)=>\{\s*resolvedBirthPlaceKey="";\s*if\(document\.getElementById\("birthPlace"\)\.value\.trim\(\)\)resolveBirthPlace\(\)/);
+});
