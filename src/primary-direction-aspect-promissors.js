@@ -95,14 +95,17 @@ export function placidianAspectRaySemiArc({
   }
   const phi = geographicLatitude * DEG;
   const deltaRay = aspectRay.declination * DEG;
-  const hourAngle = ((aspectRay.rightAscension - rightAscensionMC + 540) % 360) - 180;
-  const ha = hourAngle * DEG;
+  // This is RA(ray) - RAMC, not the conventional hour angle RAMC - RA.
+  // Keep the legacy hourAngle alias for compatibility with existing consumers.
+  const rightAscensionOffsetFromMC = ((aspectRay.rightAscension - rightAscensionMC + 540) % 360) - 180;
+  const hourAngle = rightAscensionOffsetFromMC;
+  const ha = rightAscensionOffsetFromMC * DEG;
   const sinAltitude = Math.sin(phi) * Math.sin(deltaRay) +
     Math.cos(phi) * Math.cos(deltaRay) * Math.cos(ha);
   const altitude = Math.asin(Math.max(-1, Math.min(1, sinAltitude))) / DEG;
   if (Math.abs(altitude) < 1e-8) {
     return Object.freeze({
-      status: "horizon-boundary", altitude, hourAngle,
+      status: "horizon-boundary", altitude, rightAscensionOffsetFromMC, hourAngle,
       semiArc: null,
       explanation: "Аспектный луч находится на горизонте; выбор дневной/ночной полу́дуги требует отдельной граничной конвенции."
     });
@@ -110,7 +113,7 @@ export function placidianAspectRaySemiArc({
   const product = Math.tan(phi) * Math.tan(promissorEquatorial.declination * DEG);
   if (!Number.isFinite(product) || Math.abs(product) >= 1) {
     return Object.freeze({
-      status: "unsupported-circumpolar-promissor", altitude, hourAngle,
+      status: "unsupported-circumpolar-promissor", altitude, rightAscensionOffsetFromMC, hourAngle,
       semiArc: null,
       explanation: "Исходный промиссор циркумполярен: конечная полу́дуга не определена."
     });
@@ -126,6 +129,7 @@ export function placidianAspectRaySemiArc({
     status: "ok",
     aspectRaySide: rayAboveHorizon ? "above-horizon" : "below-horizon",
     altitude,
+    rightAscensionOffsetFromMC,
     hourAngle,
     ascensionalDifference,
     diurnalSemiArc,
