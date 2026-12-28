@@ -116,8 +116,8 @@ export function placidianAspectRaySemiArc({
     });
   }
   const ascensionalDifference = Math.asin(product) / DEG;
-  // Regulus Technical Notes, p. 4: DSA = 90° + AD,
-  // NSA = 180° - AD for this Ptolemy/Placidus-classic worksheet method.
+  // The diurnal and nocturnal semi-arcs are complementary:
+  // DSA = 90° + AD and NSA = 90° - AD; their sum is 180°.
   const diurnalSemiArc = 90 + ascensionalDifference;
   const nocturnalSemiArc = 90 - ascensionalDifference;
   const rayAboveHorizon = altitude > 0;
