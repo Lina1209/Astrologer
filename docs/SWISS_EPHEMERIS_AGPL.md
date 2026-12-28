@@ -82,9 +82,11 @@ and house-calculation paths:
 - The limited MC/IC primary-direction module still uses Astronomy Engine for
   its true-obliquity coordinate transform. It remains a restricted meridian
   method, not a complete Placidus semi-arc primary-direction engine.
-- The user interface still exposes only Equal and Whole Sign. Although the
-  Swiss engine supports Placidus and other systems, they are not enabled until
-  the app-level chart workflows and independent controls are completed.
+- The user interface exposes Equal, Whole Sign and Placidus through Swiss
+  Ephemeris. Koch, Regiomontanus and other systems remain disabled until their
+  app-level workflows and independent controls are completed. Placidus may
+  return an explicit error at high latitudes; the adapter does not silently
+  substitute another house system.
 
 ## Date coverage and data files
 
