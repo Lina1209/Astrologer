@@ -201,3 +201,10 @@ test("cusp inclusion is opt-in and rejects non-boolean values", () => {
     ...base, includeHouseCusps: "yes"
   }), /логическим значением/);
 });
+
+
+test("rejects unknown regional convention at the public aspect-direction adapter boundary", () => {
+  assert.throws(() => calculatePtolemyNatalAspectDirections({
+    ...base, regionMode: "guess"
+  }), /конвенция региона/);
+});
