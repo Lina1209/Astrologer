@@ -41,10 +41,21 @@ function offsetAt(instant,timeZone){
   const represented=utcMilliseconds(p.year,p.month-1,p.day,p.hour,p.minute,p.second);
   return Math.round((represented-instant)/60000);
 }
+/** Normalize familiar Kazakhstan city labels to an IANA zone.
+ * IANA rules are then applied for the actual birth date, including historical offsets.
+ */
+export function normalizeTimeZoneInput(value){
+  const raw=String(value??"").trim();
+  const label=raw.toLocaleLowerCase("ru-RU").replace(/\\s+/g," ");
+  if(/^(?:алматы|семипалатинск|семей)(?:\\s*\\+\\s*(?:5|6)(?:\\s*час(?:а|ов)?)?)?$/.test(label))
+    return "Asia/Almaty";
+  return raw;
+}
+
 export function localTimeToUtc({date,time,timeZone}={}){
   const wall=parseWallClock(date,time);
   if(typeof timeZone!=="string"||!timeZone.trim()) throw new TypeError("Укажите часовой пояс IANA, например Asia/Almaty.");
-  const zone=timeZone.trim();
+  const zone=normalizeTimeZoneInput(timeZone);
   const fixedOffset=/^([+-])(\d{2}):(\d{2})$/.exec(zone);
   if(fixedOffset){
     const hours=Number(fixedOffset[2]),minutes=Number(fixedOffset[3]);
