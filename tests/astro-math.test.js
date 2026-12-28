@@ -76,3 +76,14 @@ test("rejects invalid custom aspect orb overrides",()=>{
   assert.throws(()=>findAspects({A:0,B:1},{"Неизвестный аспект":3}),/Неизвестный аспект/);
   assert.equal(findAspects({A:0,B:1},{"Соединение":0}).length,0);
 });
+
+test("wheel markers and aspect lines are keyboard-accessible selectable elements",()=>{
+  const positions={Солнце:10,Луна:130};
+  const svg=renderWheel({positions,aspects:findAspects(positions)});
+  assert.match(svg,/data-wheel-planet="Солнце"/);
+  assert.match(svg,/data-wheel-longitude="10"/);
+  assert.match(svg,/role="button"/);
+  assert.match(svg,/data-wheel-aspect-name="Трин"/);
+  assert.match(svg,/data-wheel-aspect-orb=/);
+  assert.match(svg,/wheel-aspect/);
+});
