@@ -32,20 +32,29 @@ function validatePoints(points, label) {
 
 export function calculatePtolemyDirectionSet({
   significators, promissors, geographicLatitude, rightAscensionMC,
-  regionMode = "quadrant-table"
+  regionMode = "quadrant-table", directionMode = "direct"
 } = {}) {
-  validatePoints(significators, "сигнификаторы");
+  if (!["direct", "converse", "both"].includes(directionMode)) {\n    throw new RangeError("Режим направления должен быть direct, converse или both.");\n  }\n  validatePoints(significators, "сигнификаторы");
   validatePoints(promissors, "промиссоры");
   if (significators.length * promissors.length > 10000) {
     throw new RangeError("Слишком много сочетаний для одного расчёта дирекций (максимум 10 000).");
   }
   const directions = [];
   const skipped = [];
+  const modes = directionMode === "both" ? ["direct", "converse"] : [directionMode];
   for (const significator of significators) {
     if (![1, 2, 3, 4].includes(significator.quadrant)) {
       throw new RangeError("Для сигнификатора «" + significator.name +
         "» укажите квадрант 1–4 по системе домов квадрантного типа.");
     }
+  }
+  for (const promissor of promissors) {
+    if (![1, 2, 3, 4].includes(promissor.quadrant)) {
+      throw new RangeError("Для промиссора «" + promissor.name +
+        "» укажите квадрант 1–4 для расчёта классического converse.");
+    }
+  }
+  for (const significator of significators) {
     for (const promissor of promissors) {
       if (significator.name === promissor.name) {
         skipped.push(Object.freeze({
@@ -55,20 +64,26 @@ export function calculatePtolemyDirectionSet({
         }));
         continue;
       }
-      const result = calculatePtolemySemiArcDirection({
-        significator,
-        promissor,
-        geographicLatitude,
-        rightAscensionMC,
-        quadrant: significator.quadrant,
-        regionMode
-      });
-      directions.push(Object.freeze({
-        promissor: promissor.name,
-        significator: significator.name,
-        quadrant: significator.quadrant,
-        ...result
-      }));
+      for (const mode of modes) {
+        const fixedPoint = mode === "direct" ? significator : promissor;
+        const movingPoint = mode === "direct" ? promissor : significator;
+        const result = calculatePtolemySemiArcDirection({
+          significator: fixedPoint,
+          promissor: movingPoint,
+          geographicLatitude,
+          rightAscensionMC,
+          quadrant: fixedPoint.quadrant,
+          regionMode
+        });
+        directions.push(Object.freeze({
+          promissor: promissor.name,
+          significator: significator.name,
+          direction: mode,
+          isConverse: mode === "converse",
+          quadrant: fixedPoint.quadrant,
+          ...result
+        }));
+      }
     }
   }
   directions.sort((a, b) => {
@@ -88,7 +103,7 @@ export function calculatePtolemyDirectionSet({
     limitations: Object.freeze([
       "Это пакетный расчёт пар точек, а не полный движок первичных дирекций.",
       "Квадрант каждого сигнификатора должен быть определён по фактическим куспидам квадрантной системы домов.",
-      "Аспектные промиссоры, углы и куспиды, mundane-направления, converse-направления и датировка по ключам здесь не рассчитываются.",
+      "Аспектные промиссоры, углы и куспиды, mundane-направления и датировка по ключам здесь не рассчитываются. Converse в этом модуле реализован только как классическая перестановка фиксированной и движущейся точек.",
       "Циркумполярные и геометрически неподдерживаемые случаи сохраняются в результате как отдельные статусы, а не подменяются числовой дугой."
     ])
   });
