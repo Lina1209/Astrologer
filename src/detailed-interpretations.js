@@ -131,3 +131,26 @@ export const DETAILED_INTERPRETATION_COVERAGE=Object.freeze({
  planets:Object.freeze(Object.keys(PLANETS)), signs:Object.freeze(SIGNS.map(x=>x[0])),
  houses:Object.freeze(HOUSES.length), aspects:Object.freeze(Object.keys(ASPECTS))
 });
+
+const ANGLES = Object.freeze({
+ Ascendant:["восходящий знак, первое включение в ситуацию, способ начинать и предъявлять себя","Какой стиль поведения помогает входить в новые обстоятельства осознанно?"],
+ Descendant:["ось партнёрства, договоров и качеств, которые встречаются через другого человека","Какие качества важно признавать в партнёре, сохраняя собственную субъектность?"],
+ MC:["общественная роль, профессиональное направление, видимая ответственность и цели","Какую роль человек хочет занимать и за что готов отвечать публично?"],
+ IC:["внутренний фундамент, дом, корни, приватность и чувство принадлежности","Какая опора нужна, чтобы сохранять устойчивость вне внешних достижений?"]
+});
+export function interpretDetailedAngles({ascendant,descendant,midheaven,imumCoeli}={}) {
+ const values={Ascendant:ascendant,Descendant:descendant,MC:midheaven,IC:imumCoeli};
+ return Object.entries(values).filter(([name,value])=>Number.isFinite(value)).map(([name,value])=>{
+  const z=zodiacPosition(value),s=signDetail(z.sign),meaning=ANGLES[name];
+  return Object.freeze({angle:name,longitude:value,sign:z.sign,formatted:z.formatted,
+   text:name+" — "+meaning[0]+". В знаке "+z.sign+" этот угол окрашен через "+s[1]+": "+s[2]+". Зона осознанной настройки: "+s[3]+". Вопрос для самостоятельного исследования: "+meaning[1]});
+ });
+}
+export function interpretHouseCusps(cusps=[]) {
+ if(!Array.isArray(cusps)||cusps.length!==12||cusps.some(v=>!Number.isFinite(v)))return Object.freeze([]);
+ return Object.freeze(cusps.map((value,index)=>{
+  const z=zodiacPosition(value),s=signDetail(z.sign),h=HOUSES[index];
+  return Object.freeze({house:index+1,longitude:value,sign:z.sign,formatted:z.formatted,
+   text:(index+1)+"-й дом — "+h[0]+". Куспид в знаке "+z.sign+" задаёт символический стиль "+s[1]+". Ресурс: "+s[2]+". Зона внимания: "+s[3]+". Сам знак куспида не определяет события и не заменяет анализ управителя дома."});
+ }));
+}
