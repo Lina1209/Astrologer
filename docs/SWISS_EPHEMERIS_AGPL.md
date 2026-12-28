@@ -79,8 +79,8 @@ and house-calculation paths:
   are used. Vite targets modern ES modules (`esnext`) because native
   top-level-await is required; older browsers without this feature are not
   supported by this build.
-- The limited MC/IC primary-direction module still uses Astronomy Engine for
-  its true-obliquity coordinate transform. It remains a restricted meridian
+- The limited MC/IC primary-direction module now obtains true obliquity from
+  Swiss Ephemeris 3.02.00 (SE_ECL_NUT). It remains a restricted meridian
   method, not a complete Placidus semi-arc primary-direction engine.
 - The user interface exposes Equal, Whole Sign and Placidus through Swiss
   Ephemeris. Koch, Regiomontanus and other systems remain disabled until their
@@ -111,8 +111,7 @@ as a successful SE3 result.
    zodiac, house system and data-file status) to every report and archive item.
 5. Choose a self-hosted location and integrity/version strategy for the
    extended `.se3` files before enabling dates outside 1200–2400.
-6. Migrate the remaining primary-direction coordinate transform to SE3 and
-   finish the full Placidus semi-arc primary-direction implementation before
+6. Finish the full Placidus semi-arc primary-direction implementation before
    describing it as a complete professional direction system.
 
 ## Third-party notices
