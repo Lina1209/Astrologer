@@ -51,3 +51,13 @@ Unit tests cover pair enumeration, input validation, quadrant assignment and exp
 The latitude policy is explicit: `zero` projects the aspect ray onto the ecliptic; `promissor` retains the natal promissor's ecliptic latitude. The neutral `minus` / `plus` labels are intentional: dexter/sinister naming is not assigned until the chosen historical convention is fixed.
 
 This is a coordinate-construction building block only. It does not yet connect aspect rays to the semi-arc direction kernel, decide which side of the horizon controls the ray's semi-arc, resolve direct/converse event semantics, or convert arcs into dates. A full Placidus aspect-promissor engine must handle those items and be validated against worked charts before use.
+
+### Aspect-ray horizon and semi-arc selection
+
+The aspect-ray module also exposes `placidianAspectRaySemiArc`. It determines the aspect point's actual altitude from equatorial coordinates, geographic latitude and RAMC. The aspect point's side of the horizon selects diurnal versus nocturnal semi-arc, while the original moving promissor's declination supplies its ascensional difference. This avoids the unsafe shortcut of selecting the semi-arc only from the natal house of the receiving planet: an aspect ray can be on the opposite side of the horizon from that planet.
+
+Horizon-boundary and circumpolar cases return explicit unsupported statuses instead of guessed values. The function is currently a tested geometry primitive; it is not yet wired into the pair kernel and does not itself calculate a directional arc.
+
+This behavior follows the worked-example note in Regulus Technical Notes, p. 13, which explicitly distinguishes the Moon's natal house from the side of the horizon occupied by its dexter sextile when selecting Venus's semi-arc. Astro Gold's method overview likewise describes Placidus semi-arc as proportional travel along each point's own diurnal or nocturnal semi-arc. See:
+- https://regulus-astrology.com/pdf/PD%20-%20Technical%20Notes%20on%20Primary%20Directions.pdf
+- https://www.astrogold.io/AG-MacOS-Help/primary_directions_options.html
