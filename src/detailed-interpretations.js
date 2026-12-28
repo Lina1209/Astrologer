@@ -105,7 +105,7 @@ export function interpretDetailedAspects(aspects=[],kind="Натальный а�
 }
 
 export function interpretSynastryDetails({interAspects=[],aInB=[],bInA=[]}={}) {
- const aspects=interAspects.map(a=>aspectPair(a.planetA,a.planetB,a.name,a.orb,"Межкарточная связь")).filter(Boolean);
+ const aspects=interAspects.map(a=>aspectPair(a.planetA,a.planetB,a.name,a.orb,"Межкарточная связь",a)).filter(Boolean);
  const overlay=(items,source,target)=>items.map(item=>{
   const p=PLANETS[item.planet],h=Number.isInteger(item.house)?HOUSES[item.house-1]:null;
   return Object.freeze({planet:item.planet,house:item.house,source,target,text:source+" («"+item.planet+"»: "+(p?.[0]||"символическая функция")+") попадает в "+(h?item.house+"-й дом карты "+target+" — "+h[0]:"неопределённый дом карты "+target)+". В символическом чтении это показывает, в какой сфере жизни владельца принимающей карты может особенно заметно ощущаться тема этой планеты. "+(h?h[1]+". Вопрос для обсуждения: "+h[2]+".":"Без достоверных куспидов домовой слой не интерпретируется.")});
@@ -184,5 +184,5 @@ export function interpretChartRuler({ascendant,positions={},cusps=[]}={}) {
 }
 
 export function interpretProgressionAspects(aspects=[]) {
- return Object.freeze(aspects.map(a=>aspectPair(a.progressedPlanet,a.natalPlanet,a.name,a.orb,"Прогрессивная связь")).filter(Boolean));
+ return Object.freeze(aspects.map(a=>aspectPair(a.progressedPlanet,a.natalPlanet,a.name,a.orb,"Прогрессивная связь",a)).filter(Boolean));
 }
