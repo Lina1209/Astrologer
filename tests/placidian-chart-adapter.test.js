@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { calculatePtolemyNatalDirectionPairs } from "../src/placidian-chart-adapter.js";
+import { calculatePtolemyNatalDirectionPairs, calculatePtolemyNatalAspectDirections } from "../src/placidian-chart-adapter.js";
 
 const cusps = Array.from({ length: 12 }, (_, i) => i * 30);
 const positions = {
@@ -123,4 +123,31 @@ test("aspect-ray geometry rejects non-Placidus houses and missing ecliptic latit
     name: "Луна", reason: "missing-ecliptic-latitude"
   }]);
   assert.equal(excluded.count, 0);
+});
+
+test("enumerates direct zodiacal aspect directions from natal significators", () => {
+  const result = calculatePtolemyNatalAspectDirections(base);
+  assert.equal(result.method, "Ptolemy / Placidus-classic zodiacal aspect directions");
+  assert.equal(result.directionMode, "direct");
+  assert.equal(result.includedObjects.length, 4);
+  assert.equal(result.skippedCount, 4);
+  assert.equal(result.count + result.unsupportedCount, 96);
+  assert.ok(result.directions.every(item => item.direction === "direct"));
+  assert.ok(result.directions.every(item => item.promissor !== item.significator));
+  assert.ok(result.directions.every(item =>
+    ["conjunction", "sextile", "square", "trine", "opposition"].includes(item.aspect)
+  ));
+  assert.ok(result.directions.every(item => item.semiArcPoint === "promissor"));
+});
+
+test("supports classical converse and both aspect direction modes", () => {
+  const converse = calculatePtolemyNatalAspectDirections({ ...base, directionMode: "converse" });
+  const both = calculatePtolemyNatalAspectDirections({ ...base, directionMode: "both" });
+  assert.equal(converse.directionMode, "converse");
+  assert.equal(both.directionMode, "both");
+  assert.equal(converse.count + converse.unsupportedCount, 96);
+  assert.equal(both.count + both.unsupportedCount, 192);
+  assert.ok(converse.directions.every(item => item.direction === "converse"));
+  assert.ok(both.directions.some(item => item.direction === "direct"));
+  assert.ok(both.directions.some(item => item.direction === "converse"));
 });
