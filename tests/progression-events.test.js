@@ -59,8 +59,8 @@ test("classifies current progressed aspects using a forward ephemeris probe",()=
 test("validates custom orb overrides and rejects malformed natal maps", () => {
   const base={natalInstant:"2000-01-01T00:00:00Z",startInstant:"2000-01-01T00:00:00Z",endInstant:"2001-01-01T00:00:00Z",natalPositions:{"Солнце":{longitude:10}}};
   assert.throws(()=>findSecondaryProgressionEvents({...base,customOrbs:null}),/должны быть объектом/);
-  assert.throws(()=>findSecondaryProgressionEvents({...base,customOrbs:{"Квадрат":-1}),/от 0° до 180°/);
-  assert.throws(()=>findSecondaryProgressionEvents({...base,customOrbs:{"Неизвестный":2}),/Неизвестный аспект/);
+  assert.throws(()=>findSecondaryProgressionEvents({...base,customOrbs:{"Квадрат":-1}}),/от 0° до 180°/);
+  assert.throws(()=>findSecondaryProgressionEvents({...base,customOrbs:{"Неизвестный":2}}),/Неизвестный аспект/);
   assert.throws(()=>findSecondaryProgressionEvents({...base,natalPositions:[]}),/должны быть объектом/);
   assert.throws(()=>findSecondaryProgressionEvents({...base,positionCalculator:null}),/должен быть функцией/);
 });
