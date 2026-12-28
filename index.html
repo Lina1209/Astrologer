@@ -82,8 +82,11 @@ button,input,select{font:inherit}button{cursor:pointer}.shell{max-width:1200px;m
 <div id="archiveControls" class="hidden"><p class="hint">Архив хранится только в этом браузере на этом устройстве. Регулярно скачивайте резервную копию: очистка данных сайта может удалить локальные записи.</p><button class="primary" type="button" id="exportArchive">Скачать резервную копию JSON</button><div class="field"><label for="importArchiveFile">Восстановить или объединить архив из JSON</label><input id="importArchiveFile" type="file" accept="application/json,.json"></div><div class="field"><label><input type="checkbox" id="replaceArchive"> Заменить текущий архив вместо объединения</label></div><div id="archiveList" aria-live="polite"></div></div>
 <section class="mini" id="germesReferencePanel" aria-labelledby="germesReferenceTitle" style="margin-top:14px">
 <h3 id="germesReferenceTitle">Эталон GERMES 2.43</h3>
-<p class="hint">Загрузите подготовленный JSON с фактическими данными, перенесёнными из таблиц GERMES 2.43. Пустой шаблон и неподтверждённые значения не принимаются. Исходный файл GERMES CSV/HTML пока не разбирается напрямую.</p>
-<div class="field"><label for="germesReferenceFile">Файл эталона JSON</label><input id="germesReferenceFile" type="file" accept=".json,application/json"></div>
+<p class="hint">Загрузите табличный экспорт GERMES (CSV, TSV или HTML) для просмотра исходных строк либо подготовленный JSON-эталон для проверки числовых значений. Таблицы отображаются без догадок о единицах измерения и назначении столбцов.</p>
+<div class="field"><label for="germesTabularFile">Таблица GERMES — CSV / TSV / HTML</label><input id="germesTabularFile" type="file" accept=".csv,.tsv,.txt,.html,.htm,text/csv,text/html,text/tab-separated-values"></div>
+<div id="germesTabularStatus" class="hint" role="status" aria-live="polite">Табличный файл не загружен.</div>
+<div id="germesTabularDetails" class="hidden"></div>
+<div class="field"><label for="germesReferenceFile">Подготовленный JSON-эталон</label><input id="germesReferenceFile" type="file" accept=".json,application/json"></div>
 <div id="germesReferenceStatus" class="hint" role="status" aria-live="polite">Эталон не загружен.</div>
 <div id="germesReferenceDetails" class="hidden"></div>
 </section>
@@ -111,9 +114,56 @@ import { interpretDetailedPlacements, interpretDetailedAspects, interpretDetaile
 import { localTimeToUtc, normalizeTimeZoneInput } from "./src/timezone.js";
 import { listArchivedCharts, saveArchivedChart, deleteArchivedChart, exportArchive, importArchive, escapeArchiveHtml } from "./src/archive.js";
 import { parseGermesReferenceJSON } from "./src/germes-reference-import.js";
+import { parseGermesTabularExport } from "./src/germes-tabular-export.js";
 const titles={natal:"Данные рождения",moment:"Параметры карты выбранного момента",synastry:"Данные двух людей",transits:"Натальная карта и выбранный момент",progressions:"Данные для прогрессий",returns:"Возвраты и солнечная дуга",directions:"Первичные дирекции · MC/IC",archive:"Личный архив"};
 let mode="natal";
 let importedGermesReference=null;
+const germesTabularInput=document.getElementById("germesTabularFile");
+const germesTabularStatus=document.getElementById("germesTabularStatus");
+const germesTabularDetails=document.getElementById("germesTabularDetails");
+germesTabularInput.addEventListener("change",async()=>{
+  const file=germesTabularInput.files?.[0];
+  if(!file)return;
+  germesTabularDetails.replaceChildren();
+  germesTabularDetails.classList.add("hidden");
+  germesTabularStatus.textContent="Читаю табличный экспорт…";
+  try{
+    const parsed=parseGermesTabularExport(await file.text(),file.name);
+    const summary=document.createElement("p");
+    summary.className="hint";
+    summary.textContent="Формат: "+parsed.format+" · таблиц: "+parsed.tableCount+" · строк: "+parsed.rowCount+". Показаны исходные значения; смысл и единицы столбцов не угадываются.";
+    germesTabularDetails.append(summary);
+    parsed.tables.forEach((rows,index)=>{
+      const heading=document.createElement("h4");
+      heading.textContent="Таблица "+(index+1);
+      const table=document.createElement("table");
+      table.style.cssText="width:100%;font-size:12px;display:block;overflow-x:auto;white-space:nowrap;margin-bottom:14px";
+      const tbody=document.createElement("tbody");
+      rows.slice(0,100).forEach(row=>{
+        const tr=document.createElement("tr");
+        row.forEach(cell=>{
+          const td=document.createElement("td");
+          td.textContent=cell;
+          td.style.cssText="padding:5px 8px;border-bottom:1px solid var(--line)";
+          tr.append(td);
+        });
+        tbody.append(tr);
+      });
+      table.append(tbody);
+      germesTabularDetails.append(heading,table);
+      if(rows.length>100){
+        const note=document.createElement("p");
+        note.className="hint";
+        note.textContent="В предпросмотре показаны первые 100 строк из "+rows.length+".";
+        germesTabularDetails.append(note);
+      }
+    });
+    germesTabularStatus.textContent="Табличный экспорт прочитан. Это предварительный просмотр, не численная сверка.";
+    germesTabularDetails.classList.remove("hidden");
+  }catch(error){
+    germesTabularStatus.textContent=String(error.message||error);
+  }
+});
 const germesFileInput=document.getElementById("germesReferenceFile");
 const germesStatus=document.getElementById("germesReferenceStatus");
 const germesDetails=document.getElementById("germesReferenceDetails");
