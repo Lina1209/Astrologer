@@ -11,7 +11,8 @@
     "node": ">=20"
   },
   "dependencies": {
-    "astronomy-engine": "2.1.19"
+    "astronomy-engine": "2.1.19",
+    "swisseph-wasm": "1.1.0"
   },
   "devDependencies": {
     "vite": "6.4.6"
