@@ -65,6 +65,44 @@ const ASPECT_GUIDANCE = Object.freeze({
   "Квинконс": "Подчёркивает необходимость настройки и пересмотра привычного способа взаимодействия. Универсального автоматического решения здесь нет."
 });
 
+const CLASSICAL_PLANETS = Object.freeze(["Солнце","Луна","Меркурий","Венера","Марс","Юпитер","Сатурн","Уран","Нептун","Плутон"]);
+const ELEMENTS = Object.freeze(["Огонь","Земля","Воздух","Вода"]);
+const MODALITIES = Object.freeze(["Кардинальный","Фиксированный","Мутабельный"]);
+
+/** Neutral counts of ten planets; not a personality score or prediction. */
+export function summarizeChartPatterns(positions = {}, cusps = []) {
+  const elements = Object.fromEntries(ELEMENTS.map(name => [name, 0]));
+  const modalities = Object.fromEntries(MODALITIES.map(name => [name, 0]));
+  const houses = Object.fromEntries(Array.from({ length: 12 }, (_, i) => [String(i + 1), 0]));
+  const included = [];
+  for (const planet of CLASSICAL_PLANETS) {
+    const item = positions?.[planet];
+    if (!item || !Number.isFinite(item.longitude)) continue;
+    const zodiac = zodiacPosition(item.longitude);
+    const index = zodiac.signIndex;
+    const element = ELEMENTS[index % 4];
+    const modality = MODALITIES[index % 3];
+    elements[element] += 1;
+    modalities[modality] += 1;
+    const house = houseOf(item.longitude, cusps);
+    if (house) houses[String(house)] += 1;
+    included.push(Object.freeze({ planet, sign: zodiac.sign, element, modality, house }));
+  }
+  const maxOf = record => {
+    const max = Math.max(0, ...Object.values(record));
+    return max ? Object.keys(record).filter(key => record[key] === max) : [];
+  };
+  return Object.freeze({
+    included: Object.freeze(included), count: included.length,
+    elements: Object.freeze(elements), modalities: Object.freeze(modalities),
+    houses: Object.freeze(houses),
+    leadingElements: Object.freeze(maxOf(elements)),
+    leadingModalities: Object.freeze(maxOf(modalities)),
+    emphasizedHouses: Object.freeze(maxOf(houses)),
+    note: "Это только подсчёт распределения десяти планет по знакам и домам. Все планеты имеют одинаковый вес; узлы и гипотетические точки не включены. Распределение не является измерением личности, силы планет или прогнозом."
+  });
+}
+
 const PLANET_LABELS = Object.freeze({
   "Солнце":"самоопределение", "Луна":"эмоциональные потребности", "Меркурий":"мышление и общение",
   "Венера":"ценности и привязанности", "Марс":"действие и границы", "Юпитер":"рост и убеждения",
@@ -117,6 +155,7 @@ export function interpretNatalChart({ positions = {}, cusps = [], aspects = [] }
   return Object.freeze({
     placements: Object.freeze(placements),
     aspects: Object.freeze(aspectInterpretations),
+    patterns: summarizeChartPatterns(positions, cusps),
     note: "Это символическая астрологическая интерпретация, а не научно подтверждённое описание личности или прогноз. Значения следует читать в контексте всей карты, а не как отдельные неизбежные характеристики."
   });
 }
