@@ -73,7 +73,7 @@ and house-calculation paths:
   arc calculations consume the shared SE3 positions. Their object lists now
   include Chiron and the four main asteroids.
 - `src/houses.js` uses Swiss Ephemeris `houses_ex2()` for the currently
-  enabled Equal and Whole Sign systems, Ascendant, MC, Vertex and ARMC.
+  enabled Equal, Whole Sign and Placidus systems, Ascendant, MC, Vertex and ARMC.
   Part of Fortune day/night selection uses SE3 equatorial solar coordinates.
 - The module graph initializes WASM once before synchronous chart functions
   are used. Vite targets modern ES modules (`esnext`) because native
