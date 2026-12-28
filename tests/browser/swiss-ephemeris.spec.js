@@ -61,6 +61,9 @@ test("production browser loads Swiss Ephemeris WASM and builds a natal chart", a
   const result = page.locator("#result");
   await expect(result.locator("h2").first()).toContainText("Натальная карта");
   await expect(result).toContainText("Swiss Ephemeris 3.02.00");
+  await expect(result).toContainText("1200–2400 CE");
+  await expect(result).toContainText("тропический");
+  await expect(result).toContainText("Placidus");
   await expect(result.locator("svg").first()).toBeVisible();
   await expect(result).toContainText("Куспиды домов");
 
