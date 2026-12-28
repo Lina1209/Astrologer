@@ -68,7 +68,8 @@ button,input,select{font:inherit}button{cursor:pointer}.shell{max-width:1200px;m
 <div class="field"><label for="directionKey">Ключ перевода дуги в возраст</label><select id="directionKey"><option value="naibod">Naibod · 0,985647° в год</option><option value="ptolemy">Ptolemy · 1° в год</option></select></div>
 <div class="field"><label for="directionMaxYears">Максимальный возраст, лет</label><input id="directionMaxYears" type="number" min="1" max="150" value="100"></div>
 <div class="field"><label for="directionLatitudeMode">Преобразование координат промиссора</label><select id="directionLatitudeMode"><option value="zodiacal">Зодиакальное · широта = 0°</option><option value="ecliptic">Фактическая эклиптическая широта</option></select></div>
-<p class="hint">Доступны два варианта координатной проекции для меридианных направлений к MC/IC. Ни один из них не заменяет полную Placidus semi-arc систему.</p>
+<div class="field"><label for="directionRegionMode">Региональная конвенция исследовательского semi-arc расчёта</label><select id="directionRegionMode"><option value="quadrant-table">Табличная конвенция по квадрантам</option><option value="oblique-descension">Конвенция с косым нисхождением в квадрантах II–III</option></select></div>
+<p class="hint">Проекция применяется к меридианным направлениям к MC/IC и исследовательским парам. Региональная конвенция относится только к исследовательскому Ptolemy / Placidus-classic расчёту; сравнивайте варианты отдельно. Ни один из вариантов не заменяет полный профессиональный движок.</p>
 </div>
 <div id="progressionsFields" class="hidden">
 <h3>Дата прогрессии</h3>
@@ -762,7 +763,8 @@ document.getElementById("chartForm").addEventListener("submit",async e=>{
           houseSystem:"placidus",
           geographicLatitude:latitude,
           midheaven:houses.midheaven,
-          latitudeMode:document.getElementById("directionLatitudeMode").value
+          latitudeMode:document.getElementById("directionLatitudeMode").value,
+          regionMode:document.getElementById("directionRegionMode").value
         });
         const supported=placidian.directions.filter(item=>item.status==="ok");
         const unsupported=placidian.directions.filter(item=>item.status!=="ok");
