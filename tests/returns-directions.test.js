@@ -102,3 +102,21 @@ test("solar arc rejects an explicitly null natal position map",()=>{
   natalPositions:null
  }),/должны быть объектом/);
 });
+
+
+test("solar return handles a leap-day birth in a non-leap target year",()=>{
+ const result=calculateSolarReturn({
+  natalInstant:"2000-02-29T12:00:00Z",
+  targetYear:2025
+ });
+ const sun=calculateGeocentricPositions(result.instant).positions["Солнце"].longitude;
+ assert.equal(new Date(result.instant).getUTCFullYear(),2025);
+ assert.ok(Math.abs(((sun-result.natalLongitude+540)%360)-180)<1e-5);
+ assert.ok(Math.abs(Date.parse(result.instant)-Date.UTC(2025,1,28,12))<3*86400000);
+});
+
+test("solar return locates the natal recurrence when the target year is the birth year",()=>{
+ const natalInstant="2000-03-20T07:00:00Z";
+ const result=calculateSolarReturn({natalInstant,targetYear:2000});
+ assert.ok(Math.abs(Date.parse(result.instant)-Date.parse(natalInstant))<1000);
+});
