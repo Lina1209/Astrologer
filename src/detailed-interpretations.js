@@ -354,3 +354,30 @@ export function interpretHouseRulers({cusps=[],positions={}}={}) {
    text:house+"-й дом — "+topic+". Куспид находится в "+z.sign+", поэтому в традиционной схеме управитель дома — "+ruler+". "+ruler+" расположен в "+rz.sign+(rulerHouse?", "+rulerHouse+"-м доме":"; дом управителя не определён")+". Цепочка диспозиторов управителя: "+(chain.length?chain.map(step=>step.planet+" в "+step.sign+" → "+step.ruler).join(" · "):"не определена")+". Это связывает темы "+topic+" с темами "+PLANETS[ruler][0]+". Для синтеза важно также читать достоинства, рецепции и аспекты управителя; одно положение не обещает конкретное событие."});
  }));
 }
+
+/** Cross-factor synthesis from calculated traditional chart facts only. */
+export function synthesizeTraditionalChart({ascendant,positions={},cusps=[],aspects=[],sect=null}={}) {
+ const ruler=interpretChartRuler({ascendant,positions,cusps});
+ const dignities=interpretTraditionalDignities({positions,sect});
+ const byPlanet=new Map(dignities.map(x=>[x.planet,x]));
+ const chains=interpretDispositorChains({positions});
+ const receptions=interpretTraditionalReceptions({positions,sect});
+ const houseRulers=interpretHouseRulers({cusps,positions});
+ const sections=[];
+ if(!ruler) sections.push({title:"Управитель Ascendant",text:"Асцендент не передан: связный синтез управителя карты невозможен."});
+ else {
+  const dignity=byPlanet.get(ruler.ruler),chain=chains.chains.find(x=>x.origin===ruler.ruler);
+  const links=Array.isArray(aspects)?aspects.filter(a=>a&&(a.a===ruler.ruler||a.b===ruler.ruler)&&a.name):[];
+  const aspectText=links.length?links.map(a=>a.name+" с "+(a.a===ruler.ruler?a.b:a.a)+(Number.isFinite(a.orb)?" (орбис "+a.orb.toFixed(2)+"°)":"")+(a.motion?" · "+a.motion:"")).join("; "):"распознанные аспекты к управителю не переданы";
+  const receptionText=receptions.receptions.filter(x=>x.host===ruler.ruler||x.guest===ruler.ruler).map(x=>x.host+" принимает "+x.guest+" по "+x.dignities.join(", ")).join("; ");
+  sections.push({title:"Управитель Ascendant и его связи",text:ruler.text+" Эссенциальное состояние: "+(dignity?dignity.state+"; "+dignity.modifiers.join(", "):"не определено по переданным положениям")+". Цепочка диспозиторов: "+(chain?chain.path.map(x=>x.planet+" в "+x.sign+" → "+x.ruler).join(" · ")+" ("+chain.status+")":"недостаточно данных")+". Аспекты управителя: "+aspectText+". Рецепции: "+(receptionText||"рецепции с его участием не обнаружены")+". Факторы читаются совместно и не задают исход событий."});
+ }
+ const dignified=dignities.filter(x=>x.state!=="без одной из четырёх основных эссенциальных достоинств в этой схеме");
+ sections.push({title:"Эссенциальные достоинства",text:dignities.length?"По четырём основным достоинствам: "+(dignified.length?dignified.map(x=>x.planet+" — "+x.state).join("; "):"основные достоинства не отмечены")+". Дополнительные малые достоинства и сектные условия приведены в подробной таблице.":"Нет валидных долгот традиционных планет для оценки достоинств."});
+ sections.push({title:"Рецепции и диспозиторы",text:"Направленных рецепций: "+receptions.receptions.length+"; взаимных: "+receptions.mutual.length+". Цепочек семи традиционных управителей: "+chains.chains.length+"; завершены в обители: "+chains.chains.filter(x=>x.status==="domicile").length+", циклы: "+chains.chains.filter(x=>x.status==="cycle").length+", прерванные/неполные: "+chains.chains.filter(x=>x.status==="missing"||x.status==="incomplete").length+". Рецепция сама по себе не означает наличие аспекта."});
+ const houseLinks=houseRulers.filter(x=>x.rulerHouse).map(x=>x.house+"-й дом → "+x.ruler+" в "+x.rulerHouse+"-м").join("; ");
+ sections.push({title:"Связи управителей домов",text:houseRulers.length?"Определены управители "+houseRulers.length+" домов. Положения управителей связывают темы домов: "+(houseLinks||"дом управителя не определён по имеющимся положениям")+". Полная трактовка и цепочки приведены ниже.":"Куспиды двенадцати домов не переданы; домовые связи не синтезируются."});
+ const valid=Array.isArray(aspects)?aspects.filter(a=>a&&a.a&&a.b&&a.name):[];
+ sections.push({title:"Аспектный контекст",text:valid.length?"В синтез передано "+valid.length+" аспектных связей. Связи с управителем карты выделены в первом разделе; остальные читаются по парам, орбисам и динамике в таблице аспектов.":"Аспектные данные отсутствуют; выводы о связях планет не формируются."});
+ return Object.freeze({sections:Object.freeze(sections.map(x=>Object.freeze(x))),coverage:Object.freeze({hasAscendant:Boolean(ruler),dignityPlanets:dignities.length,dispositorChains:chains.chains.length,receptions:receptions.receptions.length,houseRulers:houseRulers.length,aspects:valid.length}),note:"Традиционный символический синтез вычисленных факторов, а не научная диагностика или детерминистический прогноз. Результат зависит от системы достоинств, сектной принадлежности, точности времени и полноты исходных данных."});
+}
