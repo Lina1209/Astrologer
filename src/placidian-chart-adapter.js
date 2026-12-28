@@ -373,7 +373,7 @@ export function calculatePtolemyNatalAspectDirections({
             aspectRayLongitude: ray.eclipticLongitude,
             aspectRayLatitude: ray.eclipticLatitude,
             aspectRayAltitude: geometry.altitude,
-            aspectRayMeridianDelta: geometry.hourAngle,
+            aspectRayMeridianDelta: geometry.rightAscensionOffsetFromMC,
             direction: mode,
             isConverse: mode === "converse"
           };
