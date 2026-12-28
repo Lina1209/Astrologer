@@ -46,8 +46,7 @@ const ADDITIONAL_BODIES = Object.freeze([
   ["Церера", "SE_CERES"],
   ["Паллада", "SE_PALLAS"],
   ["Юнона", "SE_JUNO"],
-  ["Веста", "SE_VESTA"],
-  ["Селена (гипотетическая h56)", "SE_PROSERPINA"]
+  ["Веста", "SE_VESTA"]
 ]);
 
 function asDate(input) {
