@@ -811,7 +811,7 @@ document.getElementById("chartForm").addEventListener("submit",async e=>{
       }
       const syn=calculateSynastry({personA:result.positions,personB:chartB.positions,cuspsA:houses?.cusps||[],cuspsB:housesB?.cusps||[]});
       const synastryWheel=renderWheel({positions:Object.fromEntries(Object.entries(result.positions).map(([n,p])=>[n,p.longitude])),secondaryPositions:Object.fromEntries(Object.entries(chartB.positions).map(([n,p])=>[n,p.longitude])),secondaryAspects:syn.interAspects.map(a=>({a:a.planetA,b:a.planetB,name:a.name,exactAngle:a.exactAngle,orb:a.orb})),cusps:houses?.cusps||[],title:"Синастрия · две натальные карты"});
-      const synReading=interpretSynastryDetails(syn);
+      const synReading=interpretSynastryDetails({...syn,positionsA:result.positions,positionsB:chartB.positions,cuspsA:houses?.cusps||[],cuspsB:housesB?.cusps||[],ascendantA:houses?.ascendant??null,ascendantB:housesB?.ascendant??null});
       const detailedA=interpretDetailedPlacements({positions:result.positions,cusps:houses?.cusps||[]});
       const detailedB=interpretDetailedPlacements({positions:chartB.positions,cusps:housesB?.cusps||[]});
       const synAspectHtml=synReading.aspects.map(a=>"<article><strong>"+esc(a.heading)+"</strong><p>"+esc(a.text)+"</p></article>").join("");
