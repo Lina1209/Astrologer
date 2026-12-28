@@ -7,19 +7,17 @@ const documentation = readFileSync(
   "utf8"
 );
 
-test("ephemeris validation status lists only bodies without saved external controls", () => {
+test("ephemeris validation status accurately describes the external controls", () => {
   const status = documentation.slice(
     documentation.indexOf("## Текущий статус"),
     documentation.indexOf("## Опубликованные контрольные примеры Меюса")
   );
   assert.match(status, /три apparent geocentric положения Марса/);
-  assert.match(status, /по одному опубликованному аналитическому примеру Луны и Солнца/);
+  assert.match(status, /144 внешние контрольные точки/);
+  assert.match(status, /24 эпохи 1851–2148/);
+  assert.match(status, /максимальный остаток/);
   assert.match(status, /один apparent geocentric пример Венеры/);
-  for (const body of ["Меркурий", "Юпитер", "Сатурн", "Уран", "Нептун", "Плутон"]) {
-    assert.ok(status.includes(body), body + " must be listed as lacking an external fixture");
-  }
-  assert.equal(status.includes("Меркурий, Венера, Юпитер"), false,
-    "Venus already has a published numerical control");
+  assert.doesNotMatch(status, /Меркурий, Юпитер, Сатурн, Уран, Нептун и Плутон пока не имеют/);
 });
 
 test("Venus control documentation is a real Markdown section, not escaped text", () => {
