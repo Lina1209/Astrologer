@@ -97,6 +97,7 @@ export function compareReferenceCharts(reference, observed) {
   }
   const names = new Set([...Object.keys(referencePositions), ...Object.keys(observedPositions)]);
   const unmatchedPositions = [];
+  const missingNumericValues = [];
   const groups = { longitude: [], latitude: [], speed: [], angles: [] };
   for (const name of names) {
     const expected = referencePositions[name];
@@ -113,6 +114,15 @@ export function compareReferenceCharts(reference, observed) {
       ["latitudeDeg", "latitude", (a, b) => Math.abs(a - b)],
       ["longitudeSpeedDegPerDay", "speed", (a, b) => Math.abs(a - b)]
     ]) {
+      const expectedValue = expected[field];
+      const actualValue = actual[field];
+      if (expectedValue == null || actualValue == null) {
+        missingNumericValues.push(Object.freeze({
+          key: name + "." + field,
+          missingFrom: expectedValue == null && actualValue == null ? "both" : expectedValue == null ? "reference" : "observed"
+        }));
+        continue;
+      }
       groups[group].push(...numericResiduals(
         { [field]: expected[field] }, { [field]: actual[field] }, [field], difference
       ).map(item => ({ key: name + "." + field, residual: item.residual })));
@@ -122,9 +132,18 @@ export function compareReferenceCharts(reference, observed) {
     ["ascendantDeg", "ASC"], ["midheavenDeg", "MC"],
     ["vertexDeg", "Vertex"], ["armcDeg", "ARMC"]
   ]) {
+    const expectedValue = reference.angles?.[field];
+    const actualValue = observed.angles?.[field];
+    if (expectedValue == null || actualValue == null) {
+      missingNumericValues.push(Object.freeze({
+        key: label,
+        missingFrom: expectedValue == null && actualValue == null ? "both" : expectedValue == null ? "reference" : "observed"
+      }));
+      continue;
+    }
     groups.angles.push(...numericResiduals(
-      { [field]: reference.angles?.[field] },
-      { [field]: observed.angles?.[field] },
+      { [field]: expectedValue },
+      { [field]: actualValue },
       [field],
       circularDifferenceDegrees
     ).map(item => ({ key: label, residual: item.residual })));
@@ -141,14 +160,29 @@ export function compareReferenceCharts(reference, observed) {
     throw new RangeError("Число куспидов в эталоне и результате должно совпадать.");
   }
   for (let index = 0; index < expectedCusps.length; index++) {
+    const expectedValue = expectedCusps[index];
+    const actualValue = actualCusps[index];
+    if (expectedValue == null || actualValue == null) {
+      missingNumericValues.push(Object.freeze({
+        key: "house " + (index + 1),
+        missingFrom: expectedValue == null && actualValue == null ? "both" : expectedValue == null ? "reference" : "observed"
+      }));
+      continue;
+    }
     const [item] = numericResiduals(
-      { cusp: expectedCusps[index] }, { cusp: actualCusps[index] }, ["cusp"], circularDifferenceDegrees
+      { cusp: expectedValue }, { cusp: actualValue }, ["cusp"], circularDifferenceDegrees
     );
     if (item) groups.angles.push({ key: "house " + (index + 1), residual: item.residual });
   }
   return Object.freeze({
     compatibility: compareMetadata(reference, observed),
     unmatchedPositions: Object.freeze(unmatchedPositions),
+    missingNumericValues: Object.freeze(missingNumericValues),
+    numericCoverage: Object.freeze({
+      missing: missingNumericValues.length,
+      unmatchedObjects: unmatchedPositions.length,
+      complete: missingNumericValues.length === 0 && unmatchedPositions.length === 0
+    }),
     ...Object.fromEntries(Object.entries(groups).map(([name, values]) => [name, Object.freeze({
       ...summarize(values),
       residuals: Object.freeze(values.map(item => Object.freeze(item)))
