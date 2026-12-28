@@ -28,7 +28,7 @@ button,input,select{font:inherit}button{cursor:pointer}.shell{max-width:1200px;m
 <form id="chartForm">
 <div class="field"><label for="person">Имя человека / название карты</label><input id="person" name="person" placeholder="Например, Моя натальная карта" required></div>
 <div class="grid"><div class="field"><label for="birthDate">Дата рождения</label><input id="birthDate" type="date" required></div><div class="field"><label for="birthTime">Местное время</label><input id="birthTime" type="time" value="12:00" required></div></div>
-<div class="field"><label for="birthPlace">Город и страна рождения</label><input id="birthPlace" placeholder="Например, Семей, Казахстан" required></div>
+<div class="field"><label for="birthPlace">Город и страна рождения</label><input id="birthPlace" placeholder="Например, Семей, Казахстан" required><button class="secondary" type="button" id="resolveBirthPlace">Определить место и часовой пояс</button><p class="hint" id="placeLookupStatus" aria-live="polite">После ввода города и даты часовой пояс можно определить автоматически. Проверьте найденное место.</p><div class="hidden" id="placeChoiceWrap"><label for="placeChoice" class="hint">Уточните, какой город имеется в виду</label><select id="placeChoice"></select><button class="secondary" type="button" id="applyPlaceChoice">Использовать выбранное место</button></div></div>
 <div class="grid"><div class="field"><label for="latitude">Широта</label><input id="latitude" type="number" step="any" placeholder="50.41"></div><div class="field"><label for="longitude">Долгота</label><input id="longitude" type="number" step="any" placeholder="80.23"></div></div>
 <div class="field"><label for="timezone">Часовой пояс IANA или UTC-смещение</label><input id="timezone" placeholder="Asia/Almaty или +05:00" list="timeZoneSuggestions" required><datalist id="timeZoneSuggestions"><option value="Asia/Almaty"><option value="Asia/Aqtobe"><option value="Asia/Atyrau"><option value="Asia/Qyzylorda"><option value="+05:00"><option value="+06:00"></datalist><p class="hint">Для прошлых дат используйте IANA (например, Asia/Almaty): приложение учтёт историческое смещение, а не только сегодняшний UTC+5.</p></div>
 <div class="field"><label for="houseSystem">Система домов</label><select id="houseSystem"><option value="whole-sign">Целые знаки</option><option value="equal">Равнодомная от Asc</option></select><p class="hint">Плацидус, Кох и Региомонтан появятся после реализации и независимой проверки.</p></div>
@@ -196,6 +196,87 @@ document.getElementById("result").addEventListener("click",event=>{
     saveArchivedChart(pendingArchiveRecord);
     button.textContent="Сохранено в архиве";button.disabled=true;
   }catch(error){alert("Не удалось сохранить карту: "+error.message);}
+});
+const placeLookupStatus=document.getElementById("placeLookupStatus");
+const placeChoiceWrap=document.getElementById("placeChoiceWrap");
+const placeChoice=document.getElementById("placeChoice");
+let placeCandidates=[];
+function showBirthZoneOffset(){
+  const date=document.getElementById("birthDate").value;
+  const zone=document.getElementById("timezone").value.trim();
+  if(!date||!zone)return;
+  try{
+    const instant=localBirthInstant(date,"12:00",zone);
+    const wall=new Date(date+"T12:00:00Z").getTime();
+    const minutes=Math.round((wall-instant.getTime())/60000);
+    const sign=minutes<0?"−":"+";
+    const absolute=Math.abs(minutes);
+    placeLookupStatus.textContent="Часовой пояс: "+zone+" · историческое смещение на дату рождения: UTC"+sign+String(Math.floor(absolute/60)).padStart(2,"0")+":"+String(absolute%60).padStart(2,"0")+".";
+  }catch(error){placeLookupStatus.textContent="Часовой пояс указан, но проверить его для этой даты не удалось: "+error.message;}
+}
+async function applyResolvedPlace(place){
+  const lat=Number(place.lat),lon=Number(place.lon);
+  if(!Number.isFinite(lat)||!Number.isFinite(lon))throw new Error("Сервис не вернул координаты выбранного места.");
+  placeLookupStatus.textContent="Место найдено. Определяю часовой пояс…";
+  const url=new URL("https://api.geotimezone.com/public/timezone");
+  url.searchParams.set("latitude",String(lat));url.searchParams.set("longitude",String(lon));
+  const response=await fetch(url);
+  if(!response.ok)throw new Error("Сервис часовых поясов ответил: "+response.status);
+  const data=await response.json();
+  if(!data.iana_timezone)throw new Error("Для выбранных координат не найден идентификатор часового пояса.");
+  document.getElementById("latitude").value=String(lat);
+  document.getElementById("longitude").value=String(lon);
+  document.getElementById("timezone").value=data.iana_timezone;
+  const address=place.address||{};
+  const label=[place.name||place.display_name?.split(",")[0],address.state||address.region,address.country].filter(Boolean).join(", ");
+  placeLookupStatus.textContent="Найдено: "+(label||place.display_name||"место")+" · "+data.iana_timezone+". Смещение будет рассчитано по историческим правилам для даты рождения.";
+  placeChoiceWrap.classList.add("hidden");
+  showBirthZoneOffset();
+}
+async function resolveBirthPlace(){
+  const query=document.getElementById("birthPlace").value.trim();
+  const date=document.getElementById("birthDate").value;
+  if(!query){placeLookupStatus.textContent="Сначала укажите город и страну рождения.";return;}
+  if(!date){placeLookupStatus.textContent="Сначала укажите дату рождения — она нужна для проверки исторического смещения.";return;}
+  const button=document.getElementById("resolveBirthPlace");
+  button.disabled=true;placeChoiceWrap.classList.add("hidden");
+  placeLookupStatus.textContent="Ищу место…";
+  try{
+    const url=new URL("https://nominatim.openstreetmap.org/search");
+    url.searchParams.set("format","jsonv2");url.searchParams.set("addressdetails","1");
+    url.searchParams.set("limit","5");url.searchParams.set("accept-language","ru");
+    url.searchParams.set("q",query);
+    const response=await fetch(url,{headers:{Accept:"application/json"}});
+    if(!response.ok)throw new Error("Сервис поиска мест ответил: "+response.status);
+    const matches=await response.json();
+    if(!matches.length)throw new Error("Место не найдено. Уточните название города и страну или введите координаты вручную.");
+    placeCandidates=matches;
+    if(matches.length===1){await applyResolvedPlace(matches[0]);return;}
+    placeChoice.replaceChildren();
+    matches.forEach((place,index)=>{
+      const option=document.createElement("option");
+      option.value=String(index);option.textContent=place.display_name;
+      placeChoice.append(option);
+    });
+    placeChoiceWrap.classList.remove("hidden");
+    placeLookupStatus.textContent="Найдено несколько вариантов. Выберите нужный город.";
+  }catch(error){
+    placeLookupStatus.textContent="Автоматически определить не удалось: "+error.message+" Можно продолжить с ручным вводом координат и часового пояса.";
+  }finally{button.disabled=false;}
+}
+document.getElementById("resolveBirthPlace").addEventListener("click",resolveBirthPlace);
+document.getElementById("applyPlaceChoice").addEventListener("click",async()=>{
+  const selected=placeCandidates[Number(placeChoice.value)];
+  if(!selected)return;
+  const button=document.getElementById("applyPlaceChoice");button.disabled=true;
+  try{await applyResolvedPlace(selected);}
+  catch(error){placeLookupStatus.textContent="Не удалось определить часовой пояс: "+error.message;}
+  finally{button.disabled=false;}
+});
+document.getElementById("birthDate").addEventListener("change",showBirthZoneOffset);
+document.getElementById("timezone").addEventListener("change",showBirthZoneOffset);
+document.getElementById("birthPlace").addEventListener("change",()=>{
+  if(document.getElementById("birthDate").value)resolveBirthPlace();
 });
 function localBirthInstant(dateText,timeText,zoneOrOffset){
   return localTimeToUtc({date:dateText,time:timeText,timeZone:normalizeTimeZoneInput(zoneOrOffset)});
