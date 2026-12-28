@@ -104,6 +104,9 @@ export function calculateSecondaryProgressions({
     progressedInstant: progressedChart.instant, ageYears, progressedDays: ageYears,
     positions: Object.freeze(progressed), aspects: Object.freeze(aspects),
     source: progressedChart.source,
+    engineVersion: progressedChart.engineVersion,
+    ephemeris: progressedChart.ephemeris,
+    builtInCoverage: progressedChart.builtInCoverage,
     method: "Вторичные прогрессии: один средний солнечный год жизни = один эфемеридный день",
     limitations: Object.freeze([
       "Используется тропический год 365,2422 суток для перевода возраста в прогрессивное смещение.",
