@@ -67,8 +67,11 @@ function compareMetadata(reference, observed) {
       mismatches.push({ field: "epochs." + field, reference: expected, observed: actual, differenceDays: Math.abs(expected - actual) });
     }
   }
+  // A comparison is trustworthy only when every compatibility field and
+  // both time scales are present and identical. Missing metadata is not proof
+  // of compatibility and must never be silently treated as a match.
   return Object.freeze({
-    comparable: mismatches.length === 0,
+    comparable: mismatches.length === 0 && missing.length === 0,
     mismatches: Object.freeze(mismatches.map(item => Object.freeze(item))),
     missing: Object.freeze(missing)
   });
