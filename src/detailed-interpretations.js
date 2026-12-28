@@ -229,6 +229,43 @@ export function interpretTraditionalDignities({positions={},sect=null}={}) {
     " Использованы египетские термы и халдейская последовательность деканов; это одна традиционная доктринальная система, а не измерение физической силы планеты или оценка человека."});
  });
 }
+
+/**
+ * Traditional seven-planet dispositor chains and domicile mutual receptions.
+ * Outer planets and hypothetical points are deliberately excluded from rulership.
+ */
+export function interpretDispositorChains({positions={}}={}) {
+ const available=Object.fromEntries(Object.entries(positions).filter(([name,p])=>
+  Object.hasOwn(TRADITIONAL_DOMICILES,name)&&Number.isFinite(p?.longitude)
+ ));
+ const chains=Object.entries(available).map(([origin])=>{
+  const path=[],seen=new Map();let current=origin,status="incomplete";
+  while(current&&Object.hasOwn(available,current)){
+   if(seen.has(current)){status="cycle";break;}
+   seen.set(current,path.length);
+   const p=available[current],sign=zodiacPosition(p.longitude).sign,ruler=TRADITIONAL_RULERS[sign];
+   path.push(Object.freeze({planet:current,sign,ruler}));
+   if(ruler===current){status="domicile";break;}
+   if(!Object.hasOwn(available,ruler)){status="missing";break;}
+   current=ruler;
+  }
+  if(status==="cycle")path.push(Object.freeze({cycleStart:seen.get(current),cyclePlanet:current}));
+  return Object.freeze({origin,path:Object.freeze(path),status,
+   text:status==="domicile"?"Цепочка заканчивается на "+current+": планета находится в собственной обители.":status==="cycle"?"Обнаружен замкнутый цикл диспозиторов; повтор начинается с "+current+".": "Цепочка прервана: положение следующего диспозитора отсутствует в рассчитанных данных."});
+ });
+ const receptions=[];
+ const names=Object.keys(available);
+ for(let i=0;i<names.length;i++)for(let j=i+1;j<names.length;j++){
+  const a=names[i],b=names[j],za=zodiacPosition(available[a].longitude).sign,zb=zodiacPosition(available[b].longitude).sign;
+  if(TRADITIONAL_RULERS[za]===b&&TRADITIONAL_RULERS[zb]===a){
+   receptions.push(Object.freeze({a,b,signA:za,signB:zb,type:"взаимная рецепция по обители",
+    text:a+" находится в "+za+" — обители "+b+"; "+b+" находится в "+zb+" — обители "+a+". В традиционной схеме это взаимная рецепция по обители. Она описывает символическую взаимную поддержку функций, но сама по себе не отменяет напряжённые аспекты или другие условия карты."}));
+  }
+ }
+ return Object.freeze({chains:Object.freeze(chains),receptions:Object.freeze(receptions),
+  note:"Использованы семь традиционных управителей. Уран, Нептун и Плутон не заменяют классических управителей знаков; цепочки не продолжаются через отсутствующие положения. Взаимная рецепция здесь означает только обмен обителями, без смешения с рецепцией по экзальтации."});
+}
+
 export function interpretChartRuler({ascendant,positions={},cusps=[]}={}) {
  if(!Number.isFinite(ascendant))return null;
  const sign=zodiacPosition(ascendant).sign,ruler=TRADITIONAL_RULERS[sign],item=positions[ruler];
