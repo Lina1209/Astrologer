@@ -109,3 +109,22 @@ test("nocturnal semi-arc is complementary to diurnal semi-arc at zero latitude",
   assert.equal(result.nocturnalSemiArc, 90);
   assert.equal(result.diurnalSemiArc + result.nocturnalSemiArc, 180);
 });
+
+test("reports the signed RA offset from MC explicitly, with normalized wraparound", () => {
+  const east = placidianAspectRaySemiArc({
+    aspectRay: { rightAscension: 350, declination: 0 },
+    promissorEquatorial: { declination: 0 },
+    geographicLatitude: 40,
+    rightAscensionMC: 10
+  });
+  const west = placidianAspectRaySemiArc({
+    aspectRay: { rightAscension: 10, declination: 0 },
+    promissorEquatorial: { declination: 0 },
+    geographicLatitude: 40,
+    rightAscensionMC: 350
+  });
+  assert.equal(east.rightAscensionOffsetFromMC, -20);
+  assert.equal(west.rightAscensionOffsetFromMC, 20);
+  assert.equal(east.hourAngle, east.rightAscensionOffsetFromMC);
+  assert.equal(west.hourAngle, west.rightAscensionOffsetFromMC);
+});
