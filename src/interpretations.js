@@ -103,6 +103,26 @@ export function summarizeChartPatterns(positions = {}, cusps = []) {
   });
 }
 
+
+/** Chart-level synthesis of counted placements and supplied aspects; no personality scores or predictions. */
+export function synthesizeNatalChart({ positions = {}, cusps = [], aspects = [] } = {}) {
+  const p=summarizeChartPatterns(positions,cusps), rank=r=>Object.entries(r).sort((a,b)=>b[1]-a[1]), sections=[];
+  const e=rank(p.elements), m=rank(p.modalities);
+  if(!p.count) sections.push({title:"Стихии",text:"Недостаточно валидных положений десяти основных планет для синтеза."});
+  else if(e[0][1]===e[1][1]) sections.push({title:"Стихии",text:"Единственного лидера нет: "+p.leadingElements.join(" и ")+" представлены поровну ("+e[0][1]+" планет каждая). Это баланс подсчёта, а не характеристика человека."});
+  else sections.push({title:"Стихии",text:"Чаще других представлена стихия «"+e[0][0]+"» ("+e[0][1]+" из "+p.count+" планет); следующая — «"+e[1][0]+"» ("+e[1][1]+"). Это тема для сопоставления с конкретными положениями, а не характеристика личности."});
+  if(!p.count) sections.push({title:"Качества",text:"Распределение качеств не рассчитывается без валидных положений основных планет."});
+  else if(m[0][1]>m[1][1]) sections.push({title:"Качества",text:"В распределении лидирует «"+m[0][0].toLowerCase()+"» ("+m[0][1]+" из "+p.count+"); далее — «"+m[1][0].toLowerCase()+"» ("+m[1][1]+"). Это числовой акцент, а не оценка инициативности, устойчивости или гибкости."});
+  else sections.push({title:"Качества",text:"Одного ведущего качества нет: распределение между "+p.leadingModalities.map(x=>x.toLowerCase()).join(" и ")+" не даёт единственного максимума."});
+  const hr=rank(p.houses).filter(([,n])=>n>0);
+  if(!hr.length) sections.push({title:"Дома",text:"Домовой синтез не строится: валидные куспиды двенадцати домов не переданы."});
+  else {const max=hr[0][1],houses=hr.filter(([,n])=>n===max).map(([h])=>h);sections.push({title:"Дома",text:max>=2?"Наибольшее число основных планет сосредоточено в "+houses.map(x=>x+"-м").join(", ")+" доме"+(houses.length>1?"ах":"")+" ("+max+"). Темы этих домов следует читать вместе с управителями и аспектами; простое количество планет не определяет важность событий.":"Планеты распределены по разным домам без скопления двух и более основных планет в одном доме. Нужен разбор отдельных положений, а не вывод об одной главной сфере."});}
+  const valid=Array.isArray(aspects)?aspects.filter(a=>a&&ASPECT_GUIDANCE[a.name]&&PLANET_LABELS[a.a]&&PLANET_LABELS[a.b]):[];
+  const tense=valid.filter(a=>["Квадрат","Оппозиция"].includes(a.name)).length,flowing=valid.filter(a=>["Трин","Секстиль"].includes(a.name)).length,conjunctions=valid.filter(a=>a.name==="Соединение").length,adjustments=valid.filter(a=>a.name==="Квинконс").length;
+  sections.push({title:"Аспектный рисунок",text:valid.length?"В учтённом наборе: напряжённые связи (квадраты и оппозиции) — "+tense+", гармоничные связи (трины и секстили) — "+flowing+", соединения — "+conjunctions+", квинконсы — "+adjustments+". Подсчёт не взвешивает планеты и орбисы; для чтения важны конкретные пары.":"Нет поддерживаемых аспектов между распознаваемыми объектами; аспектный синтез не делается."});
+  return Object.freeze({sections:Object.freeze(sections.map(Object.freeze)),counts:Object.freeze({supportedAspects:valid.length,tense,flowing,conjunctions,adjustments}),note:"Синтез описывает только наблюдаемые распределения и переданные аспекты. Он не является психологической диагностикой, научным выводом или предсказанием."});
+}
+
 const PLANET_LABELS = Object.freeze({
   "Солнце":"самоопределение", "Луна":"эмоциональные потребности", "Меркурий":"мышление и общение",
   "Венера":"ценности и привязанности", "Марс":"действие и границы", "Юпитер":"рост и убеждения",
