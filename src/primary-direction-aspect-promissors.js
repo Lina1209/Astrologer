@@ -119,7 +119,7 @@ export function placidianAspectRaySemiArc({
   // Regulus Technical Notes, p. 4: DSA = 90° + AD,
   // NSA = 180° - AD for this Ptolemy/Placidus-classic worksheet method.
   const diurnalSemiArc = 90 + ascensionalDifference;
-  const nocturnalSemiArc = 180 - ascensionalDifference;
+  const nocturnalSemiArc = 90 - ascensionalDifference;
   const rayAboveHorizon = altitude > 0;
   const semiArc = rayAboveHorizon ? diurnalSemiArc : nocturnalSemiArc;
   return Object.freeze({
