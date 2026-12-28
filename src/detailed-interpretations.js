@@ -67,23 +67,28 @@ const ASPECTS = {
 
 const ROLE = Object.fromEntries(Object.entries(PLANETS).map(([name,v])=>[name,v[0]]));
 const fmt = n => Number(n).toFixed(2);
+const ASPECT_ANGLES=Object.freeze({"Соединение":0,"Секстиль":60,"Квадрат":90,"Трин":120,"Квинконс":150,"Оппозиция":180});
 const signDetail = sign => SIGNS.find(x=>x[0]===sign);
 const aspectPair = (a,b,name,orb,kind="Натальный аспект") => {
  const g=ASPECTS[name]; if(!g)return null;
  const left=ROLE[a]||"символическая функция "+a, right=ROLE[b]||"символическая функция "+b;
  const tight=Number.isFinite(orb)?(orb<=1?"очень точный":orb<=3?"точный":orb<=5?"умеренный":"широкий"):"не определён";
- return Object.freeze({a,b,name,orb,precision:tight,heading:a+" — "+name+" — "+b,
-  text:kind+": "+a+" ("+left+") взаимодействует с "+b+" ("+right+"). Аспект описывает "+g[0]+". "+g[1]+". Орбис "+fmt(orb)+"° — "+tight+"; чем меньше орбис, тем точнее геометрическое совпадение с точным углом. Практический фокус: "+g[2]+". Это символическая модель, а не неизбежное событие."});
+ const exact=Number.isFinite(a?.exactAngle)?a.exactAngle:ASPECT_ANGLES[name];
+ const separation=Number.isFinite(a?.separation)?a.separation:null;
+ return Object.freeze({a,b,name,orb,exactAngle:exact,separation,precision:tight,heading:a+" — "+name+" — "+b,
+  text:kind+": "+a+" ("+left+") взаимодействует с "+b+" ("+right+"). Аспект описывает "+g[0]+". "+g[1]+". Точный угол аспекта — "+fmt(exact)+"°"+(separation===null?"":", рассчитанное расстояние — "+fmt(separation)+"°")+"; орбис "+fmt(orb)+"° — "+tight. Чем меньше орбис, тем точнее геометрическое совпадение. Практический фокус: "+g[2]+". Это символическая модель, а не неизбежное событие."});
 };
 
 export function interpretDetailedPlacements({positions={},cusps=[]}={}) {
  return Object.entries(positions).filter(([name,p])=>PLANETS[name]&&Number.isFinite(p?.longitude)).map(([planet,p])=>{
   const z=zodiacPosition(p.longitude), s=signDetail(z.sign), house=Number.isInteger(p.house)?p.house:(Array.isArray(cusps)&&cusps.length===12?houseOfLongitude(p.longitude,cusps):null), h=Number.isInteger(house)&&house>=1&&house<=12?HOUSES[house-1]:null, meanings=PLANETS[planet];
   const retro=p.retrograde===true;
-  return Object.freeze({planet,sign:z.sign,degree:z.formatted,house,retrograde:retro,
+  const speed=Number.isFinite(p.speed)?p.speed:null;
+  return Object.freeze({planet,sign:z.sign,degree:z.formatted,house,retrograde:retro,speed,
    text:planet+" отвечает за темы: "+meanings[0]+". В знаке "+z.sign+" это выражается через "+s[1]+": ресурс — "+s[2]+", зона внимания — "+s[3]+". "+
     (h?"В "+house+"-м доме это проявляется в области «"+h[0]+"». Смысл дома: "+h[1]+". Практический вопрос: "+h[2]+".":"Дом не указан: трактовка ограничена планетой и знаком; дома не додумываются без надёжных куспидов.")+
     (retro?" В расчёте объект ретроградный: в астрологической традиции это часто читают как более пересматриваемый или внутренне направленный способ выражения функции; астрономически ретроградность здесь означает видимое обратное движение по долготе, а не физическое движение планеты назад.":" В расчёте объект имеет прямое видимое движение по эклиптической долготе.")+
+    (speed===null?"":" Расчётная скорость по эклиптической долготе: "+fmt(speed)+"° в сутки; это моментальная скорость модели, а не постоянная величина.")+
     " Возможный ресурс: "+meanings[1]+". Что полезно отслеживать: "+meanings[2]+".",
    planetMeaning:meanings[0],signMeaning:s[1],houseMeaning:h?.[1]||null});
  });
