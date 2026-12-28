@@ -15,19 +15,31 @@ const KEYS = Object.freeze({
 });
 
 function validateInstant(value) {
-  if (typeof value !== "string" ||
-      !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,9})?(?:Z|[+-]\d{2}:\d{2})$/.test(value) ||
-      !Number.isFinite(Date.parse(value))) {
-    throw new TypeError("Передайте ISO-момент рождения с часовым поясом.");
+  const match = typeof value === "string" &&
+    /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})(?:\.\d{1,9})?(Z|([+-])(\d{2}):(\d{2}))$/.exec(value);
+  if (!match) throw new TypeError("Передайте ISO-момент рождения с часовым поясом.");
+  const [, y, m, d, hh, mm, ss, zone, , oh, om] = match;
+  const year = Number(y), month = Number(m), day = Number(d);
+  const leap = year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0);
+  const days = [31, leap ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+  if (month < 1 || month > 12 || day < 1 || day > days[month - 1] ||
+      Number(hh) > 23 || Number(mm) > 59 || Number(ss) > 59 ||
+      (zone !== "Z" && (Number(oh) > 14 || Number(om) > 59 ||
+        (Number(oh) === 14 && Number(om) !== 0)))) {
+    throw new TypeError("Укажите существующую календарную дату, время и смещение часового пояса.");
   }
-  return new Date(value);
+  const date = new Date(value);
+  if (!Number.isFinite(date.getTime())) throw new TypeError("Передайте корректный момент рождения.");
+  return date;
 }
-
 /** Signed ascensional difference: asin(tan(latitude) * tan(declination)). */
 export function horizonAscensionalDifference(declination, geographicLatitude) {
   if (![declination, geographicLatitude].every(Number.isFinite) ||
       Math.abs(declination) > 90 || Math.abs(geographicLatitude) >= 90) {
     throw new RangeError("Склонение и географическая широта должны быть корректными углами.");
+  }
+  if (Math.abs(declination) >= 90 - 1e-12 && Math.abs(geographicLatitude) < 1e-12) {
+    return Object.freeze({ supported: false, reason: "horizon-tangent" });
   }
   const argument = Math.tan(geographicLatitude * DEG) * Math.tan(declination * DEG);
   if (!Number.isFinite(argument) || Math.abs(argument) > 1 + 1e-12) {
