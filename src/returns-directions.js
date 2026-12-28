@@ -10,7 +10,7 @@ const DAY=86400000;
 const signed=a=>((a+180)%360+360)%360-180;
 function validateCalendarDate(value){
  if(typeof value!=="string")return;
- const match=/^(\\d{4})-(\\d{2})-(\\d{2})(?:$|T)/.exec(value);
+ const match=/^(\d{4})-(\d{2})-(\d{2})(?:$|T)/.exec(value);
  if(!match)return;
  const year=Number(match[1]),month=Number(match[2]),day=Number(match[3]);
  const leap=year%4===0&&(year%100!==0||year%400===0);
@@ -18,7 +18,7 @@ function validateCalendarDate(value){
  if(month<1||month>12||day<1||day>monthDays[month-1])
   throw new RangeError("Дата содержит несуществующий календарный день.");
 }
-const date=v=>{if(typeof v==="string"&&!/(?:Z|[+-]\\d{2}:\\d{2})$/i.test(v))throw new TypeError("Строковая дата должна содержать часовой пояс (Z или ±HH:MM).");validateCalendarDate(v);const d=v instanceof Date?new Date(v.getTime()):new Date(v);if(!Number.isFinite(d.getTime()))throw new TypeError("Укажите корректный момент UTC.");return d;};
+const date=v=>{if(typeof v==="string"&&!/(?:Z|[+-]\d{2}:\d{2})$/i.test(v))throw new TypeError("Строковая дата должна содержать часовой пояс (Z или ±HH:MM).");validateCalendarDate(v);const d=v instanceof Date?new Date(v.getTime()):new Date(v);if(!Number.isFinite(d.getTime()))throw new TypeError("Укажите корректный момент UTC.");return d;};
 function validatePositionMap(value,label){
  if(value===undefined)return null;
  if(value===null||typeof value!=="object"||Array.isArray(value))throw new TypeError(label+" должны быть объектом.");
