@@ -136,6 +136,13 @@ test("production browser loads Swiss Ephemeris WASM and builds a natal chart", a
   await page.locator("#archiveList [data-open-chart]").click();
   await expect(result.locator("h2").first()).toContainText("Натальная карта");
   await expect(result).toContainText("Паспорт расчёта");
+  await page.locator('[data-mode="archive"]').click();
+  page.once("dialog", dialog => dialog.accept());
+  await page.locator("#archiveList [data-delete-chart]").click();
+  await expect(page.locator("#archiveList")).toContainText("Архив пока пуст");
+  page.once("dialog", dialog => dialog.accept());
+  await page.locator("#importArchiveFile").setInputFiles(await archiveFile.path());
+  await expect(page.locator("#archiveList")).toContainText("Browser smoke test");
 
   // Each calculation mode must disclose the same engine and data provenance.
   await page.locator('[data-mode="synastry"]').click();
