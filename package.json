@@ -5,7 +5,8 @@
   "type": "module",
   "scripts": {
     "test": "node --test",
-    "build": "vite build"
+    "build": "vite build",
+    "test:browser": "playwright test"
   },
   "engines": {
     "node": ">=20"
@@ -15,7 +16,8 @@
     "swe3wasm": "3.2.0"
   },
   "devDependencies": {
-    "vite": "6.4.6"
+    "vite": "6.4.6",
+    "@playwright/test": "1.66.1"
   },
   "license": "AGPL-3.0-only"
 }
