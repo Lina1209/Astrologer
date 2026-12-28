@@ -90,3 +90,24 @@ test("accepts equivalent explicit UTC offsets without changing geocentric positi
     assert.ok(Math.abs(utc.positions[name].longitude - offset.positions[name].longitude) < 1e-10, name);
   }
 });
+
+
+test("preserves Swiss Ephemeris documented Porphyry fallback for polar Placidus", async () => {
+  const result = await calculateSwissHouses("2026-12-11T12:00:00Z", 70, 25, "P");
+  assert.equal(result.polarFallback, true);
+  assert.equal(result.effectiveSystem, "O");
+  assert.match(result.systemName, /Porphyry/);
+  assert.equal(result.returnFlag, -1);
+  assert.match(result.warning, /switched to Porphyry/i);
+  assert.equal(result.cusps.length, 12);
+  assert.ok(result.cusps.every(Number.isFinite));
+  assert.ok(Number.isFinite(result.angles.ascendant));
+  assert.ok(Number.isFinite(result.angles.midheaven));
+});
+
+test("returns all 36 Gauquelin sectors instead of truncating them to 12", async () => {
+  const result = await calculateSwissHouses(instant, 47.3769, 8.5417, "G");
+  assert.equal(result.systemName, "Gauquelin sectors");
+  assert.equal(result.cusps.length, 36);
+  assert.ok(result.cusps.every(Number.isFinite));
+});
