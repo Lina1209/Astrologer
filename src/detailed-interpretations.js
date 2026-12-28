@@ -223,3 +223,14 @@ export function detectAspectConfigurations(aspects=[]) {
  }
  return Object.freeze([...found.values()]);
 }
+
+export function interpretHouseRulers({cusps=[],positions={}}={}) {
+ if(!Array.isArray(cusps)||cusps.length!==12||cusps.some(v=>!Number.isFinite(v)))return Object.freeze([]);
+ return Object.freeze(cusps.map((longitude,index)=>{
+  const house=index+1,z=zodiacPosition(longitude),ruler=TRADITIONAL_RULERS[z.sign],p=positions[ruler],topic=HOUSES[index][0];
+  if(!p||!Number.isFinite(p.longitude))return Object.freeze({house,sign:z.sign,ruler,text:house+"-й дом ("+topic+") начинается в "+z.sign+". Традиционный управитель — "+ruler+", но его положение не передано; цепочка управления не додумывается."});
+  const rz=zodiacPosition(p.longitude),rulerHouse=houseOfLongitude(p.longitude,cusps);
+  return Object.freeze({house,sign:z.sign,ruler,rulerSign:rz.sign,rulerHouse,
+   text:house+"-й дом — "+topic+". Куспид находится в "+z.sign+", поэтому в традиционной схеме управитель дома — "+ruler+". "+ruler+" расположен в "+rz.sign+(rulerHouse?", "+rulerHouse+"-м доме":"; дом управителя не определён")+". Это связывает темы "+topic+" с темами "+PLANETS[ruler][0]+". Для синтеза важно также читать достоинства и аспекты управителя; одно положение не обещает конкретного события."});
+ }));
+}
