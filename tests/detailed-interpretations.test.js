@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   interpretDetailedPlacements, interpretDetailedAspects, interpretDetailedAngles, interpretHouseCusps,
-  interpretSynastryDetails, interpretTransitDetails, interpretTraditionalDignities, interpretChartRuler, interpretProgressionAspects, interpretMeridianDirections,
+  interpretSynastryDetails, interpretTransitDetails, interpretTraditionalDignities, interpretChartRuler, interpretProgressionAspects, interpretMeridianDirections, detectAspectConfigurations,
   DETAILED_INTERPRETATION_COVERAGE
 } from "../src/detailed-interpretations.js";
 
@@ -105,4 +105,25 @@ test("meridian direction interpretation reports only supplied promissor, signifi
  assert.match(item.text,/MC/);
  assert.match(item.text,/12.50°/);
  assert.match(item.text,/полной системы первичных дирекций плацидуса/i);
+});
+
+test("detects major aspect configurations independent of planet ordering",()=>{
+ const t=detectAspectConfigurations([
+  {a:"Солнце",b:"Луна",name:"Оппозиция"},
+  {a:"Солнце",b:"Марс",name:"Квадрат"},
+  {a:"Луна",b:"Марс",name:"Квадрат"}
+ ]);
+ assert.equal(t[0].type,"Тау-квадрат");
+ const trine=detectAspectConfigurations([
+  {a:"Солнце",b:"Луна",name:"Трин"},
+  {a:"Солнце",b:"Венера",name:"Трин"},
+  {a:"Луна",b:"Венера",name:"Трин"}
+ ]);
+ assert.equal(trine[0].type,"Большой трин");
+ const yod=detectAspectConfigurations([
+  {a:"Солнце",b:"Луна",name:"Квинконс"},
+  {a:"Солнце",b:"Венера",name:"Квинконс"},
+  {a:"Луна",b:"Венера",name:"Секстиль"}
+ ]);
+ assert.equal(yod[0].type,"Йод");
 });
