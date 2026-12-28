@@ -70,3 +70,27 @@ test("synastry remains available when either birth time is unknown, without inve
  assert.ok(synastry.aInB.every(item=>item.house===null));
  assert.ok(synastry.bInA.every(item=>item.house===null));
 });
+
+
+test("progressed chart pipeline recalculates angles, houses, Vertex and Part of Fortune at the progressed instant",()=>{
+ const natalInstant=birthA();
+ const targetInstant=localTimeToUtc({date:"2030-01-15",time:"12:00",timeZone:"Asia/Almaty"});
+ const natal=calculateGeocentricPositions(natalInstant);
+ const progression=calculateSecondaryProgressions({natalInstant,targetInstant,natalPositions:natal.positions});
+ const progressedHouses=calculateAnglesAndHouses({
+  instant:progression.progressedInstant,...coordsA,houseSystem:"whole-sign"
+ });
+ const progressedSensitive=calculateSensitivePoints({
+  instant:progression.progressedInstant,...coordsA,ascendant:progressedHouses.ascendant,
+  sunLongitude:progression.positions["Солнце"].longitude,
+  moonLongitude:progression.positions["Луна"].longitude
+ });
+ assert.equal(progressedHouses.instant,progression.progressedInstant);
+ assert.equal(progressedHouses.cusps.length,12);
+ assert.ok(Number.isFinite(progressedSensitive.vertex));
+ assert.ok(Number.isFinite(progressedSensitive.partOfFortune));
+ assert.ok(["day","night","horizon"].includes(progressedSensitive.sect));
+ assert.ok(Number.isFinite(progressedSensitive.solarAltitude));
+ assert.ok(progressedSensitive.vertex>=0&&progressedSensitive.vertex<360);
+ assert.ok(progressedSensitive.partOfFortune>=0&&progressedSensitive.partOfFortune<360);
+});
