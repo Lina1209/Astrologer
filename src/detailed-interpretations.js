@@ -176,7 +176,7 @@ const oppositeSign=Object.freeze({Овен:"Весы",Телец:"Скорпио
 export function interpretTraditionalDignities({positions={}}={}) {
  return Object.entries(positions).filter(([planet,p])=>Object.hasOwn(EXALTATIONS,planet)&&Number.isFinite(p?.longitude)).map(([planet,p])=>{
   const sign=zodiacPosition(p.longitude).sign,homes=TRADITIONAL_DOMICILES[planet],detriments=TRADITIONAL_DETRIMENTS[planet],exalt=EXALTATIONS[planet],fall=oppositeSign[exalt];
-  const state=homes.includes(sign)?"обитель":sign===exalt?"экзальтация":detriments.includes(sign)?"изгнание":sign===fall?"падение":"без одной из четырёх основных эссенциальных достоинств в этой схеме";
+  const statuses=[];if(homes.includes(sign))statuses.push("обитель");if(sign===exalt)statuses.push("экзальтация");if(detriments.includes(sign))statuses.push("изгнание");if(sign===fall)statuses.push("падение");const state=statuses.length?statuses.join(" и "):"без одной из четырёх основных эссенциальных достоинств в этой схеме";
   return Object.freeze({planet,sign,state,text:planet+" в "+sign+": по традиционной схеме семи планет статус — «"+state+"». Обитель связана с привычной для планеты средой, экзальтация — с символически усиленным выражением, изгнание — с противоположным знаком обители, падение — с противоположным знаком экзальтации. Это доктринальная классификация конкретной школы, не измерение физической силы планеты и не оценка человека."});
  });
 }
