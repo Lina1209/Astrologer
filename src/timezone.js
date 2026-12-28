@@ -13,8 +13,8 @@ function utcMilliseconds(year, monthIndex, day, hour = 0, minute = 0, second = 0
  * Convert a wall-clock date/time in an IANA time zone to an absolute UTC instant.
  * Ambiguous and nonexistent DST wall times are rejected instead of guessed.
  */
-const DATE_RE=/^(\\d{4})-(\\d{2})-(\\d{2})$/;
-const TIME_RE=/^(\\d{2}):(\\d{2})$/;
+const DATE_RE=/^(\d{4})-(\d{2})-(\d{2})$/;
+const TIME_RE=/^(\d{2}):(\d{2})$/;
 function parseWallClock(dateText,timeText){
   const d=DATE_RE.exec(dateText||""),t=TIME_RE.exec(timeText||"");
   if(!d||!t) throw new TypeError("Введите дату в формате ГГГГ-ММ-ДД и время ЧЧ:ММ.");
@@ -45,7 +45,7 @@ export function localTimeToUtc({date,time,timeZone}={}){
   const wall=parseWallClock(date,time);
   if(typeof timeZone!=="string"||!timeZone.trim()) throw new TypeError("Укажите часовой пояс IANA, например Asia/Almaty.");
   const zone=timeZone.trim();
-  const fixedOffset=/^([+-])(\\d{2}):(\\d{2})$/.exec(zone);
+  const fixedOffset=/^([+-])(\d{2}):(\d{2})$/.exec(zone);
   if(fixedOffset){
     const hours=Number(fixedOffset[2]),minutes=Number(fixedOffset[3]);
     if(hours>14||minutes>59||(hours===14&&minutes!==0))
