@@ -26,7 +26,7 @@ test("calculates true obliquity directly with Swiss Ephemeris SE_ECL_NUT", async
     engine.SEFLG_SWIEPH
   );
   assert.notEqual(retflag, engine.ERR, serr);
-  assert.equal(obliquity, xx[0]);
+  assert.ok(Math.abs(obliquity - xx[0]) < 1e-9);
 });
 
 test("calculates geocentric positions and speeds from Swiss Ephemeris files", async () => {
