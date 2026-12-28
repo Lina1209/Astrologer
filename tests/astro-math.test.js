@@ -135,7 +135,7 @@ test("synastry wheel accepts ephemeris records in both chart rings",()=>{
 
 test("aspect engine determines applying and separating motion from daily speeds",()=>{
   const applying=findAspects({A:{longitude:0,speed:1},B:{longitude:91,speed:0}});
-  const separating=findAspects({A:{longitude:0,speed:0},B:{longitude:89,speed:1}});
+  const separating=findAspects({A:{longitude:0,speed:0},B:{longitude:89,speed:-1}});
   const unknown=findAspects({A:0,B:89});
   const a=applying.find(x=>x.name==="Квадрат");
   const s=separating.find(x=>x.name==="Квадрат");
