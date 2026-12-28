@@ -48,7 +48,7 @@ function compareMetadata(reference, observed) {
     const expected = reference?.settings?.[field];
     const actual = observed?.settings?.[field];
     if (expected == null || actual == null) {
-      if (expected != null || actual != null) missing.push("settings." + field);
+      missing.push("settings." + field);
       continue;
     }
     if (expected !== actual) mismatches.push({ field: "settings." + field, reference: expected, observed: actual });
@@ -57,7 +57,7 @@ function compareMetadata(reference, observed) {
     const expected = reference?.epochs?.[field];
     const actual = observed?.epochs?.[field];
     if (expected == null || actual == null) {
-      if (expected != null || actual != null) missing.push("epochs." + field);
+      missing.push("epochs." + field);
       continue;
     }
     if (!Number.isFinite(expected) || !Number.isFinite(actual)) {
