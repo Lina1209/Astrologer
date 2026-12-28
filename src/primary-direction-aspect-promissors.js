@@ -72,4 +72,68 @@ export function buildZodiacalAspectPromissors({
   return Object.freeze(output);
 }
 
+
+const DEG = Math.PI / 180;
+
+/**
+ * Select the promissor's semi-arc from the aspect ray's actual side of the
+ * horizon. This is a geometric annotation, not a complete direction arc.
+ *
+ * The ray decides diurnal/nocturnal; the moving body's declination supplies
+ * the ascensional difference. This distinction matters because the ray and
+ * the body can lie on opposite sides of the horizon.
+ */
+export function placidianAspectRaySemiArc({
+  aspectRay, promissorEquatorial, geographicLatitude, rightAscensionMC
+} = {}) {
+  if (!aspectRay || !Number.isFinite(aspectRay.rightAscension) ||
+      !Number.isFinite(aspectRay.declination) ||
+      !promissorEquatorial || !Number.isFinite(promissorEquatorial.declination)) {
+    throw new TypeError("Нужны экваториальные координаты аспектного луча и исходного промиссора.");
+  }
+  if (!Number.isFinite(geographicLatitude) || geographicLatitude <= -90 ||
+      geographicLatitude >= 90 || !Number.isFinite(rightAscensionMC)) {
+    throw new RangeError("Нужны корректные географическая широта и RAMC.");
+  }
+  const phi = geographicLatitude * DEG;
+  const deltaRay = aspectRay.declination * DEG;
+  const hourAngle = ((aspectRay.rightAscension - rightAscensionMC + 540) % 360) - 180;
+  const ha = hourAngle * DEG;
+  const sinAltitude = Math.sin(phi) * Math.sin(deltaRay) +
+    Math.cos(phi) * Math.cos(deltaRay) * Math.cos(ha);
+  const altitude = Math.asin(Math.max(-1, Math.min(1, sinAltitude))) / DEG;
+  if (Math.abs(altitude) < 1e-8) {
+    return Object.freeze({
+      status: "horizon-boundary", altitude, hourAngle,
+      semiArc: null,
+      explanation: "Аспектный луч находится на горизонте; выбор дневной/ночной полу́дуги требует отдельной граничной конвенции."
+    });
+  }
+  const product = Math.tan(phi) * Math.tan(promissorEquatorial.declination * DEG);
+  if (!Number.isFinite(product) || Math.abs(product) >= 1) {
+    return Object.freeze({
+      status: "unsupported-circumpolar-promissor", altitude, hourAngle,
+      semiArc: null,
+      explanation: "Исходный промиссор циркумполярен: конечная полу́дуга не определена."
+    });
+  }
+  const ascensionalDifference = Math.asin(product) / DEG;
+  const diurnalSemiArc = 90 + ascensionalDifference;
+  const nocturnalSemiArc = 90 - ascensionalDifference;
+  const rayAboveHorizon = altitude > 0;
+  const semiArc = rayAboveHorizon ? diurnalSemiArc : nocturnalSemiArc;
+  return Object.freeze({
+    status: "ok",
+    aspectRaySide: rayAboveHorizon ? "above-horizon" : "below-horizon",
+    altitude,
+    hourAngle,
+    ascensionalDifference,
+    diurnalSemiArc,
+    nocturnalSemiArc,
+    semiArc,
+    selectedSemiArc: rayAboveHorizon ? "diurnal" : "nocturnal",
+    explanation: "Тип полу́дуги исходного промиссора выбран по фактическому положению аспектного луча относительно горизонта."
+  });
+}
+
 export { DEFAULT_ASPECTS as PRIMARY_DIRECTION_MAJOR_ASPECTS };
