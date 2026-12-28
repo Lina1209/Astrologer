@@ -36,7 +36,8 @@ function quadrantForHouse(house) {
 
 export function calculatePtolemyNatalDirectionPairs({
   natalInstant, positions, cusps, houseSystem, geographicLatitude,
-  midheaven, latitudeMode = "zodiacal", regionMode = "quadrant-table", directionMode = "direct"
+  midheaven, latitudeMode = "zodiacal", regionMode = "quadrant-table", directionMode = "direct",
+  includeHouseCusps = false
 } = {}) {
   if (houseSystem !== "placidus") {
     throw new RangeError("Для исследовательского пакетного метода выберите систему домов Placidus: квадранты нельзя выводить из Whole Sign или равнодомной системы.");
@@ -57,6 +58,9 @@ export function calculatePtolemyNatalDirectionPairs({
   }
   if (!["zodiacal", "ecliptic"].includes(latitudeMode)) {
     throw new RangeError("Проекция должна быть zodiacal или ecliptic.");
+  }
+  if (typeof includeHouseCusps !== "boolean") {
+    throw new TypeError("Параметр includeHouseCusps должен быть логическим значением.");
   }
   const obliquity = trueObliquity(natalInstant);
   const significators = [];
@@ -94,6 +98,32 @@ export function calculatePtolemyNatalDirectionPairs({
     significators.push(point);
     promissors.push(point);
   }
+  const includedHouseCusps = [];
+  if (includeHouseCusps) {
+    const angleLabels = {
+      1: "ASC", 4: "IC", 7: "DSC", 10: "MC"
+    };
+    for (let index = 0; index < 12; index++) {
+      const house = index + 1;
+      const name = angleLabels[house]
+        ? "Куспид " + house + " · " + angleLabels[house]
+        : "Куспид " + house;
+      const longitude = cusps[index];
+      const equatorial = equatorialFromEcliptic(longitude, 0, obliquity);
+      const point = Object.freeze({
+        name,
+        ...equatorial,
+        eclipticLongitude: longitude,
+        eclipticLatitude: 0,
+        house,
+        quadrant: quadrantForHouse(house),
+        pointType: angleLabels[house] ? "angle" : "house-cusp"
+      });
+      significators.push(point);
+      promissors.push(point);
+      includedHouseCusps.push(name);
+    }
+  }
   if (!significators.length) {
     throw new RangeError("Ни один объект не удалось отнести к дому и квадранту Placidus.");
   }
@@ -112,13 +142,16 @@ export function calculatePtolemyNatalDirectionPairs({
     obliquity,
     houseSystem: "Placidus",
     latitudeMode,
-    includedObjects: Object.freeze(significators.map(point => point.name)),
+    includedObjects: Object.freeze(significators.filter(point => point.pointType !== "angle" && point.pointType !== "house-cusp").map(point => point.name)),
+    includedHouseCusps: Object.freeze(includedHouseCusps),
     excludedObjects: Object.freeze(excluded),
     ...result,
     limitations: Object.freeze([
       ...result.limitations,
       "Quadrants are inferred from the supplied Placidus cusp sequence and the object's zodiacal house.",
-      "Only planet-to-planet conjunction-coordinate pairs are enumerated; no aspect promissor, ASC/DSC, MC/IC or cusp significators are generated.",
+      includeHouseCusps
+        ? "All 12 supplied Placidus cusp longitudes are included as zodiacal significators and promissors; angular cusps use the following-house quadrant convention (ASC=I, IC=IV, DSC=VII, MC=X). This is not a separate mundane angle-direction algorithm."
+        : "By default only supplied natal objects are enumerated; set includeHouseCusps=true to add the 12 Placidus cusps, including ASC/IC/DSC/MC, as zodiacal points.",
       "No key-based age/date conversion is applied. Directional arcs are geometric research values only.",
       "This adapter is not independently validated against GERMES 2.43 or a published complete-chart control."
     ])
