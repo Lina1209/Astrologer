@@ -327,7 +327,8 @@ document.getElementById("chartForm").addEventListener("submit",async e=>{
         const heading=document.createElement("b");heading.textContent=name+(planet.dataset.wheelRing==="secondary"?" · второй круг":"");
         const detail=document.createElement("span");detail.textContent=place.formatted+" · эклиптическая долгота "+longitude.toFixed(5)+"°";
         panel.append(heading,detail);
-        const placement=out.__wheelContext?.placements?.find(item=>item.planet===name);
+        const ring=planet.dataset.wheelRing||"primary";
+        const placement=out.__wheelContext?.placements?.find(item=>item.planet===name&&(item.ring||"primary")===ring);
         if(placement){const explanation=document.createElement("p");explanation.textContent=placement.text;panel.append(explanation);}
       }else{
         const aspectA=aspect.dataset.wheelAspectA,aspectB=aspect.dataset.wheelAspectB,aspectName=aspect.dataset.wheelAspectName;
@@ -501,7 +502,10 @@ document.getElementById("chartForm").addEventListener("submit",async e=>{
         housesB=calculateAnglesAndHouses({instant:instantB,latitude:latB,longitude:lonB,houseSystem:document.getElementById("houseSystem").value});
       }
       const syn=calculateSynastry({personA:result.positions,personB:chartB.positions,cuspsA:houses?.cusps||[],cuspsB:housesB?.cusps||[]});
-      const synastryWheel=renderWheel({positions:Object.fromEntries(Object.entries(result.positions).map(([n,p])=>[n,p.longitude])),secondaryPositions:Object.fromEntries(Object.entries(chartB.positions).map(([n,p])=>[n,p.longitude])),secondaryAspects:syn.interAspects.map(a=>({a:a.planetA,b:a.planetB,exactAngle:a.exactAngle})),cusps:houses?.cusps||[],title:"Синастрия · две натальные карты"});
+      const synastryWheel=renderWheel({positions:Object.fromEntries(Object.entries(result.positions).map(([n,p])=>[n,p.longitude])),secondaryPositions:Object.fromEntries(Object.entries(chartB.positions).map(([n,p])=>[n,p.longitude])),secondaryAspects:syn.interAspects.map(a=>({a:a.planetA,b:a.planetB,name:a.name,exactAngle:a.exactAngle,orb:a.orb})),cusps:houses?.cusps||[],title:"Синастрия · две натальные карты"});
+      const readingA=interpretNatalChart({positions:result.positions,cusps:houses?.cusps||[]});
+      const readingB=interpretNatalChart({positions:chartB.positions,cusps:housesB?.cusps||[]});
+      out.__wheelContext={placements:[...readingA.placements.map(p=>({...p,ring:"primary"})),...readingB.placements.map(p=>({...p,ring:"secondary"}))],aspects:syn.interAspects.map(a=>({a:a.planetA,b:a.planetB,name:a.name,text:"Межкарточный аспект "+a.name+": фактическое угловое расстояние "+a.separation.toFixed(4)+"°, орбис "+a.orb.toFixed(4)+"°. Это геометрический результат сравнения двух карт; отдельная интерпретация межкарточного аспекта пока не реализована."}))};
       const interRows=syn.interAspects.map(a=>"<tr><td>"+esc(a.planetA)+"</td><td>"+esc(a.symbol+" "+a.name)+"</td><td>"+esc(a.planetB)+"</td><td>"+a.separation.toFixed(2)+"°</td><td>"+a.orb.toFixed(2)+"°</td></tr>").join("");
       const overlayRows=items=>items.map(x=>"<tr><td>"+esc(x.planet)+"</td><td>"+(x.house??"—")+"</td><td>"+esc(zodiacPosition(x.longitude).formatted)+"</td></tr>").join("");
       const unknownNote=(birthTimeUnknown?"Время первой карты неизвестно: планетные долготы рассчитаны на условный полдень; дома первой карты не показаны. ":"")+(unknownTimeB?"Время второй карты неизвестно: планетные долготы рассчитаны на условный полдень; дома второй карты не показаны. ":"");
@@ -516,7 +520,9 @@ document.getElementById("chartForm").addEventListener("submit",async e=>{
       const transitZone=document.getElementById("transitOffset").value.trim();
       const transitInstant=localBirthInstant(parts[0],parts[1],transitZone);
       const transit=calculateTransits({natalPositions:result.positions,transitInstant,cusps:houses.cusps});
-      const transitWheel=renderWheel({positions:Object.fromEntries(Object.entries(transit.positions).map(([n,p])=>[n,p.longitude])),secondaryPositions:Object.fromEntries(Object.entries(result.positions).map(([n,p])=>[n,p.longitude])),secondaryAspects:transit.aspects.map(a=>({a:a.transitPlanet,b:a.natalPlanet,exactAngle:a.exactAngle})),cusps:houses.cusps,title:"Транзиты поверх натальной карты"});
+      const transitWheel=renderWheel({positions:Object.fromEntries(Object.entries(transit.positions).map(([n,p])=>[n,p.longitude])),secondaryPositions:Object.fromEntries(Object.entries(result.positions).map(([n,p])=>[n,p.longitude])),secondaryAspects:transit.aspects.map(a=>({a:a.transitPlanet,b:a.natalPlanet,name:a.name,exactAngle:a.exactAngle,orb:a.orb})),cusps:houses.cusps,title:"Транзиты поверх натальной карты"});
+      const natalReadingForTransit=interpretNatalChart({positions:result.positions,cusps:houses.cusps});
+      out.__wheelContext={placements:[...Object.entries(transit.positions).map(([planet,item])=>({planet,longitude:item.longitude,ring:"primary",text:"Транзитное положение "+planet+": "+zodiacPosition(item.longitude).formatted+". Дом натальной карты: "+(item.house??"не определён")+". Движение: "+(item.retrograde?"ретроградное":"прямое")+". Отдельная интерпретация транзитного положения пока не реализована."})),...natalReadingForTransit.placements.map(p=>({...p,ring:"secondary"}))],aspects:transit.aspects.map(a=>({a:a.transitPlanet,b:a.natalPlanet,name:a.name,text:"Транзитный аспект "+a.name+": орбис "+a.orb.toFixed(4)+"°, статус — "+a.motion+". Это рассчитанная динамика углового расстояния, а не готовый прогноз; подробная интерпретация транзитного аспекта пока не реализована."}))};
       const transitRows=Object.entries(transit.positions).map(([name,item])=>"<tr><td>"+esc(name)+"</td><td>"+esc(zodiacPosition(item.longitude).formatted)+"</td><td>"+(item.house??"—")+"</td><td>"+(item.retrograde?"Ретроградное":"Прямое")+"</td></tr>").join("");
       const transitAspectRows=transit.aspects.map(a=>"<tr><td>"+esc(a.transitPlanet)+"</td><td>"+esc(a.symbol+" "+a.name)+"</td><td>"+esc(a.natalPlanet)+"</td><td>"+a.orb.toFixed(2)+"°</td><td>"+esc(a.motion)+"</td></tr>").join("");
       const calendarStart=document.getElementById("transitCalendarStart").value,calendarEnd=document.getElementById("transitCalendarEnd").value;
