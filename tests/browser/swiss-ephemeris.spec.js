@@ -26,6 +26,20 @@ test("production browser loads Swiss Ephemeris WASM and builds a natal chart", a
     element.dispatchEvent(new Event("change", { bubbles: true }));
   });
 
+  const formState = await page.locator("#chartForm").evaluate(form => ({
+    valid: form.checkValidity(),
+    invalidFields: [...form.querySelectorAll(":invalid")].map(element => ({
+      id: element.id,
+      value: element.value,
+      required: element.required,
+      hidden: Boolean(element.closest(".hidden"))
+    }))
+  }));
+  expect(formState.invalidFields, JSON.stringify(formState.invalidFields)).toEqual([]);
+  await page.locator("#chartForm").evaluate(form => {
+    form.addEventListener("submit", () => { window.__smokeSubmitted = true; }, { once: true });
+  });
+
   // The app initializes the calculation engine on the first calculation,
   // not on the landing screen.
   const wasmResponsePromise = page.waitForResponse(
@@ -33,6 +47,7 @@ test("production browser loads Swiss Ephemeris WASM and builds a natal chart", a
     { timeout: 15_000 }
   );
   await page.locator("#chartForm button[type='submit']").click();
+  await expect.poll(() => page.evaluate(() => window.__smokeSubmitted === true), { timeout: 10_000 }).toBe(true);
   const wasmResponse = await wasmResponsePromise;
   expect(wasmResponse.status()).toBe(200);
   const wasmBytes = await wasmResponse.body();
