@@ -31,3 +31,29 @@ test("rejects corrupted stored JSON without silently erasing it",()=>{
  const s=memoryStorage();s.setItem(ARCHIVE_KEY,"{bad");
  assert.throws(()=>listArchivedCharts(s),SyntaxError);
 });
+
+test("rejects malformed angles, geographic coordinates, cusps and aspect containers on import",()=> {
+ const s=memoryStorage();
+ const invalid = [
+  {...chart("bad-angle"),angles:[]},
+  {...chart("bad-angle-range"),angles:{Asc:360}},
+  {...chart("bad-latitude"),latitude:91},
+  {...chart("bad-longitude"),longitude:-181},
+  {...chart("bad-cusps"),cusps:[...Array(11).fill(0),360]},
+  {...chart("bad-cusps-shape"),cusps:[0,30]},
+  {...chart("bad-aspects"),aspects:{}}
+ ];
+ for(const item of invalid){
+  const payload=JSON.stringify({schema:"astrologer-chart-archive",version:1,items:[item]});
+  assert.throws(()=>importArchive(payload,{storage:s}),undefined,item.id);
+ }
+ assert.equal(listArchivedCharts(s).length,0,"invalid imports must not partially write the archive");
+});
+
+test("accepts archives without optional angles and coordinates",()=> {
+ const s=memoryStorage(),item=chart("minimal");
+ delete item.angles;delete item.latitude;delete item.longitude;delete item.cusps;
+ const restored=importArchive(JSON.stringify({schema:"astrologer-chart-archive",version:1,items:[item]}),{storage:s});
+ assert.equal(restored[0].latitude,null);assert.equal(restored[0].longitude,null);
+ assert.deepEqual(restored[0].angles,{});assert.deepEqual(restored[0].cusps,[]);
+});

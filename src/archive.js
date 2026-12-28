@@ -15,23 +15,63 @@ function parseRecord(value) {
     throw new TypeError("В записи отсутствуют обязательные данные карты.");
   }
   for (const [key, p] of Object.entries(value.positions)) {
-    if (!key || !p || !Number.isFinite(p.longitude) || p.longitude < 0 || p.longitude >= 360) {
-      throw new TypeError("В архиве обнаружено некорректное положение объекта.");
+    if (!key || !p || typeof p !== "object" || Array.isArray(p) ||
+        !Number.isFinite(p.longitude) || p.longitude < 0 || p.longitude >= 360 ||
+        (p.latitude !== undefined && (!Number.isFinite(p.latitude) || p.latitude < -90 || p.latitude > 90))) {
+      throw new TypeError("В архиве обнаружено некорректное положение объекта или его широта.");
     }
   }
   return {
     id: value.id, name: value.name.slice(0, 160), instant: new Date(value.instant).toISOString(),
     birthDate: String(value.birthDate || ""), birthTime: String(value.birthTime || ""),
     birthPlace: String(value.birthPlace || ""), timezone: String(value.timezone || ""),
-    latitude: Number.isFinite(value.latitude) ? value.latitude : null,
-    longitude: Number.isFinite(value.longitude) ? value.longitude : null,
+    latitude: validateCoordinate(value.latitude, "Широта места рождения", -90, 90),
+    longitude: validateCoordinate(value.longitude, "Долгота места рождения", -180, 180),
     houseSystem: String(value.houseSystem || "unknown"),
     positions: structuredClone(value.positions),
-    angles: value.angles && typeof value.angles === "object" ? structuredClone(value.angles) : {},
-    cusps: Array.isArray(value.cusps) && value.cusps.length === 12 && value.cusps.every(Number.isFinite) ? [...value.cusps] : [],
-    aspects: Array.isArray(value.aspects) ? structuredClone(value.aspects) : [],
+    angles: validateAngleMap(value.angles),
+    cusps: validateCusps(value.cusps),
+    aspects: validateAspects(value.aspects),
     createdAt: value.createdAt && Number.isFinite(Date.parse(value.createdAt)) ? new Date(value.createdAt).toISOString() : new Date().toISOString()
   };
+}
+
+function validateAngleMap(value) {
+  if (value === undefined) return {};
+  if (!value || typeof value !== "object" || Array.isArray(value)) {
+    throw new TypeError("Углы карты должны быть объектом.");
+  }
+  for (const [name, angle] of Object.entries(value)) {
+    if (!Number.isFinite(angle) || angle < 0 || angle >= 360) {
+      throw new RangeError("Угол «" + name + "» должен быть в диапазоне от 0° до 360°.");
+    }
+  }
+  return structuredClone(value);
+}
+
+function validateCoordinate(value, name, min, max) {
+  if (value === undefined || value === null) return null;
+  if (!Number.isFinite(value) || value < min || value > max) {
+    throw new RangeError(name + " должен быть в диапазоне от " + min + "° до " + max + "°.");
+  }
+  return value;
+}
+
+function validateCusps(value) {
+  if (value === undefined) return [];
+  if (!Array.isArray(value) || value.length !== 12 ||
+      !value.every(angle => Number.isFinite(angle) && angle >= 0 && angle < 360)) {
+    throw new TypeError("Куспиды должны содержать ровно 12 долгот в диапазоне от 0° до 360°.");
+  }
+  return [...value];
+}
+
+function validateAspects(value) {
+  if (value === undefined) return [];
+  if (!Array.isArray(value) || value.some(item => !item || typeof item !== "object" || Array.isArray(item))) {
+    throw new TypeError("Аспекты архива должны быть массивом записей.");
+  }
+  return structuredClone(value);
 }
 
 function decode(payload) {
