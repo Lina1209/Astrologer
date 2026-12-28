@@ -57,6 +57,8 @@ export function wheelPoint(longitude,radius,cx=250,cy=250){
   return {x:cx+radius*Math.cos(angle),y:cy+radius*Math.sin(angle)};
 }
 export function renderWheel({positions={},secondaryPositions={},cusps=[],aspects=[],secondaryAspects=[],title="Астрологическая карта"}={}){
+  const toLongitudes = source => Object.fromEntries(Object.entries(source ?? {}).map(([name, value]) => [name, value && typeof value === "object" ? value.longitude : value]));
+  const primary = toLongitudes(positions), secondary = toLongitudes(secondaryPositions);
   const cx=250,cy=250,outer=220,inner=166,planetR=145,secondaryR=126;
   const signs=ZODIAC.map((name,i)=>{
     const p=wheelPoint(i*30+15,193,cx,cy);
@@ -68,16 +70,16 @@ export function renderWheel({positions={},secondaryPositions={},cusps=[],aspects
     const c=wheelPoint((i+1)*30,201),d=wheelPoint(i*30,201);
     return `<path d="M ${a.x} ${a.y} A 220 220 0 0 1 ${b.x} ${b.y} L ${c.x} ${c.y} A 201 201 0 0 0 ${d.x} ${d.y} Z" fill="${zodiacColors[i]}" fill-opacity=".88" stroke="#101725" stroke-width="1"><title>${name}</title></path>`;
   }).join("");
-  const ascendant = cusps.length===12 ? cusps[0] : positions.Ascendant ?? positions.ASC;
+  const ascendant = cusps.length===12 ? cusps[0] : primary.Ascendant ?? primary.ASC;
   const rotation = Number.isFinite(ascendant) ? 270-norm(ascendant) : 0;
   const ticks=Array.from({length:360},(_,d)=>{
     const major=d%30===0,medium=d%10===0;
     const p1=wheelPoint(d,outer),p2=wheelPoint(d,outer-(major?17:medium?10:5));
     return `<line x1="${p1.x}" y1="${p1.y}" x2="${p2.x}" y2="${p2.y}" class="${major?"major":"tick"}"/>`;
   }).join("");
-  const planetEntries=Object.entries(positions).filter(([,v])=>Number.isFinite(v));
+  const planetEntries=Object.entries(primary).filter(([,v])=>Number.isFinite(v));
   const lines=aspects.map(a=>{
-    const av=positions[a.a],bv=positions[a.b]; if(!Number.isFinite(av)||!Number.isFinite(bv))return "";
+    const av=primary[a.a],bv=primary[a.b]; if(!Number.isFinite(av)||!Number.isFinite(bv))return "";
     const p=wheelPoint(av,112),q=wheelPoint(bv,112);
     return `<line x1="${p.x}" y1="${p.y}" x2="${q.x}" y2="${q.y}" class="${a.angle===120||a.angle===60?"harmonic":"tense"} wheel-aspect" data-wheel-aspect-a="${escapeXml(a.a)}" data-wheel-aspect-b="${escapeXml(a.b)}" data-wheel-aspect-name="${escapeXml(a.name||"Аспект")}" data-wheel-aspect-angle="${a.angle}" data-wheel-aspect-orb="${a.orb??""}" tabindex="0" role="button" aria-label="${escapeXml(a.a+" "+(a.name||"аспект")+" "+a.b)}"/>`;
   }).join("");
@@ -91,9 +93,9 @@ export function renderWheel({positions={},secondaryPositions={},cusps=[],aspects
     const p=wheelPoint(lon,planetR);
     return `<g class="wheel-planet" data-wheel-planet="${escapeXml(name)}" data-wheel-longitude="${lon}" data-wheel-ring="primary" tabindex="0" role="button" aria-label="${escapeXml(name+" "+zodiacPosition(lon).formatted)}"><title>${escapeXml(name)} — ${escapeXml(zodiacPosition(lon).formatted)}</title><circle cx="${p.x}" cy="${p.y}" r="12" class="planet-dot"/><text x="${p.x}" y="${p.y+4}" text-anchor="middle" class="planet-label">${escapeXml(glyphFor(name))}</text></g>`;
   }).join("");
-  const secondaryEntries=Object.entries(secondaryPositions).filter(([,v])=>Number.isFinite(v));
+  const secondaryEntries=Object.entries(secondary).filter(([,v])=>Number.isFinite(v));
   const secondaryLines=secondaryAspects.map(a=>{
-    const av=positions[a.a],bv=secondaryPositions[a.b];if(!Number.isFinite(av)||!Number.isFinite(bv))return "";
+    const av=primary[a.a],bv=secondary[a.b];if(!Number.isFinite(av)||!Number.isFinite(bv))return "";
     const p=wheelPoint(av,planetR),q=wheelPoint(bv,secondaryR);
     return `<line x1="${p.x}" y1="${p.y}" x2="${q.x}" y2="${q.y}" class="${a.exactAngle===120||a.exactAngle===60?"harmonic":"tense"} wheel-aspect" data-wheel-aspect-a="${escapeXml(a.a)}" data-wheel-aspect-b="${escapeXml(a.b)}" data-wheel-aspect-name="${escapeXml(a.name||"Межкарточный аспект")}" data-wheel-aspect-angle="${a.exactAngle}" data-wheel-aspect-orb="${a.orb??""}" tabindex="0" role="button" aria-label="${escapeXml(a.a+" аспект "+a.b)}"/>`;
   }).join("");
