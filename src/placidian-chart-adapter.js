@@ -263,6 +263,9 @@ export function calculatePtolemyNatalAspectDirections({
   if (!["direct", "converse", "both"].includes(directionMode)) {
     throw new RangeError("Режим аспектных дирекций должен быть direct, converse или both.");
   }
+  if (!["quadrant-table", "oblique-descension"].includes(regionMode)) {
+    throw new RangeError("Неизвестная конвенция региона дирекций.");
+  }
   if (houseSystem !== "placidus") {
     throw new RangeError("Для аспектных дирекций требуется система домов Placidus.");
   }
