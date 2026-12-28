@@ -122,6 +122,16 @@ test("summarizes element and modality distribution for the ten main planets only
   assert.match(result.note, /не является измерением личности/);
 });
 
+test("does not claim emphasized houses when valid planet positions have no house cusps", () => {
+  const result = summarizeChartPatterns({
+    "Солнце": { longitude: 15 },
+    "Луна": { longitude: 125 }
+  }, []);
+  assert.equal(result.count, 2);
+  assert.deepEqual(result.emphasizedHouses, []);
+  assert.deepEqual(result.houses, Object.fromEntries(Array.from({ length: 12 }, (_, i) => [String(i + 1), 0])));
+});
+
 test("does not fabricate chart pattern counts for missing or invalid positions", () => {
   const result = summarizeChartPatterns({ "Солнце": { longitude: Number.NaN } }, []);
   assert.equal(result.count, 0);

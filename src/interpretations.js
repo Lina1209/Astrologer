@@ -98,7 +98,7 @@ export function summarizeChartPatterns(positions = {}, cusps = []) {
     houses: Object.freeze(houses),
     leadingElements: Object.freeze(maxOf(elements)),
     leadingModalities: Object.freeze(maxOf(modalities)),
-    emphasizedHouses: Object.freeze(maxOf(houses)),
+    emphasizedHouses: Object.freeze(Object.values(houses).some(count => count > 0) ? maxOf(houses) : []),
     note: "Это только подсчёт распределения десяти планет по знакам и домам. Все планеты имеют одинаковый вес; узлы и гипотетические точки не включены. Распределение не является измерением личности, силы планет или прогнозом."
   });
 }
