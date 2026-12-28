@@ -7,11 +7,31 @@ export const ARCHIVE_VERSION = 1;
 const MAX_ITEMS = 250;
 const MAX_BYTES = 5_000_000;
 
+function parseAbsoluteInstant(value) {
+  if (typeof value !== "string") return null;
+  const match = /^(\\d{4})-(\\d{2})-(\\d{2})T(\\d{2}):(\\d{2}):(\\d{2})(?:\\.\\d{1,3})?(Z|([+-])(\\d{2}):(\\d{2}))$/.exec(value);
+  if (!match) return null;
+  const [, yearText, monthText, dayText, hourText, minuteText, secondText, zone, , offsetHourText, offsetMinuteText] = match;
+  const year = Number(yearText), month = Number(monthText), day = Number(dayText);
+  const hour = Number(hourText), minute = Number(minuteText), second = Number(secondText);
+  const leap = year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0);
+  const monthDays = [31, leap ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+  if (month < 1 || month > 12 || day < 1 || day > monthDays[month - 1] ||
+      hour > 23 || minute > 59 || second > 59) return null;
+  if (zone !== "Z") {
+    const offsetHour = Number(offsetHourText), offsetMinute = Number(offsetMinuteText);
+    if (offsetHour > 14 || offsetMinute > 59 || (offsetHour === 14 && offsetMinute !== 0)) return null;
+  }
+  const timestamp = Date.parse(value);
+  return Number.isFinite(timestamp) ? new Date(timestamp) : null;
+}
+
 function parseRecord(value) {
   if (!value || typeof value !== "object" || Array.isArray(value)) throw new TypeError("Некорректная запись архива.");
-  if (typeof value.id !== "string" || !value.id || typeof value.name !== "string" ||
-      typeof value.instant !== "string" || !Number.isFinite(Date.parse(value.instant)) ||
-      !value.positions || typeof value.positions !== "object" || Array.isArray(value.positions)) {
+  const instant = parseAbsoluteInstant(value.instant);
+  if (typeof value.id !== "string" || !value.id.trim() || typeof value.name !== "string" || !value.name.trim() ||
+      !instant || !value.positions || typeof value.positions !== "object" || Array.isArray(value.positions) ||
+      Object.keys(value.positions).length === 0) {
     throw new TypeError("В записи отсутствуют обязательные данные карты.");
   }
   for (const [key, p] of Object.entries(value.positions)) {
@@ -22,7 +42,7 @@ function parseRecord(value) {
     }
   }
   return {
-    id: value.id, name: value.name.slice(0, 160), instant: new Date(value.instant).toISOString(),
+    id: value.id, name: value.name.trim().slice(0, 160), instant: instant.toISOString(),
     birthDate: String(value.birthDate || ""), birthTime: String(value.birthTime || ""),
     birthPlace: String(value.birthPlace || ""), timezone: String(value.timezone || ""),
     latitude: validateCoordinate(value.latitude, "Широта места рождения", -90, 90),

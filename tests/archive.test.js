@@ -94,3 +94,34 @@ test("accepts archives without optional angles and coordinates",()=> {
  assert.equal(restored[0].latitude,null);assert.equal(restored[0].longitude,null);
  assert.deepEqual(restored[0].angles,{});assert.deepEqual(restored[0].cusps,[]);
 });
+
+
+test("rejects timezone-less, impossible and out-of-range archive instants without changing stored data",()=> {
+ const s=memoryStorage();saveArchivedChart(chart("stable"),s);
+ const invalidInstants=[
+  "2000-01-01T12:00:00",
+  "2000-02-30T12:00:00Z",
+  "1900-02-29T12:00:00Z",
+  "2000-01-01T24:00:00Z",
+  "2000-01-01T12:00:00+14:01",
+  "2000-01-01"
+ ];
+ for(const instant of invalidInstants){
+  const payload=JSON.stringify({schema:"astrologer-chart-archive",version:1,items:[{...chart("bad"),instant}]});
+  assert.throws(()=>importArchive(payload,{storage:s}),/обязательные данные карты/);
+ }
+ assert.deepEqual(listArchivedCharts(s).map(item=>item.id),["stable"]);
+});
+
+test("rejects empty chart records while accepting explicit UTC offsets",()=> {
+ const s=memoryStorage();
+ const emptyPositions={...chart("empty"),positions:{}};
+ const emptyName={...chart("empty-name"),name:"   "};
+ for(const item of [emptyPositions,emptyName]){
+  const payload=JSON.stringify({schema:"astrologer-chart-archive",version:1,items:[item]});
+  assert.throws(()=>importArchive(payload,{storage:s}),/обязательные данные карты/);
+ }
+ const offsetRecord={...chart("offset"),instant:"2000-01-01T17:00:00+05:00"};
+ const restored=importArchive(JSON.stringify({schema:"astrologer-chart-archive",version:1,items:[offsetRecord]}),{storage:s});
+ assert.equal(restored[0].instant,"2000-01-01T12:00:00.000Z");
+});
