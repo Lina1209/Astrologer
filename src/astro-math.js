@@ -56,8 +56,8 @@ export function wheelPoint(longitude,radius,cx=250,cy=250){
   const angle=(norm(longitude)-90)*Math.PI/180;
   return {x:cx+radius*Math.cos(angle),y:cy+radius*Math.sin(angle)};
 }
-export function renderWheel({positions={},cusps=[],aspects=[],title="Астрологическая карта"}={}){
-  const cx=250,cy=250,outer=220,inner=166,planetR=145;
+export function renderWheel({positions={},secondaryPositions={},cusps=[],aspects=[],secondaryAspects=[],title="Астрологическая карта"}={}){
+  const cx=250,cy=250,outer=220,inner=166,planetR=145,secondaryR=126;
   const signs=ZODIAC.map((name,i)=>{
     const p=wheelPoint(i*30+15,193,cx,cy);
     return `<text x="${p.x}" y="${p.y+5}" text-anchor="middle" class="sign">${name.slice(0,3)}</text>`;
@@ -77,9 +77,19 @@ export function renderWheel({positions={},cusps=[],aspects=[],title="Астро�
     const p=wheelPoint(lon,planetR);
     return `<g><title>${escapeXml(name)} — ${escapeXml(zodiacPosition(lon).formatted)}</title><circle cx="${p.x}" cy="${p.y}" r="12" class="planet-dot"/><text x="${p.x}" y="${p.y+4}" text-anchor="middle" class="planet-label">${escapeXml(name.slice(0,2))}</text></g>`;
   }).join("");
+  const secondaryEntries=Object.entries(secondaryPositions).filter(([,v])=>Number.isFinite(v));
+  const secondaryLines=secondaryAspects.map(a=>{
+    const av=positions[a.a],bv=secondaryPositions[a.b];if(!Number.isFinite(av)||!Number.isFinite(bv))return "";
+    const p=wheelPoint(av,planetR),q=wheelPoint(bv,secondaryR);
+    return `<line x1="${p.x}" y1="${p.y}" x2="${q.x}" y2="${q.y}" class="${a.exactAngle===120||a.exactAngle===60?"harmonic":"tense"}"/>`;
+  }).join("");
+  const secondaryLabels=secondaryEntries.map(([name,lon])=>{
+    const p=wheelPoint(lon,secondaryR);
+    return `<g><title>${escapeXml(name)} · второй набор · ${escapeXml(zodiacPosition(lon).formatted)}</title><circle cx="${p.x}" cy="${p.y}" r="10" class="secondary-dot"/><text x="${p.x}" y="${p.y+3}" text-anchor="middle" class="planet-label">${escapeXml(name.slice(0,2))}</text></g>`;
+  }).join("");
   const houseLines=cusps.length===12?cusps.map((lon,i)=>{
     const p=wheelPoint(lon,inner),q=wheelPoint(lon,outer);
     return `<line x1="${p.x}" y1="${p.y}" x2="${q.x}" y2="${q.y}" class="house"/><text x="${(p.x+q.x)/2}" y="${(p.y+q.y)/2}" class="house-num">${i+1}</text>`;
   }).join(""):"";
-  return `<svg viewBox="0 0 500 500" role="img" aria-label="${escapeXml(title)}"><style>.ring{fill:none;stroke:#b99b61;stroke-width:1}.tick{stroke:#9b895f;stroke-width:.55}.major{stroke:#e2c88d;stroke-width:1.5}.sign{fill:#e8d6ad;font:12px Georgia}.house{stroke:#8a9bb0;stroke-width:1}.house-num{fill:#aab4c2;font:10px sans-serif}.harmonic{stroke:#65a9dc;stroke-width:1.4;opacity:.75}.tense{stroke:#d77d7d;stroke-width:1.4;opacity:.75}.planet-dot{fill:#18283c;stroke:#e1c68d}.planet-label{fill:#f5e8ca;font:10px sans-serif}</style><circle cx="250" cy="250" r="220" class="ring"/><circle cx="250" cy="250" r="166" class="ring"/><circle cx="250" cy="250" r="112" class="ring"/>${ticks}${signs}${houseLines}${lines}${labels}<text x="250" y="245" text-anchor="middle" fill="#d9bd82" font-family="Georgia" font-size="13">АСТРОЛОГ</text><text x="250" y="265" text-anchor="middle" fill="#9eacbc" font-size="9">КРУГ КАРТЫ</text></svg>`;
+  return `<svg viewBox="0 0 500 500" role="img" aria-label="${escapeXml(title)}"><style>.ring{fill:none;stroke:#b99b61;stroke-width:1}.tick{stroke:#9b895f;stroke-width:.55}.major{stroke:#e2c88d;stroke-width:1.5}.sign{fill:#e8d6ad;font:12px Georgia}.house{stroke:#8a9bb0;stroke-width:1}.house-num{fill:#aab4c2;font:10px sans-serif}.harmonic{stroke:#65a9dc;stroke-width:1.4;opacity:.75}.tense{stroke:#d77d7d;stroke-width:1.4;opacity:.75}.planet-dot{fill:#18283c;stroke:#e1c68d}.secondary-dot{fill:#6d3545;stroke:#f0a6a6}.planet-label{fill:#f5e8ca;font:10px sans-serif}</style><circle cx="250" cy="250" r="220" class="ring"/><circle cx="250" cy="250" r="166" class="ring"/><circle cx="250" cy="250" r="112" class="ring"/>${ticks}${signs}${houseLines}${lines}${secondaryLines}${labels}${secondaryLabels}<text x="250" y="245" text-anchor="middle" fill="#d9bd82" font-family="Georgia" font-size="13">АСТРОЛОГ</text><text x="250" y="265" text-anchor="middle" fill="#9eacbc" font-size="9">КРУГ КАРТЫ</text></svg>`;
 }
