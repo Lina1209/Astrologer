@@ -1,7 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { calculateAnglesAndHouses } from "../src/houses.js";
-import { calculateSwissHousesSync } from "../src/swiss-ephemeris.js";
 
 test("calculates angles and twelve equal house cusps with Swiss Ephemeris", () => {
   const result = calculateAnglesAndHouses({
@@ -36,7 +35,7 @@ test("rejects house systems not yet enabled in the interface", () => {
     instant: "2000-01-01T12:00:00Z",
     latitude: 50,
     longitude: 80,
-    houseSystem: "placidus"
+    houseSystem: "koch"
   }), /Пока.*поддерживаются/);
 });
 
@@ -67,12 +66,12 @@ test("Swiss Ephemeris supports equal and whole-sign houses at high non-polar lat
   }
 });
 
-test("returns Swiss Ephemeris house angles and Vertex from the native API", () => {
-  const result = calculateSwissHousesSync("2000-01-01T12:00:00Z", 47.37, 8.55, "P");
-  assert.equal(result.systemName, "Placidus");
-  assert.ok(Math.abs(result.angles.ascendant - 36.79866705655397) < 0.02);
-  assert.ok(Math.abs(result.angles.midheaven - 287.53887794453635) < 0.02);
-  assert.ok(Math.abs(result.angles.vertex - 194.78924063273465) < 0.02);
+test("Placidus is available through the chart-level house API and matches the native-C control", () => {
+  const result = calculateAnglesAndHouses({ instant: "2000-01-01T12:00:00Z", latitude: 47.37, longitude: 8.55, houseSystem: "placidus" });
+  assert.equal(result.houseSystemName, "Placidus");
+  assert.ok(Math.abs(result.ascendant - 36.79866705655397) < 0.02);
+  assert.ok(Math.abs(result.midheaven - 287.53887794453635) < 0.02);
+  assert.ok(Math.abs(result.vertex - 194.78924063273465) < 0.02);
 });
 
 test("exposes consistent opposite angles", () => {
