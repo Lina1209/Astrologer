@@ -95,8 +95,8 @@ export function calculateHorizonAnglePrimaryDirections({
 
   const obliquity = trueObliquity(birth);
   const mc = equatorialFromEcliptic(natalAngles.mc, 0, obliquity);
-  const oaAsc = mc.rightAscension + 90;
-  const odDsc = mc.rightAscension - 90;
+  const oaAsc = normalizeHorizonAngle(mc.rightAscension + 90);
+  const odDsc = normalizeHorizonAngle(mc.rightAscension - 90);
   const directions = [];
   const excludedObjects = [];
 
@@ -116,8 +116,8 @@ export function calculateHorizonAnglePrimaryDirections({
       excludedObjects.push(Object.freeze({ name: promissor, reason: ad.reason }));
       continue;
     }
-    const oa = equatorial.rightAscension - ad.value;
-    const od = equatorial.rightAscension + ad.value;
+    const oa = normalizeHorizonAngle(equatorial.rightAscension - ad.value);
+    const od = normalizeHorizonAngle(equatorial.rightAscension + ad.value);
     for (const target of [
       { significator: "ASC", promissorCoordinate: oa, targetCoordinate: oaAsc, coordinate: "OA" },
       { significator: "DSC", promissorCoordinate: od, targetCoordinate: odDsc, coordinate: "OD" }
@@ -131,8 +131,8 @@ export function calculateHorizonAnglePrimaryDirections({
         rightAscension: equatorial.rightAscension,
         declination: equatorial.declination,
         ascensionalDifference: ad.value,
-        obliqueCoordinate: target.promissorCoordinate,
-        natalAngleCoordinate: target.targetCoordinate,
+        obliqueCoordinate: normalizeHorizonAngle(target.promissorCoordinate),
+        natalAngleCoordinate: normalizeHorizonAngle(target.targetCoordinate),
         arc: Number(arc.toFixed(8)),
         motion: Math.abs(arc) < 1e-10 ? "Совпадение" : arc > 0 ? "Прямая" : "Обратная",
         ageYears: Number(ageYears.toFixed(6)),
