@@ -185,37 +185,67 @@ function latitudeFor(name, date, cache) {
  */
 export function calculateGeocentricPositions(input) {
   const date = asDate(input);
-  const positions = {};
-  // Cache lunar orbital state and mean apsides once per absolute instant. The
-  // same state is shared by longitude, speed and latitude for each point.
-  const auxiliaryCache = new Map();
-  for (const name of ["Солнце", "Луна", ...Object.keys(BODY_MAP).filter(x => x !== "Солнце"), "Северный узел", "Южный узел", "Истинный Северный узел", "Истинный Южный узел", "Лилит (средний апогей)", "Средний лунный перигей", "Лилит (истинный апогей)", "Селена (гипотетическая h56)"]) {
-    const longitude = longitudeFor(name, date, auxiliaryCache);
-    const before = longitudeFor(name, new Date(date.getTime() - DAY_MS / 2), auxiliaryCache);
-    const after = longitudeFor(name, new Date(date.getTime() + DAY_MS / 2), auxiliaryCache);
-    const speed = wrapSigned(after - before);
+  const swiss = calculateSwissGeocentricPositionsSync(date);
+  const positions = { ...swiss.positions };
+
+  // Mean lunar perigee is the point opposite the Swiss Ephemeris mean apogee.
+  const meanApogee = positions["Лилит (средний апогей)"];
+  positions["Средний лунный перигей"] = Object.freeze({
+    ...meanApogee,
+    longitude: (meanApogee.longitude + 180) % 360,
+    latitude: -meanApogee.latitude,
+    method: "Точка, противоположная среднему лунному апогею Swiss Ephemeris 3.02.00"
+  });
+
+  // Selena h56 is a hypothetical astrological point, not a physical body.
+  // Preserve its separately documented published orbital-element model.
+  const selenaCache = new Map();
+  const selenaLongitude = longitudeFor("Селена (гипотетическая h56)", date, selenaCache);
+  const selenaBefore = longitudeFor("Селена (гипотетическая h56)", new Date(date.getTime() - DAY_MS / 2), selenaCache);
+  const selenaAfter = longitudeFor("Селена (гипотетическая h56)", new Date(date.getTime() + DAY_MS / 2), selenaCache);
+  const selenaCoordinates = meanToTrueEcliptic(
+    hypotheticalSelenaH56(date).longitude,
+    0,
+    date
+  );
+  positions["Селена (гипотетическая h56)"] = Object.freeze({
+    longitude: selenaLongitude,
+    latitude: selenaCoordinates.latitude,
+    speed: wrapSigned(selenaAfter - selenaBefore),
+    retrograde: wrapSigned(selenaAfter - selenaBefore) < 0,
+    coordinateSystem: "геоцентрическая эклиптическая долгота, истинная эклиптика даты",
+    method: "Гипотетическая геоцентрическая точка h56 по опубликованным орбитальным элементам; не физическое небесное тело"
+  });
+
+  const methods = {
+    "Северный узел": "Средний лунный узел по Swiss Ephemeris 3.02.00",
+    "Южный узел": "Точка, противоположная среднему северному узлу Swiss Ephemeris 3.02.00",
+    "Истинный Северный узел": "Истинный лунный узел по Swiss Ephemeris 3.02.00",
+    "Истинный Южный узел": "Точка, противоположная истинному северному узлу Swiss Ephemeris 3.02.00",
+    "Лилит (средний апогей)": "Средний лунный апогей по Swiss Ephemeris 3.02.00",
+    "Лилит (истинный апогей)": "Осцулирующий лунный апогей по Swiss Ephemeris 3.02.00"
+  };
+  for (const [name, method] of Object.entries(methods)) {
+    if (positions[name]) positions[name] = Object.freeze({ ...positions[name], method });
+  }
+  for (const [name, point] of Object.entries(positions)) {
     positions[name] = Object.freeze({
-      longitude,
-      speed,
-      retrograde: speed < 0,
-      coordinateSystem: "геоцентрическая эклиптическая долгота, истинная эклиптика даты",
-      latitude: latitudeFor(name, date, auxiliaryCache),
-      method: name === "Северный узел" || name === "Южный узел" ? "средний лунный узел по аналитической формуле; координаты преобразованы из среднего в истинное равноденствие даты с учётом нутации Astronomy Engine" : name === "Истинный Северный узел" || name === "Истинный Южный узел" ? "истинный осцулирующий узел по вектору момента импульса GeoMoonState" : name === "Лилит (средний апогей)" ? "приближённый средний лунный апогей по основным полиномам Meeus и проекции наклонённой средней орбиты; преобразован в истинное равноденствие даты с учётом нутации" : name === "Средний лунный перигей" ? "точка, противоположная среднему лунному апогею; исходные средние координаты преобразованы в истинное равноденствие даты" : name === "Лилит (истинный апогей)" ? "осцулирующий апогей по вектору эксцентриситета GeoMoonState" : name === "Селена (гипотетическая h56)" ? "гипотетическая геоцентрическая точка h56 по опубликованным элементам Swiss Ephemeris с equinox JDATE; преобразована в истинное равноденствие даты; не физическое небесное тело" : "Astronomy Engine 2.1.19"
+      ...point,
+      coordinateSystem: "геоцентрическая эклиптическая долгота, истинная эклиптика даты"
     });
   }
+
   return Object.freeze({
-    instant: date.toISOString(),
+    instant: swiss.instant,
     positions: Object.freeze(positions),
-    source: "Astronomy Engine 2.1.19",
+    source: "Swiss Ephemeris 3.02.00 via swe3wasm 3.2.0",
+    engineVersion: swiss.engineVersion,
+    ephemeris: swiss.ephemeris,
+    builtInCoverage: swiss.builtInCoverage,
     limitations: Object.freeze([
-      "Дома и углы карты не рассчитываются.",
-      "Исторический часовой пояс должен быть определён до передачи UTC-момента.",
-      "Скорость — центральная численная оценка за интервал около суток.",
-      "Средние узлы рассчитаны аналитически; истинные узлы — осцулирующие пересечения мгновенной плоскости лунной орбиты с эклиптикой.",
-      "Средние узлы и средний апогей сначала вычисляются в среднем равноденствии даты, затем преобразуются в истинное равноденствие даты по нутации Astronomy Engine; средний апогей остаётся приближённой моделью, а не полной реализацией Swiss Ephemeris.",
-      "Средний лунный перигей показан отдельно как геометрически противоположная точка среднего апогея; его название не означает гипотетическую Селену h56.",
-      "Истинная Лилит — осцулирующий апогей по вектору эксцентриситета и чувствительна к качеству эфемериды скорости Луны.",
-      "Хирон пока не рассчитывается: для него требуется отдельная эфемерида и проверка лицензионных условий. Селена h56 — отдельная гипотетическая точка, не физическое тело."
+      "Дома и углы карты рассчитываются отдельным модулем.",
+      "Для дат вне встроенного диапазона 1200–2400 CE необходимо предварительно загрузить соответствующие официальные эфемеридные файлы .se3.",
+      "Селена h56 — гипотетическая точка по опубликованным орбитальным элементам, а не физическое небесное тело."
     ])
   });
 }
