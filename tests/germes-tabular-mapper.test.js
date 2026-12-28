@@ -47,7 +47,7 @@ test("preserves a negative DMS sign when the degree component is zero", () => {
 });
 
 test("does not infer columns, zodiac sign labels, or duplicate bodies", () => {
-  assert.throws(() => mapGermesPositionTable([["Sun", "12"]], { longitudeColumn: 1 }), /названия объекта/);
+  assert.throws(() => mapGermesPositionTable([["Sun", "12"], ["Moon", "13"]], { longitudeColumn: 1 }), /названия объекта/);
   assert.throws(() => mapGermesPositionTable([
     ["Body", "Longitude"], ["Sun", "12° Aries"]
   ], { objectColumn: 0, longitudeColumn: 1 }), /абсолютные градусы/);
