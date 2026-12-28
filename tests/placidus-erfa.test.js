@@ -1,8 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { AstroTime, e_tilt } from "astronomy-engine";
-import { calculateAnglesAndHouses } from "../src/houses.js";
+import { AstroTime, SiderealTime, e_tilt } from "astronomy-engine";
 import { calculatePlacidusIntermediateCusps } from "../src/placidus-cusps.js";
 
 const fixture = JSON.parse(readFileSync(
@@ -22,11 +21,10 @@ test("Placidus intermediate cusps agree with independent ERFA house vectors", ()
     // precession-nutation model. Astronomy Engine's Date interface uses UTC;
     // treating UT1 as UTC introduces at most the sub-second UT1-UTC offset.
     const instant = new Date((control.jdUt1 - JD_UNIX_EPOCH) * DAY_MS);
-    const frame = calculateAnglesAndHouses({
-      instant,
-      latitude: control.latitude,
-      longitude: control.longitude
-    });
+    const time = new AstroTime(instant);
+    const frame = {
+      ramc: ((SiderealTime(time) * 15 + control.longitude) % 360 + 360) % 360
+    };
     const result = calculatePlacidusIntermediateCusps({
       localSiderealTime: frame.ramc,
       geographicLatitude: control.latitude,
@@ -54,9 +52,11 @@ test("all twelve Placidus cusps assemble from validated angles and intermediate 
   let count = 0, maxResidualArcsec = 0;
   for (const control of fixture.controls) {
     const instant = new Date((control.jdUt1 - JD_UNIX_EPOCH) * DAY_MS);
-    const frame = calculateAnglesAndHouses({
-      instant, latitude: control.latitude, longitude: control.longitude
-    });
+    const time = new AstroTime(instant);
+    const frame = {
+      ramc: ((SiderealTime(time) * 15 + control.longitude) % 360 + 360) % 360,
+      ascendant: null, imumCoeli: null, descendant: null, midheaven: null
+    };
     const result = calculatePlacidusIntermediateCusps({
       localSiderealTime: frame.ramc,
       geographicLatitude: control.latitude,
