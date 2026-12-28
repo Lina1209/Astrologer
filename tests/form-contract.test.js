@@ -38,3 +38,9 @@ test("return-place latitude validation matches the supported equal and whole-sig
   assert.match(html, /широта строго между −90° и \+90°/);
   assert.doesNotMatch(html, /returnLatitude < -66\|\|returnLatitude>66/);
 });
+
+test("natal aspect table labels match all seven rendered data columns", () => {
+  assert.match(html, /<th>Объект 1<\/th><th>Аспект<\/th><th>Объект 2<\/th><th>Угол<\/th><th>Орбис<\/th><th>Динамика<\/th><th>Изменение орбиса<\/th>/);
+  assert.match(html, /a\.motion===\"Сходящийся\"\?\"Сходящийся\"/);
+  assert.match(html, /a\.orbChangeDegPerDay\.toFixed\(5\)/);
+});
