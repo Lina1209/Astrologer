@@ -66,7 +66,7 @@ export function calculatePtolemySemiArcDirection({
   // convention for LMD/NSA; do not replace it with the common 90° - AD
   // complementary half-arc used in other semi-arc formulations.
   const diurnalSemiArc = 90 + promAD;
-  const nocturnalSemiArc = 180 - promAD;
+  const nocturnalSemiArc = 90 - promAD;
   const raSig = norm(significator.rightAscension);
   const raProm = norm(promissor.rightAscension);
   const raMC = norm(rightAscensionMC);
