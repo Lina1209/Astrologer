@@ -113,3 +113,5 @@ The implementation is deliberately separate from both the MC/IC meridian subset 
 Formula-level regression tests reproduce the published Prince Charles example: Pluto to ASC (15.70°) and Jupiter to DSC (−45.54°), within rounding tolerance. Reference: *Primary Directions*, Chapter II, formulas II-1 and II-2 and the zodiacal examples, pp. 22 and 26: https://www.krizna.in/001-Epics/Primary-Directions-Astrology-English/001-Primary-Directions-Astrology-English.pdf
 
 This is a first zodiacal OA/OD implementation, not a complete primary-direction system. It does not yet include ASC/DSC as promissors, aspect projections to these angles, mundane/under-the-pole variants, or independent numerical parity against GERMES 2.43.
+
+The directions report now displays these ASC/DSC OA/OD results in a dedicated table beside the separate MC/IC meridian results. The table shows signed arc, motion, AD, selected age key and date; it does not imply that ASC/DSC are available as promissors.
