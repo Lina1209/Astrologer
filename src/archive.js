@@ -59,9 +59,9 @@ function validateCoordinate(value, name, min, max) {
 
 function validateCusps(value) {
   if (value === undefined) return [];
-  if (!Array.isArray(value) || value.length !== 12 ||
+  if (!Array.isArray(value) || (value.length !== 0 && value.length !== 12) ||
       !value.every(angle => Number.isFinite(angle) && angle >= 0 && angle < 360)) {
-    throw new TypeError("Куспиды должны содержать ровно 12 долгот в диапазоне от 0° до 360°.");
+    throw new TypeError("Куспиды должны быть пустым массивом или содержать ровно 12 долгот в диапазоне от 0° до 360°.");
   }
   return [...value];
 }
