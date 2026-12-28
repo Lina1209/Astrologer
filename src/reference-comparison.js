@@ -88,9 +88,18 @@ export function compareReferenceCharts(reference, observed) {
       circularDifferenceDegrees
     ).map(item => ({ key: label, residual: item.residual })));
   }
-  const expectedCusps = reference.angles?.houseCuspsDeg || [];
-  const actualCusps = observed.angles?.houseCuspsDeg || [];
-  for (let index = 0; index < Math.min(expectedCusps.length, actualCusps.length); index++) {
+  const expectedCusps = reference.angles?.houseCuspsDeg ?? [];
+  const actualCusps = observed.angles?.houseCuspsDeg ?? [];
+  if (!Array.isArray(expectedCusps) || !Array.isArray(actualCusps)) {
+    throw new TypeError("Куспиды домов должны быть массивами.");
+  }
+  if (expectedCusps.length > 12 || actualCusps.length > 12) {
+    throw new RangeError("Допускается не более 12 куспидов домов.");
+  }
+  if (expectedCusps.length !== actualCusps.length) {
+    throw new RangeError("Число куспидов в эталоне и результате должно совпадать.");
+  }
+  for (let index = 0; index < expectedCusps.length; index++) {
     const [item] = numericResiduals(
       { cusp: expectedCusps[index] },
       { cusp: actualCusps[index] },
