@@ -350,7 +350,7 @@ export function interpretHouseRulers({cusps=[],positions={}}={}) {
    if(!positions[next]||!Number.isFinite(positions[next].longitude)){chainStatus="missing";break;}
    current=next;
   }
-  return Object.freeze({house,sign,formatted:z.formatted,ruler,rulerSign:rz.sign,rulerHouse,dispositorChain:Object.freeze(chain),dispositorStatus:chainStatus,
+  return Object.freeze({house,sign:z.sign,formatted:z.formatted,ruler,rulerSign:rz.sign,rulerHouse,dispositorChain:Object.freeze(chain),dispositorStatus:chainStatus,
    text:house+"-й дом — "+topic+". Куспид находится в "+z.sign+", поэтому в традиционной схеме управитель дома — "+ruler+". "+ruler+" расположен в "+rz.sign+(rulerHouse?", "+rulerHouse+"-м доме":"; дом управителя не определён")+". Цепочка диспозиторов управителя: "+(chain.length?chain.map(step=>step.planet+" в "+step.sign+" → "+step.ruler).join(" · "):"не определена")+". Это связывает темы "+topic+" с темами "+PLANETS[ruler][0]+". Для синтеза важно также читать достоинства, рецепции и аспекты управителя; одно положение не обещает конкретное событие."});
  }));
 }
