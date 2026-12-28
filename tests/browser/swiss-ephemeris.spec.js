@@ -38,7 +38,7 @@ test("production browser loads Swiss Ephemeris WASM and builds a natal chart", a
   await page.locator("#germesTabularFile").setInputFiles({
     name: "germes-export.csv",
     mimeType: "text/csv",
-    buffer: Buffer.from("Объект;Долгота;Скорость\\r\\nСолнце;294.5;1.018\\r\\nЛуна;123.4;13.2", "utf8")
+    buffer: Buffer.from("Объект;Долгота;Скорость\r\nСолнце;294.5;1.018\r\nЛуна;123.4;13.2", "utf8")
   });
   await expect(page.locator("#germesTabularStatus")).toContainText("Табличный экспорт прочитан");
   await expect(page.locator("#germesTabularDetails")).toContainText("Солнце");
