@@ -98,7 +98,7 @@ test("normalizes RA/OA/OD wraparound and preserves signed short arcs", () => {
 });
 
 test("keeps near-polar but non-circumpolar geometry supported", () => {
-  const result = horizonAscensionalDifference(10, 80);
+  const result = horizonAscensionalDifference(9, 80);
   assert.equal(result.supported, true);
   assert.ok(Number.isFinite(result.value));
   assert.ok(Math.abs(result.value) < 90);
