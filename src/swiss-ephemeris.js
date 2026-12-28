@@ -83,6 +83,21 @@ function julianDays(engine, input) {
   });
 }
 
+/** Return the true obliquity of date from Swiss Ephemeris' SE_ECL_NUT result. */
+export function calculateSwissTrueObliquity(input) {
+  const engine = swissEphemeris;
+  const { jdUT } = julianDays(engine, input);
+  const result = engine.calc_ut(jdUT, engine.SE_ECL_NUT, engine.SEFLG_SWIEPH);
+  if (result.retflag === engine.ERR) {
+    throw new Error(result.serr || "Swiss Ephemeris не смог рассчитать истинное наклонение эклиптики.");
+  }
+  const trueObliquity = result.xx[0];
+  if (!Number.isFinite(trueObliquity) || trueObliquity <= 0 || trueObliquity >= 90) {
+    throw new Error("Swiss Ephemeris вернул некорректное истинное наклонение эклиптики.");
+  }
+  return trueObliquity;
+}
+
 function calculatePoint(engine, jdUT, body, name) {
   const flags = engine.SEFLG_SWIEPH | engine.SEFLG_SPEED;
   const result = engine.calc_ut(jdUT, body, flags);
