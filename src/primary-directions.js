@@ -15,11 +15,31 @@ const KEYS = Object.freeze({
 });
 
 function absoluteDate(value) {
-  const date = value instanceof Date ? new Date(value.getTime()) : new Date(value);
-  if (!Number.isFinite(date.getTime())) throw new TypeError("Укажите корректный момент рождения.");
-  if (typeof value === "string" && !/(?:Z|[+-]\d{2}:\d{2})$/i.test(value)) {
-    throw new TypeError("Строковая дата рождения должна содержать часовой пояс (Z или ±HH:MM).");
+  if (value instanceof Date) {
+    const date = new Date(value.getTime());
+    if (!Number.isFinite(date.getTime())) throw new TypeError("Укажите корректный момент рождения.");
+    return date;
   }
+  if (typeof value !== "string") throw new TypeError("Момент рождения должен быть датой или ISO-строкой с часовым поясом.");
+  const match = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})(?:\.(\d{1,9}))?(Z|([+-])(\d{2}):(\d{2}))$/.exec(value);
+  if (!match) throw new TypeError("Строковая дата рождения должна быть ISO-дата-временем с часовым поясом (Z или ±HH:MM).");
+  const [, yearText, monthText, dayText, hourText, minuteText, secondText, , zone, , offsetHourText, offsetMinuteText] = match;
+  const year = Number(yearText), month = Number(monthText), day = Number(dayText);
+  const hour = Number(hourText), minute = Number(minuteText), second = Number(secondText);
+  const leap = year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0);
+  const monthDays = [31, leap ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+  if (month < 1 || month > 12 || day < 1 || day > monthDays[month - 1] ||
+      hour > 23 || minute > 59 || second > 59) {
+    throw new TypeError("Укажите существующую календарную дату и корректное время рождения.");
+  }
+  if (zone !== "Z") {
+    const offsetHour = Number(offsetHourText), offsetMinute = Number(offsetMinuteText);
+    if (offsetHour > 14 || offsetMinute > 59 || (offsetHour === 14 && offsetMinute !== 0)) {
+      throw new TypeError("Смещение часового пояса должно находиться в пределах ±14:00.");
+    }
+  }
+  const date = new Date(value);
+  if (!Number.isFinite(date.getTime())) throw new TypeError("Укажите корректный момент рождения.");
   return date;
 }
 

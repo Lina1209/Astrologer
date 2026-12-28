@@ -172,3 +172,23 @@ test("meridian arc builder collapses the 0 and 180 degree direct/converse bounda
   assert.deepEqual(buildMeridianArcOptions(90, false), [{ motion: "Прямая", arc: 90 }]);
   assert.throws(() => buildMeridianArcOptions(360), /диапазоне/);
 });
+
+test("rejects impossible ISO birth dates and out-of-range UTC offsets", () => {
+  const base = { natalPositions: { "Солнце": { longitude: 10 } }, natalAngles: { mc: 0 } };
+  for (const natalInstant of [
+    "2026-02-30T12:00:00Z",
+    "1900-02-29T12:00:00Z",
+    "2026-04-31T12:00:00Z",
+    "2026-01-01T24:00:00Z",
+    "2026-01-01T12:00:00+14:01",
+    "2026-01-01T12:00:00+15:00"
+  ]) {
+    assert.throws(() => calculateMeridianPrimaryDirections({ ...base, natalInstant }));
+  }
+  assert.doesNotThrow(() => calculateMeridianPrimaryDirections({
+    ...base, natalInstant: "2000-02-29T12:00:00+05:00"
+  }));
+  assert.doesNotThrow(() => calculateMeridianPrimaryDirections({
+    ...base, natalInstant: "2000-02-29T12:00:00Z"
+  }));
+});
