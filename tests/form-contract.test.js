@@ -19,15 +19,15 @@ test("unknown-time natal chart shows planetary positions only and explicitly omi
 });
 
 test("unknown-time birth is rejected for modes that require natal angles or houses", () => {
-  assert.match(html, /birthTimeUnknown && !\["natal","progressions"\]\.includes\(mode\)/);
+  assert.match(html, /birthTimeUnknown && !\["natal","progressions","synastry"\]\.includes\(mode\)/);
   assert.match(html, /требуются точные углы или дома натальной карты/);
   assert.match(html, /Неизвестное время нельзя заменять полуднем для расчёта углов/);
 });
 
 test("synastry exposes a separate unknown-time control for the second person", () => {
   assert.match(html, /id="unknownTimeB"[^>]*type="checkbox"|type="checkbox"[^>]*id="unknownTimeB"/);
-  assert.match(html, /birthTimeBControl\.required=!unknownTimeBControl\.checked/);
-  assert.match(html, /birthTimeBControl\.disabled=unknownTimeBControl\.checked/);
-  assert.match(html, /if\(birthTimeUnknown && !\["natal","progressions","synastry"\]\.includes\(mode\)\)/);
+  assert.match(html, /birthTimeBControl\.required=mode==="synastry"&&!unknownTimeBControl\.checked/);
+  assert.match(html, /birthTimeBControl\.disabled=mode!=="synastry"\|\|unknownTimeBControl\.checked/);
+  assert.match(html, /syncUnknownTimeBControl\(\);document\.querySelectorAll/);
   assert.match(html, /cuspsA:houses\?\.cusps\|\|\[\],cuspsB:housesB\?\.cusps\|\|\[\]/);
 });
