@@ -158,6 +158,6 @@ test("interprets Chiron and the four main asteroids as distinct symbolic factors
  assert.equal(result.placements.length,names.length);
  for(const item of result.placements){
   assert.ok(item.text.length>60,item.planet);
-  assert.ok(item.question.length>10,item.planet);
+  assert.ok(item.theme.length>5,item.planet);
  }
 });
