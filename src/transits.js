@@ -73,6 +73,9 @@ export function calculateTransits({
     positions: Object.freeze(transits),
     aspects: Object.freeze(aspects),
     source: transitChart.source,
+    engineVersion: transitChart.engineVersion,
+    ephemeris: transitChart.ephemeris,
+    builtInCoverage: transitChart.builtInCoverage,
     limitations: Object.freeze([
       "Натальные долготы считаются фиксированными; рассчитываются транзитные планеты, средние/истинные узлы и оба определения лунного апогея к натальным объектам.",
       "Сходящийся/расходящийся статус оценивается численно на коротком интервале вперёд.",
