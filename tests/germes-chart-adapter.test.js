@@ -48,6 +48,15 @@ test("calculates historical zone offset at the chart instant, not today's offset
   assert.equal(chart.settings.daylightSaving, true);
 });
 
+test("supports an explicitly supplied fixed UTC offset without inventing DST", () => {
+  const input = fixture();
+  input.timeZone = "+05:00";
+  input.instant = "2000-01-01T07:00:00.000Z";
+  const chart = buildObservedGermesChart(input);
+  assert.equal(chart.settings.utcOffset, "+05:00");
+  assert.equal(chart.settings.daylightSaving, false);
+});
+
 test("rejects missing houses, invalid time zones and missing Julian epochs", () => {
   assert.throws(() => buildObservedGermesChart({ ...fixture(), houses: null }), /дома/);
   assert.throws(() => buildObservedGermesChart({ ...fixture(), timeZone: "" }), /зона IANA/);
