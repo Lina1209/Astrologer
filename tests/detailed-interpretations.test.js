@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   interpretDetailedPlacements, interpretDetailedAspects, interpretDetailedAngles, interpretHouseCusps,
-  interpretSynastryDetails, interpretTransitDetails,
+  interpretSynastryDetails, interpretTransitDetails, interpretTraditionalDignities, interpretChartRuler, interpretProgressionAspects,
   DETAILED_INTERPRETATION_COVERAGE
 } from "../src/detailed-interpretations.js";
 
@@ -77,4 +77,24 @@ test("angle and cusp interpretations explain each supplied calculated value",()=
  assert.match(houses[0].text,/1-й дом/);
  assert.match(houses[11].text,/12-й дом/);
  assert.deepEqual(interpretHouseCusps([]),[]);
+});
+
+test("traditional dignity and chart ruler explanations are traceable to the selected traditional scheme",()=>{
+ const dignities=interpretTraditionalDignities({positions:{
+  "Солнце":{longitude:15},"Луна":{longitude:45},"Венера":{longitude:345},"Сатурн":{longitude:285}
+ }});
+ assert.equal(dignities.length,4);
+ assert.equal(dignities[0].state,"обитель");
+ assert.equal(dignities[1].state,"экзальтация");
+ assert.match(dignities[2].text,/падение/);
+ const ruler=interpretChartRuler({ascendant:15,positions:{"Марс":{longitude:95}},cusps});
+ assert.equal(ruler.ruler,"Марс");
+ assert.equal(ruler.house,4);
+ assert.match(ruler.text,/управитель карты/);
+});
+
+test("secondary progression aspects identify the progressed and natal factors",()=>{
+ const [item]=interpretProgressionAspects([{progressedPlanet:"Венера",natalPlanet:"Сатурн",name:"Оппозиция",orb:1.1}]);
+ assert.match(item.heading,/Венера — Оппозиция — Сатурн/);
+ assert.match(item.text,/Прогрессивная связь/);
 });
