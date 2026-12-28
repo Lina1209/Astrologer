@@ -3,23 +3,24 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
 const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
+const printStart = html.indexOf("@media print{");
+const responsiveStart = html.indexOf("@media(max-width", printStart);
+const printBlock = html.slice(printStart, responsiveStart);
 
 test("print stylesheet keeps report summary cards visible", () => {
-  const printBlock = html.match(/@media print\\{([^}]+)\\}/)?.[1];
-  assert.ok(printBlock, "print stylesheet must exist");
-  assert.doesNotMatch(printBlock, /(?:^|,)\\s*\\.cards(?:,|\\s*\\{)/,
+  assert.ok(printStart >= 0 && responsiveStart > printStart, "print stylesheet must exist");
+  assert.doesNotMatch(printBlock, /\\.cards/,
     "report cards contain useful interpretation and must not be hidden");
   assert.match(printBlock, /\\.export-tools/);
 });
 
 test("all secondary report modes render a print action", () => {
-  const insertions = html.match(/insertAdjacentHTML\\("afterbegin",reportExportToolbar\\)/g) || [];
-  assert.equal(insertions.length, 5);
-  assert.match(html, /data-export-chart='print'/);
-  assert.match(html, /button\\.dataset\\.exportChart===\\"print\\"\\)\\{window\\.print\\(\\)/);
+  const insertions = html.split('insertAdjacentHTML("afterbegin",reportExportToolbar)').length - 1;
+  assert.equal(insertions, 5);
+  assert.ok(html.includes("data-export-chart='print'"));
+  assert.ok(html.includes('if(button.dataset.exportChart==="print"){window.print();return;}'));
 });
 
 test("print action is hidden in the printed document", () => {
-  const printBlock = html.match(/@media print\\{([^}]+)\\}/)?.[1] || "";
-  assert.match(printBlock, /\\.export-tools\\{display:none!important\\}/);
+  assert.ok(printBlock.includes(".export-tools{display:none!important}"));
 });
