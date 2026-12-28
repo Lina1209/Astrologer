@@ -64,13 +64,13 @@ button,input,select{font:inherit}button{cursor:pointer}.shell{max-width:1200px;m
 <p class="hint">Соляр ищется по точному возвращению Солнца к натальной долготе; лунар — Луны. Дирекции — отдельный метод солнечной дуги, не первичные дирекции.</p>
 </div>
 <div id="directionsFields" class="hidden">
-<h3>Параметры меридианных дирекций</h3>
+<h3>Параметры первичных дирекций</h3>
 <div class="field"><label for="directionKey">Ключ перевода дуги в возраст</label><select id="directionKey"><option value="naibod">Naibod · 0,985647° в год</option><option value="ptolemy">Ptolemy · 1° в год</option></select></div>
 <div class="field"><label for="directionMaxYears">Максимальный возраст, лет</label><input id="directionMaxYears" type="number" min="1" max="150" value="100"></div>
 <div class="field"><label for="directionLatitudeMode">Преобразование координат промиссора</label><select id="directionLatitudeMode"><option value="zodiacal">Зодиакальное · широта = 0°</option><option value="ecliptic">Фактическая эклиптическая широта</option></select></div>
 <div class="field"><label for="primaryDirectionMode">Направление первичной дирекции</label><select id="primaryDirectionMode"><option value="direct">Прямые</option><option value="converse">Классические обратные</option><option value="both">Прямые и классические обратные</option></select></div>
 <div class="field"><label for="directionRegionMode">Региональная конвенция исследовательского semi-arc расчёта</label><select id="directionRegionMode"><option value="quadrant-table">Табличная конвенция по квадрантам</option><option value="oblique-descension">Конвенция с косым нисхождением в квадрантах II–III</option></select></div>
-<label class="check-row"><input id="includeHouseCusps" type="checkbox"> Включить 12 куспидов домов (ASC, IC, DSC, MC) в пары Ptolemy</label>
+<div class="field"><label><input id="includeHouseCusps" type="checkbox"> Включить 12 куспидов домов (ASC, IC, DSC, MC) в пары Ptolemy</label></div>
 <p class="hint">Проекция применяется к меридианным направлениям к MC/IC и исследовательским парам. Региональная конвенция относится только к исследовательскому Ptolemy / Placidus-classic расчёту; сравнивайте варианты отдельно. Ни один из вариантов не заменяет полный профессиональный движок.</p>
 </div>
 <div id="progressionsFields" class="hidden">
