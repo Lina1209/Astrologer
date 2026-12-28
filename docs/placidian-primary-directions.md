@@ -43,3 +43,11 @@ Unit tests cover pair enumeration, input validation, quadrant assignment and exp
 
 - Regulus Astrology, Technical Notes on Primary Directions (2009/2011), mathematical outline for Ptolemy directions, Placidus-under-the-pole section, and Placidian Mundo worked examples: https://regulus-astrology.com/pdf/PD%20-%20Technical%20Notes%20on%20Primary%20Directions.pdf
 - Astro Gold, Primary Directions Options: distinctions between semi-arc, Regiomontanus, Placidus-under-the-pole and zodiacal/mundo methods: https://www.astrogold.io/AG-MacOS-Help/primary_directions_options.html
+
+## Zodiacal aspect-ray coordinate builder
+
+`src/primary-direction-aspect-promissors.js` now constructs the two ecliptic ray coordinates for non-axial aspects (currently the default major set is conjunction, sextile, square, trine and opposition). Conjunction and opposition are emitted once; the other aspects produce both the minus and plus ecliptic positions. The output contains ecliptic longitude/latitude and equatorial RA/declination using the supplied true obliquity.
+
+The latitude policy is explicit: `zero` projects the aspect ray onto the ecliptic; `promissor` retains the natal promissor's ecliptic latitude. The neutral `minus` / `plus` labels are intentional: dexter/sinister naming is not assigned until the chosen historical convention is fixed.
+
+This is a coordinate-construction building block only. It does not yet connect aspect rays to the semi-arc direction kernel, decide which side of the horizon controls the ray's semi-arc, resolve direct/converse event semantics, or convert arcs into dates. A full Placidus aspect-promissor engine must handle those items and be validated against worked charts before use.
