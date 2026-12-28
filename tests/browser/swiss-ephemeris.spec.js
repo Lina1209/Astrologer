@@ -35,6 +35,14 @@ test("production browser loads Swiss Ephemeris WASM and builds a natal chart", a
   await expect(page.locator("#germesReferenceStatus")).toContainText("Эталон принят: GERMES 2.43");
   await expect(page.locator("#germesReferenceDetails")).toContainText("Sun");
   await expect(page.locator("#germesReferenceDetails")).toContainText("294.50000000");
+  await page.locator("#germesTabularFile").setInputFiles({
+    name: "germes-export.csv",
+    mimeType: "text/csv",
+    buffer: Buffer.from("Объект;Долгота;Скорость\\r\\nСолнце;294.5;1.018\\r\\nЛуна;123.4;13.2", "utf8")
+  });
+  await expect(page.locator("#germesTabularStatus")).toContainText("Табличный экспорт прочитан");
+  await expect(page.locator("#germesTabularDetails")).toContainText("Солнце");
+  await expect(page.locator("#germesTabularDetails")).toContainText("294.5");
 
   // Manual coordinates and IANA timezone keep this test independent of
   // third-party geocoding and timezone lookup services.
