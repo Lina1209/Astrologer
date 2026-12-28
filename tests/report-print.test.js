@@ -9,9 +9,9 @@ const printBlock = html.slice(printStart, responsiveStart);
 
 test("print stylesheet keeps report summary cards visible", () => {
   assert.ok(printStart >= 0 && responsiveStart > printStart, "print stylesheet must exist");
-  assert.doesNotMatch(printBlock, /\\.cards/,
+  assert.equal(printBlock.includes(".cards"), false,
     "report cards contain useful interpretation and must not be hidden");
-  assert.match(printBlock, /\\.export-tools/);
+  assert.ok(printBlock.includes(".export-tools"));
 });
 
 test("all secondary report modes render a print action", () => {
