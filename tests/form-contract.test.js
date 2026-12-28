@@ -60,3 +60,9 @@ test("birth timezone remains manually editable when external place lookup is una
   assert.match(timezoneField, /Asia\\/Almaty/);
   assert.match(html, /Можно продолжить с ручным вводом координат и часового пояса/);
 });
+
+
+test("switching from unknown-time natal mode to moment mode re-enables the time field", () => {
+  assert.match(html, /if\(mode==="moment"\)document\.getElementById\("unknownTime"\)\.checked=false;syncUnknownTimeControl\(\);/);
+  assert.match(html, /function syncUnknownTimeControl\(\)\{birthTimeControl\.required=!unknownTimeControl\.checked;birthTimeControl\.disabled=unknownTimeControl\.checked;/);
+});
