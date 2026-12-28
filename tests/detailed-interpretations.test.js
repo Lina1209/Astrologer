@@ -92,6 +92,8 @@ test("traditional dignity and chart ruler explanations are traceable to the sele
  assert.ok(moon.modifiers.some(x=>x.includes("ночного триплицитета")));
  assert.ok(moon.modifiers.some(x=>x.includes("декана")));
  assert.match(dignities[2].text,/падение/);
+ assert.ok(dignities[2].modifiers.includes("управитель египетского терма"));
+ assert.ok(dignities[2].modifiers.includes("управитель декана в халдейском порядке"));
  const ruler=interpretChartRuler({ascendant:15,positions:{"Марс":{longitude:95}},cusps});
  assert.equal(ruler.ruler,"Марс");
  assert.equal(ruler.house,4);
