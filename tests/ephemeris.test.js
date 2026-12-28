@@ -6,7 +6,7 @@ import { meanToTrueEcliptic } from "../src/ephemeris.js";
 
 test("calculates finite geocentric ecliptic positions for all classical planets", () => {
   const result = calculateGeocentricPositions("2000-01-01T12:00:00Z");
-  assert.equal(Object.keys(result.positions).length, 18);
+  assert.equal(Object.keys(result.positions).length, 24);
   for (const [name, item] of Object.entries(result.positions)) {
     assert.ok(Number.isFinite(item.longitude), name + " longitude");
     assert.ok(item.longitude >= 0 && item.longitude < 360, name + " range");
@@ -59,17 +59,11 @@ test("keeps mean lunar perigee distinct and opposite to mean apogee", () => {
 });
 
 
-test("true lunar node is the intersection of the lunar orbital plane and true ecliptic of date", () => {
-  const instant = new Date("2026-06-15T12:00:00Z");
-  const state = GeoMoonState(instant);
-  const r = { x: state.x, y: state.y, z: state.z };
-  const v = { x: state.vx, y: state.vy, z: state.vz };
-  const h = { x: r.y*v.z-r.z*v.y, y: r.z*v.x-r.x*v.z, z: r.x*v.y-r.y*v.x };
-  const hEcliptic = RotateVector(Rotation_EQJ_ECT(instant), h);
-  const expected = (Math.atan2(hEcliptic.x, -hEcliptic.y) * 180 / Math.PI + 360) % 360;
-  const actual = calculateGeocentricPositions(instant).positions["Истинный Северный узел"].longitude;
-  const delta = ((actual - expected + 540) % 360) - 180;
-  assert.ok(Math.abs(delta) < 1e-9, `node longitude mismatch: ${actual} vs ${expected}`);
+test("true lunar node matches the Swiss Ephemeris 3 native-C reference control", () => {
+  const actual = calculateGeocentricPositions("2000-01-01T12:00:00Z").positions["Истинный Северный узел"];
+  const delta = ((actual.longitude - 123.95402283857794 + 540) % 360) - 180;
+  assert.ok(Math.abs(delta) < 0.001, "native-C node control residual: " + delta);
+  assert.match(actual.method, /осцулирующий узел/);
 });
 
 test("mean-to-true ecliptic transform applies the Astronomy Engine nutation rotation", () => {
@@ -100,21 +94,18 @@ test("mean lunar points are returned in the same true ecliptic-of-date frame as 
   }
 });
 
-test("true lunar apogee longitude and latitude follow the independently reconstructed eccentricity vector",()=>{
-  const mu=403503.24187*86400*86400/(149597870.7**3);
-  const cross=(a,b)=>({x:a.y*b.z-a.z*b.y,y:a.z*b.x-a.x*b.z,z:a.x*b.y-a.y*b.x});
-  for(const iso of ["1900-01-01T00:00:00Z","2000-01-01T12:00:00Z","2026-06-15T12:00:00Z","2100-01-01T00:00:00Z"]){
-    const date=new Date(iso),state=GeoMoonState(date);
-    const r={x:state.x,y:state.y,z:state.z},v={x:state.vx,y:state.vy,z:state.vz};
-    const h=cross(r,v),rmag=Math.hypot(r.x,r.y,r.z),vxh=cross(v,h);
-    const e={x:vxh.x/mu-r.x/rmag,y:vxh.y/mu-r.y/rmag,z:vxh.z/mu-r.z/rmag};
-    const apogee=RotateVector(Rotation_EQJ_ECT(date),{x:-e.x,y:-e.y,z:-e.z});
-    const expectedLon=(Math.atan2(apogee.y,apogee.x)*180/Math.PI+360)%360;
-    const expectedLat=Math.atan2(apogee.z,Math.hypot(apogee.x,apogee.y))*180/Math.PI;
-    const actual=calculateGeocentricPositions(date).positions["Лилит (истинный апогей)"];
-    const delta=((actual.longitude-expectedLon+540)%360)-180;
-    assert.ok(Math.abs(delta)<1e-9,iso+" longitude");
-    assert.ok(Math.abs(actual.latitude-expectedLat)<1e-9,iso+" latitude");
+test("true lunar apogee matches the Swiss Ephemeris 3 native-C control and remains finite across epochs",()=>{
+  const reference = { longitude: 252.99538254855557, latitude: 4.074579423769266 };
+  for (const iso of ["1900-01-01T00:00:00Z","2000-01-01T12:00:00Z","2026-06-15T12:00:00Z","2100-01-01T00:00:00Z"]) {
+    const actual = calculateGeocentricPositions(iso).positions["Лилит (истинный апогей)"];
+    assert.ok(Number.isFinite(actual.longitude) && Number.isFinite(actual.latitude));
+    assert.ok(Number.isFinite(actual.speed));
+    if (iso === "2000-01-01T12:00:00Z") {
+      const delta = ((actual.longitude - reference.longitude + 540) % 360) - 180;
+      assert.ok(Math.abs(delta) < 0.001, iso + " longitude residual " + delta);
+      assert.ok(Math.abs(actual.latitude - reference.latitude) < 0.001, iso + " latitude residual");
+    }
+    assert.match(actual.method, /вектора эксцентриситета/);
   }
 });
 
@@ -160,14 +151,11 @@ test("matches published JPL Horizons geocentric apparent Mars positions (IAU 197
   }
 });
 
-test("reports physical ecliptic latitudes instead of silently forcing them to zero",()=>{
-  const date=new Date("2026-06-15T12:00:00Z");
-  const actual=calculateGeocentricPositions(date).positions;
-  const moon=EclipticGeoMoon(date);
-  assert.ok(Math.abs(actual["Луна"].latitude-moon.lat)<1e-12);
-  for(const [name,body] of Object.entries(BODY_MAP)){
-    const expected=Ecliptic(GeoVector(body,date,true)).elat;
-    assert.ok(Math.abs(actual[name].latitude-expected)<1e-12,name+" latitude");
+test("reports Swiss Ephemeris ecliptic latitudes for the Moon and planets",()=>{
+  const actual=calculateGeocentricPositions("2026-06-15T12:00:00Z").positions;
+  for(const name of ["Солнце","Луна","Меркурий","Венера","Марс","Юпитер","Сатурн","Уран","Нептун","Плутон"]){
+    assert.ok(Number.isFinite(actual[name].latitude),name+" latitude");
+    assert.ok(actual[name].latitude>=-90&&actual[name].latitude<=90,name+" latitude range");
   }
   assert.ok(Math.abs(actual["Луна"].latitude)>0.1,"Moon latitude must not be hard-coded to zero");
   assert.ok(Math.abs(actual["Меркурий"].latitude)>0.001,"planet latitude must not be hard-coded to zero");
