@@ -35,19 +35,35 @@ export const zodiacPosition = longitude => {
 };
 export function findAspects(points, customOrbs={}) {
   customOrbs = validateCustomOrbs(customOrbs);
-  // Accept both plain longitude maps and ephemeris records ({ longitude, speed, ... }).
-  // The latter is the native shape returned by calculateGeocentricPositions().
+  // Accept plain longitudes and Swiss Ephemeris records with daily longitude speed.
   const list=Object.entries(points).map(([name,value])=>[
     name,
-    value && typeof value === "object" ? value.longitude : value
+    value && typeof value === "object" ? value.longitude : value,
+    value && typeof value === "object" && Number.isFinite(value.speed) ? value.speed : null
   ]).filter(([,longitude])=>Number.isFinite(longitude));
   const result=[];
   for(let i=0;i<list.length;i++) for(let j=i+1;j<list.length;j++){
-    const [a,av]=list[i],[b,bv]=list[j];
-    const delta=Math.abs(norm(av)-norm(bv)), separation=Math.min(delta,360-delta);
+    const [a,av,as]=list[i],[b,bv,bs]=list[j];
+    const directed=(norm(bv)-norm(av)+360)%360;
+    const separation=Math.min(directed,360-directed);
+    const relativeSpeed=as!==null&&bs!==null?bs-as:null;
     for(const aspect of ASPECTS){
       const orb=Math.abs(separation-aspect.angle), limit=customOrbs[aspect.name] ?? aspect.orb;
-      if(orb<=limit){result.push({a,b,...aspect,separation,orb:Number(orb.toFixed(2)),applying:null});break;}
+      if(orb<=limit){
+        // Select the nearer of the two oriented aspect branches. The sign of
+        // its residual plus relative longitude speed tells whether the orb shrinks.
+        const candidates=[directed-aspect.angle,directed-(360-aspect.angle)];
+        const residual=candidates.reduce((best,value)=>Math.abs(value)<Math.abs(best)?value:best,candidates[0]);
+        const orbChangeDegPerDay=relativeSpeed===null?null:(residual===0?0:Math.sign(residual)*relativeSpeed);
+        const applying=orbChangeDegPerDay===null?null:orbChangeDegPerDay< -1e-10;
+        result.push({
+          a,b,...aspect,separation,orb:Number(orb.toFixed(4)),
+          applying,relativeSpeedDegPerDay:relativeSpeed,
+          orbChangeDegPerDay,
+          motion:applying===null?"Скорость не указана":applying?"Сходящийся":"Расходящийся"
+        });
+        break;
+      }
     }
   }
   return result.sort((a,b)=>a.orb-b.orb);
