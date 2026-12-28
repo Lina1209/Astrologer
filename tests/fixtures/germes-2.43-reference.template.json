@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 1,
+  "reference": {
+    "software": "GERMES",
+    "version": "2.43",
+    "sourceFile": "",
+    "capturedAt": "",
+    "notes": ""
+  },
+  "settings": {
+    "dateLocal": "",
+    "timeLocal": "",
+    "timeZone": "",
+    "utcOffset": "",
+    "daylightSaving": null,
+    "latitudeDeg": null,
+    "longitudeDeg": null,
+    "zodiac": "tropical",
+    "ayanamsha": null,
+    "center": "geocentric",
+    "houseSystem": "P",
+    "nodeType": "",
+    "apogeeType": "",
+    "deltaTSource": ""
+  },
+  "epochs": {
+    "jdUT": null,
+    "jdTT": null
+  },
+  "positions": {
+    "Sun": { "longitudeDeg": null, "latitudeDeg": null, "longitudeSpeedDegPerDay": null },
+    "Moon": { "longitudeDeg": null, "latitudeDeg": null, "longitudeSpeedDegPerDay": null },
+    "Mercury": { "longitudeDeg": null, "latitudeDeg": null, "longitudeSpeedDegPerDay": null },
+    "Venus": { "longitudeDeg": null, "latitudeDeg": null, "longitudeSpeedDegPerDay": null },
+    "Mars": { "longitudeDeg": null, "latitudeDeg": null, "longitudeSpeedDegPerDay": null },
+    "Jupiter": { "longitudeDeg": null, "latitudeDeg": null, "longitudeSpeedDegPerDay": null },
+    "Saturn": { "longitudeDeg": null, "latitudeDeg": null, "longitudeSpeedDegPerDay": null },
+    "Uranus": { "longitudeDeg": null, "latitudeDeg": null, "longitudeSpeedDegPerDay": null },
+    "Neptune": { "longitudeDeg": null, "latitudeDeg": null, "longitudeSpeedDegPerDay": null },
+    "Pluto": { "longitudeDeg": null, "latitudeDeg": null, "longitudeSpeedDegPerDay": null },
+    "NorthNode": { "longitudeDeg": null, "latitudeDeg": null, "longitudeSpeedDegPerDay": null },
+    "SouthNode": { "longitudeDeg": null, "latitudeDeg": null, "longitudeSpeedDegPerDay": null },
+    "Apogee": { "longitudeDeg": null, "latitudeDeg": null, "longitudeSpeedDegPerDay": null },
+    "Chiron": { "longitudeDeg": null, "latitudeDeg": null, "longitudeSpeedDegPerDay": null },
+    "Ceres": { "longitudeDeg": null, "latitudeDeg": null, "longitudeSpeedDegPerDay": null },
+    "Pallas": { "longitudeDeg": null, "latitudeDeg": null, "longitudeSpeedDegPerDay": null },
+    "Juno": { "longitudeDeg": null, "latitudeDeg": null, "longitudeSpeedDegPerDay": null },
+    "Vesta": { "longitudeDeg": null, "latitudeDeg": null, "longitudeSpeedDegPerDay": null },
+    "Pholus": { "longitudeDeg": null, "latitudeDeg": null, "longitudeSpeedDegPerDay": null }
+  },
+  "angles": {
+    "ascendantDeg": null,
+    "midheavenDeg": null,
+    "vertexDeg": null,
+    "armcDeg": null,
+    "houseCuspsDeg": []
+  }
+}
