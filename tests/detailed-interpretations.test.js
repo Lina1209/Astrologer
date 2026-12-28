@@ -144,3 +144,15 @@ test("house rulers trace each cusp sign to the ruler's calculated placement",()=
  assert.match(result[0].text,/управитель дома — Марс/);
  assert.deepEqual(interpretHouseRulers({cusps:[],positions}),[]);
 });
+
+
+test("detailed placements explain Chiron Pholus and the four main asteroids",()=>{
+ const names=["Хирон","Фол","Церера","Паллада","Юнона","Веста"];
+ const positions=Object.fromEntries(names.map((name,index)=>[name,{longitude:15+index*30,speed:0.1,retrograde:false}]));
+ const result=interpretDetailedPlacements({positions,cusps});
+ assert.equal(result.length,names.length);
+ for(const item of result){
+  assert.ok(item.text.length>100,item.planet);
+  assert.ok(item.planetMeaning.length>10,item.planet);
+ }
+});
