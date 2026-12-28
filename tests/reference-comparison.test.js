@@ -45,3 +45,25 @@ test("empty comparisons return explicit null statistics", () => {
     { count: 0, median: null, p95: null, maximum: null }
   );
 });
+
+test("compares all twelve house cusps with circular residuals", () => {
+  const reference = { angles: { houseCuspsDeg: Array.from({ length: 12 }, (_, i) => i * 30) } };
+  const observed = { angles: { houseCuspsDeg: Array.from({ length: 12 }, (_, i) => (i * 30 + 0.01) % 360) } };
+  const result = compareReferenceCharts(reference, observed);
+  assert.equal(result.angles.count, 12);
+  assert.ok(result.angles.residuals.every(item => Math.abs(item.residual - 0.01) < 1e-9));
+});
+
+test("rejects mismatched cusp counts instead of silently comparing only a subset", () => {
+  assert.throws(() => compareReferenceCharts(
+    { angles: { houseCuspsDeg: Array(12).fill(0) } },
+    { angles: { houseCuspsDeg: Array(11).fill(0) } }
+  ), /Число куспидов/);
+});
+
+test("rejects non-array cusp data", () => {
+  assert.throws(() => compareReferenceCharts(
+    { angles: { houseCuspsDeg: "invalid" } },
+    { angles: { houseCuspsDeg: [] } }
+  ), /массивами/);
+});
