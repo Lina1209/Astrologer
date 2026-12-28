@@ -13,7 +13,7 @@ test("ephemeris validation status lists only bodies without saved external contr
     documentation.indexOf("## Опубликованные контрольные примеры Меюса")
   );
   assert.match(status, /три apparent geocentric положения Марса/);
-  assert.match(status, /один опубликованный аналитический пример Луны и Солнца/);
+  assert.match(status, /по одному опубликованному аналитическому примеру Луны и Солнца/);
   assert.match(status, /один apparent geocentric пример Венеры/);
   for (const body of ["Меркурий", "Юпитер", "Сатурн", "Уран", "Нептун", "Плутон"]) {
     assert.ok(status.includes(body), body + " must be listed as lacking an external fixture");
