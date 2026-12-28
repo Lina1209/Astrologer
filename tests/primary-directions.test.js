@@ -139,7 +139,7 @@ test("does not duplicate coincident or exactly opposite meridian directions", ()
     natalInstant: "2000-01-01T12:00:00Z",
     natalAngles: { mc: 0 },
     key: "ptolemy",
-    maxYears: 100,
+    maxYears: 200,
     includeConverse: true
   };
   const coincident = calculateMeridianPrimaryDirections({
