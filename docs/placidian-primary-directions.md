@@ -2,7 +2,7 @@
 
 ## Pair kernel
 
-`src/placidian-primary-directions.js` implements the proportional semi-arc construction for one supplied promissor/significator pair. It calculates ascensional difference, diurnal/nocturnal semi-arcs, SRC/SOR, proportional part and directional arc. It exposes two regional conventions explicitly and returns unsupported statuses for circumpolar or inconsistent geometry.
+`src/placidian-primary-directions.js` implements the proportional semi-arc construction for one supplied promissor/significator pair. It calculates ascensional differences for both points, uses the **moving promissor's** diurnal/nocturnal semi-arc as the proportional denominator, and calculates SRC/SOR, proportional part and directional arc. The fixed significator supplies the meridian distance and its quadrant selects the day/night side. It exposes two regional conventions explicitly and returns unsupported statuses for circumpolar or inconsistent geometry.
 
 ## Chart-wide pair enumeration
 
@@ -21,7 +21,7 @@ This is a research adapter, not a complete or professionally validated primary-d
 
 ## Not implemented by these modules
 
-- aspect promissors (dexter/sinister) and their exact projection conventions;
+- dexter/sinister naming and the alternative historical aspect-projection conventions;
 - ASC/DSC, MC/IC and house-cusp significators in the pair engine;
 - direct/converse event selection and duplicate-event resolution for the full chart;
 - key-based conversion of directional arcs to ages/dates;
@@ -54,9 +54,9 @@ This is a coordinate-construction building block; it does not itself calculate a
 
 ### Aspect-ray horizon and semi-arc selection
 
-The aspect-ray module also exposes `placidianAspectRaySemiArc`. It determines the aspect point's actual altitude from equatorial coordinates, geographic latitude and RAMC. The aspect point's side of the horizon selects diurnal versus nocturnal semi-arc, while the original moving promissor's declination supplies its ascensional difference. This avoids the unsafe shortcut of selecting the semi-arc only from the natal house of the receiving planet: an aspect ray can be on the opposite side of the horizon from that planet.
+The aspect-ray module exposes `placidianAspectRaySemiArc`. It determines the aspect point's actual altitude from equatorial coordinates, geographic latitude and RAMC. The aspect point's side of the horizon selects the moving promissor's diurnal versus nocturnal semi-arc, while the moving promissor's declination supplies its ascensional difference. This avoids the unsafe shortcut of selecting the semi-arc only from the natal house of the receiving planet: an aspect ray can be on the opposite side of the horizon from that planet.
 
-Horizon-boundary and circumpolar cases return explicit unsupported statuses instead of guessed values. The function is currently a tested geometry primitive; it is not yet wired into the pair kernel and does not itself calculate a directional arc.
+Horizon-boundary and circumpolar cases return explicit unsupported statuses instead of guessed values. This geometry is now used by `calculatePtolemyNatalAspectDirections`, which feeds the aspect target and its actual quadrant into the proportional SRC/SOR kernel.
 
 This behavior follows the worked-example note in Regulus Technical Notes, p. 13, which explicitly distinguishes the Moon's natal house from the side of the horizon occupied by its dexter sextile when selecting Venus's semi-arc. Astro Gold's method overview likewise describes Placidus semi-arc as proportional travel along each point's own diurnal or nocturnal semi-arc. See:
 - https://regulus-astrology.com/pdf/PD%20-%20Technical%20Notes%20on%20Primary%20Directions.pdf
@@ -80,3 +80,12 @@ The chart adapter and Placidus directions UI now expose `direct`, `converse` and
 `calculatePtolemyNatalAspectPromissorGeometry` in `src/placidian-chart-adapter.js` now connects each included natal point to its major zodiacal aspect-ray coordinates and runs the horizon/semi-arc diagnostic for each ray. The Placidus directions report displays the ray longitude, actual altitude, selected diurnal/nocturnal semi-arc and explicit unsupported cases. The ecliptic-latitude option is respected; the zodiacal projection uses zero latitude.
 
 This is deliberately a diagnostic layer, not yet a directional-arc calculation. It does not feed aspect rays into the proportional SRC/SOR kernel, because the exact aspect-ray proportional formula, ray/significator role, dexter/sinister naming and direct/converse treatment still require a fixed historical convention and a numerical worked-chart control. No aspect-ray row is presented as a dated event or as a completed primary direction.
+
+
+## Zodiacal aspect primary directions
+
+`calculatePtolemyNatalAspectDirections` now enumerates directions from each natal body to the major zodiacal aspect points of every other natal body. In direct mode, the natal body is the moving promissor and the aspect point of the other body is the fixed significator. In classical converse mode, the fixed and moving roles are exchanged. The `both` mode emits both sets. The UI uses the existing direct/converse selector for this calculation as well.
+
+The aspect ray's actual local position determines the fixed point's quadrant in direct mode. The ray's side of the horizon selects the moving planet's day/night semi-arc; the moving planet's own declination supplies AD. The pair kernel therefore uses the moving promissor's semi-arc as the proportional denominator. This matches the worked note in Regulus Technical Notes, p. 13: the Moon's dexter sextile can fall below the horizon even when the Moon itself is above it, and the nocturnal semi-arc of moving Venus is then used. The code deliberately does not infer dexter/sinister from the neutral `minus`/`plus` coordinate label.
+
+This is a first software implementation of zodiacal aspect directions, not a claim of numerical parity. It uses geometric half-arcs NSA = 90° − AD; Regulus page 4 prints NSA = 180° − AD. That convention discrepancy must be resolved with the original workbook before release. The calculation also still lacks angle/cusp significators, additional aspect families, event de-duplication, time-key conversion and GERMES 2.43 comparison.
