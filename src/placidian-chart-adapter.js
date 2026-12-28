@@ -10,10 +10,20 @@ import { houseOf } from "./interpretations.js";
 import { equatorialFromEcliptic, trueObliquity } from "./primary-directions.js";
 import { calculatePtolemyDirectionSet } from "./placidian-primary-directions-set.js";
 
-function validateCusps(cusps) {
+function validateCusps(cusps, midheaven) {
   if (!Array.isArray(cusps) || cusps.length !== 12 ||
       cusps.some(value => !Number.isFinite(value) || value < 0 || value >= 360)) {
     throw new TypeError("Для классификации квадрантов нужны 12 корректных куспидов Placidus.");
+  }
+  const spans = cusps.map((value, index) =>
+    ((cusps[(index + 1) % 12] - value) % 360 + 360) % 360
+  );
+  if (spans.some(span => span < 1e-8)) {
+    throw new RangeError("Куспиды Placidus должны быть уникальными и идти по порядку зодиака.");
+  }
+  const mcDifference = Math.abs(((cusps[9] - midheaven + 540) % 360) - 180);
+  if (mcDifference > 1e-4) {
+    throw new RangeError("Долгота MC должна совпадать с 10-м куспидом Placidus; проверьте, что данные взяты из одной карты.");
   }
 }
 
@@ -36,7 +46,7 @@ export function calculatePtolemyNatalDirectionPairs({
       Object.keys(positions).length === 0) {
     throw new TypeError("Нужны рассчитанные натальные положения объектов.");
   }
-  validateCusps(cusps);
+  validateCusps(cusps, midheaven);
   if (!Number.isFinite(geographicLatitude) || geographicLatitude <= -90 || geographicLatitude >= 90) {
     throw new RangeError("Географическая широта должна быть строго между −90° и +90°.");
   }
