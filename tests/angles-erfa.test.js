@@ -33,9 +33,9 @@ test("Ascendant and MC agree with 60 independent ERFA angle controls", () => {
     stats.count += 2;
     stats.maxAscendantArcsec = Math.max(stats.maxAscendantArcsec, ascResidual);
     stats.maxMidheavenArcsec = Math.max(stats.maxMidheavenArcsec, mcResidual);
-    assert.ok(ascResidual < fixture.toleranceDegrees * 3600,
+    assert.ok(ascResidual < fixture.toleranceArcsec,
       control.id + " Ascendant residual " + ascResidual + " arcsec");
-    assert.ok(mcResidual < fixture.toleranceDegrees * 3600,
+    assert.ok(mcResidual < fixture.toleranceArcsec,
       control.id + " MC residual " + mcResidual + " arcsec");
   }
   console.log("Independent ERFA angle maximum residuals (arcsec):",

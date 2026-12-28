@@ -3,7 +3,6 @@
   "sourceCommit": "cabe0e15cc2650e47d46419ff72ec180a14979e5",
   "sourceLicense": "CC0-1.0 (conformance/ directory)",
   "arbiter": "ERFA 2.0.1; GAST gst06a, true obliquity obl06 + nut06a; spherical angle geometry",
-  "toleranceDegrees": 0.02,
   "controls": [
     {
       "id": "L2-ASC-0001",
@@ -545,5 +544,6 @@
       "ascendant": 215.9260128599,
       "midheaven": 104.5063038083
     }
-  ]
+  ],
+  "toleranceArcsec": 0.5
 }
