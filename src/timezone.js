@@ -47,7 +47,7 @@ function offsetAt(instant,timeZone){
 export function normalizeTimeZoneInput(value){
   const raw=String(value??"").trim();
   const label=raw.toLocaleLowerCase("ru-RU").replace(/\s+/g," ");
-  if(/^(?:алматы|семипалатинск|семей)(?:\s*\\+\s*(?:5|6)(?:\s*час(?:а|ов)?)?)?$/.test(label))
+  if(/^(?:алматы|семипалатинск|семей)(?:\s*\+\s*(?:5|6)(?:\s*час(?:а|ов)?)?)?$/.test(label))
     return "Asia/Almaty";
   return raw;
 }
