@@ -1,22 +1,17 @@
 /**
- * Swiss Ephemeris adapter (AGPL-3.0).
+ * Swiss Ephemeris 3.02.00 browser adapter.
  *
- * This module deliberately keeps the new engine behind an asynchronous API:
- * the WebAssembly runtime and its bundled ephemeris files must be initialized
- * before any chart calculation. Existing Astronomy Engine callers are not
- * silently switched until their call graph has been migrated and verified.
+ * Uses Astrodienst's official swe3wasm WebAssembly build. All calculations
+ * are explicitly requested from Swiss Ephemeris files; Moshier fallback is
+ * rejected. The built-in DE441-derived data covers 1200–2400 CE.
  */
-import SwissEph from "swisseph-wasm";
+import initSwe3 from "swe3wasm";
 
 let enginePromise;
 
 export function initializeSwissEphemeris() {
   if (!enginePromise) {
-    enginePromise = (async () => {
-      const engine = new SwissEph();
-      await engine.initSwissEph();
-      return engine;
-    })().catch(error => {
+    enginePromise = initSwe3().catch(error => {
       enginePromise = undefined;
       throw error;
     });
@@ -37,30 +32,65 @@ const PLANETS = Object.freeze([
   ["Плутон", "SE_PLUTO"]
 ]);
 
-function toJulianDay(engine, input) {
-  const date = input instanceof Date ? input : new Date(input);
+const ADDITIONAL_BODIES = Object.freeze([
+  ["Северный узел", "SE_MEAN_NODE"],
+  ["Истинный Северный узел", "SE_TRUE_NODE"],
+  ["Лилит (средний апогей)", "SE_MEAN_APOG"],
+  ["Лилит (истинный апогей)", "SE_OSCU_APOG"],
+  ["Хирон", "SE_CHIRON"],
+  ["Фол", "SE_PHOLUS"],
+  ["Церера", "SE_CERES"],
+  ["Паллада", "SE_PALLAS"],
+  ["Юнона", "SE_JUNO"],
+  ["Веста", "SE_VESTA"]
+]);
+
+function asDate(input) {
+  const date = input instanceof Date ? new Date(input.getTime()) : new Date(input);
   if (!Number.isFinite(date.getTime())) {
     throw new TypeError("Укажите корректную дату и время.");
   }
-  const hour = date.getUTCHours()
-    + date.getUTCMinutes() / 60
-    + date.getUTCSeconds() / 3600
-    + date.getUTCMilliseconds() / 3_600_000;
-  return engine.julday(
+  if (typeof input === "string" && !/(?:Z|[+-]\\d{2}:\\d{2})$/i.test(input)) {
+    throw new TypeError("Строковая дата должна содержать часовой пояс (Z или ±HH:MM).");
+  }
+  return date;
+}
+
+/** Convert an absolute UTC instant into the UT1 and TT Julian days used by SE3. */
+function julianDays(engine, input) {
+  const date = asDate(input);
+  const second = date.getUTCSeconds() + date.getUTCMilliseconds() / 1000;
+  const result = engine.utc_to_jd(
     date.getUTCFullYear(),
     date.getUTCMonth() + 1,
     date.getUTCDate(),
-    hour
+    date.getUTCHours(),
+    date.getUTCMinutes(),
+    second,
+    engine.SE_GREG_CAL
   );
+  if (result.retflag === engine.ERR) {
+    throw new Error(result.serr || "Swiss Ephemeris не смог преобразовать UTC в юлианскую дату.");
+  }
+  return Object.freeze({
+    date,
+    jdTT: result.dret[0],
+    jdUT: result.dret[1]
+  });
 }
 
-function calculatePoint(engine, jd, body, name) {
+function calculatePoint(engine, jdUT, body, name) {
   const flags = engine.SEFLG_SWIEPH | engine.SEFLG_SPEED;
-  const result = engine.calc_ut_ex(jd, body, flags);
-  if ((result.retflag & engine.SEFLG_MOSEPH) !== 0) {
+  const result = engine.calc_ut(jdUT, body, flags);
+  if (result.retflag === engine.ERR) {
+    throw new Error(result.serr || "Swiss Ephemeris не смог рассчитать «" + name + "».");
+  }
+  if ((result.retflag & engine.SEFLG_MOSEPH) !== 0
+      || (result.retflag & engine.SEFLG_SWIEPH) === 0) {
     throw new Error(
-      "Для «" + name + "» Swiss Ephemeris-файл не найден; Moshier fallback запрещён."
-      + (result.warning ? " " + result.warning : "")
+      "Для «" + name + "» не получен результат Swiss Ephemeris. "
+      + "Расчёт Moshier или другой резервный режим запрещён."
+      + (result.serr ? " " + result.serr : "")
     );
   }
   const [longitude, latitude, distance, speed, latitudeSpeed, distanceSpeed] = result.xx;
@@ -75,59 +105,51 @@ function calculatePoint(engine, jd, body, name) {
     retrograde: speed < 0,
     latitudeSpeed,
     distanceSpeed,
-    coordinateSystem: "геоцентрическая эклиптическая долгота, Swiss Ephemeris",
-    method: "Swiss Ephemeris 2.10.03, SEFLG_SWIEPH | SEFLG_SPEED"
+    coordinateSystem: "геоцентрическая эклиптическая долгота и широта даты",
+    method: "Swiss Ephemeris 3.02.00, SEFLG_SWIEPH | SEFLG_SPEED"
   });
 }
 
 /**
- * Calculate geocentric planetary positions from an absolute instant.
- * The bundled Swiss Ephemeris files cover approximately 1800–2400 CE.
- * A Moshier fallback is treated as an error to prevent silent precision loss.
+ * Calculate geocentric positions, daily speeds and retrograde states.
+ * The built-in SE3 planetary files cover 1200–2400 CE; dates outside this
+ * range require explicit loading with loadSwissEphemerisFilesForRange().
  */
 export async function calculateSwissGeocentricPositions(input) {
   const engine = await initializeSwissEphemeris();
-  const jd = toJulianDay(engine, input);
+  const { date, jdTT, jdUT } = julianDays(engine, input);
   const positions = {};
-  for (const [name, constant] of PLANETS) {
-    positions[name] = calculatePoint(engine, jd, engine[constant], name);
-  }
-  const additional = [
-    ["Северный узел", "SE_MEAN_NODE"],
-    ["Истинный Северный узел", "SE_TRUE_NODE"],
-    ["Лилит (средний апогей)", "SE_MEAN_APOG"],
-    ["Лилит (истинный апогей)", "SE_OSCU_APOG"],
-    ["Хирон", "SE_CHIRON"],
-    ["Церера", "SE_CERES"],
-    ["Паллада", "SE_PALLAS"],
-    ["Юнона", "SE_JUNO"],
-    ["Веста", "SE_VESTA"]
-  ];
-  for (const [name, constant] of additional) {
-    positions[name] = calculatePoint(engine, jd, engine[constant], name);
+  for (const [name, constant] of [...PLANETS, ...ADDITIONAL_BODIES]) {
+    const body = engine[constant];
+    if (!Number.isInteger(body)) {
+      throw new Error("В Swiss Ephemeris 3 отсутствует константа " + constant + ".");
+    }
+    positions[name] = calculatePoint(engine, jdUT, body, name);
   }
   for (const [north, south] of [
     ["Северный узел", "Южный узел"],
     ["Истинный Северный узел", "Истинный Южный узел"]
   ]) {
-    const p = positions[north];
+    const point = positions[north];
     positions[south] = Object.freeze({
-      ...p,
-      longitude: (p.longitude + 180) % 360,
-      method: p.method + "; противоположная точка северного узла"
+      ...point,
+      longitude: (point.longitude + 180) % 360,
+      method: point.method + "; точка, противоположная северному узлу"
     });
   }
   return Object.freeze({
-    instant: new Date(input instanceof Date ? input.getTime() : new Date(input).getTime()).toISOString(),
-    julianDayUT: jd,
+    instant: date.toISOString(),
+    julianDayTT: jdTT,
+    julianDayUT: jdUT,
     positions: Object.freeze(positions),
-    source: "Swiss Ephemeris 2.10.03 via swisseph-wasm 1.1.0",
-    ephemeris: "Swiss Ephemeris files; Moshier fallback rejected",
-    engineVersion: engine.version()
+    source: "Swiss Ephemeris 3.02.00 via swe3wasm 3.2.0",
+    engineVersion: engine.version(),
+    ephemeris: "Swiss Ephemeris DE441-derived built-in data; Moshier fallback rejected",
+    builtInCoverage: "1200–2400 CE"
   });
 }
 
-/** Calculate houses and angles with the selected Swiss Ephemeris house code. */
+/** Calculate the 12 house cusps and angles with a Swiss Ephemeris house code. */
 export async function calculateSwissHouses(input, latitude, longitude, houseSystem = "P") {
   if (![latitude, longitude].every(Number.isFinite)
       || latitude < -90 || latitude > 90
@@ -138,26 +160,63 @@ export async function calculateSwissHouses(input, latitude, longitude, houseSyst
     throw new TypeError("Система домов должна быть задана однобуквенным кодом Swiss Ephemeris.");
   }
   const engine = await initializeSwissEphemeris();
-  const jd = toJulianDay(engine, input);
-  const { cusps, ascmc } = engine.houses(jd, latitude, longitude, houseSystem);
-  if (!cusps || !ascmc || !Number.isFinite(ascmc[0]) || !Number.isFinite(ascmc[1])) {
-    throw new Error("Swiss Ephemeris не смог рассчитать углы и куспиды для этих данных.");
+  const { date, jdTT, jdUT } = julianDays(engine, input);
+  const result = engine.houses_ex2(jdUT, 0, latitude, longitude, houseSystem);
+  if (result.retflag === engine.ERR) {
+    throw new Error(result.serr || "Swiss Ephemeris не смог рассчитать выбранную систему домов.");
   }
-  const houseCusps = Array.from({ length: 12 }, (_, index) => cusps[index + 1]);
-  if (houseCusps.some(value => !Number.isFinite(value))) {
+  const cusps = Array.from({ length: 12 }, (_, index) => result.cusps[index + 1]);
+  if (cusps.some(value => !Number.isFinite(value))) {
     throw new Error("Swiss Ephemeris вернул неполный набор куспидов.");
   }
+  const angles = result.ascmc;
+  const ascendant = angles[engine.SE_ASC];
+  const midheaven = angles[engine.SE_MC];
+  const vertex = angles[engine.SE_VERTEX];
+  if (![ascendant, midheaven].every(Number.isFinite)) {
+    throw new Error("Swiss Ephemeris вернул некорректные углы карты.");
+  }
   return Object.freeze({
+    instant: date.toISOString(),
     system: houseSystem,
-    cusps: Object.freeze(houseCusps),
+    systemName: engine.house_name(houseSystem),
+    cusps: Object.freeze(cusps),
     angles: Object.freeze({
-      ascendant: ascmc[0],
-      midheaven: ascmc[1],
-      descendant: (ascmc[0] + 180) % 360,
-      imumCoeli: (ascmc[1] + 180) % 360,
-      vertex: Number.isFinite(ascmc[3]) ? ascmc[3] : null
+      ascendant,
+      midheaven,
+      descendant: (ascendant + 180) % 360,
+      imumCoeli: (midheaven + 180) % 360,
+      vertex: Number.isFinite(vertex) ? vertex : null
     }),
-    julianDayUT: jd,
-    source: "Swiss Ephemeris 2.10.03 via swisseph-wasm 1.1.0"
+    julianDayTT: jdTT,
+    julianDayUT: jdUT,
+    source: "Swiss Ephemeris 3.02.00 via swe3wasm 3.2.0"
+  });
+}
+
+/**
+ * Load optional planetary ephemeris files for a requested date interval.
+ * The caller must host the official .se3 files and provide their base URL.
+ * No third-party CDN is selected implicitly.
+ */
+export async function loadSwissEphemerisFilesForRange(startInstant, endInstant, baseUrl) {
+  if (typeof baseUrl !== "string" || !baseUrl.trim()) {
+    throw new TypeError("Укажите URL собственного хранилища эфемеридных файлов.");
+  }
+  const engine = await initializeSwissEphemeris();
+  const start = julianDays(engine, startInstant).jdUT;
+  const end = julianDays(engine, endInstant).jdUT;
+  if (end < start) {
+    throw new RangeError("Конец диапазона не может быть раньше его начала.");
+  }
+  const names = engine.ephe_file_names(start, end);
+  if (!Array.isArray(names) || names.length === 0) {
+    return Object.freeze({ requested: Object.freeze([]), loaded: Object.freeze([]), failed: Object.freeze([]) });
+  }
+  const result = await engine.load_ephe_files(names, baseUrl);
+  return Object.freeze({
+    requested: Object.freeze([...names]),
+    loaded: Object.freeze([...(result.loaded || [])]),
+    failed: Object.freeze([...(result.failed || [])])
   });
 }
