@@ -62,6 +62,14 @@ export function renderWheel({positions={},secondaryPositions={},cusps=[],aspects
     const p=wheelPoint(i*30+15,193,cx,cy);
     return `<text x="${p.x}" y="${p.y+5}" text-anchor="middle" class="sign">${name.slice(0,3)}</text>`;
   }).join("");
+  const zodiacColors=["#b84d55","#b78b43","#668c66","#557fa8","#b84d55","#b78b43","#668c66","#557fa8","#b84d55","#b78b43","#668c66","#557fa8"];
+  const zodiacBand=ZODIAC.map((name,i)=>{
+    const a=wheelPoint(i*30,outer),b=wheelPoint((i+1)*30,outer);
+    const c=wheelPoint((i+1)*30,201),d=wheelPoint(i*30,201);
+    return `<path d="M ${a.x} ${a.y} A 220 220 0 0 1 ${b.x} ${b.y} L ${c.x} ${c.y} A 201 201 0 0 0 ${d.x} ${d.y} Z" fill="${zodiacColors[i]}" fill-opacity=".88" stroke="#101725" stroke-width="1"><title>${name}</title></path>`;
+  }).join("");
+  const ascendant = cusps.length===12 ? cusps[0] : positions.Ascendant ?? positions.ASC;
+  const rotation = Number.isFinite(ascendant) ? 270-norm(ascendant) : 0;
   const ticks=Array.from({length:360},(_,d)=>{
     const major=d%30===0,medium=d%10===0;
     const p1=wheelPoint(d,outer),p2=wheelPoint(d,outer-(major?17:medium?10:5));
@@ -97,5 +105,5 @@ export function renderWheel({positions={},secondaryPositions={},cusps=[],aspects
     const p=wheelPoint(lon,inner),q=wheelPoint(lon,outer);
     return `<line x1="${p.x}" y1="${p.y}" x2="${q.x}" y2="${q.y}" class="house"/><text x="${(p.x+q.x)/2}" y="${(p.y+q.y)/2}" class="house-num">${i+1}</text>`;
   }).join(""):"";
-  return `<svg viewBox="0 0 500 500" role="img" aria-label="${escapeXml(title)}"><style>.ring{fill:none;stroke:#b99b61;stroke-width:1}.tick{stroke:#9b895f;stroke-width:.55}.major{stroke:#e2c88d;stroke-width:1.5}.sign{fill:#e8d6ad;font:12px Georgia}.house{stroke:#8a9bb0;stroke-width:1}.house-num{fill:#aab4c2;font:10px sans-serif}.harmonic{stroke:#65a9dc;stroke-width:1.4;opacity:.75}.tense{stroke:#d77d7d;stroke-width:1.4;opacity:.75}.planet-dot{fill:#18283c;stroke:#e1c68d}.secondary-dot{fill:#6d3545;stroke:#f0a6a6}.planet-label{fill:#f5e8ca;font:10px sans-serif}.wheel-planet,.wheel-aspect{cursor:pointer}.wheel-planet:focus,.wheel-aspect:focus{outline:none;filter:drop-shadow(0 0 4px #f0d9a6)}.wheel-aspect{stroke-width:3;pointer-events:stroke}</style><circle cx="250" cy="250" r="220" class="ring"/><circle cx="250" cy="250" r="166" class="ring"/><circle cx="250" cy="250" r="112" class="ring"/>${ticks}${signs}${houseLines}${lines}${secondaryLines}${labels}${secondaryLabels}<text x="250" y="245" text-anchor="middle" fill="#d9bd82" font-family="Georgia" font-size="13">АСТРОЛОГ</text><text x="250" y="265" text-anchor="middle" fill="#9eacbc" font-size="9">КРУГ КАРТЫ</text></svg>`;
+  return `<svg viewBox="0 0 500 500" role="img" aria-label="${escapeXml(title)}"><style>.ring{fill:none;stroke:#b99b61;stroke-width:1}.tick{stroke:#9b895f;stroke-width:.55}.major{stroke:#e2c88d;stroke-width:1.5}.sign{fill:#e8d6ad;font:12px Georgia}.house{stroke:#8a9bb0;stroke-width:1}.house-num{fill:#aab4c2;font:10px sans-serif}.harmonic{stroke:#65a9dc;stroke-width:1.4;opacity:.75}.tense{stroke:#d77d7d;stroke-width:1.4;opacity:.75}.planet-dot{fill:#18283c;stroke:#e1c68d}.secondary-dot{fill:#6d3545;stroke:#f0a6a6}.planet-label{fill:#f5e8ca;font:10px sans-serif}.wheel-planet,.wheel-aspect{cursor:pointer}.wheel-planet:focus,.wheel-aspect:focus{outline:none;filter:drop-shadow(0 0 4px #f0d9a6)}.wheel-aspect{stroke-width:3;pointer-events:stroke}</style><circle cx="250" cy="250" r="220" class="ring"/><circle cx="250" cy="250" r="166" class="ring"/><circle cx="250" cy="250" r="112" class="ring"/><g class="wheel-orientation" data-wheel-rotation="${rotation}" transform="rotate(${rotation} 250 250)">${zodiacBand}${ticks}${signs}${houseLines}${lines}${secondaryLines}${labels}${secondaryLabels}</g><text x="250" y="245" text-anchor="middle" fill="#d9bd82" font-family="Georgia" font-size="13">АСТРОЛОГ</text><text x="250" y="265" text-anchor="middle" fill="#9eacbc" font-size="9">КРУГ КАРТЫ</text></svg>`;
 }
