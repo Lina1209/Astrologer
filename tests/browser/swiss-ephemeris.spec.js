@@ -43,6 +43,21 @@ test("production browser loads Swiss Ephemeris WASM and builds a natal chart", a
   await expect(page.locator("#germesTabularStatus")).toContainText("Табличный экспорт прочитан");
   await expect(page.locator("#germesTabularDetails")).toContainText("Солнце");
   await expect(page.locator("#germesTabularDetails")).toContainText("294.5");
+  await expect(page.locator("#germesColumnMapper")).toBeVisible();
+  await page.locator("#germesMapObject").selectOption("0");
+  await page.locator("#germesMapLongitude").selectOption("1");
+  await page.locator("#germesMapLatitude").selectOption("");
+  await page.locator("#germesMapSpeed").selectOption("2");
+  const draftDownload = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Сформировать JSON-эталон из выбранных столбцов" }).click();
+  const downloadedDraft = await draftDownload;
+  expect(downloadedDraft.suggestedFilename()).toContain(".germes-reference-draft.json");
+  const draftText = await readFile(await downloadedDraft.path(), "utf8");
+  const draft = JSON.parse(draftText);
+  expect(draft.positions["Солнце"].longitudeDeg).toBe(294.5);
+  expect(draft.positions["Луна"].longitudeSpeedDegPerDay).toBe(13.2);
+  expect(draft.settings.timeZone).toBe("");
+  await expect(page.locator("#germesColumnMapper")).toContainText("Заполните в JSON точную дату/время");
 
   // Manual coordinates and IANA timezone keep this test independent of
   // third-party geocoding and timezone lookup services.
