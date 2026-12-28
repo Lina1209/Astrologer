@@ -149,3 +149,15 @@ test("does not fabricate synthesis for incomplete chart data",()=>{
  const result=synthesizeNatalChart({positions:{},cusps:[],aspects:[]});assert.equal(result.sections.length,4);
  assert.match(result.sections[0].text,/Недостаточно валидных положений/);assert.match(result.sections[2].text,/не переданы/);assert.match(result.sections[3].text,/не делается/);assert.equal(result.counts.supportedAspects,0);
 });
+
+
+test("interprets Chiron and the four main asteroids as distinct symbolic factors",()=>{
+ const names=["Хирон","Фол","Церера","Паллада","Юнона","Веста"];
+ const positions=Object.fromEntries(names.map((name,index)=>[name,{longitude:15+index*30}]));
+ const result=interpretNatalChart({positions,cusps:equalCusps});
+ assert.equal(result.placements.length,names.length);
+ for(const item of result.placements){
+  assert.ok(item.text.length>60,item.planet);
+  assert.ok(item.question.length>10,item.planet);
+ }
+});
