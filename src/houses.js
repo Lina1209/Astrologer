@@ -52,6 +52,7 @@ export function calculateAnglesAndHouses({ instant, latitude, longitude, houseSy
     julianDayTT: result.julianDayTT,
     cusps: result.cusps,
     source: result.source,
+    warning: result.warning,
     limitations: Object.freeze([
       "Куспиды, Ascendant, MC, Vertex и ARMC рассчитаны Swiss Ephemeris 3.02.00.",
       "Равнодомная система использует код E; целые знаки — код W; Плацидус — код P.",
