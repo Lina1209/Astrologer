@@ -24,7 +24,7 @@ This is a research adapter, not a complete or professionally validated primary-d
 - dexter/sinister naming and the alternative historical aspect-projection conventions;
 - a separate mundane/under-the-pole algorithm for ASC/DSC/MC/IC; angle/cusp zodiacal points are an optional extension of the pair engine;
 - duplicate-event resolution across the full chart;
-- key-based conversion of directional arcs to ages/dates;
+- key-based age/date conversion for the Ptolemy and Naibod zodiacal OA/OD subset is implemented separately in `src/horizon-angle-directions.js`; it is not part of this proportional semi-arc pair kernel;
 - Placidus Under the Pole;
 - full Placidian Mundo position-circle construction;
 - Regiomontanus directions.
@@ -115,3 +115,7 @@ Formula-level regression tests reproduce the published Prince Charles example: P
 This is a first zodiacal OA/OD implementation, not a complete primary-direction system. It does not yet include ASC/DSC as promissors, aspect projections to these angles, mundane/under-the-pole variants, or independent numerical parity against GERMES 2.43.
 
 The directions report now displays these ASC/DSC OA/OD results in a dedicated table beside the separate MC/IC meridian results. The table shows signed arc, motion, AD, selected age key and date; it does not imply that ASC/DSC are available as promissors.
+
+### Age and calendar-date conversion for OA/OD
+
+The OA/OD module converts the absolute signed arc to a conventional age using 1.000000°/year for the Ptolemy key or 0.98564736°/year for the Naibod key. It then adds that age as a fraction of a 365.2422-day tropical year to the UTC birth instant. The returned ISO date is therefore a **symbolic key-date estimate**, not an ephemeris event, a guaranteed life event, or a date independently validated against GERMES 2.43. The key choice and calendar conversion must be shown with the result. Calendar arithmetic is performed in UTC; it does not apply a location-specific civil timezone or DST a second time. Independent GERMES comparison remains pending.
