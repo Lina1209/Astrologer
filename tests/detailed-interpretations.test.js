@@ -84,6 +84,8 @@ test("traditional dignity and chart ruler explanations are traceable to the sele
   "Солнце":{longitude:125},"Луна":{longitude:45},"Венера":{longitude:165},"Сатурн":{longitude:105}
  }});
  assert.equal(dignities.length,4);
+ const mercury=interpretTraditionalDignities({positions:{"Меркурий":{longitude:165}}})[0];
+ assert.equal(mercury.state,"обитель и экзальтация");
  assert.equal(dignities[0].state,"обитель");
  assert.equal(dignities[1].state,"экзальтация");
  assert.match(dignities[2].text,/падение/);
