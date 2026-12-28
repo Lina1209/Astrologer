@@ -54,7 +54,7 @@ function asDate(input) {
   if (!Number.isFinite(date.getTime())) {
     throw new TypeError("Укажите корректную дату и время.");
   }
-  if (typeof input === "string" && !/(?:Z|[+-]\\d{2}:\\d{2})$/i.test(input)) {
+  if (typeof input === "string" && !/(?:Z|[+-]\d{2}:\d{2})$/i.test(input)) {
     throw new TypeError("Строковая дата должна содержать часовой пояс (Z или ±HH:MM).");
   }
   return date;
