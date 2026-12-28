@@ -94,6 +94,14 @@ test("production browser loads Swiss Ephemeris WASM and builds a natal chart", a
   await expect(result).toContainText("Куспиды домов");
   await expect(result).toContainText("Паспорт расчёта");
   await expect(result).toContainText("Swiss Ephemeris DE441-derived built-in data");
+
+  // The imported GERMES fixture deliberately lacks JD values and uses
+  // different metadata, so the UI must show a diagnostic-only comparison.
+  await expect(page.locator("#compareGermesButton")).toBeEnabled();
+  await page.locator("#compareGermesButton").click();
+  await expect(page.locator("#germesComparisonResult")).toContainText("Сравнение не является сопоставимым");
+  await expect(page.locator("#germesComparisonResult")).toContainText("epochs.jdUT");
+  await expect(page.locator("#germesComparisonResult")).toContainText("settings.ayanamsha");
   
   // Each calculation mode must disclose the same engine and data provenance.
   await page.locator('[data-mode="synastry"]').click();
