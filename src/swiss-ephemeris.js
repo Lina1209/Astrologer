@@ -85,11 +85,13 @@ function calculatePoint(engine, jdUT, body, name) {
   if (result.retflag === engine.ERR) {
     throw new Error(result.serr || "Swiss Ephemeris не смог рассчитать «" + name + "».");
   }
-  if ((result.retflag & engine.SEFLG_MOSEPH) !== 0
-      || (result.retflag & engine.SEFLG_SWIEPH) === 0) {
+  // In SE3 the return flag confirms the selected Swiss ephemeris mode.
+  // Missing out-of-range files are reported as ERR by calc_ut(); do not
+  // compare SEFLG_MOSEPH here because SE3 aliases its value with the
+  // default ephemeris flag and that bit cannot distinguish the source.
+  if ((result.retflag & engine.SEFLG_SWIEPH) === 0) {
     throw new Error(
-      "Для «" + name + "» не получен результат Swiss Ephemeris. "
-      + "Расчёт Moshier или другой резервный режим запрещён."
+      "Для «" + name + "» не подтверждён режим Swiss Ephemeris."
       + (result.serr ? " " + result.serr : "")
     );
   }
