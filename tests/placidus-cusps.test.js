@@ -206,3 +206,29 @@ test("Placidus near-limit reference values remain valid at 60 degrees latitude",
       "house " + house + " expected " + expected[house] + " got " + result.cusps[house]);
   }
 });
+
+
+test("Placidus house 11 agrees with published Swiss Ephemeris table controls", () => {
+  // Independent published controls: Astrodienst, Swiss Ephemeris Table of Houses,
+  // Placidus, northern hemisphere, page 66 (PDF page index 65),
+  // https://www.astro.com/swisseph/ae/htn_P_e.pdf
+  // The table uses ARMC/LST 0° and mean-ecliptic obliquity 23°26'21"
+  // (23.4391666667°); values are rounded to the nearest arcminute.
+  const controls = [
+    { latitude: 20, cusp11: 33 + 49 / 60 }, // 3°49' Taurus
+    { latitude: 45, cusp11: 37 + 7 / 60 }   // 7°07' Taurus
+  ];
+  for (const control of controls) {
+    const result = calculatePlacidusIntermediateCusps({
+      localSiderealTime: 0,
+      geographicLatitude: control.latitude,
+      obliquity: 23 + 26 / 60 + 21 / 3600,
+      samples: 2880
+    });
+    assert.equal(result.status, "solved", "latitude " + control.latitude);
+    const error = Math.abs(((result.cusps[11] - control.cusp11 + 540) % 360) - 180);
+    assert.ok(error <= 0.01,
+      "published cusp 11 at latitude " + control.latitude +
+      ": expected " + control.cusp11 + ", got " + result.cusps[11]);
+  }
+});

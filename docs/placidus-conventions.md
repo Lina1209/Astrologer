@@ -48,4 +48,4 @@ A full primary-direction system additionally needs an explicit, sourced conventi
 
 ## Validation status
 
-The automated suite checks algebraic controls, spherical-coordinate transforms, root residuals, antipodal symmetry and broad latitude/LST grids. These are mathematical consistency checks. Independent comparison with trusted professional chart vectors remains necessary before enabling Placidus in the user interface.
+The automated suite checks algebraic controls, spherical-coordinate transforms, root residuals, antipodal symmetry and broad latitude/LST grids. These are mathematical consistency checks. A first external numerical control has now been added against Astrodienst's published Swiss Ephemeris Placidus table: ARMC 0°, mean-ecliptic obliquity 23°26′21″, northern latitudes 20° and 45°, house 11. The published table rounds to arcminutes, so the automated comparison allows 0.01° (36 arcseconds). This is a limited cross-check of one intermediate cusp, not validation of all cusps, angles, polar behavior, or full chart integration. Independent comparison across more professional chart vectors remains necessary before enabling Placidus in the user interface.
