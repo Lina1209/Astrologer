@@ -174,7 +174,8 @@ test("builds traditional seven-planet dispositor chains and detects domicile mut
  assert.deepEqual(sun.path.slice(0,3).map(x=>x.planet),["Солнце","Марс","Венера"]);
  assert.equal(moon.status,"domicile");
  assert.ok(result.chains.some(x=>x.status==="cycle"));
- assert.equal(result.receptions.length,0);
+ assert.equal(result.receptions.length,1);
+ assert.equal(result.receptions[0].type,"взаимная рецепция по обители");
  assert.match(result.note,/семь традиционных управителей/);
 });
 
