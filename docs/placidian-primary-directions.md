@@ -23,7 +23,7 @@ This is a research adapter, not a complete or professionally validated primary-d
 
 - dexter/sinister naming and the alternative historical aspect-projection conventions;
 - ASC/DSC, MC/IC and house-cusp significators in the pair engine;
-- direct/converse event selection and duplicate-event resolution for the full chart;
+- duplicate-event resolution across the full chart;
 - key-based conversion of directional arcs to ages/dates;
 - Placidus Under the Pole;
 - full Placidian Mundo position-circle construction;
@@ -81,7 +81,7 @@ The chart adapter and Placidus directions UI now expose `direct`, `converse` and
 
 `calculatePtolemyNatalAspectPromissorGeometry` in `src/placidian-chart-adapter.js` now connects each included natal point to its major zodiacal aspect-ray coordinates and runs the horizon/semi-arc diagnostic for each ray. The Placidus directions report displays the ray longitude, actual altitude, selected diurnal/nocturnal semi-arc and explicit unsupported cases. The ecliptic-latitude option is respected; the zodiacal projection uses zero latitude.
 
-This diagnostic is retained as a reusable geometry API and regression surface. The production-facing aspect-direction calculation is performed separately by `calculatePtolemyNatalAspectDirections`; neither API converts arcs into dates.
+This diagnostic is retained as a reusable geometry API and regression surface. The chart-wide aspect-direction calculation is performed separately by `calculatePtolemyNatalAspectDirections`; neither API converts arcs into dates.
 
 
 ## Zodiacal aspect primary directions
