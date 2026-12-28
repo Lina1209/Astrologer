@@ -130,6 +130,26 @@ test("accepts a reference node/apogee selection when the app calculated both var
   assert.deepEqual(result.compatibility.mismatches, []);
 });
 
+test("treats ayanamsha as not applicable when both charts use the tropical zodiac", () => {
+  const baseSettings = {
+    dateLocal: "2000-01-01", timeLocal: "12:00:00", timeZone: "Europe/Zurich",
+    utcOffset: "+01:00", daylightSaving: false, latitudeDeg: 47.38,
+    longitudeDeg: 8.55, zodiac: "tropical", center: "geocentric",
+    houseSystem: "P", nodeType: "true", apogeeType: "mean",
+    deltaTSource: "Swiss Ephemeris"
+  };
+  const base = {
+    epochs: { jdUT: 2451545, jdTT: 2451545.0007 },
+    positions: { Sun: { longitudeDeg: 280, latitudeDeg: 0, longitudeSpeedDegPerDay: 1 } },
+    angles: { ascendantDeg: 36, midheavenDeg: 279, vertexDeg: 120, armcDeg: 280, houseCuspsDeg: Array(12).fill(0) }
+  };
+  const result = compareReferenceCharts(
+    { ...base, settings: { ...baseSettings, ayanamsha: "none" } },
+    { ...base, settings: { ...baseSettings, ayanamsha: null } }
+  );
+  assert.equal(result.compatibility.comparable, true);
+});
+
 test("compares all twelve house cusps with circular residuals", () => {
   const reference = { angles: { houseCuspsDeg: Array.from({ length: 12 }, (_, i) => i * 30) } };
   const observed = { angles: { houseCuspsDeg: Array.from({ length: 12 }, (_, i) => (i * 30 + 0.01) % 360) } };
