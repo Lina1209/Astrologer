@@ -100,7 +100,7 @@ import { calculateMeridianPrimaryDirections } from "./src/primary-directions.js"
 import { findSecondaryProgressionEvents, classifyProgressionAspectMotion } from "./src/progression-events.js";
 import { interpretProgressions } from "./src/progression-interpretations.js";
 import { calculateSynastry } from "./src/synastry.js";
-import { interpretDetailedPlacements, interpretDetailedAspects, interpretDetailedAngles, interpretHouseCusps, interpretTraditionalDignities, interpretChartRuler, interpretProgressionAspects, interpretSynastryDetails, interpretTransitDetails } from "./src/detailed-interpretations.js";
+import { interpretDetailedPlacements, interpretDetailedAspects, interpretDetailedAngles, interpretHouseCusps, interpretTraditionalDignities, interpretChartRuler, interpretProgressionAspects, interpretMeridianDirections, interpretSynastryDetails, interpretTransitDetails } from "./src/detailed-interpretations.js";
 import { localTimeToUtc, normalizeTimeZoneInput } from "./src/timezone.js";
 import { listArchivedCharts, saveArchivedChart, deleteArchivedChart, exportArchive, importArchive, escapeArchiveHtml } from "./src/archive.js";
 const titles={natal:"Данные рождения",moment:"Параметры карты выбранного момента",synastry:"Данные двух людей",transits:"Натальная карта и выбранный момент",progressions:"Данные для прогрессий",returns:"Возвраты и солнечная дуга",directions:"Первичные дирекции · MC/IC",archive:"Личный архив"};
@@ -452,6 +452,8 @@ document.getElementById("chartForm").addEventListener("submit",async e=>{
       });
       const rows=directionResult.directions.map(d=>"<tr><td>"+esc(d.promissor)+"</td><td>"+esc(d.motion)+"</td><td>"+esc(d.significator)+"</td><td>"+d.arc.toFixed(5)+"°</td><td>"+d.promissorDeclination.toFixed(4)+"°</td><td>"+d.ageYears.toFixed(3)+"</td><td>"+esc(d.date.slice(0,10))+"</td></tr>").join("");
       out.innerHTML="<h2>Первичные дирекции · меридианные направления</h2><p class='hint'>Натальный момент: "+esc(directionResult.natalInstant)+" · MC: "+houses.midheaven.toFixed(5)+"° · ключ: "+esc(directionResult.key)+" · истинное наклонение эклиптики даты: "+directionResult.obliquity.toFixed(6)+"°</p><div class='cards'><div class='mini'><b>Найдено направлений</b><span>"+directionResult.directions.length+"</span></div><div class='mini'><b>Ключ</b><span>"+esc(directionResult.key)+"</span></div><div class='mini'><b>Окно</b><span>0–"+directionResult.maxYears+" лет</span></div></div><div style='overflow:auto'><table style='width:100%;font-size:13px'><thead><tr><th>Промиссор</th><th>Движение</th><th>Сигнификатор</th><th>Дуга</th><th>Склонение промиссора</th><th>Возраст</th><th>Дата</th></tr></thead><tbody>"+rows+"</tbody></table></div><p class='hint'>"+esc(directionResult.method)+"</p><div class='notice'>"+directionResult.limitations.map(esc).join(" ")+" Время рождения и координаты должны быть точными; неизвестное или приблизительное время не подходит для дирекций.</div>";
+      const directionReadings=interpretMeridianDirections(directionResult.directions);
+      out.insertAdjacentHTML("beforeend","<h3>Подробная символическая интерпретация меридианных дирекций</h3>"+directionReadings.map(d=>"<article><strong>"+esc(d.heading)+" · "+esc(d.date.slice(0,10))+"</strong><p>"+esc(d.text)+"</p></article>").join(""));
       out.insertAdjacentHTML("afterbegin",reportExportToolbar);
       return;
     }
