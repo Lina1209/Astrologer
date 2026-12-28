@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { circularDifferenceDegrees, compareReferenceCharts } from "../src/reference-comparison.js";
 
 test("circular differences use the shortest path across 0/360", () => {
-  assert.equal(circularDifferenceDegrees(359.9, 0.1), 0.2);
+  assert.ok(Math.abs(circularDifferenceDegrees(359.9, 0.1) - 0.2) < 1e-10);
   assert.equal(circularDifferenceDegrees(0, 180), 180);
 });
 
