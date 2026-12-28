@@ -41,6 +41,34 @@ test("aspect interpretation is specific to the actual pair, exact orb and aspect
  assert.match(item.text,/очень точный/);
  assert.match(item.text,/границы|напряжение|навык/);
 });
+test("aspect interpretation distinguishes applying, separating, exact and unknown motion phases",()=>{
+ const [applying]=interpretDetailedAspects([{a:"Марс",b:"Солнце",name:"Квадрат",orb:0.8,motion:"Сходящийся",orbChangeDegPerDay:-0.12}]);
+ const [separating]=interpretDetailedAspects([{a:"Марс",b:"Солнце",name:"Квадрат",orb:0.8,motion:"Расходящийся",orbChangeDegPerDay:0.12}]);
+ const [exact]=interpretDetailedAspects([{a:"Марс",b:"Солнце",name:"Квадрат",orb:0,motion:"Расходящийся",orbChangeDegPerDay:0}]);
+ const [unknown]=interpretDetailedAspects([{a:"Марс",b:"Солнце",name:"Квадрат",orb:0.8,motion:"Скорость не указана",applying:null}]);
+ assert.match(applying.text,/сходящийся/);
+ assert.match(applying.text,/уменьшения/);
+ assert.match(separating.text,/расходящийся/);
+ assert.match(separating.text,/увеличения/);
+ assert.match(exact.text,/точном геометрическом контакте/);
+ assert.match(unknown.text,/Фаза не определена/);
+});
+
+test("natal aspect context relates both actual positions to sign, house, dignity and chart ruler",()=>{
+ const positions={"Марс":{longitude:95},"Солнце":{longitude:15},"Венера":{longitude:45}};
+ const [item]=interpretDetailedAspects([{a:"Марс",b:"Солнце",name:"Квадрат",orb:1}], "Натальный аспект", {positions,cusps,ascendant:15,sect:"day"});
+ assert.match(item.chartContext,/Марс: Рак · 4-й дом/);
+ assert.match(item.chartContext,/Солнце: Овен · 1-й дом/);
+ assert.match(item.chartContext,/управитель Ascendant \(Марс\)/);
+ assert.match(item.text,/Контекст карты/);
+});
+
+test("aspect chart context reports missing positions and never invents a house or chart ruler",()=>{
+ const [item]=interpretDetailedAspects([{a:"Венера",b:"Сатурн",name:"Трин",orb:2}], "Натальный аспект", {positions:{"Венера":{longitude:45}}});
+ assert.match(item.chartContext,/Сатурн: положение отсутствует/);
+ assert.match(item.chartContext,/дом не определён/);
+ assert.match(item.chartContext,/Ascendant не передан/);
+});
 
 test("synastry interpretation includes cross-chart aspects and both house overlays",()=>{
  const result=interpretSynastryDetails({
