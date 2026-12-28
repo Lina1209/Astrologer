@@ -64,7 +64,7 @@ test("wheel renderer draws house cusps and aspect lines",()=>{
     aspects:findAspects({Солнце:0,Луна:120})
   });
   assert.match(svg,/class="house"/);
-  assert.match(svg,/class="harmonic"/);
+  assert.match(svg,/class="harmonic(?: wheel-aspect)?"/);
   assert.match(svg,/Солнце/);
 });
 
