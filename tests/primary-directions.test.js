@@ -12,7 +12,7 @@ test("converts cardinal ecliptic longitudes to right ascension", () => {
   assert.ok(Math.abs(rightAscensionFromEcliptic(270) - 270) < 1e-10);
 });
 
-test("true obliquity comes from Astronomy Engine and changes with date", () => {
+test("true obliquity comes from Swiss Ephemeris and changes with date", () => {
   const j2000 = trueObliquity("2000-01-01T12:00:00Z");
   const later = trueObliquity("2100-01-01T00:00:00Z");
   assert.ok(j2000 > 23.4 && j2000 < 23.5);
