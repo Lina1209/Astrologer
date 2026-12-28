@@ -178,6 +178,7 @@ germesFileInput.addEventListener("change",async()=>{
   const file=germesFileInput.files?.[0];
   if(!file)return;
   importedGermesReference=null;
+  compareGermesButton.disabled=true;
   germesDetails.replaceChildren();
   germesDetails.classList.add("hidden");
   if(file.size>2*1024*1024){
@@ -488,6 +489,9 @@ function localBirthInstant(dateText,timeText,zoneOrOffset){
 }
 document.getElementById("chartForm").addEventListener("submit",async e=>{
   e.preventDefault();
+  lastCalculatedReferenceChart=null;
+  compareGermesButton.disabled=true;
+  germesComparisonResult.classList.add("hidden");
   const birthPlace=document.getElementById("birthPlace").value.trim();
   const manualCoordinates=["latitude","longitude"].every(id=>{const value=document.getElementById(id).value.trim();return value!==""&&Number.isFinite(Number(value));});
   const hasTimezone=Boolean(document.getElementById("timezone").value.trim());
