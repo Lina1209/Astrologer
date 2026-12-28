@@ -7,6 +7,12 @@ import { norm } from "./astro-math.js";
 import { calculateSecondaryProgressions } from "./progressions.js";
 
 const DAY=86400000;
+function utcMilliseconds(year,monthIndex,day,hour=0,minute=0,second=0){
+ const date=new Date(0);
+ date.setUTCFullYear(year,monthIndex,day);
+ date.setUTCHours(hour,minute,second,0);
+ return date.getTime();
+}
 const signed=a=>((a+180)%360+360)%360-180;
 function validateCalendarDate(value){
  if(typeof value!=="string")return;
@@ -66,7 +72,7 @@ function rootFor(name,target,start,end,stepHours=6){
 export function calculateSolarReturn({natalInstant,targetYear}={}){
  const natal=date(natalInstant);if(!Number.isInteger(targetYear)||targetYear<natal.getUTCFullYear()-1||targetYear>natal.getUTCFullYear()+200)throw new RangeError("Укажите год возврата в допустимом диапазоне.");
  const sun=calculateGeocentricPositions(natal).positions["Солнце"].longitude;
- const center=Date.UTC(targetYear,natal.getUTCMonth(),natal.getUTCDate(),natal.getUTCHours(),natal.getUTCMinutes(),natal.getUTCSeconds());
+ const center=utcMilliseconds(targetYear,natal.getUTCMonth(),natal.getUTCDate(),natal.getUTCHours(),natal.getUTCMinutes(),natal.getUTCSeconds());
  const instant=rootFor("Солнце",sun,center-5*DAY,center+5*DAY,6);
  const chart=calculateGeocentricPositions(instant);
  return Object.freeze({type:"solar",instant:instant.toISOString(),targetYear,natalLongitude:sun,positions:chart.positions,method:"Геоцентрический возврат видимой эклиптической долготы Солнца к натальной долготе; численное уточнение бисекцией.",limitations:Object.freeze(["Момент возврата рассчитан по UTC; для карты домов нужны географические координаты и локальная система времени места, где человек встречает возвращение.","Это геоцентрическая модель Astronomy Engine; трактовки символические, не научный прогноз."])});

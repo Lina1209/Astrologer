@@ -127,3 +127,11 @@ test("return and solar-arc inputs reject impossible Gregorian calendar dates",()
  assert.throws(()=>calculateSolarArcDirections({natalInstant:"2025-04-31T00:00:00Z",targetInstant:"2030-01-01T00:00:00Z"}),/несуществующий календарный день/);
  assert.doesNotThrow(()=>calculateSolarReturn({natalInstant:"2000-02-29T12:00:00Z",targetYear:2025}));
 });
+
+
+test("solar return preserves target years from 0001 through 0099",()=>{
+ const natalInstant="0099-03-20T07:00:00Z";
+ const result=calculateSolarReturn({natalInstant,targetYear:99});
+ assert.equal(new Date(result.instant).getUTCFullYear(),99);
+ assert.ok(Math.abs(Date.parse(result.instant)-Date.parse(natalInstant))<1000);
+});
