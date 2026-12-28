@@ -13,7 +13,8 @@ const DEG = Math.PI / 180;
 const RAD = 180 / Math.PI;
 
 function signedAngle(degrees) {
-  return ((degrees + 540) % 360) - 180;
+  const angle = ((degrees + 540) % 360) - 180;
+  return angle === -180 ? 180 : angle;
 }
 
 /**

@@ -30,6 +30,21 @@ export function calculateSemiArcs({ declination, geographicLatitude } = {}) {
   }
 
   const product = Math.tan(geographicLatitude * DEG) * Math.tan(declination * DEG);
+  // At |tan(phi) tan(delta)| = 1, one semi-arc collapses to zero.
+  // Mark this boundary explicitly instead of dividing by zero.
+  const grazing = Math.abs(Math.abs(product) - 1) <= 8 * Number.EPSILON;
+  if (grazing) {
+    const ascensionalDifference = Math.sign(product) * 90;
+    const diurnal = 90 + ascensionalDifference;
+    const nocturnal = 90 - ascensionalDifference;
+    return Object.freeze({
+      status: "grazing", declination, geographicLatitude,
+      ascensionalDifference, diurnal, nocturnal,
+      hourAngleAtRise: diurnal === 0 ? null : -diurnal,
+      hourAngleAtSet: diurnal === 0 ? null : diurnal,
+      explanation: "Объект касается математического горизонта; одна полу́дуга имеет нулевую длительность, поэтому временная доля не определена."
+    });
+  }
   if (product > 1) {
     return Object.freeze({
       status: "circumpolar-above",

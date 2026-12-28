@@ -138,3 +138,11 @@ test("local horizon coordinates match independent spherical control equations", 
     assert.equal(result.horizonStatus, expectedAltitude > 1e-10 ? "above" : expectedAltitude < -1e-10 ? "below" : "on-horizon");
   }
 });
+
+test("exact lower-meridian hour angle follows the documented positive-180 convention", () => {
+  const result = calculateLocalSphericalPosition({
+    longitude: 0, eclipticLatitude: 0, obliquity: 23.4392911,
+    localSiderealTime: 180, geographicLatitude: 0
+  });
+  assert.equal(result.hourAngle, 180);
+});

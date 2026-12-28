@@ -67,3 +67,23 @@ test("nocturnal temporal fraction is continuous through lower culmination", () =
   assert.ok(east.fraction > 0.5 && east.fraction < 1);
   assert.ok(Math.abs(arcs.diurnal + arcs.nocturnal - 180) < 1e-12);
 });
+
+test("grazing horizon contacts have explicit status and never produce NaN fractions", () => {
+  const alwaysAboveBoundary = { declination: 45, geographicLatitude: 45 };
+  const alwaysBelowBoundary = { declination: -45, geographicLatitude: 45 };
+  const above = calculateSemiArcs(alwaysAboveBoundary);
+  const below = calculateSemiArcs(alwaysBelowBoundary);
+  assert.equal(above.status, "grazing");
+  assert.equal(above.diurnal, 180);
+  assert.equal(above.nocturnal, 0);
+  assert.equal(below.status, "grazing");
+  assert.equal(below.diurnal, 0);
+  assert.equal(below.nocturnal, 180);
+  for (const [input, hourAngle] of [[alwaysAboveBoundary, 180], [alwaysBelowBoundary, 0]]) {
+    const result = semiArcFraction({ ...input, hourAngle });
+    assert.equal(result.status, "grazing");
+    assert.equal(result.fraction, null);
+    assert.equal(result.hemisphere, null);
+    assert.equal(Number.isNaN(result.fraction), false);
+  }
+});

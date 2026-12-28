@@ -31,7 +31,7 @@ For a non-circumpolar object:
 - D + N = 180°.
 - Rising and setting hour angles are −D and +D.
 
-The normalized diurnal fraction runs from 0 at rising to 1 at setting; the upper meridian is 0.5. The normalized nocturnal fraction runs from 0 at setting, through 0.5 at lower culmination, to 1 at rising. The hour-angle wrap at ±180° is handled as the same lower culmination.
+The normalized diurnal fraction runs from 0 at rising to 1 at setting; the upper meridian is 0.5. The normalized nocturnal fraction runs from 0 at setting, through 0.5 at lower culmination, to 1 at rising. The signed hour angle is normalized to (−180°, +180°], so the lower culmination is represented by +180°. Exact horizon-grazing cases, where one semi-arc collapses to zero, are returned as `grazing` and have no temporal fraction.
 
 ## Intermediate cusp targets in this research solver
 
