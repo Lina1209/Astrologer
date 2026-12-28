@@ -26,6 +26,9 @@ test("production browser loads Swiss Ephemeris WASM and builds a natal chart", a
     element.dispatchEvent(new Event("change", { bubbles: true }));
   });
 
+  expect(pageErrors, "uncaught browser errors before submit").toEqual([]);
+  expect(consoleErrors, "browser console errors before submit").toEqual([]);
+
   const formState = await page.locator("#chartForm").evaluate(form => ({
     valid: form.checkValidity(),
     invalidFields: [...form.querySelectorAll(":invalid")].map(element => ({
