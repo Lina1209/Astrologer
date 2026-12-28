@@ -22,7 +22,7 @@ This is a research adapter, not a complete or professionally validated primary-d
 ## Not implemented by these modules
 
 - dexter/sinister naming and the alternative historical aspect-projection conventions;
-- ASC/DSC, MC/IC and house-cusp significators in the pair engine;
+- a separate mundane/under-the-pole algorithm for ASC/DSC/MC/IC; angle/cusp zodiacal points are an optional extension of the pair engine;
 - duplicate-event resolution across the full chart;
 - key-based conversion of directional arcs to ages/dates;
 - Placidus Under the Pole;
@@ -91,3 +91,10 @@ This diagnostic is retained as a reusable geometry API and regression surface. T
 The aspect ray's actual local position determines the fixed point's quadrant in direct mode. The ray's side of the horizon selects the moving planet's day/night semi-arc; the moving planet's own declination supplies AD. The pair kernel therefore uses the moving promissor's semi-arc as the proportional denominator, with DSA = 90° + AD and NSA = 180° − AD as specified in Regulus Technical Notes, p. 4. This applies the Ptolemy rule on p. 4 to the actual aspect point treated as the fixed significator. The separate p. 13 example is Placidian Mundo and is not treated as a Ptolemy control. The code deliberately does not infer dexter/sinister from the neutral `minus`/`plus` coordinate label.
 
 This is a first software implementation of zodiacal aspect directions, not a claim of numerical parity. It follows the Regulus Ptolemy worksheet convention DSA = 90° + AD and NSA = 180° − AD. This formula choice is explicit in code and regression tests; independent numerical validation against the original workbook and GERMES 2.43 is still pending. The calculation also still lacks angle/cusp significators, additional aspect families, event de-duplication and time-key conversion.
+
+
+## Optional house-cusp and angle points
+
+`calculatePtolemyNatalDirectionPairs` accepts `includeHouseCusps: true`. It adds all 12 supplied Placidus cusp longitudes as zodiacal points to both the significator and promissor sets. The four angular cusps are labeled ASC (1), IC (4), DSC (7) and MC (10); intermediate cusps retain their house numbers. For a cusp exactly on a quadrant boundary, the adapter applies an explicit following-house convention: cusp 1 → quadrant I, 4 → II, 7 → III, 10 → IV. The option is off by default to preserve the existing planet-only pair count.
+
+This is a zodiacal cusp-point extension of the same Ptolemy pair kernel. It is **not** a complete mundane direction of the angles and does not replace the separate MC/IC meridian calculation. The ASC/DSC horizon-angle and all intermediate cusp results still require independent comparison against a published cusp/angle workbook and GERMES 2.43 before professional validation. The UI exposes the option as a checkbox; it is not silently enabled.
