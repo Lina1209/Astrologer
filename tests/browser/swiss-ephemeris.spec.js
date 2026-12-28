@@ -8,6 +8,12 @@ test("production browser loads Swiss Ephemeris WASM and builds a natal chart", a
     if (message.type() === "error") consoleErrors.push(message.text());
   });
 
+  // The application module graph initializes the Swiss WASM engine at startup.
+  const wasmResponsePromise = page.waitForResponse(
+    response => response.url().includes(".wasm"),
+    { timeout: 15_000 }
+  );
+
   await page.goto("/", { waitUntil: "commit", timeout: 10_000 });
   await expect(page.getByRole("heading", { name: "Астролог" })).toBeVisible();
   await page.waitForLoadState("load", { timeout: 10_000 });
@@ -39,17 +45,12 @@ test("production browser loads Swiss Ephemeris WASM and builds a natal chart", a
       hidden: Boolean(element.closest(".hidden"))
     }))
   }));
+  expect(formState.valid, JSON.stringify(formState)).toBe(true);
   expect(formState.invalidFields, JSON.stringify(formState.invalidFields)).toEqual([]);
   await page.locator("#chartForm").evaluate(form => {
     form.addEventListener("submit", () => { window.__smokeSubmitted = true; }, { once: true });
   });
 
-  // The app initializes the calculation engine on the first calculation,
-  // not on the landing screen.
-  const wasmResponsePromise = page.waitForResponse(
-    response => response.url().includes(".wasm"),
-    { timeout: 15_000 }
-  );
   await page.locator("#chartForm button[type='submit']").click();
   await expect.poll(() => page.evaluate(() => window.__smokeSubmitted === true), { timeout: 10_000 }).toBe(true);
   const wasmResponse = await wasmResponsePromise;
