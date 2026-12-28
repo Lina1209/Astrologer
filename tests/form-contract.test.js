@@ -31,3 +31,10 @@ test("synastry exposes a separate unknown-time control for the second person", (
   assert.match(html, /syncUnknownTimeBControl\(\);document\.querySelectorAll/);
   assert.match(html, /cuspsA:houses\?\.cusps\|\|\[\],cuspsB:housesB\?\.cusps\|\|\[\]/);
 });
+
+
+test("return-place latitude validation matches the supported equal and whole-sign house range", () => {
+  assert.match(html, /returnLatitude <= -90\|\|returnLatitude >= 90/);
+  assert.match(html, /широта строго между −90° и \+90°/);
+  assert.doesNotMatch(html, /returnLatitude < -66\|\|returnLatitude>66/);
+});

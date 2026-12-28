@@ -305,7 +305,7 @@ document.getElementById("chartForm").addEventListener("submit",e=>{
       const returnLatText=document.getElementById("returnLatitude").value.trim(),returnLonText=document.getElementById("returnLongitude").value.trim();
       if(Boolean(returnLatText)!==Boolean(returnLonText)) throw new Error("Введите обе координаты места возврата или оставьте оба поля пустыми.");
       const returnLatitude=returnLatText?Number(returnLatText):latitude,returnLongitude=returnLonText?Number(returnLonText):longitude;
-      if(!Number.isFinite(returnLatitude)||returnLatitude < -66||returnLatitude>66||!Number.isFinite(returnLongitude)||returnLongitude < -180||returnLongitude>180) throw new Error("Проверьте координаты места возврата: широта от −66° до +66°, долгота от −180° до +180°.");
+      if(!Number.isFinite(returnLatitude)||returnLatitude <= -90||returnLatitude >= 90||!Number.isFinite(returnLongitude)||returnLongitude < -180||returnLongitude>180) throw new Error("Проверьте координаты места возврата: широта строго между −90° и +90°, долгота от −180° до +180°.");
       const returnPlaceInput=document.getElementById("returnPlace").value.trim();
       if(returnPlaceInput&&!returnLatText) throw new Error("Для отдельного места возврата обязательно укажите его широту и долготу.");
       const returnPlace=returnPlaceInput||(returnLatText?"Указанные координаты":"Место рождения (координаты рождения)");
