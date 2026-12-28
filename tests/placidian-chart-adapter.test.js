@@ -114,9 +114,13 @@ test("aspect-ray geometry rejects non-Placidus houses and missing ecliptic latit
   assert.throws(() => calculatePtolemyNatalAspectPromissorGeometry({
     ...base, houseSystem: "whole-sign"
   }), /Placidus/);
-  assert.throws(() => calculatePtolemyNatalAspectPromissorGeometry({
+  const excluded = calculatePtolemyNatalAspectPromissorGeometry({
     ...base,
     latitudeMode: "ecliptic",
     positions: { "Луна": { longitude: 100 } }
-  }), /корректная широта/);
+  });
+  assert.deepEqual(excluded.excludedObjects, [{
+    name: "Луна", reason: "missing-ecliptic-latitude"
+  }]);
+  assert.equal(excluded.count, 0);
 });
