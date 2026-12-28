@@ -1,0 +1,68 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {
+  interpretDetailedPlacements, interpretDetailedAspects,
+  interpretSynastryDetails, interpretTransitDetails,
+  DETAILED_INTERPRETATION_COVERAGE
+} from "../src/detailed-interpretations.js";
+
+const cusps=Array.from({length:12},(_,i)=>i*30);
+
+test("detailed coverage includes all twelve signs, twelve houses, supported planets and major aspects",()=>{
+ assert.equal(DETAILED_INTERPRETATION_COVERAGE.signs.length,12);
+ assert.equal(DETAILED_INTERPRETATION_COVERAGE.houses,12);
+ assert.ok(DETAILED_INTERPRETATION_COVERAGE.planets.includes("Селена (гипотетическая h56)"));
+ assert.deepEqual(DETAILED_INTERPRETATION_COVERAGE.aspects,["Соединение","Секстиль","Квадрат","Трин","Квинконс","Оппозиция"]);
+});
+
+test("placement interpretation combines actual planet, sign, house and retrograde state",()=>{
+ const result=interpretDetailedPlacements({positions:{
+  "Солнце":{longitude:15,retrograde:false},
+  "Меркурий":{longitude:75,retrograde:true},
+  "Селена (гипотетическая h56)":{longitude:345}
+ },cusps});
+ assert.equal(result.length,3);
+ assert.match(result[0].text,/В знаке Овен/);
+ assert.match(result[0].text,/В 1-м доме/);
+ assert.match(result[1].text,/ретроградный/);
+ assert.match(result[2].text,/не физическое тело/);
+});
+
+test("placement interpretation does not invent a house when cusps are absent",()=>{
+ const [item]=interpretDetailedPlacements({positions:{"Луна":{longitude:42}},cusps:[]});
+ assert.equal(item.house,null);
+ assert.match(item.text,/Дом не указан/);
+});
+
+test("aspect interpretation is specific to the actual pair, exact orb and aspect",()=>{
+ const [item]=interpretDetailedAspects([{a:"Венера",b:"Сатурн",name:"Квадрат",orb:0.4}]);
+ assert.match(item.text,/Венера/);
+ assert.match(item.text,/Сатурн/);
+ assert.match(item.text,/очень точный/);
+ assert.match(item.text,/границы|напряжение|навык/);
+});
+
+test("synastry interpretation includes cross-chart aspects and both house overlays",()=>{
+ const result=interpretSynastryDetails({
+  interAspects:[{planetA:"Венера",planetB:"Марс",name:"Трин",orb:1.2}],
+  aInB:[{planet:"Солнце",house:7,longitude:10}],
+  bInA:[{planet:"Луна",house:4,longitude:100}]
+ });
+ assert.equal(result.aspects.length,1);
+ assert.equal(result.aInB.length,1);
+ assert.equal(result.bInA.length,1);
+ assert.match(result.aInB[0].text,/7-й дом карты B/);
+ assert.match(result.bInA[0].text,/4-й дом карты A/);
+ assert.match(result.note,/не вычисляет вероятность брака/);
+});
+
+test("transit interpretation distinguishes the transiting and natal planets and motion phase",()=>{
+ const result=interpretTransitDetails({
+  positions:{"Марс":{longitude:15,house:1,retrograde:false}},
+  aspects:[{transitPlanet:"Марс",natalPlanet:"Солнце",name:"Квадрат",orb:0.8,exactAngle:90,motion:"сходящийся"}]
+ });
+ assert.equal(result.placements.length,1);
+ assert.match(result.aspects[0].text,/Транзитная Марс/);
+ assert.match(result.aspects[0].text,/сходится к точному аспекту/);
+ assert.match(result.aspects[0].text,/90.00°/);
+});
