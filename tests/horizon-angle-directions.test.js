@@ -1,0 +1,83 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {
+  calculateHorizonAnglePrimaryDirections,
+  horizonAscensionalDifference
+} from "../src/horizon-angle-directions.js";
+
+test("reproduces the published zodiacal OA direction to ASC example", () => {
+  const ad = horizonAscensionalDifference(15.88, 51.5);
+  assert.equal(ad.supported, true);
+  assert.ok(Math.abs(ad.value - 20.95) < 0.02);
+  const oa = 139.02 - ad.value;
+  const arc = oa - 102.37;
+  assert.ok(Math.abs(oa - 118.07) < 0.02);
+  assert.ok(Math.abs(arc - 15.70) < 0.02);
+});
+
+test("reproduces the published zodiacal OD direction to DSC example", () => {
+  const ad = horizonAscensionalDifference(-23.45, 51.5);
+  assert.equal(ad.supported, true);
+  assert.ok(Math.abs(ad.value - (-33.04)) < 0.02);
+  const od = 269.87 + ad.value;
+  const arc = od - 282.37;
+  assert.ok(Math.abs(od - 236.83) < 0.02);
+  assert.ok(Math.abs(arc - (-45.54)) < 0.02);
+});
+
+test("returns an explicit unsupported status for circumpolar and tangent points", () => {
+  assert.deepEqual(horizonAscensionalDifference(80, 60), {
+    supported: false, reason: "circumpolar"
+  });
+  assert.deepEqual(horizonAscensionalDifference(90, 45), {
+    supported: false, reason: "horizon-tangent"
+  });
+});
+
+test("validates signed declination and geographic latitude", () => {
+  assert.throws(() => horizonAscensionalDifference(91, 45), /корректными углами/);
+  assert.throws(() => horizonAscensionalDifference(10, 90), /корректными углами/);
+});
+
+test("calculates distinct OA and OD directions for the supplied natal chart", () => {
+  const result = calculateHorizonAnglePrimaryDirections({
+    natalInstant: "2000-01-01T12:00:00Z",
+    natalPositions: { "Солнце": { longitude: 280 }, "Луна": { longitude: 45 } },
+    natalAngles: { mc: 0 },
+    geographicLatitude: 51.5,
+    key: "ptolemy",
+    maxYears: 150
+  });
+  assert.equal(result.directions.length, 4);
+  assert.deepEqual(new Set(result.directions.map(item => item.significator)), new Set(["ASC", "DSC"]));
+  assert.ok(result.directions.every(item => ["OA", "OD"].includes(item.coordinate)));
+  assert.ok(result.directions.every(item => ["Прямая", "Обратная", "Совпадение"].includes(item.motion)));
+  assert.ok(result.directions.every(item => Number.isFinite(item.arc) && Number.isFinite(Date.parse(item.date))));
+});
+
+test("does not silently assume ecliptic latitude in ecliptic mode", () => {
+  const result = calculateHorizonAnglePrimaryDirections({
+    natalInstant: "2000-01-01T12:00:00Z",
+    natalPositions: { "Луна": { longitude: 45 } },
+    natalAngles: { mc: 0 },
+    geographicLatitude: 51.5,
+    latitudeMode: "ecliptic"
+  });
+  assert.equal(result.directions.length, 0);
+  assert.deepEqual(result.excludedObjects, [{
+    name: "Луна", reason: "missing-or-invalid-ecliptic-latitude"
+  }]);
+});
+
+test("rejects invalid chart inputs and unsupported keys", () => {
+  const base = {
+    natalInstant: "2000-01-01T12:00:00Z",
+    natalPositions: { "Солнце": { longitude: 280 } },
+    natalAngles: { mc: 0 },
+    geographicLatitude: 51.5
+  };
+  assert.throws(() => calculateHorizonAnglePrimaryDirections({ ...base, key: "bad" }), /ключи/);
+  assert.throws(() => calculateHorizonAnglePrimaryDirections({ ...base, geographicLatitude: 90 }), /Географическая широта/);
+  assert.throws(() => calculateHorizonAnglePrimaryDirections({ ...base, natalAngles: {} }), /натального MC/);
+  assert.throws(() => calculateHorizonAnglePrimaryDirections({ ...base, natalInstant: "2000-01-01T12:00:00" }), /часовым поясом/);
+});
