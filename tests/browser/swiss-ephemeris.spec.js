@@ -1,4 +1,5 @@
 import { test, expect } from "@playwright/test";
+import { readFile } from "node:fs/promises";
 
 test("production browser loads Swiss Ephemeris WASM and builds a natal chart", async ({ page }) => {
   const pageErrors = [];
