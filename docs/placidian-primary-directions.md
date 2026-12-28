@@ -10,11 +10,12 @@
 
 `src/placidian-chart-adapter.js` adapts a calculated natal chart:
 - requires the selected house system to be Placidus;
-- derives each point's house from the supplied 12 cusps;
+- validates that all 12 cusps are unique and ordered and that MC matches the 10th cusp, then derives each point's house from the supplied cusps;
 - maps houses 1–3, 4–6, 7–9 and 10–12 to the four quadrants;
 - converts ecliptic coordinates to equatorial RA/declination using Swiss Ephemeris true obliquity;
 - offers a zodiacal projection (beta = 0) and an actual-ecliptic-latitude projection;
-- reports excluded objects instead of silently assuming missing latitude.
+- reports excluded objects instead of silently assuming missing latitude;
+- exposes the regional formula convention in the UI, keeping the quadrant-table and oblique-descension variants explicitly selectable.
 
 This is a research adapter, not a complete or professionally validated primary-direction engine. The quadrant mapping depends on the supplied Placidus cusp sequence and the current house assignment convention; validate it against independent worked charts before treating it as a production result.
 
