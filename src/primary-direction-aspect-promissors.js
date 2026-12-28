@@ -48,9 +48,7 @@ export function buildZodiacalAspectPromissors({
     const identity = aspect.name.trim().toLowerCase() + ":" + aspect.angle;
     if (seen.has(identity)) throw new RangeError("Список аспектов содержит дубликат: " + aspect.name);
     seen.add(identity);
-    const sides = aspect.angle === 0 || aspect.angle === 180
-      ? [0]
-      : [-1, 1];
+    const sides = aspect.angle === 0 ? [0] : aspect.angle === 180 ? [1] : [-1, 1];
     for (const side of sides) {
       const longitude = norm(promissor.longitude + side * aspect.angle);
       const latitude = latitudeMode === "promissor" ? promissor.latitude : 0;
