@@ -48,7 +48,7 @@ test("wheel renderer supports a second chart ring and cross-chart aspect lines",
   assert.match(svg,/class="secondary-dot"/);
   assert.match(svg,/☉/);
   assert.match(svg,/второй набор/);
-  assert.match(svg,/class="harmonic"/);
+  assert.match(svg,/class="harmonic(?: wheel-aspect)?"/);
 });
 
 test("aspect engine handles wrap-around and reports exact orb",()=>{
