@@ -129,9 +129,10 @@ test("return and solar-arc inputs reject impossible Gregorian calendar dates",()
 });
 
 
-test("solar return preserves target years from 0001 through 0099",()=>{
+test("solar return reports missing extended ephemeris files outside built-in SE3 coverage",()=>{
  const natalInstant="0099-03-20T07:00:00Z";
- const result=calculateSolarReturn({natalInstant,targetYear:99});
- assert.equal(new Date(result.instant).getUTCFullYear(),99);
- assert.ok(Math.abs(Date.parse(result.instant)-Date.parse(natalInstant))<1000);
+ assert.throws(
+  ()=>calculateSolarReturn({natalInstant,targetYear:99}),
+  /sepl_00\\.se3|not found|не найден/i
+ );
 });
