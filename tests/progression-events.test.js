@@ -82,3 +82,16 @@ test("progression motion classification validates supplied natal coordinates and
  assert.throws(()=>classifyProgressionAspectMotion({...base,natalPositions:{"Солнце":{longitude:360}},aspects:[]}),/Долгота объекта/);
  assert.throws(()=>classifyProgressionAspectMotion({...base,aspects:{}}),/должен быть массивом/);
 });
+
+test("progression motion classification rejects malformed aspect records",()=>{
+ const base={natalInstant:"2000-01-01T00:00:00Z",targetInstant:"2001-01-01T00:00:00Z"};
+ for(const aspects of [[null],[[]],[{}],[{progressedPlanet:"Солнце",natalPlanet:"Солнце",exactAngle:NaN}],
+  [{progressedPlanet:"Солнце",natalPlanet:"Солнце",exactAngle:181}],
+  [{progressedPlanet:"",natalPlanet:"Солнце",exactAngle:0}],
+  [{progressedPlanet:"Солнце",natalPlanet:"",exactAngle:0}]]){
+  assert.throws(()=>classifyProgressionAspectMotion({...base,aspects}),/должен быть объектом|должен содержать названия|должен быть числом/);
+ }
+ assert.doesNotThrow(()=>classifyProgressionAspectMotion({...base,aspects:[
+  {progressedPlanet:"Солнце",natalPlanet:"Солнце",exactAngle:0}
+ ]}));
+});

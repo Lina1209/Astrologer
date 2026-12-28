@@ -125,6 +125,16 @@ export function classifyProgressionAspectMotion({natalInstant,targetInstant,aspe
     : validatePositionMap(natalPositions,"натальные положения");
   validatePositionMap(base,"натальные положения");
   if(!Array.isArray(aspects))throw new TypeError("Список аспектов должен быть массивом.");
+  for(let i=0;i<aspects.length;i++){
+    const aspect=aspects[i];
+    if(!aspect||typeof aspect!=="object"||Array.isArray(aspect))
+      throw new TypeError("Аспект №"+(i+1)+" должен быть объектом.");
+    if(typeof aspect.progressedPlanet!=="string"||!aspect.progressedPlanet.trim()||
+       typeof aspect.natalPlanet!=="string"||!aspect.natalPlanet.trim())
+      throw new TypeError("Аспект №"+(i+1)+" должен содержать названия прогрессивного и натального объектов.");
+    if(!Number.isFinite(aspect.exactAngle)||aspect.exactAngle<0||aspect.exactAngle>180)
+      throw new RangeError("Точный угол аспекта №"+(i+1)+" должен быть числом от 0° до 180°.");
+  }
   const now=calculateGeocentricPositions(progressedInstant(natal.getTime(),target.getTime())).positions;
   const future=calculateGeocentricPositions(progressedInstant(natal.getTime(),target.getTime()+probeDays*DAY_MS)).positions;
   return Object.freeze((aspects||[]).map(a=>{
