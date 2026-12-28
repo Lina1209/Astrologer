@@ -184,7 +184,7 @@ export function interpretChartRuler({ascendant,positions={},cusps=[]}={}) {
  const sign=zodiacPosition(ascendant).sign,ruler=TRADITIONAL_RULERS[sign],item=positions[ruler];
  if(!item||!Number.isFinite(item.longitude))return Object.freeze({sign,ruler,text:"Восходящий знак "+sign+"; традиционный управитель карты — "+ruler+". Его положение не передано, поэтому знак, дом и аспекты управителя не интерпретируются."});
  const z=zodiacPosition(item.longitude),house=houseOfLongitude(item.longitude,cusps),h=house?HOUSES[house-1]:null;
- return Object.freeze({sign,ruler,planetSign:z.sign,house,text:"Управитель Ascendant: знак восхода "+sign+" традиционно управляется "+ruler+". "+ruler+" расположен в "+z.sign+(house?", "+house+"-м доме ("+h[0]+")":"; дом не определён")+". В символическом синтезе это связывает способ входить в жизнь с темами "+PLANETS[ruler][0]+". Для целостного чтения далее учитываются достоинства и аспекты управителя; само положение не задаёт судьбу."});
+ return Object.freeze({sign,ruler,planetSign:z.sign,house,text:"Управитель карты (Ascendant): знак восхода "+sign+" традиционно управляется "+ruler+". "+ruler+" расположен в "+z.sign+(house?", "+house+"-м доме ("+h[0]+")":"; дом не определён")+". В символическом синтезе это связывает способ входить в жизнь с темами "+PLANETS[ruler][0]+". Для целостного чтения далее учитываются достоинства и аспекты управителя; само положение не задаёт судьбу."});
 }
 
 export function interpretProgressionAspects(aspects=[]) {
