@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { AstroTime, e_tilt } from "astronomy-engine";
 import { calculateAnglesAndHouses } from "../src/houses.js";
 import { calculatePlacidusIntermediateCusps } from "../src/placidus-cusps.js";
 
@@ -29,7 +30,7 @@ test("Placidus intermediate cusps agree with independent ERFA house vectors", ()
     const result = calculatePlacidusIntermediateCusps({
       localSiderealTime: frame.ramc,
       geographicLatitude: control.latitude,
-      obliquity: frame.obliquity,
+      obliquity: e_tilt(new AstroTime(instant)).tobl,
       samples: 2880
     });
     assert.equal(result.status, "solved", control.id);
