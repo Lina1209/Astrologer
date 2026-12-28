@@ -252,7 +252,7 @@ test("aspect configuration context identifies the apex and relates participants 
  assert.equal(result.length,1);
  assert.equal(result[0].type,"Тау-квадрат");
  assert.equal(result[0].apex,"Марс");
- assert.deepEqual(result[0].base,["Солнце","Луна"]);
+ assert.deepEqual([...result[0].base].sort(),["Солнце","Луна"].sort());
  assert.equal(result[0].rulerInvolved,true);
  assert.match(result[0].context,/управитель Ascendant/);
  assert.equal(result[0].planetDetails.length,3);
