@@ -142,15 +142,25 @@ export function interpretDetailedAspects(aspects=[],kind="Натальный а�
  }).filter(Boolean);
 }
 
-export function interpretSynastryDetails({interAspects=[],aInB=[],bInA=[]}={}) {
- const aspects=interAspects.map(a=>aspectPair(a.planetA,a.planetB,a.name,a.orb,"Межкарточная связь",a)).filter(Boolean);
+export function interpretSynastryDetails({interAspects=[],aInB=[],bInA=[],positionsA={},positionsB={},cuspsA=[],cuspsB=[],ascendantA=null,ascendantB=null,sectA=null,sectB=null}={}) {
+ const dignityA=new Map(interpretTraditionalDignities({positions:positionsA,sect:sectA}).map(x=>[x.planet,x]));
+ const dignityB=new Map(interpretTraditionalDignities({positions:positionsB,sect:sectB}).map(x=>[x.planet,x]));
+ const rulerA=interpretChartRuler({ascendant:ascendantA,positions:positionsA,cusps:cuspsA});
+ const rulerB=interpretChartRuler({ascendant:ascendantB,positions:positionsB,cusps:cuspsB});
+ const describe=(name,item,cusps)=>!item||!Number.isFinite(item.longitude)?name+": положение отсутствует":name+": "+zodiacPosition(item.longitude).sign+(Number.isInteger(item.house)?" · "+item.house+"-й дом":(cusps.length===12?(houseOfLongitude(item.longitude,cusps)? " · "+houseOfLongitude(item.longitude,cusps)+"-й дом":" · дом не определён"):" · дом не определён"));
+ const aspects=interAspects.map(a=>{
+  const item=aspectPair(a.planetA,a.planetB,a.name,a.orb,"Межкарточная связь",a);if(!item)return null;
+  const da=dignityA.get(a.planetA),db=dignityB.get(a.planetB);
+  const context="Контекст двух карт: карта A — "+describe(a.planetA,positionsA[a.planetA],cuspsA)+"; карта B — "+describe(a.planetB,positionsB[a.planetB],cuspsB)+". "+(da?"Достоинство в карте A: "+da.state+". ":"")+(db?"Достоинство в карте B: "+db.state+". ":"")+(rulerA?"Управитель Ascendant карты A — "+rulerA.ruler+". ":"Управитель Ascendant карты A не определён. ")+(rulerB?"Управитель Ascendant карты B — "+rulerB.ruler+".":"Управитель Ascendant карты B не определён.")+" Положения относятся к разным картам и не смешиваются.";
+  return Object.freeze({...item,chartContext:context,text:item.text+" "+context});
+ }).filter(Boolean);
  const overlay=(items,source,target)=>items.map(item=>{
   const p=PLANETS[item.planet],h=Number.isInteger(item.house)?HOUSES[item.house-1]:null;
   return Object.freeze({planet:item.planet,house:item.house,source,target,text:source+" («"+item.planet+"»: "+(p?.[0]||"символическая функция")+") попадает в "+(h?item.house+"-й дом карты "+target+" — "+h[0]:"неопределённый дом карты "+target)+". В символическом чтении это показывает, в какой сфере жизни владельца принимающей карты может особенно заметно ощущаться тема этой планеты. "+(h?h[1]+". Вопрос для обсуждения: "+h[2]+".":"Без достоверных куспидов домовой слой не интерпретируется.")});
  });
  const byAspect=Object.groupBy?Object.groupBy(aspects,a=>a.name):aspects.reduce((o,a)=>((o[a.name]??=[]).push(a),o),{});
  const summary=Object.entries(byAspect).map(([name,list])=>name+": "+list.length+" межкарточных связей; наиболее точная — "+list.slice().sort((a,b)=>a.orb-b.orb)[0].heading+" (орбис "+fmt(list.slice().sort((a,b)=>a.orb-b.orb)[0].orb)+"°).");
- return Object.freeze({aspects:Object.freeze(aspects),aInB:Object.freeze(overlay(aInB,"Карта A","B")),bInA:Object.freeze(overlay(bInA,"Карта B","A")),summary:Object.freeze(summary),note:"Синастрия описывает символические темы взаимодействия двух карт. Она не вычисляет вероятность брака, верность, безопасность, качество или неизбежность отношений; реальное взаимодействие определяется людьми и обстоятельствами."});
+ return Object.freeze({aspects:Object.freeze(aspects),aInB:Object.freeze(overlay(aInB,"Карта A","B")),bInA:Object.freeze(overlay(bInA,"Карта B","A")),summary:Object.freeze(summary),note:"Синастрия описывает символические темы взаимодействия двух карт. Контекст положения и достоинства каждой планеты читается в её собственной карте; отсутствующие дома и углы не додумываются. Она не вычисляет вероятность брака, верность, безопасность, качество или неизбежность отношений; реальное взаимодействие определяется людьми и обстоятельствами."});
 }
 
 export function interpretTransitDetails({positions={},aspects=[],natalPositions={},cusps=[],ascendant=null,sect=null}={}) {
