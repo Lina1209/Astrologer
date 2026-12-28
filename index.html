@@ -608,4 +608,5 @@ document.getElementById("chartForm").addEventListener("submit",async e=>{
   }catch(error){out.innerHTML=`<h2>Не удалось выполнить расчёт</h2><p>${String(error.message||error).replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]))}</p>`;}
 });
 if("serviceWorker" in navigator && location.protocol.startsWith("http")) window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
+document.documentElement.dataset.appReady = "true";
 </script></body></html>
