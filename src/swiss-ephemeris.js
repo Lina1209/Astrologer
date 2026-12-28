@@ -36,6 +36,12 @@ const PLANETS = Object.freeze([
   ["Плутон", "SE_PLUTO"]
 ]);
 
+// Swiss Ephemeris 3.02.00 house-system codes, case-sensitive (manual 15.4).
+const HOUSE_SYSTEM_CODES = new Set([
+  "B", "Y", "X", "H", "C", "F", "A", "E", "D", "N", "G",
+  "I", "i", "K", "U", "M", "P", "T", "O", "L", "Q", "R", "S", "V", "W"
+]);
+
 const ADDITIONAL_BODIES = Object.freeze([
   ["Северный узел", "SE_MEAN_NODE"],
   ["Истинный Северный узел", "SE_TRUE_NODE"],
@@ -185,6 +191,9 @@ export function calculateSwissHousesSync(input, latitude, longitude, houseSystem
   if (typeof houseSystem !== "string" || !/^[A-Za-z]$/.test(houseSystem)) {
     throw new TypeError("Система домов должна быть задана однобуквенным кодом Swiss Ephemeris.");
   }
+  if (!HOUSE_SYSTEM_CODES.has(houseSystem)) {
+    throw new RangeError("Неизвестный код системы домов Swiss Ephemeris 3.02.00: " + houseSystem);
+  }
   const engine = swissEphemeris;
   const { date, jdTT, jdUT } = julianDays(engine, input);
   const result = engine.houses_ex2(jdUT, 0, latitude, longitude, houseSystem);
@@ -206,6 +215,8 @@ export function calculateSwissHousesSync(input, latitude, longitude, houseSystem
     instant: date.toISOString(),
     system: houseSystem,
     systemName: engine.house_name(houseSystem),
+    warning: result.serr || null,
+    returnFlag: result.retflag,
     cusps: Object.freeze(cusps),
     angles: Object.freeze({
       ascendant,
