@@ -9,6 +9,7 @@
 import { houseOf } from "./interpretations.js";
 import { equatorialFromEcliptic, trueObliquity } from "./primary-directions.js";
 import { calculatePtolemyDirectionSet } from "./placidian-primary-directions-set.js";
+import { calculatePtolemySemiArcDirection } from "./placidian-primary-directions.js";
 import { buildZodiacalAspectPromissors, placidianAspectRaySemiArc } from "./primary-direction-aspect-promissors.js";
 
 function validateCusps(cusps, midheaven) {
