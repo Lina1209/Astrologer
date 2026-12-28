@@ -46,6 +46,7 @@ test("wheel renderer supports a second chart ring and cross-chart aspect lines",
     title:"Синастрия"
   });
   assert.match(svg,/class="secondary-dot"/);
+  assert.match(svg,/☉/);
   assert.match(svg,/второй набор/);
   assert.match(svg,/class="harmonic"/);
 });
