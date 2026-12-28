@@ -29,6 +29,11 @@ test("reference comparison reports grouped residual statistics and ignores missi
   assert.ok(Math.abs(result.speed.maximum - 0.1) < 1e-9);
   assert.equal(result.angles.count, 5);
   assert.ok(result.angles.maximum > 0.019 && result.angles.maximum < 0.021);
+  assert.deepEqual(result.missingNumericValues.map(item => item.key), [
+    "Moon.latitudeDeg", "Vertex"
+  ]);
+  assert.equal(result.numericCoverage.complete, false);
+  assert.equal(result.numericCoverage.missing, 2);
 });
 
 test("comparison rejects malformed numeric values rather than silently hiding them", () => {
@@ -36,6 +41,26 @@ test("comparison rejects malformed numeric values rather than silently hiding th
     { positions: { Sun: { longitudeDeg: "bad" } } },
     { positions: { Sun: { longitudeDeg: 1 } } }
   ), /Некорректное числовое значение/);
+});
+
+test("reports omitted numeric fields instead of silently dropping them", () => {
+  const result = compareReferenceCharts(
+    {
+      positions: { Sun: { longitudeDeg: 10 }, Moon: { longitudeDeg: 20, latitudeDeg: 1, longitudeSpeedDegPerDay: 12 } },
+      angles: { ascendantDeg: 30, midheavenDeg: 60, houseCuspsDeg: [0, 30] }
+    },
+    {
+      positions: { Sun: { longitudeDeg: 10, latitudeDeg: 0, longitudeSpeedDegPerDay: 1 }, Moon: { longitudeDeg: 20, latitudeDeg: 1, longitudeSpeedDegPerDay: 12 } },
+      angles: { ascendantDeg: 30, midheavenDeg: 60, houseCuspsDeg: [0, 30] }
+    }
+  );
+  assert.deepEqual(result.missingNumericValues, [
+    { key: "Sun.latitudeDeg", missingFrom: "reference" },
+    { key: "Sun.longitudeSpeedDegPerDay", missingFrom: "reference" },
+    { key: "Vertex", missingFrom: "both" },
+    { key: "ARMC", missingFrom: "both" }
+  ]);
+  assert.equal(result.numericCoverage.complete, false);
 });
 
 test("empty comparisons return explicit null statistics", () => {
