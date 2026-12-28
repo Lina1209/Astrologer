@@ -195,6 +195,7 @@ export function calculateSwissHousesSync(input, latitude, longitude, houseSystem
     angles: Object.freeze({
       ascendant,
       midheaven,
+      ramc: angles[engine.SE_ARMC],
       descendant: (ascendant + 180) % 360,
       imumCoeli: (midheaven + 180) % 360,
       vertex: Number.isFinite(vertex) ? vertex : null
