@@ -112,7 +112,7 @@ import { calculateTransitCalendar } from "./src/transit-calendar.js";
 import { calculateSecondaryProgressions } from "./src/progressions.js";
 import { calculateSolarReturn, calculateLunarReturn, calculateSolarArcDirections } from "./src/returns-directions.js";
 import { calculateMeridianPrimaryDirections } from "./src/primary-directions.js";
-import { calculatePtolemyNatalDirectionPairs } from "./src/placidian-chart-adapter.js";
+import { calculatePtolemyNatalDirectionPairs, calculatePtolemyNatalAspectPromissorGeometry } from "./src/placidian-chart-adapter.js";
 import { findSecondaryProgressionEvents, classifyProgressionAspectMotion } from "./src/progression-events.js";
 import { interpretProgressions } from "./src/progression-interpretations.js";
 import { calculateSynastry } from "./src/synastry.js";
@@ -770,6 +770,19 @@ document.getElementById("chartForm").addEventListener("submit",async e=>{
         });
         const supported=placidian.directions.filter(item=>item.status==="ok");
         const unsupported=placidian.directions.filter(item=>item.status!=="ok");
+        const aspectGeometry=calculatePtolemyNatalAspectPromissorGeometry({
+          natalInstant:instant.toISOString(),
+          positions:result.positions,
+          cusps:houses.cusps,
+          houseSystem:"placidus",
+          geographicLatitude:latitude,
+          midheaven:houses.midheaven,
+          latitudeMode:document.getElementById("directionLatitudeMode").value
+        });
+        const aspectSupported=aspectGeometry.candidates.filter(item=>item.status==="ok");
+        const aspectUnsupported=aspectGeometry.candidates.filter(item=>item.status!=="ok");
+        const aspectRows=aspectSupported.slice(0,60).map(item=>"<tr><td>"+esc(item.sourcePromissor)+"</td><td>"+esc(item.aspect)+" "+esc(item.side)+"</td><td>"+item.rayLongitude.toFixed(4)+"°</td><td>"+item.altitude.toFixed(3)+"°</td><td>"+esc(item.selectedSemiArc==="diurnal"?"Дневная":"Ночная")+"</td><td>"+item.semiArc.toFixed(4)+"°</td></tr>").join("");
+        const aspectUnsupportedRows=aspectUnsupported.slice(0,20).map(item=>"<tr><td>"+esc(item.sourcePromissor)+"</td><td>"+esc(item.aspect)+" "+esc(item.side)+"</td><td>"+esc(item.status)+"</td><td>"+esc(item.explanation||"Геометрия не поддерживается")+"</td></tr>").join("");
         const placidianRows=supported.map(item=>"<tr><td>"+(item.isConverse?"Классическая обратная":"Прямая")+"</td><td>"+esc(item.promissor)+"</td><td>"+esc(item.significator)+"</td><td>"+item.quadrant+"</td><td>"+item.directionalArc.toFixed(5)+"°</td><td>"+item.proportionalRatio.toFixed(5)+"</td></tr>").join("");
         const unsupportedRows=unsupported.map(item=>"<tr><td>"+esc(item.promissor)+"</td><td>"+esc(item.significator)+"</td><td>"+esc(item.status)+"</td><td>"+esc(item.explanation||"Геометрия не поддерживается")+"</td></tr>").join("");
         out.insertAdjacentHTML("beforeend",
