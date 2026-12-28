@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   interpretDetailedPlacements, interpretDetailedAspects, interpretDetailedAngles, interpretHouseCusps, interpretHouseRulers, interpretDispositorChains, interpretTraditionalReceptions,
-  interpretSynastryDetails, interpretTransitDetails, interpretTraditionalDignities, interpretChartRuler, interpretProgressionAspects, interpretMeridianDirections, detectAspectConfigurations,
+  interpretSynastryDetails, interpretTransitDetails, interpretTraditionalDignities, interpretChartRuler, synthesizeTraditionalChart, interpretProgressionAspects, interpretMeridianDirections, detectAspectConfigurations,
   DETAILED_INTERPRETATION_COVERAGE
 } from "../src/detailed-interpretations.js";
 
@@ -223,4 +223,24 @@ test("house ruler interpretation includes the ruler's own dispositor chain",()=>
  assert.deepEqual(result[0].dispositorChain.map(x=>x.planet),["Марс","Венера","Меркурий","Луна"]);
  assert.equal(result[0].dispositorStatus,"domicile");
  assert.match(result[0].text,/Цепочка диспозиторов управителя/);
+});
+
+test("integrated synthesis connects ruler, dignity, reception, dispositors, aspects and house rulers",()=>{
+ const positions={"Солнце":{longitude:15},"Луна":{longitude:95},"Меркурий":{longitude:185},"Венера":{longitude:45},"Марс":{longitude:95},"Юпитер":{longitude:275},"Сатурн":{longitude:285}};
+ const result=synthesizeTraditionalChart({ascendant:15,positions,cusps,aspects:[{a:"Марс",b:"Солнце",name:"Квадрат",orb:1.25,motion:"Сходящийся"}],sect:"day"});
+ assert.equal(result.sections.length,5);
+ assert.equal(result.coverage.hasAscendant,true);
+ assert.match(result.sections[0].text,/Управитель карты/);
+ assert.match(result.sections[0].text,/Квадрат с Солнце/);
+ assert.match(result.sections[2].text,/рецепций/);
+ assert.match(result.sections[3].text,/Определены управители 12 домов/);
+ assert.ok(Object.isFrozen(result));
+});
+test("integrated synthesis reports missing data explicitly",()=>{
+ const result=synthesizeTraditionalChart({});
+ assert.equal(result.coverage.hasAscendant,false);
+ assert.equal(result.coverage.dignityPlanets,0);
+ assert.equal(result.coverage.houseRulers,0);
+ assert.match(result.sections[0].text,/Асцендент не передан/);
+ assert.match(result.sections[3].text,/не переданы/);
 });
