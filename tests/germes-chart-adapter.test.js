@@ -28,6 +28,8 @@ test("adapts actual positions, house geometry and both Julian time scales", () =
   assert.equal(chart.settings.utcOffset, "+01:00");
   assert.equal(chart.settings.daylightSaving, false);
   assert.equal(chart.settings.houseSystem, "P");
+  assert.equal(chart.settings.timeLocal, "12:00:00");
+  assert.equal(chart.settings.deltaTSource, "Swiss Ephemeris");
   assert.equal(chart.settings.nodeType, "both");
   assert.equal(chart.epochs.jdUT, 2451545);
   assert.equal(chart.epochs.jdTT, 2451545.0007);
