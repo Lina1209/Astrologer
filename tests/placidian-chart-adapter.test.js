@@ -139,7 +139,7 @@ test("enumerates direct zodiacal aspect directions from natal significators", ()
   ));
   assert.ok(result.directions.every(item => item.semiArcPoint === "promissor"));
   assert.ok(result.directions.every(item =>
-    Math.abs(item.nocturnalSemiArc - (180 - item.promissorAscensionalDifference)) < 1e-10
+    Math.abs(item.nocturnalSemiArc - (90 - item.promissorAscensionalDifference)) < 1e-10
   ));
   assert.ok(result.directions.every(item =>
     Math.abs(item.semiArc - (item.aspectRayAltitude > 0
