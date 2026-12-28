@@ -52,6 +52,8 @@ test("calculates geocentric positions and speeds from Swiss Ephemeris files", as
 test("calculates Placidus houses and chart angles with Swiss Ephemeris 3", async () => {
   const result = await calculateSwissHouses(instant, 47.3769, 8.5417, "P");
   assert.equal(result.systemName, "Placidus");
+  assert.equal(result.warning, null);
+  assert.notEqual(result.returnFlag, -1);
   assert.equal(result.cusps.length, 12);
   assert.ok(Math.abs(result.angles.ascendant - 357.445643) < 0.02);
   assert.ok(Math.abs(result.angles.midheaven - 268.862299) < 0.02);
@@ -68,6 +70,7 @@ test("rejects Moshier-only dates instead of silently degrading precision", async
 test("validates coordinates, house codes and explicit time zones", async () => {
   await assert.rejects(calculateSwissHouses(instant, 91, 0, "P"), RangeError);
   await assert.rejects(calculateSwissHouses(instant, 0, 0, "Placidus"), TypeError);
+  await assert.rejects(calculateSwissHouses(instant, 0, 0, "Z"), RangeError);
   await assert.rejects(calculateSwissGeocentricPositions("2026-12-11T12:00:00"), /часовой пояс/);
 });
 
