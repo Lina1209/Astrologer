@@ -30,7 +30,7 @@ button,input,select{font:inherit}button{cursor:pointer}.shell{max-width:1200px;m
 <div class="grid"><div class="field"><label for="birthDate">Дата рождения</label><input id="birthDate" type="date" required></div><div class="field"><label for="birthTime">Местное время</label><input id="birthTime" type="time" value="12:00" required></div></div>
 <div class="field"><label for="birthPlace">Город и страна рождения</label><input id="birthPlace" placeholder="Например, Семей, Казахстан" required></div>
 <div class="grid"><div class="field"><label for="latitude">Широта</label><input id="latitude" type="number" step="any" placeholder="50.41"></div><div class="field"><label for="longitude">Долгота</label><input id="longitude" type="number" step="any" placeholder="80.23"></div></div>
-<div class="field"><label for="timezone">Часовой пояс IANA или UTC-смещение</label><input id="timezone" placeholder="Asia/Almaty или +05:00" required></div>
+<div class="field"><label for="timezone">Часовой пояс IANA или UTC-смещение</label><input id="timezone" placeholder="Asia/Almaty или +05:00" list="timeZoneSuggestions" required><datalist id="timeZoneSuggestions"><option value="Asia/Almaty"><option value="Asia/Aqtobe"><option value="Asia/Atyrau"><option value="Asia/Qyzylorda"><option value="+05:00"><option value="+06:00"></datalist><p class="hint">Для прошлых дат используйте IANA (например, Asia/Almaty): приложение учтёт историческое смещение, а не только сегодняшний UTC+5.</p></div>
 <div class="field"><label for="houseSystem">Система домов</label><select id="houseSystem"><option value="whole-sign">Целые знаки</option><option value="equal">Равнодомная от Asc</option></select><p class="hint">Плацидус, Кох и Региомонтан появятся после реализации и независимой проверки.</p></div>
 <label class="hint"><input id="unknownTime" type="checkbox"> Время рождения неизвестно или приблизительно</label><p class="hint" id="unknownTimeHint">При неизвестном времени можно построить планетную часть натальной карты без Asc, MC, домов и чувствительных точек.</p>
 <div id="synastryFields" class="hidden">
@@ -198,7 +198,7 @@ document.getElementById("result").addEventListener("click",event=>{
   }catch(error){alert("Не удалось сохранить карту: "+error.message);}
 });
 function localBirthInstant(dateText,timeText,zoneOrOffset){
-  return localTimeToUtc({date:dateText,time:timeText,timeZone:String(zoneOrOffset??"").trim()});
+  return localTimeToUtc({date:dateText,time:timeText,timeZone:normalizeTimeZoneInput(zoneOrOffset)});
 }
 document.getElementById("chartForm").addEventListener("submit",e=>{
   e.preventDefault();
