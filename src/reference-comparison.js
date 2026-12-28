@@ -162,9 +162,20 @@ export function compareReferenceCharts(reference, observed) {
     throw new RangeError("Допускается не более 12 куспидов домов.");
   }
   if (expectedCusps.length !== actualCusps.length) {
-    throw new RangeError("Число куспидов в эталоне и результате должно совпадать.");
+    if (expectedCusps.length === 0 || actualCusps.length === 0) {
+      const missingFrom = expectedCusps.length === 0 ? "reference" : "observed";
+      const count = Math.max(expectedCusps.length, actualCusps.length);
+      for (let index = 0; index < count; index++) {
+        missingNumericValues.push(Object.freeze({
+          key: "house " + (index + 1),
+          missingFrom
+        }));
+      }
+    } else {
+      throw new RangeError("Число куспидов в эталоне и результате должно совпадать.");
+    }
   }
-  for (let index = 0; index < expectedCusps.length; index++) {
+  for (let index = 0; index < Math.min(expectedCusps.length, actualCusps.length); index++) {
     const expectedValue = expectedCusps[index];
     const actualValue = actualCusps[index];
     if (expectedValue == null || actualValue == null) {
