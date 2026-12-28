@@ -111,7 +111,7 @@ test("reports metadata fields that cannot be checked because one side is missing
     { settings: { houseSystem: "P" } },
     { settings: {} }
   );
-  assert.equal(result.compatibility.comparable, true);
+  assert.equal(result.compatibility.comparable, false);
   assert.deepEqual(result.compatibility.missing, ["settings.houseSystem"]);
 });
 
