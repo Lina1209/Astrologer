@@ -101,7 +101,7 @@ test("production browser loads Swiss Ephemeris WASM and builds a natal chart", a
   await page.locator("#compareGermesButton").click();
   await expect(page.locator("#germesComparisonResult")).toContainText("Сравнение не является сопоставимым");
   await expect(page.locator("#germesComparisonResult")).toContainText("epochs.jdUT");
-  await expect(page.locator("#germesComparisonResult")).toContainText("settings.ayanamsha");
+  await expect(page.locator("#germesComparisonResult")).toContainText("house 1");
   
   // Each calculation mode must disclose the same engine and data provenance.
   await page.locator('[data-mode="synastry"]').click();
