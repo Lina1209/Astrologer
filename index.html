@@ -287,6 +287,36 @@ function localBirthInstant(dateText,timeText,zoneOrOffset){
 document.getElementById("chartForm").addEventListener("submit",e=>{
   e.preventDefault();
   const out=document.getElementById("result");
+  if(!out.dataset.wheelInspectorReady){
+    out.dataset.wheelInspectorReady="true";
+    out.addEventListener("click",event=>{
+      const planet=event.target.closest("[data-wheel-planet]");
+      const aspect=event.target.closest("[data-wheel-aspect-a]");
+      if(!planet&&!aspect)return;
+      const svg=(planet||aspect).closest("svg");
+      if(!svg)return;
+      let panel=svg.nextElementSibling;
+      if(!panel||!panel.classList.contains("wheel-inspector")){
+        panel=document.createElement("section");panel.className="wheel-inspector mini";svg.insertAdjacentElement("afterend",panel);
+      }
+      panel.replaceChildren();
+      if(planet){
+        const name=planet.dataset.wheelPlanet,longitude=Number(planet.dataset.wheelLongitude);
+        const place=zodiacPosition(longitude);
+        const heading=document.createElement("b");heading.textContent=name+(planet.dataset.wheelRing==="secondary"?" · второй круг":"");
+        const detail=document.createElement("span");detail.textContent=place.formatted+" · эклиптическая долгота "+longitude.toFixed(5)+"°";
+        panel.append(heading,detail);
+      }else{
+        const heading=document.createElement("b");heading.textContent=aspect.dataset.wheelAspectA+" — "+aspect.dataset.wheelAspectName+" — "+aspect.dataset.wheelAspectB;
+        const detail=document.createElement("span");const angle=Number(aspect.dataset.wheelAspectAngle),orb=aspect.dataset.wheelAspectOrb;
+        detail.textContent="Точный угол: "+angle+"°"+(orb!==""?" · орбис: "+Number(orb).toFixed(2)+"°":" · межкарточный контакт");
+        panel.append(heading,detail);
+      }
+    });
+    out.addEventListener("keydown",event=>{
+      if((event.key==="Enter"||event.key===" ")&&event.target.matches("[data-wheel-planet],[data-wheel-aspect-a]")){event.preventDefault();event.target.dispatchEvent(new MouseEvent("click",{bubbles:true}));}
+    });
+  }
   document.getElementById("welcome").classList.add("hidden");
   out.classList.remove("hidden");
   if(mode==="archive"){renderArchive();document.getElementById("welcome").classList.add("hidden");out.classList.add("hidden");return;}
