@@ -60,6 +60,38 @@ test("calculates distinct OA and OD directions for the supplied natal chart", ()
   assert.ok(result.directions.every(item => Number.isFinite(item.arc) && Number.isFinite(Date.parse(item.date))));
 });
 
+test("returns normalized OA/OD coordinates across the 0/360 boundary", () => {
+  const result = calculateHorizonAnglePrimaryDirections({
+    natalInstant: "2000-01-01T12:00:00Z",
+    natalPositions: { "Солнце": { longitude: 359.9 }, "Луна": { longitude: 0.1 } },
+    natalAngles: { mc: 359.9 },
+    geographicLatitude: 10,
+    maxYears: 150
+  });
+  assert.ok(result.directions.length > 0);
+  for (const item of result.directions) {
+    assert.ok(item.obliqueCoordinate >= 0 && item.obliqueCoordinate < 360);
+    assert.ok(item.natalAngleCoordinate >= 0 && item.natalAngleCoordinate < 360);
+  }
+});
+
+test("normalizes offset birth instants to UTC before deriving key dates", () => {
+  const base = {
+    natalPositions: { "Солнце": { longitude: 280 } },
+    natalAngles: { mc: 180 },
+    geographicLatitude: 51.5,
+    maxYears: 150
+  };
+  const utc = calculateHorizonAnglePrimaryDirections({
+    ...base, natalInstant: "2000-01-01T12:00:00Z"
+  });
+  const offset = calculateHorizonAnglePrimaryDirections({
+    ...base, natalInstant: "2000-01-01T15:00:00+03:00"
+  });
+  assert.equal(offset.natalInstant, utc.natalInstant);
+  assert.deepEqual(offset.directions.map(x => x.date), utc.directions.map(x => x.date));
+});
+
 test("does not silently assume ecliptic latitude in ecliptic mode", () => {
   const result = calculateHorizonAnglePrimaryDirections({
     natalInstant: "2000-01-01T12:00:00Z",
