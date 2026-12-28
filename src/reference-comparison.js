@@ -53,7 +53,12 @@ function compareMetadata(reference, observed) {
       missing.push("settings." + field);
       continue;
     }
-    if (expected !== actual) mismatches.push({ field: "settings." + field, reference: expected, observed: actual });
+    const bothVariantsCalculated =
+      (field === "nodeType" || field === "apogeeType") &&
+      actual === "both" && ["true", "mean"].includes(expected);
+    if (expected !== actual && !bothVariantsCalculated) {
+      mismatches.push({ field: "settings." + field, reference: expected, observed: actual });
+    }
   }
   for (const field of ["jdUT", "jdTT"]) {
     const expected = reference?.epochs?.[field];
