@@ -164,3 +164,40 @@ test("supports classical converse and both aspect direction modes", () => {
   assert.ok(both.directions.some(item => item.direction === "direct"));
   assert.ok(both.directions.some(item => item.direction === "converse"));
 });
+
+
+test("optionally includes all twelve Placidus cusps and four angles as zodiacal points", () => {
+  const result = calculatePtolemyNatalDirectionPairs({
+    ...base,
+    includeHouseCusps: true
+  });
+  assert.equal(result.includedObjects.length, 4);
+  assert.equal(result.includedHouseCusps.length, 12);
+  assert.deepEqual(result.includedHouseCusps, [
+    "Куспид 1 · ASC", "Куспид 2", "Куспид 3", "Куспид 4 · IC",
+    "Куспид 5", "Куспид 6", "Куспид 7 · DSC", "Куспид 8",
+    "Куспид 9", "Куспид 10 · MC", "Куспид 11", "Куспид 12"
+  ]);
+  assert.equal(result.count, 240);
+  assert.ok(result.directions.some(item =>
+    item.significator === "Куспид 1 · ASC" && item.quadrant === 1
+  ));
+  assert.ok(result.directions.some(item =>
+    item.significator === "Куспид 4 · IC" && item.quadrant === 2
+  ));
+  assert.ok(result.directions.some(item =>
+    item.significator === "Куспид 7 · DSC" && item.quadrant === 3
+  ));
+  assert.ok(result.directions.some(item =>
+    item.significator === "Куспид 10 · MC" && item.quadrant === 4
+  ));
+  assert.ok(result.limitations.some(item => item.includes("following-house quadrant convention")));
+});
+
+test("cusp inclusion is opt-in and rejects non-boolean values", () => {
+  const baseResult = calculatePtolemyNatalDirectionPairs(base);
+  assert.equal(baseResult.includedHouseCusps.length, 0);
+  assert.throws(() => calculatePtolemyNatalDirectionPairs({
+    ...base, includeHouseCusps: "yes"
+  }), /логическим значением/);
+});
