@@ -205,6 +205,14 @@ document.getElementById("chartForm").addEventListener("submit",e=>{
     const instant=localBirthInstant(document.getElementById("birthDate").value,birthTime,timezoneInput);
     const result=calculateGeocentricPositions(instant);
     const esc=v=>String(v).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+    let latitude=null,longitude=null,houses=null;
+    if(mode!=="progressions"){
+      const latText=document.getElementById("latitude").value.trim();
+      const lonText=document.getElementById("longitude").value.trim();
+      if(!latText||!lonText) throw new Error("Введите широту и долготу места рождения. Приблизительные координаты не подставляются автоматически.");
+      latitude=Number(latText);longitude=Number(lonText);
+      houses=calculateAnglesAndHouses({instant,latitude,longitude,houseSystem:document.getElementById("houseSystem").value});
+    }
     if(mode==="progressions"){
       const targetValue=document.getElementById("progressedDateTime").value;
       if(!targetValue) throw new Error("Выберите дату и время, на которые нужно построить прогрессию.");
@@ -246,10 +254,6 @@ document.getElementById("chartForm").addEventListener("submit",e=>{
       out.insertAdjacentHTML("afterbegin",reportExportToolbar);
       return;
     }
-    const latText=document.getElementById("latitude").value.trim(), lonText=document.getElementById("longitude").value.trim();
-    if(!latText||!lonText) throw new Error("Введите широту и долготу места рождения. Приблизительные координаты не подставляются автоматически.");
-    const latitude=Number(latText), longitude=Number(lonText);
-    const houses=calculateAnglesAndHouses({instant,latitude,longitude,houseSystem:document.getElementById("houseSystem").value});
     if(mode==="directions"){
       const directionResult=calculateMeridianPrimaryDirections({
         natalInstant:instant,
@@ -299,10 +303,14 @@ document.getElementById("chartForm").addEventListener("submit",e=>{
       return;
     }
     if(mode==="synastry"){
+      const dateB=document.getElementById("birthDateB").value;
+      const timeB=document.getElementById("birthTimeB").value;
       const timezoneB=document.getElementById("timezoneB").value.trim();
-      const instantB=localBirthInstant(document.getElementById("birthDateB").value,document.getElementById("birthTimeB").value,timezoneB);
-      const latB=Number(document.getElementById("latitudeB").value),lonB=Number(document.getElementById("longitudeB").value);
-      if(!document.getElementById("latitudeB").value.trim()||!document.getElementById("longitudeB").value.trim()) throw new Error("Введите координаты места рождения второго человека.");
+      if(!dateB||!timeB||!timezoneB) throw new Error("Для второго человека укажите дату, местное время и часовой пояс рождения.");
+      const instantB=localBirthInstant(dateB,timeB,timezoneB);
+      const latBText=document.getElementById("latitudeB").value.trim(),lonBText=document.getElementById("longitudeB").value.trim();
+      if(!latBText||!lonBText) throw new Error("Введите широту и долготу места рождения второго человека.");
+      const latB=Number(latBText),lonB=Number(lonBText);
       const chartB=calculateGeocentricPositions(instantB);
       const housesB=calculateAnglesAndHouses({instant:instantB,latitude:latB,longitude:lonB,houseSystem:document.getElementById("houseSystem").value});
       const syn=calculateSynastry({personA:result.positions,personB:chartB.positions,cuspsA:houses.cusps,cuspsB:housesB.cusps});
