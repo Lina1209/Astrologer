@@ -46,7 +46,7 @@ test("calculates distinct OA and OD directions for the supplied natal chart", ()
   const result = calculateHorizonAnglePrimaryDirections({
     natalInstant: "2000-01-01T12:00:00Z",
     natalPositions: { "Солнце": { longitude: 280 }, "Луна": { longitude: 45 } },
-    natalAngles: { mc: 0 },
+    natalAngles: { mc: 180 },
     geographicLatitude: 51.5,
     key: "ptolemy",
     maxYears: 150
