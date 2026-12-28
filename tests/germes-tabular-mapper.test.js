@@ -39,6 +39,13 @@ test("converts explicitly selected DMS notation and decimal commas", () => {
   assert.equal(result.positions.Sun.longitudeSpeedDegPerDay, 1.01);
 });
 
+test("preserves a negative DMS sign when the degree component is zero", () => {
+  const result = mapGermesPositionTable([
+    ["Body", "Longitude"], ["Test body", "-0° 30'"]
+  ], { objectColumn: 0, longitudeColumn: 1 }, { angleFormat: "dms" });
+  assert.ok(Math.abs(result.positions["Test body"].longitudeDeg - 359.5) < 1e-10);
+});
+
 test("does not infer columns, zodiac sign labels, or duplicate bodies", () => {
   assert.throws(() => mapGermesPositionTable([["Sun", "12"]], { longitudeColumn: 1 }), /названия объекта/);
   assert.throws(() => mapGermesPositionTable([
