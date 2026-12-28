@@ -58,6 +58,7 @@ export function calculateTransitCalendar({
   const natal=Object.entries(natalPositions).filter(([,p])=>Number.isFinite(p?.longitude));
   if(!natal.length) throw new RangeError("В натальной карте нет корректных долгот.");
   const cache=new Map(), events=[];
+  const eventTimesByKey=new Map();
   const times=[];
   for(let t=start;t<end;t+=stepDays*DAY_MS) times.push(t);
   times.push(end);
@@ -83,8 +84,11 @@ export function calculateTransitCalendar({
               const root=refineContact({planet,natalLongitude,target:crossingTarget,left,right,cache});
               if(root===null) continue;
               const eventTime=new Date(root).toISOString();
-              const duplicate=events.some(e=>e.transitPlanet===planet&&e.natalPlanet===natalPlanet&&e.name===aspect.name&&Math.abs(Date.parse(e.instant)-root)<6*3600*1000);
-              if(duplicate) continue;
+              const eventKey=planet+"|"+natalPlanet+"|"+aspect.name;
+              const previousTimes=eventTimesByKey.get(eventKey) ?? [];
+              if(previousTimes.some(time=>Math.abs(time-root)<6*3600*1000)) continue;
+              previousTimes.push(root);
+              eventTimesByKey.set(eventKey,previousTimes);
               events.push(Object.freeze({
                 instant:eventTime, transitPlanet:planet, natalPlanet, name:aspect.name,
                 symbol:aspect.symbol, exactAngle:aspect.angle,
