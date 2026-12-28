@@ -3,75 +3,96 @@
 ## License decision
 
 The project owner selected the free GNU Affero General Public License edition.
-The repository now contains the complete AGPL-3.0 license text in `LICENSE`,
-and `package.json` declares `AGPL-3.0-only`.
+The repository contains the complete AGPL-3.0 license text in `LICENSE`, and
+`package.json` declares `AGPL-3.0-only`.
 
 The AGPL choice applies to the whole application when it incorporates Swiss
 Ephemeris or a derivative binding. The project must remain under AGPL-3.0 or a
-compatible license, and users interacting with a hosted modified version must
-be able to obtain the corresponding source code. This is a material product
-and distribution constraint, not merely a dependency notice.
+compatible license. Users interacting with a modified hosted version must be
+offered the corresponding source code under AGPL section 13. This is a
+material product and distribution constraint.
 
-Official licensing and source references:
-- https://www.astro.com/swisseph/sweph_e.htm
-- https://github.com/aloistr/swisseph3
-
-## Engine version decision
-
-The currently committed browser dependency, `swisseph-wasm@1.1.0`, embeds
-Swiss Ephemeris **2.10.03**. It is an interim integration adapter only; it is
-not the selected final engine.
-
-The target is the official Swiss Ephemeris **3.02.00** C source and DE441-based
-ephemeris. Version 3 has built-in planetary ephemerides for 1200–2400 CE.
-Its extended compressed ephemeris covers approximately 13,000 BCE–17,000 CE
-and is distributed in 51 files of roughly 600 years each. The complete set is
-about 124 MB. The official project documents a WebAssembly binding among its
-language bindings; the exact package, API, data-loading model and license
-must be verified before replacing the interim dependency.
-
-Official version/data documentation:
+Official license and project sources:
 - https://www.astro.com/swisseph/swisseph3.htm
-- https://www.astro.com/swisseph/swedownload_n.htm
-- https://www.astro.com/swisseph/swephprg3.htm
+- https://github.com/aloistr/swisseph3
+- https://github.com/aloistr/swe3wasm
 
-## Interim runtime
+## Selected calculation engine
 
-The initial browser adapter is `src/swiss-ephemeris.js` and imports
-`swisseph-wasm@1.1.0`. The wrapper embeds Swiss Ephemeris 2.10.03 and a
-limited data set. Its documented bundled coverage is approximately
-1800–2400 CE. The adapter rejects Moshier fallback rather than silently
-claiming Swiss Ephemeris file precision.
+The project now uses the official Astrodienst-maintained
+`swe3wasm@3.2.0`, which contains Swiss Ephemeris **3.02.00** compiled to
+WebAssembly. It supports browsers, web workers and Node.js. The package
+contains a 5.4 MB WASM module; Vite copies the WASM asset into the production
+build without special configuration.
 
-This adapter is not yet wired into the existing chart calculation call graph.
-Its API assumptions, object constants, result shapes, house cusp indexing and
-browser loading behavior still require executable tests.
+The new adapter is `src/swiss-ephemeris.js` and imports `swe3wasm`.
+It uses the same C API names, constants and result structures as Swiss
+Ephemeris 3:
+- `initializeSwissEphemeris()`
+- `calculateSwissGeocentricPositions(instant)`
+- `calculateSwissHouses(instant, latitude, longitude, houseSystem)`
+- `loadSwissEphemerisFilesForRange(start, end, baseUrl)`
+
+The adapter uses `utc_to_jd()` to derive both TT and UT1, calculates
+geocentric positions with `calc_ut()`, and obtains house cusps/angles from
+`houses_ex2()`. It requests `SEFLG_SWIEPH | SEFLG_SPEED` and rejects a
+Moshier result instead of silently degrading the calculation.
+
+## Ephemeris data coverage
+
+Swiss Ephemeris 3.02.00 has built-in planetary and main-asteroid data for
+1200–2400 CE; no external files are needed in this interval. The extended
+DE441 range is approximately 13,000 BCE–17,000 CE and requires the relevant
+51 compressed `.se3` files, each covering about 600 years. The adapter
+provides an explicit loader for a user-configured, self-hosted base URL.
+It does not silently choose a third-party CDN or download a large data set
+without the application owner's decision.
+
+The built-in bodies include Ceres, Pallas, Juno, Vesta, Chiron and Pholus.
+Other numbered asteroids require their separate asteroid files. A chart
+outside the built-in range must not be presented as a successful SE3
+calculation unless the necessary files have been loaded and verified.
+
+Official data documentation:
+- https://www.astro.com/swisseph/swedownload_e.htm
+- https://www.astro.com/swisseph/bindings/wasm/
 
 ## Migration status
 
-This is an integration foundation, not a completed replacement of the
-existing Astronomy Engine call graph. The current application must not label
-existing Astronomy Engine results as Swiss Ephemeris.
+The SE3 adapter and focused regression tests have been committed, but the
+application's existing synchronous calculation graph still uses
+`Astronomy Engine`. This is an isolated integration boundary, not yet a
+completed engine replacement. Existing UI results must not be labelled
+Swiss Ephemeris until each chart mode has been migrated and verified.
 
 Required follow-up:
-1. Verify and select the official Swiss Ephemeris 3 WebAssembly binding, or
-   build the official SE3 C source to WASM with a reproducible pinned toolchain.
-2. Confirm the SE3 built-in date range and add an explicit optional data-file
-   strategy for extended historical/future dates and asteroid coverage.
-3. Replace the interim 2.10.03 adapter only after API and reference-value tests
-   pass; do not silently fall back to Moshier.
-4. Migrate natal, moment, synastry, transit, progression, return, direction and
-   archive calculations to the asynchronous engine.
+1. Run the new SE3 regression tests and production build in CI; inspect
+   browser loading and the emitted WASM asset.
+2. Verify all adapter API assumptions against the exact npm release and
+   compare positions, speeds, houses, nodes, apsides and asteroids against
+   the package's native-C reference suite and GERMES 2.43 reference charts.
+3. Migrate natal, moment, synastry, transit, progression, return, direction
+   and archive calculations to the asynchronous initialization boundary.
+4. Ensure all dependent numerical searches and interpretations await the
+   same SE3 calculation source; avoid mixing engines within one chart.
 5. Add engine/version, ephemeris source, date coverage, coordinate frame,
-   zodiac and fallback status to every calculated chart.
-6. Add regression controls against GERMES 2.43 and independent Swiss
-   Ephemeris reference values, including positions, speeds, houses, nodes,
-   apsides, Chiron and supported asteroids.
+   zodiac, house system and fallback/error status to every chart result.
+6. Decide where extended `.se3` files will be hosted, how they are cached,
+   versioned and integrity-checked, and which date ranges are downloaded.
 7. Run the complete test, audit, production-build and Pages workflows before
-   enabling the new engine in the user interface.
+   enabling SE3 as the user-facing calculation engine.
 
-## Current verification status
+## Third-party notices
 
-The GitHub Actions workflows have been queued for the license/package commits.
-No passing test, audit, build or deployment result is claimed for these commits
-until the corresponding workflow runs finish successfully.
+- Swiss Ephemeris 3.02.00: copyright Astrodienst AG; dual-licensed under
+  AGPL or the Swiss Ephemeris Professional License.
+- `swe3wasm@3.2.0`: WebAssembly and JavaScript binding maintained by
+  Astrodienst; its source repository contains the applicable license and
+  attribution to contributors, including the author of `swisseph-wasm`.
+- `astronomy-engine@2.1.19` remains in use by the existing application
+  calculation path during migration. It must not be removed until every
+  dependent calculation has been migrated and verified.
+
+Preserve all upstream copyright and license notices when redistributing
+third-party code or binaries. Do not use Astrodienst's name to promote this
+application.
