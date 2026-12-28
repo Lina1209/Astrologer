@@ -129,9 +129,8 @@ export function calculatePtolemyNatalDirectionPairs({
 /**
  * Build horizon/semi-arc diagnostics for zodiacal aspect-promissor rays.
  * This deliberately stops before calculating a directional arc: the
- * proportional kernel still needs a tradition-specific aspect-ray formula
- * and a worked-chart control before these candidates can be treated as
- * complete primary directions.
+ * proportional kernel still needs independent worked-chart controls
+ * before these candidates can be treated as complete primary directions.
  */
 export function calculatePtolemyNatalAspectPromissorGeometry({
   natalInstant, positions, cusps, houseSystem, geographicLatitude,
