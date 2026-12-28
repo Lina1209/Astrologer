@@ -137,7 +137,7 @@ test("production browser loads Swiss Ephemeris WASM and builds a natal chart", a
   await page.locator("#transitDateTime").fill("2000-02-01T12:00");
   await page.locator("#transitOffset").fill("Asia/Almaty");
   await page.locator("#chartForm button[type='submit']").click();
-  const transitOutput = await result.innerText();
+  const transitOutput = await result.textContent();
   expect(transitOutput, "Transit calculation output (including the application error detail)").toContain("Транзиты");
   await expect(result).toContainText("Паспорт расчёта");
 
