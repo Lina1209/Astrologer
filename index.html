@@ -101,7 +101,7 @@ import { findSecondaryProgressionEvents, classifyProgressionAspectMotion } from 
 import { interpretProgressions } from "./src/progression-interpretations.js";
 import { calculateSynastry } from "./src/synastry.js";
 import { localTimeToUtc } from "./src/timezone.js";
-import { listArchivedCharts, saveArchivedChart, deleteArchivedChart, exportArchive, importArchive } from "./src/archive.js";
+import { listArchivedCharts, saveArchivedChart, deleteArchivedChart, exportArchive, importArchive, escapeArchiveHtml } from "./src/archive.js";
 const titles={natal:"Данные рождения",synastry:"Данные двух людей",transits:"Натальная карта и выбранный момент",progressions:"Данные для прогрессий",returns:"Возвраты и солнечная дуга",directions:"Первичные дирекции · MC/IC",archive:"Личный архив"};
 let mode="natal";
 const unknownTimeControl=document.getElementById("unknownTime");
@@ -118,14 +118,13 @@ document.querySelectorAll("[data-mode]").forEach(b=>b.addEventListener("click",(
 
 let pendingArchiveRecord=null;
 const reportExportToolbar = "<div class='export-tools' aria-label='Экспорт отчёта'><button type='button' data-export-chart='print'>Печать / сохранить PDF</button></div>";
-function archiveEscape(value){return String(value??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));}
 function renderArchive(){
   const list=document.getElementById("archiveList");
   try{
     const items=listArchivedCharts();
     if(!items.length){list.innerHTML="<p class='hint'>Архив пока пуст. Рассчитайте натальную карту и нажмите «Сохранить в архив».</p>";return;}
-    list.innerHTML=items.map(item=>"<article class='mini' style='margin:10px 0'><b>"+archiveEscape(item.name)+"</b><span>"+archiveEscape(item.birthDate)+" · "+archiveEscape(item.birthPlace)+"</span><span class='hint'>UTC: "+archiveEscape(item.instant)+" · объектов: "+Object.keys(item.positions).length+"</span><button class='secondary' type='button' data-open-chart='"+archiveEscape(item.id)+"'>Открыть карту</button><button class='secondary' type='button' data-delete-chart='"+archiveEscape(item.id)+"'>Удалить запись</button></article>").join("");
-  }catch(error){list.innerHTML="<p class='notice'>Не удалось прочитать архив: "+archiveEscape(error.message)+"</p>";}
+    list.innerHTML=items.map(item=>"<article class='mini' style='margin:10px 0'><b>"+escapeArchiveHtml(item.name)+"</b><span>"+escapeArchiveHtml(item.birthDate)+" · "+escapeArchiveHtml(item.birthPlace)+"</span><span class='hint'>UTC: "+escapeArchiveHtml(item.instant)+" · объектов: "+Object.keys(item.positions).length+"</span><button class='secondary' type='button' data-open-chart='"+escapeArchiveHtml(item.id)+"'>Открыть карту</button><button class='secondary' type='button' data-delete-chart='"+escapeArchiveHtml(item.id)+"'>Удалить запись</button></article>").join("");
+  }catch(error){list.innerHTML="<p class='notice'>Не удалось прочитать архив: "+escapeArchiveHtml(error.message)+"</p>";}
 }
 document.getElementById("exportArchive").addEventListener("click",()=>{
   try{

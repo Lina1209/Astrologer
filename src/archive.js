@@ -7,6 +7,13 @@ export const ARCHIVE_VERSION = 1;
 const MAX_ITEMS = 250;
 const MAX_BYTES = 5_000_000;
 
+/** Escape untrusted archive values before inserting them into HTML markup. */
+export function escapeArchiveHtml(value) {
+  return String(value ?? "").replace(/[&<>"']/g, character => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  })[character]);
+}
+
 function parseAbsoluteInstant(value) {
   if (typeof value !== "string") return null;
   const match = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})(?:\.\d{1,3})?(Z|([+-])(\d{2}):(\d{2}))$/.exec(value);

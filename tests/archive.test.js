@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { ARCHIVE_KEY, saveArchivedChart, listArchivedCharts, deleteArchivedChart, exportArchive, importArchive } from "../src/archive.js";
+import { ARCHIVE_KEY, saveArchivedChart, listArchivedCharts, deleteArchivedChart, exportArchive, importArchive, escapeArchiveHtml } from "../src/archive.js";
 
 function memoryStorage(){const data=new Map();return {getItem:k=>data.get(k)??null,setItem:(k,v)=>data.set(k,v),removeItem:k=>data.delete(k)};}
 const chart=(id,name="Карта")=>({id,name,instant:"2000-01-01T12:00:00Z",birthDate:"2000-01-01",birthTime:"12:00",birthPlace:"Семей",timezone:"Asia/Almaty",latitude:50.41,longitude:80.23,houseSystem:"whole-sign",positions:{Солнце:{longitude:280,speed:1,retrograde:false}},angles:{Asc:212},cusps:Array.from({length:12},(_,i)=>i*30),aspects:[]});
@@ -124,4 +124,9 @@ test("rejects empty chart records while accepting explicit UTC offsets",()=> {
  const offsetRecord={...chart("offset"),instant:"2000-01-01T17:00:00+05:00"};
  const restored=importArchive(JSON.stringify({schema:"astrologer-chart-archive",version:1,items:[offsetRecord]}),{storage:s});
  assert.equal(restored[0].instant,"2000-01-01T12:00:00.000Z");
+});
+
+test("escapes every HTML-sensitive character in imported archive values",()=>{
+ assert.equal(escapeArchiveHtml(`<&>"'`), "&lt;&amp;&gt;&quot;&#39;");
+ assert.equal(escapeArchiveHtml(null), "");
 });
