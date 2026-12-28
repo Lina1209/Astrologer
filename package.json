@@ -6,7 +6,8 @@
   "scripts": {
     "test": "node --test",
     "build": "vite build",
-    "test:browser": "playwright test"
+    "test:browser": "playwright test",
+    "preview": "vite preview"
   },
   "engines": {
     "node": ">=20"
