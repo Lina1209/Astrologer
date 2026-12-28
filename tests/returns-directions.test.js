@@ -30,6 +30,9 @@ test("solar arc directions shift natal longitudes by progressed solar arc",()=>{
  assert.ok(Number.isFinite(result.arc));
  assert.ok(Math.abs(((result.positions["Солнце"].longitude-natal.positions["Солнце"].longitude-result.arc+540)%360)-180)<1e-7);
  assert.equal(result.angles.Asc,(123+result.arc+360)%360);
+ assert.match(result.source,/Swiss Ephemeris 3\.02\.00/);
+ assert.equal(result.engineVersion,"3.02.00");
+ assert.match(result.ephemeris,/DE441-derived/);
 });
 test("solar return validates requested year",()=>{
  assert.throws(()=>calculateSolarReturn({natalInstant:"2000-01-01T00:00:00Z",targetYear:1990}),/допустимом диапазоне/);
