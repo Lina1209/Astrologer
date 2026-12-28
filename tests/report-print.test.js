@@ -15,8 +15,10 @@ test("print stylesheet keeps report summary cards visible", () => {
 });
 
 test("all report modes render a print action, including unknown-time natal charts", () => {
-  const insertions = html.split('insertAdjacentHTML("afterbegin",reportExportToolbar)').length - 1;
-  assert.equal(insertions, 6);
+  const insertions = html.split('reportExportToolbar+calculationMetadataMarkup(').length - 1;
+  assert.equal(insertions, 6, "six secondary report paths must include the calculation passport");
+  assert.ok(html.includes('insertAdjacentHTML("afterbegin",calculationMetadataMarkup())'),
+    "the standard natal and moment report must include the calculation passport");
   assert.ok(html.includes("data-export-chart='print'"));
   assert.ok(html.includes('if(button.dataset.exportChart==="print"){window.print();return;}'));
 });
