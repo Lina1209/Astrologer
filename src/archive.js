@@ -66,10 +66,25 @@ function validateCusps(value) {
   return [...value];
 }
 
+const VALID_ASPECTS = new Set(["Соединение", "Оппозиция", "Трин", "Квадрат", "Секстиль", "Квинконс"]);
+
 function validateAspects(value) {
   if (value === undefined) return [];
-  if (!Array.isArray(value) || value.some(item => !item || typeof item !== "object" || Array.isArray(item))) {
+  if (!Array.isArray(value)) {
     throw new TypeError("Аспекты архива должны быть массивом записей.");
+  }
+  for (const [index, item] of value.entries()) {
+    if (!item || typeof item !== "object" || Array.isArray(item) ||
+        typeof item.a !== "string" || !item.a.trim() ||
+        typeof item.b !== "string" || !item.b.trim() ||
+        !VALID_ASPECTS.has(item.name) ||
+        typeof item.symbol !== "string" || !item.symbol ||
+        !Number.isFinite(item.angle) || item.angle < 0 || item.angle > 180 ||
+        !Number.isFinite(item.separation) || item.separation < 0 || item.separation > 180 ||
+        !Number.isFinite(item.orb) || item.orb < 0 || item.orb > 180 ||
+        (item.applying !== undefined && item.applying !== null && typeof item.applying !== "boolean")) {
+      throw new TypeError("Некорректная запись аспекта в архиве (позиция " + (index + 1) + ").");
+    }
   }
   return structuredClone(value);
 }
