@@ -834,7 +834,8 @@ document.getElementById("chartForm").addEventListener("submit",async e=>{
       const transitInstant=localBirthInstant(parts[0],parts[1],transitZone);
       const transit=calculateTransits({natalPositions:result.positions,transitInstant,cusps:houses.cusps});
       const transitWheel=renderWheel({positions:Object.fromEntries(Object.entries(transit.positions).map(([n,p])=>[n,p.longitude])),secondaryPositions:Object.fromEntries(Object.entries(result.positions).map(([n,p])=>[n,p.longitude])),secondaryAspects:transit.aspects.map(a=>({a:a.transitPlanet,b:a.natalPlanet,name:a.name,exactAngle:a.exactAngle,orb:a.orb})),cusps:houses.cusps,title:"Транзиты поверх натальной карты"});
-      const transitReading=interpretTransitDetails({...transit,natalPositions:result.positions,cusps:houses.cusps,ascendant:houses.ascendant,sect:sensitive.sect});
+      const transitSensitive=calculateSensitivePoints({instant,latitude,longitude,ascendant:houses.ascendant,sunLongitude:result.positions["Солнце"].longitude,moonLongitude:result.positions["Луна"].longitude});
+      const transitReading=interpretTransitDetails({...transit,natalPositions:result.positions,cusps:houses.cusps,ascendant:houses.ascendant,sect:transitSensitive.sect});
       const natalDetailed=interpretDetailedPlacements({positions:result.positions,cusps:houses.cusps});
       const transitDetailHtml=transitReading.placements.map(p=>"<article><strong>"+esc(p.planet)+" · "+esc(p.formatted)+" · "+(p.house?p.house+"-й дом":"дом не определён")+"</strong><p>"+esc(p.text)+"</p></article>").join("");
       const transitAspectHtml=transitReading.aspects.map(a=>"<article><strong>"+esc(a.heading)+"</strong><p>"+esc(a.text)+"</p></article>").join("");
