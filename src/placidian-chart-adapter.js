@@ -9,6 +9,7 @@
 import { houseOf } from "./interpretations.js";
 import { equatorialFromEcliptic, trueObliquity } from "./primary-directions.js";
 import { calculatePtolemyDirectionSet } from "./placidian-primary-directions-set.js";
+import { buildZodiacalAspectPromissors, placidianAspectRaySemiArc } from "./primary-direction-aspect-promissors.js";
 
 function validateCusps(cusps, midheaven) {
   if (!Array.isArray(cusps) || cusps.length !== 12 ||
@@ -119,6 +120,96 @@ export function calculatePtolemyNatalDirectionPairs({
       "Only planet-to-planet conjunction-coordinate pairs are enumerated; no aspect promissor, ASC/DSC, MC/IC or cusp significators are generated.",
       "No key-based age/date conversion is applied. Directional arcs are geometric research values only.",
       "This adapter is not independently validated against GERMES 2.43 or a published complete-chart control."
+    ])
+  });
+}
+
+
+/**
+ * Build horizon/semi-arc diagnostics for zodiacal aspect-promissor rays.
+ * This deliberately stops before calculating a directional arc: the
+ * proportional kernel still needs a tradition-specific aspect-ray formula
+ * and a worked-chart control before these candidates can be treated as
+ * complete primary directions.
+ */
+export function calculatePtolemyNatalAspectPromissorGeometry({
+  natalInstant, positions, cusps, houseSystem, geographicLatitude,
+  midheaven, latitudeMode = "zodiacal"
+} = {}) {
+  if (houseSystem !== "placidus") {
+    throw new RangeError("Для геометрии аспектных промиссоров требуется система домов Placidus.");
+  }
+  if (typeof natalInstant !== "string" || !Number.isFinite(Date.parse(natalInstant))) {
+    throw new TypeError("Передайте корректный натальный момент ISO.");
+  }
+  if (!positions || typeof positions !== "object" || Array.isArray(positions) ||
+      Object.keys(positions).length === 0) {
+    throw new TypeError("Нужны рассчитанные натальные положения объектов.");
+  }
+  validateCusps(cusps, midheaven);
+  if (!Number.isFinite(geographicLatitude) || geographicLatitude <= -90 || geographicLatitude >= 90) {
+    throw new RangeError("Географическая широта должна быть строго между −90° и +90°.");
+  }
+  if (!Number.isFinite(midheaven) || midheaven < 0 || midheaven >= 360) {
+    throw new RangeError("Нужна корректная долгота натального MC.");
+  }
+  if (!["zodiacal", "ecliptic"].includes(latitudeMode)) {
+    throw new RangeError("Проекция должна быть zodiacal или ecliptic.");
+  }
+  const obliquity = trueObliquity(natalInstant);
+  const mcEquatorial = equatorialFromEcliptic(midheaven, 0, obliquity);
+  const candidates = [];
+  const excludedObjects = [];
+  for (const [name, item] of Object.entries(positions)) {
+    if (!item || !Number.isFinite(item.longitude) || item.longitude < 0 || item.longitude >= 360) {
+      excludedObjects.push(Object.freeze({ name, reason: "invalid-ecliptic-longitude" }));
+      continue;
+    }
+    const latitude = latitudeMode === "ecliptic" ? item.latitude : 0;
+    if (!Number.isFinite(latitude) || Math.abs(latitude) > 90) {
+      excludedObjects.push(Object.freeze({ name, reason: "missing-ecliptic-latitude" }));
+      continue;
+    }
+    const originalEquatorial = equatorialFromEcliptic(item.longitude, latitude, obliquity);
+    const rays = buildZodiacalAspectPromissors({
+      promissor: { name, longitude: item.longitude, latitude },
+      obliquity,
+      latitudeMode: latitudeMode === "ecliptic" ? "promissor" : "zero"
+    });
+    for (const ray of rays) {
+      const semiArc = placidianAspectRaySemiArc({
+        aspectRay: ray,
+        promissorEquatorial: originalEquatorial,
+        geographicLatitude,
+        rightAscensionMC: mcEquatorial.rightAscension
+      });
+      candidates.push(Object.freeze({
+        sourcePromissor: name,
+        aspect: ray.aspect,
+        aspectAngle: ray.aspectAngle,
+        side: ray.side,
+        rayLongitude: ray.eclipticLongitude,
+        rayLatitude: ray.eclipticLatitude,
+        rayRightAscension: ray.rightAscension,
+        rayDeclination: ray.declination,
+        ...semiArc
+      }));
+    }
+  }
+  return Object.freeze({
+    natalInstant,
+    method: "Zodiacal aspect-ray horizon and semi-arc diagnostics",
+    latitudeMode,
+    obliquity,
+    count: candidates.length,
+    supportedCount: candidates.filter(item => item.status === "ok").length,
+    unsupportedCount: candidates.filter(item => item.status !== "ok").length,
+    excludedObjects: Object.freeze(excludedObjects),
+    candidates: Object.freeze(candidates),
+    limitations: Object.freeze([
+      "Это геометрические диагностики аспектных лучей, не рассчитанные первичные дирекции и не датировка событий.",
+      "Дневная/ночная полу́дуга выбирается по фактической высоте аспектного луча; склонение для AD берётся у исходного промиссора.",
+      "Дуга SRC/SOR, dexter/sinister-конвенция, сигнификаторы ASC/DSC/MC/IC и сверка с GERMES 2.43 здесь не реализованы."
     ])
   });
 }
