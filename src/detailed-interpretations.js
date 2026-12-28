@@ -160,6 +160,7 @@ export function interpretHouseCusps(cusps=[]) {
  }));
 }
 
+const TRADITIONAL_RULERS=Object.freeze({Овен:"Марс",Телец:"Венера",Близнецы:"Меркурий",Рак:"Луна",Лев:"Солнце",Дева:"Меркурий",Весы:"Венера",Скорпион:"Марс",Стрелец:"Юпитер",Козерог:"Сатурн",Водолей:"Сатурн",Рыбы:"Юпитер"});
 const TRADITIONAL_DOMICILES=Object.freeze({
  Солнце:["Лев"],Луна:["Рак"],Меркурий:["Близнецы","Дева"],Венера:["Телец","Весы"],
  Марс:["Овен","Скорпион"],Юпитер:["Стрелец","Рыбы"],Сатурн:["Козерог","Водолей"]
@@ -174,8 +175,8 @@ const EXALTATIONS=Object.freeze({
 const oppositeSign=Object.freeze({Овен:"Весы",Телец:"Скорпион",Близнецы:"Стрелец",Рак:"Козерог",Лев:"Водолей",Дева:"Рыбы",Весы:"Овен",Скорпион:"Телец",Стрелец:"Близнецы",Козерог:"Рак",Водолей:"Лев",Рыбы:"Дева"});
 export function interpretTraditionalDignities({positions={}}={}) {
  return Object.entries(positions).filter(([planet,p])=>Object.hasOwn(EXALTATIONS,planet)&&Number.isFinite(p?.longitude)).map(([planet,p])=>{
-  const sign=zodiacPosition(p.longitude).sign,home=Object.entries(TRADITIONAL_RULERS).find(([,r])=>r===planet)?.[0],exalt=EXALTATIONS[planet],detriment=oppositeSign[home],fall=oppositeSign[exalt];
-  const state=sign===home?"обитель":sign===exalt?"экзальтация":sign===detriment?"изгнание":sign===fall?"падение":"без одной из четырёх основных эссенциальных достоинств в этой схеме";
+  const sign=zodiacPosition(p.longitude).sign,homes=TRADITIONAL_DOMICILES[planet],detriments=TRADITIONAL_DETRIMENTS[planet],exalt=EXALTATIONS[planet],fall=oppositeSign[exalt];
+  const state=homes.includes(sign)?"обитель":sign===exalt?"экзальтация":detriments.includes(sign)?"изгнание":sign===fall?"падение":"без одной из четырёх основных эссенциальных достоинств в этой схеме";
   return Object.freeze({planet,sign,state,text:planet+" в "+sign+": по традиционной схеме семи планет статус — «"+state+"». Обитель связана с привычной для планеты средой, экзальтация — с символически усиленным выражением, изгнание — с противоположным знаком обители, падение — с противоположным знаком экзальтации. Это доктринальная классификация конкретной школы, не измерение физической силы планеты и не оценка человека."});
  });
 }
