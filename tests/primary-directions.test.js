@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   calculateMeridianPrimaryDirections, rightAscensionFromEcliptic,
-  equatorialFromEcliptic, trueObliquity
+  equatorialFromEcliptic, trueObliquity, buildMeridianArcOptions
 } from "../src/primary-directions.js";
 
 test("converts cardinal ecliptic longitudes to right ascension", () => {
@@ -160,4 +160,15 @@ test("does not duplicate coincident meridian directions and respects the maximum
   assert.equal(icCoincidence.length, 1, "the converse copy of an exact IC conjunction must not be duplicated");
   assert.equal(icCoincidence[0].motion, "Совпадение");
   assert.equal(icCoincidence[0].arc, 0);
+});
+
+
+test("meridian arc builder collapses the 0 and 180 degree direct/converse boundaries", () => {
+  assert.deepEqual(buildMeridianArcOptions(0, true), [{ motion: "Совпадение", arc: 0 }]);
+  assert.deepEqual(buildMeridianArcOptions(180, true), [{ motion: "Прямая/обратная", arc: 180 }]);
+  assert.deepEqual(buildMeridianArcOptions(90, true), [
+    { motion: "Прямая", arc: 90 }, { motion: "Обратная", arc: 270 }
+  ]);
+  assert.deepEqual(buildMeridianArcOptions(90, false), [{ motion: "Прямая", arc: 90 }]);
+  assert.throws(() => buildMeridianArcOptions(360), /диапазоне/);
 });

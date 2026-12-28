@@ -51,6 +51,26 @@ export function rightAscensionFromEcliptic(longitude, obliquityDeg = 23.4392911,
   return equatorialFromEcliptic(longitude, latitude, obliquityDeg).rightAscension;
 }
 
+/** Build non-duplicated direct/converse arc labels for a normalized meridian arc. */
+export function buildMeridianArcOptions(directArc, includeConverse = true) {
+  if (!Number.isFinite(directArc) || directArc < 0 || directArc >= 360) {
+    throw new RangeError("Прямая меридианная дуга должна находиться в диапазоне [0°, 360°).");
+  }
+  if (typeof includeConverse !== "boolean") {
+    throw new TypeError("Параметр includeConverse должен быть логическим значением.");
+  }
+  const coincident = directArc < 1e-10 || 360 - directArc < 1e-10;
+  const semicircle = Math.abs(directArc - 180) < 1e-10;
+  const arcs = [{
+    motion: coincident ? "Совпадение" : semicircle ? "Прямая/обратная" : "Прямая",
+    arc: coincident ? 0 : semicircle ? 180 : directArc
+  }];
+  if (includeConverse && !coincident && !semicircle) {
+    arcs.push({ motion: "Обратная", arc: 360 - directArc });
+  }
+  return Object.freeze(arcs.map(item => Object.freeze(item)));
+}
+
 /**
  * Zodiacal meridian directions use beta=0. The optional "ecliptic" mode
  * converts each object's actual ecliptic latitude into RA/declination before
@@ -118,17 +138,9 @@ export function calculateMeridianPrimaryDirections({
     const equatorial = equatorialFromEcliptic(item.longitude, eclipticLatitude, obliquity);
     for (const target of targets) {
       const directArc = norm(equatorial.rightAscension - target.rightAscension);
-      const coincident = directArc < 1e-10 || 360 - directArc < 1e-10;
-      const semicircle = Math.abs(directArc - 180) < 1e-10;
       // At 0° and 180° the converse arc is identical to the direct arc.
       // Keep one record rather than reporting the same event twice.
-      const arcs = [{
-        motion: coincident ? "Совпадение" : semicircle ? "Прямая/обратная" : "Прямая",
-        arc: coincident ? 0 : semicircle ? 180 : directArc
-      }];
-      if (includeConverse && !coincident && !semicircle) {
-        arcs.push({ motion: "Обратная", arc: norm(target.rightAscension - equatorial.rightAscension) });
-      }
+      const arcs = buildMeridianArcOptions(directArc, includeConverse);
       for (const entry of arcs) {
         const ageYears = entry.arc / KEYS[key].degreesPerYear;
         if (ageYears > maxYears) continue;
