@@ -9,6 +9,10 @@ test("solar return solves natal solar longitude recurrence",()=>{
  const sun=calculateGeocentricPositions(result.instant).positions["Солнце"].longitude;
  assert.ok(Math.abs(((sun-result.natalLongitude+540)%360)-180)<1e-5);
  assert.equal(new Date(result.instant).getUTCFullYear(),2025);
+ assert.match(result.source,/Swiss Ephemeris 3\.02\.00/);
+ assert.equal(result.engineVersion,"3.02.00");
+ assert.match(result.ephemeris,/DE441-derived/);
+ assert.equal(result.builtInCoverage,"1200–2400 CE");
 });
 test("lunar return solves natal lunar longitude recurrence near target date",()=>{
  const natalInstant="2000-01-01T12:00:00Z",targetInstant="2025-06-01T00:00:00Z";
