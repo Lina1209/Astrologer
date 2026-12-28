@@ -4,7 +4,7 @@
  * actual ecliptic latitude. This is not a complete Placidus semi-arc engine.
  */
 import { norm } from "./astro-math.js";
-import { calculateSwissTrueObliquity } from "./swiss-ephemeris.js";
+import { calculateSwissTrueObliquity, swissEphemeris } from "./swiss-ephemeris.js";
 
 const DEG = Math.PI / 180;
 const DAY_MS = 86400000;
@@ -184,6 +184,10 @@ export function calculateMeridianPrimaryDirections({
   directions.sort((a, b) => a.ageYears - b.ageYears);
   return Object.freeze({
     natalInstant: birth.toISOString(),
+    source: "Swiss Ephemeris 3.02.00 via swe3wasm 3.2.0",
+    engineVersion: swissEphemeris.version(),
+    ephemeris: "Swiss Ephemeris DE441-derived built-in data; missing files are errors",
+    builtInCoverage: "1200–2400 CE",
     key: KEYS[key].label,
     maxYears,
     latitudeMode,
