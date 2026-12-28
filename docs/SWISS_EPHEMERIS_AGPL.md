@@ -71,8 +71,11 @@ and house-calculation paths:
   mean apogee. Selena h56 remains separately labelled and uses its published
   hypothetical orbital-element model; it is not a physical body.
 - Transit, transit-calendar, synastry, secondary-progression and return/solar
-  arc calculations consume the shared SE3 positions. Their object lists now
-  include Chiron and the four main asteroids.
+  arc calculations consume the shared SE3 positions. Transit, progression,
+  solar/lunar return, solar-arc and meridian-direction results expose the
+  engine version, ephemeris description and built-in data coverage as
+  structured provenance fields. Their object lists include Chiron and the
+  four main asteroids.
 - `src/houses.js` uses Swiss Ephemeris `houses_ex2()` for the currently
   enabled Equal, Whole Sign and Placidus systems, Ascendant, MC, Vertex and ARMC.
   Part of Fortune day/night selection uses SE3 equatorial solar coordinates.
@@ -110,8 +113,13 @@ The latest GitHub Actions run passed:
   and no uncaught browser or console errors.
 - GitHub Pages preview build and deployment.
 
-The browser smoke currently covers the natal-chart path only. It does not
-replace per-mode browser checks or independent astronomical comparison.
+The production browser smoke now exercises natal and moment charts, synastry,
+transits, secondary progressions, solar/lunar returns, and the limited MC/IC
+meridian-direction report. Each report must display a calculation passport
+with engine/version, ephemeris source, built-in coverage, coordinate frame,
+zodiac and house-system status. The synastry passport lists both independently
+calculated charts. These UI checks do not replace independent numerical
+comparison against native Swiss Ephemeris C or GERMES 2.43.
 
 Natal archive records now preserve validated calculation metadata (engine,
 version, ephemeris, built-in coverage, coordinate frame, zodiac, house system
@@ -123,8 +131,8 @@ Automated tests cover preservation and rejection of malformed metadata.
 1. Compare identical full chart inputs against GERMES 2.43 and native Swiss
    Ephemeris C reference values, including house cusps, angles, speeds,
    Chiron, asteroids, nodes and apsides.
-2. Display calculation metadata in every report mode (synastry, transits,
-   progressions, returns, solar arc and directions). The natal archive now
+2. Keep the calculation passport and structured provenance fields synchronized
+   as new chart modes and ephemeris sources are added. The natal archive
    preserves metadata through backup/restore; archive support for other chart
    types remains to be designed alongside their save workflows.
 3. Choose a self-hosted location and integrity/version strategy for the
