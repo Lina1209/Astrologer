@@ -57,13 +57,15 @@ export function calculatePtolemySemiArcDirection({
       explanation: "Сигнификатор или промиссор циркумполярен: конечная полу́дуга не определена." });
   }
 
+  // In the proportional construction the fixed significator supplies
+  // the meridian distance, while the moving promissor supplies the
+  // semi-arc used as the denominator. For aspect directions the horizon
+  // side is therefore the side occupied by the fixed aspect point.
   // Geometric half-arcs: DSA = 90° + AD; NSA = 90° - AD.
-  // Some secondary technical notes label 180° - AD as "NSA"; that value
-  // is not the half nocturnal semi-arc used in this proportional ratio.
-  // Keep the convention explicit and require a worked-chart control before
-  // claiming parity with any external program.
-  const diurnalSemiArc = 90 + sigAD;
-  const nocturnalSemiArc = 90 - sigAD;
+  // Regulus' note prints NSA = 180° - AD; that alternate convention still
+  // needs a worked-sheet control and is not silently substituted here.
+  const diurnalSemiArc = 90 + promAD;
+  const nocturnalSemiArc = 90 - promAD;
   const raSig = norm(significator.rightAscension);
   const raProm = norm(promissor.rightAscension);
   const raMC = norm(rightAscensionMC);
@@ -103,8 +105,10 @@ export function calculatePtolemySemiArcDirection({
     status: "ok",
     method: "Ptolemy / Placidus-classic proportional semi-arc",
     convention: regionMode, quadrant,
-    ascensionalDifference: sigAD,
+    significatorAscensionalDifference: sigAD,
+    ascensionalDifference: promAD,
     promissorAscensionalDifference: promAD,
+    semiArcPoint: "promissor",
     diurnalSemiArc, nocturnalSemiArc,
     meridianDistance, semiArc, proportionalRatio: ratio,
     obliqueAscensionSignificator: oaSig,
