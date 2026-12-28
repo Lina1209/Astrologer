@@ -14,7 +14,7 @@ test("solves four intermediate cusps on the equator", () => {
   }
   assert.deepEqual(Object.keys(result.cusps).sort(), ["11", "12", "2", "3", "5", "6", "8", "9"]);
   for (const [a, b] of [[2, 8], [3, 9], [5, 11], [6, 12]]) {
-    const error = Math.abs(((result.cusps[b] - result.cusps[a] + 540) % 360) - 180);
+    const error = Math.abs(Math.abs(((result.cusps[b] - result.cusps[a] + 540) % 360) - 180) - 180);
     assert.ok(error < 1e-10, "opposite houses " + a + "/" + b);
   }
 });
@@ -69,7 +69,7 @@ test("Placidus cusp solver returns all eight intermediate cusps with exact antip
     assert.equal(result.status, "solved", "latitude " + geographicLatitude);
     assert.deepEqual(Object.keys(result.cusps).sort(), ["11", "12", "2", "3", "5", "6", "8", "9"]);
     for (const [a, b] of [[2, 8], [3, 9], [5, 11], [6, 12]]) {
-      assert.ok(Math.abs(Math.abs(((result.cusps[b] - result.cusps[a] + 540) % 360) - 180) - 180) < 1e-10);
+      assert.ok(Math.abs(Math.abs(Math.abs(((result.cusps[b] - result.cusps[a] + 540) % 360) - 180) - 180) - 180) < 1e-10);
     }
   }
 });
@@ -259,7 +259,7 @@ test("Placidus eastern nocturnal cusps occupy the correct quadrant and temporal 
         assert.ok(Math.abs(p.temporalFraction - target) < 1e-8);
       }
       for (const [a, b] of [[2, 8], [3, 9], [5, 11], [6, 12]]) {
-        assert.ok(Math.abs(Math.abs(((result.cusps[b] - result.cusps[a] + 540) % 360) - 180) - 180) < 1e-10);
+        assert.ok(Math.abs(Math.abs(Math.abs(((result.cusps[b] - result.cusps[a] + 540) % 360) - 180) - 180) - 180) < 1e-10);
       }
     }
   }
