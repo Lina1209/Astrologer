@@ -8,19 +8,8 @@ test("production browser loads Swiss Ephemeris WASM and builds a natal chart", a
     if (message.type() === "error") consoleErrors.push(message.text());
   });
 
-  // Commit-level navigation lets us inspect the WASM response before waiting
-  // for the application's top-level-await module graph to finish.
   await page.goto("/", { waitUntil: "commit", timeout: 10_000 });
   await expect(page.getByRole("heading", { name: "Астролог" })).toBeVisible();
-
-  const wasmResponse = await page.waitForResponse(
-    response => response.url().includes(".wasm"),
-    { timeout: 10_000 }
-  );
-  expect(wasmResponse.status()).toBe(200);
-  const wasmBytes = await wasmResponse.body();
-  expect(Array.from(wasmBytes.slice(0, 4))).toEqual([0, 97, 115, 109]);
-
   await page.waitForLoadState("load", { timeout: 10_000 });
 
   // Manual coordinates and IANA timezone keep this test independent of
@@ -32,7 +21,18 @@ test("production browser loads Swiss Ephemeris WASM and builds a natal chart", a
   await page.locator("#latitude").fill("50.41");
   await page.locator("#longitude").fill("80.23");
   await page.locator("#timezone").fill("Asia/Almaty");
+
+  // The app initializes the calculation engine on the first calculation,
+  // not on the landing screen.
+  const wasmResponsePromise = page.waitForResponse(
+    response => response.url().includes(".wasm"),
+    { timeout: 15_000 }
+  );
   await page.locator("#chartForm button[type='submit']").click();
+  const wasmResponse = await wasmResponsePromise;
+  expect(wasmResponse.status()).toBe(200);
+  const wasmBytes = await wasmResponse.body();
+  expect(Array.from(wasmBytes.slice(0, 4))).toEqual([0, 97, 115, 109]);
 
   const result = page.locator("#result");
   await expect(result.locator("h2").first()).toContainText("Натальная карта");
