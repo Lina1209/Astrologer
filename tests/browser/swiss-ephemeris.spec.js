@@ -5,7 +5,7 @@ test("browser initializes Swiss Ephemeris 3 WASM and calculates a natal chart", 
   const wasmResponses = [];
   page.on("pageerror", error => pageErrors.push(error.message));
   page.on("response", response => {
-    if (response.url().endsWith(".wasm")) {
+    if (response.url().includes(".wasm")) {
       wasmResponses.push({ status: response.status(), url: response.url() });
     }
   });
