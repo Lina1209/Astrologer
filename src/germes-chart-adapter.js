@@ -4,7 +4,7 @@
  * imported reference and no missing calculation fields are invented.
  */
 function fixedOffsetMinutes(timeZone) {
-  const match = /^([+-])(\\d{2}):(\\d{2})$/.exec(timeZone);
+  const match = /^([+-])(\d{2}):(\d{2})$/.exec(timeZone);
   if (!match) return null;
   const hours = Number(match[2]), minutes = Number(match[3]);
   if (hours > 14 || minutes > 59 || (hours === 14 && minutes !== 0)) {
