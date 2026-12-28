@@ -141,7 +141,7 @@ test("does not fabricate chart pattern counts for missing or invalid positions",
 });
 
 test("builds a cautious chart-level synthesis from counted placements and supported aspects",()=>{
- const result=synthesizeNatalChart({positions:{"Солнце":{longitude:0},"Луна":{longitude:120},"Меркурий":{longitude:30},"Венера":{longitude:150},"Марс":{longitude:60},"Юпитер":{longitude:180},"Сатурн":{longitude:90},"Уран":{longitude:210},"Нептун":{longitude:240},"Плутон":{longitude:270}},cusps:equalCusps,aspects:[{a:"Солнце",b:"Марс",name:"Квадрат",orb:1.2},{a:"Луна",b:"Венера",name:"Трин",orb:2.1},{a:"Меркурий",b:"Юпитер",name:"Оппозиция",orb:0.8},{a:"Сатурн",b:"Плутон",name:"Соединение",orb:3},{a:"Солнце",b:"Неизвестная точка",name:"Квадрат",orb:0}]});
+ const result=synthesizeNatalChart({positions:{"Солнце":{longitude:0},"Луна":{longitude:120},"Меркурий":{longitude:30},"Венера":{longitude:150},"Марс":{longitude:60},"Юпитер":{longitude:120},"Сатурн":{longitude:90},"Уран":{longitude:210},"Нептун":{longitude:240},"Плутон":{longitude:270}},cusps:equalCusps,aspects:[{a:"Солнце",b:"Марс",name:"Квадрат",orb:1.2},{a:"Луна",b:"Венера",name:"Трин",orb:2.1},{a:"Меркурий",b:"Юпитер",name:"Оппозиция",orb:0.8},{a:"Сатурн",b:"Плутон",name:"Соединение",orb:3},{a:"Солнце",b:"Неизвестная точка",name:"Квадрат",orb:0}]});
  assert.equal(result.sections.length,4);assert.equal(result.counts.supportedAspects,4);assert.equal(result.counts.tense,2);assert.equal(result.counts.flowing,1);assert.equal(result.counts.conjunctions,1);
  assert.match(result.sections[0].text,/Чаще других представлена стихия/);assert.match(result.sections[3].text,/напряжённые связи/);assert.match(result.note,/не является психологической диагностикой/);
 });
