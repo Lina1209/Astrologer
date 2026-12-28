@@ -2,7 +2,7 @@
 
 ## Pair kernel
 
-`src/placidian-primary-directions.js` implements the proportional semi-arc construction for one supplied promissor/significator pair. It calculates ascensional differences for both points, uses the **moving promissor's** diurnal/nocturnal semi-arc as the proportional denominator, and calculates SRC/SOR, proportional part and directional arc. The fixed significator supplies the meridian distance and its quadrant selects the day/night side. It exposes two regional conventions explicitly and returns unsupported statuses for circumpolar or inconsistent geometry.
+`src/placidian-primary-directions.js` implements the proportional semi-arc construction for one supplied promissor/significator pair. It calculates ascensional differences for both points, uses the **moving promissor's** diurnal/nocturnal semi-arc as the proportional denominator (DSA = 90° + AD; Regulus Ptolemy worksheet NSA = 180° − AD), and calculates SRC/SOR, proportional part and directional arc. The fixed significator supplies the meridian distance and its quadrant selects the day/night side. It exposes two regional conventions explicitly and returns unsupported statuses for circumpolar or inconsistent geometry.
 
 ## Chart-wide pair enumeration
 
@@ -31,9 +31,11 @@ This is a research adapter, not a complete or professionally validated primary-d
 
 Do not label solar arc or secondary progressions as primary directions. Do not mix the zodiacal semi-arc construction with Mundo or Under-the-Pole methods.
 
-## Formula convention requiring external control
+## Formula convention and independent control
 
-The kernel uses the geometrical half-arcs DSA = 90° + AD and NSA = 90° − AD. The Regulus technical note's page 4 prints “NSA = 180 − AD” while also describing the denominator as a semi-arc. That notation is not identical to the conventional half nocturnal arc. This discrepancy must be resolved against the accompanying worked spreadsheet and a known Placidus/Germes chart before treating the current proportional ratio as numerically validated. Do not silently substitute one convention for the other.
+For the Ptolemy / Placidus-classic worksheet implementation, the kernel now follows the explicit Regulus Technical Notes formulas on p. 4: DSA = 90° + AD and NSA = 180° − AD. The same document's p. 13 worked example explicitly says to use the moving planet's nocturnal semi-arc when its aspect ray falls below the horizon, even if the natal body itself is above it. This is why the aspect-ray altitude, not merely the natal planet's house, selects DSA versus NSA.
+
+Other semi-arc formulations use a complementary 90° − AD quantity for a nocturnal *half*-arc. That is a different convention and must not be silently mixed into the Regulus Ptolemy worksheet method. The current implementation follows Regulus terminology and formula; numerical parity still requires reproducing the accompanying workbook's worked example and a GERMES 2.43 control chart.
 
 ## Validation status
 
@@ -88,4 +90,4 @@ This is deliberately a diagnostic layer, not yet a directional-arc calculation. 
 
 The aspect ray's actual local position determines the fixed point's quadrant in direct mode. The ray's side of the horizon selects the moving planet's day/night semi-arc; the moving planet's own declination supplies AD. The pair kernel therefore uses the moving promissor's semi-arc as the proportional denominator. This matches the worked note in Regulus Technical Notes, p. 13: the Moon's dexter sextile can fall below the horizon even when the Moon itself is above it, and the nocturnal semi-arc of moving Venus is then used. The code deliberately does not infer dexter/sinister from the neutral `minus`/`plus` coordinate label.
 
-This is a first software implementation of zodiacal aspect directions, not a claim of numerical parity. It uses geometric half-arcs NSA = 90° − AD; Regulus page 4 prints NSA = 180° − AD. That convention discrepancy must be resolved with the original workbook before release. The calculation also still lacks angle/cusp significators, additional aspect families, event de-duplication, time-key conversion and GERMES 2.43 comparison.
+This is a first software implementation of zodiacal aspect directions, not a claim of numerical parity. It follows the Regulus Ptolemy worksheet convention DSA = 90° + AD and NSA = 180° − AD. This formula choice is now explicit in code and regression tests; independent numerical validation against the original workbook and GERMES 2.43 is still pending. The calculation also still lacks angle/cusp significators, additional aspect families, event de-duplication, time-key conversion and GERMES 2.43 comparison.
