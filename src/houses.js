@@ -1,6 +1,6 @@
 /**
  * House cusps, chart angles and sensitive points from Swiss Ephemeris 3.02.00.
- * The UI currently exposes Equal and Whole Sign; other Swiss house systems
+ * The UI currently exposes Equal, Whole Sign and Placidus; other Swiss house systems
  * are supported by the adapter but must be enabled only after product tests.
  */
 import { norm } from "./astro-math.js";
@@ -12,7 +12,7 @@ const RAD = 180 / Math.PI;
 function absoluteDate(value) {
   const date = value instanceof Date ? new Date(value.getTime()) : new Date(value);
   if (!Number.isFinite(date.getTime())) throw new TypeError("Укажите корректный момент UTC.");
-  if (typeof value === "string" && !/(?:Z|[+-]\\d{2}:\\d{2})$/i.test(value)) {
+  if (typeof value === "string" && !/(?:Z|[+-]\d{2}:\d{2})$/i.test(value)) {
     throw new TypeError("Строковая дата должна содержать часовой пояс (Z или ±HH:MM).");
   }
   return date;
