@@ -14,9 +14,9 @@ test("print stylesheet keeps report summary cards visible", () => {
   assert.ok(printBlock.includes(".export-tools"));
 });
 
-test("all secondary report modes render a print action", () => {
+test("all report modes render a print action, including unknown-time natal charts", () => {
   const insertions = html.split('insertAdjacentHTML("afterbegin",reportExportToolbar)').length - 1;
-  assert.equal(insertions, 5);
+  assert.equal(insertions, 6);
   assert.ok(html.includes("data-export-chart='print'"));
   assert.ok(html.includes('if(button.dataset.exportChart==="print"){window.print();return;}'));
 });
