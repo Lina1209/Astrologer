@@ -130,3 +130,41 @@ test("escapes every HTML-sensitive character in imported archive values",()=>{
  assert.equal(escapeArchiveHtml(`<&>"'`), "&lt;&amp;&gt;&quot;&#39;");
  assert.equal(escapeArchiveHtml(null), "");
 });
+
+test("preserves Swiss Ephemeris calculation metadata through archive and backup round-trips",()=>{
+ const s=memoryStorage(),backup=memoryStorage();
+ const calculationMetadata={
+  engine:"Swiss Ephemeris 3.02.00 via swe3wasm 3.2.0",
+  engineVersion:"3.02.00",
+  ephemeris:"DE441-derived built-in data",
+  builtInCoverage:"1200–2400 CE",
+  coordinateFrame:"Геоцентрические эклиптические координаты даты",
+  zodiac:"Тропический",
+  houseSystem:"Placidus",
+  extendedFiles:"Не загружались"
+ };
+ const saved=saveArchivedChart({...chart("metadata"),calculationMetadata},s)[0];
+ assert.deepEqual(saved.calculationMetadata,calculationMetadata);
+ const exported=exportArchive(s);
+ assert.deepEqual(JSON.parse(exported).items[0].calculationMetadata,calculationMetadata);
+ const restored=importArchive(exported,{storage:backup})[0];
+ assert.deepEqual(restored.calculationMetadata,calculationMetadata);
+ assert.deepEqual(listArchivedCharts(backup)[0].calculationMetadata,calculationMetadata);
+});
+
+test("rejects malformed calculation metadata without changing an existing archive",()=>{
+ const s=memoryStorage();
+ saveArchivedChart(chart("stable"),s);
+ const valid={engine:"Swiss Ephemeris",engineVersion:"3.02.00"};
+ const invalid=[
+  null,[],{}, {...valid,engineVersion:" "},
+  {...valid,engine:42},
+  {...valid,unknown:"value"},
+  {...valid,ephemeris:"x".repeat(513)}
+ ];
+ for(const calculationMetadata of invalid){
+  const payload=JSON.stringify({schema:"astrologer-chart-archive",version:1,items:[{...chart("bad"),calculationMetadata}]});
+  assert.throws(()=>importArchive(payload,{storage:s}),/метаданн/i);
+ }
+ assert.deepEqual(listArchivedCharts(s).map(item=>item.id),["stable"]);
+});
