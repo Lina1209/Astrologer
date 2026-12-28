@@ -17,6 +17,8 @@ test("calculates angles and twelve equal house cusps with Swiss Ephemeris", () =
   assert.ok(Math.abs(result.cusps[1] - ((result.cusps[0] + 30) % 360)) < 1e-9);
   assert.ok(Math.abs(result.descendant - ((result.ascendant + 180) % 360)) < 1e-9);
   assert.match(result.source, /Swiss Ephemeris 3.02.00/);
+  assert.notEqual(result.returnFlag, -1);
+  assert.equal(result.warning, null);
 });
 
 test("whole-sign houses begin at the start of the Ascendant sign", () => {
