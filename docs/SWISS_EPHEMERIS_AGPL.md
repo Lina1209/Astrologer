@@ -61,28 +61,57 @@ Official data documentation:
 
 ## Migration status
 
-The SE3 adapter and focused regression tests have been committed, but the
-application's existing synchronous calculation graph still uses
-`Astronomy Engine`. This is an isolated integration boundary, not yet a
-completed engine replacement. Existing UI results must not be labelled
-Swiss Ephemeris until each chart mode has been migrated and verified.
+The SE3 runtime is now connected to the application's main geocentric position
+and house-calculation paths:
 
-Required follow-up:
-1. Run the new SE3 regression tests and production build in CI; inspect
-   browser loading and the emitted WASM asset.
-2. Verify all adapter API assumptions against the exact npm release and
-   compare positions, speeds, houses, nodes, apsides and asteroids against
-   the package's native-C reference suite and GERMES 2.43 reference charts.
-3. Migrate natal, moment, synastry, transit, progression, return, direction
-   and archive calculations to the asynchronous initialization boundary.
-4. Ensure all dependent numerical searches and interpretations await the
-   same SE3 calculation source; avoid mixing engines within one chart.
-5. Add engine/version, ephemeris source, date coverage, coordinate frame,
-   zodiac, house system and fallback/error status to every chart result.
-6. Decide where extended `.se3` files will be hosted, how they are cached,
-   versioned and integrity-checked, and which date ranges are downloaded.
-7. Run the complete test, audit, production-build and Pages workflows before
-   enabling SE3 as the user-facing calculation engine.
+- `src/ephemeris.js` calculates the Sun, Moon, planets, mean/true nodes,
+  mean/osculating lunar apogee, Chiron, Pholus and Ceres/Pallas/Juno/Vesta
+  through Swiss Ephemeris 3.02.00. The mean perigee is the point opposite the
+  mean apogee. Selena h56 remains separately labelled and uses its published
+  hypothetical orbital-element model; it is not a physical body.
+- Transit, transit-calendar, synastry, secondary-progression and return/solar
+  arc calculations consume the shared SE3 positions. Their object lists now
+  include Chiron and the four main asteroids.
+- `src/houses.js` uses Swiss Ephemeris `houses_ex2()` for the currently
+  enabled Equal and Whole Sign systems, Ascendant, MC, Vertex and ARMC.
+  Part of Fortune day/night selection uses SE3 equatorial solar coordinates.
+- The module graph initializes WASM once before synchronous chart functions
+  are used. Vite targets modern ES modules (`esnext`) because native
+  top-level-await is required; older browsers without this feature are not
+  supported by this build.
+- The limited MC/IC primary-direction module still uses Astronomy Engine for
+  its true-obliquity coordinate transform. It remains a restricted meridian
+  method, not a complete Placidus semi-arc primary-direction engine.
+- The user interface still exposes only Equal and Whole Sign. Although the
+  Swiss engine supports Placidus and other systems, they are not enabled until
+  the app-level chart workflows and independent controls are completed.
+
+## Date coverage and data files
+
+Built-in planetary and main-asteroid data cover 1200–2400 CE. For dates outside
+that interval, the official extended DE441 range (approximately 13,000 BCE to
+17,000 CE) requires the corresponding compressed `.se3` files. The adapter
+offers an explicit loader, but the application does not yet configure a
+self-hosted file origin or download/cache extended files automatically.
+Calculations without required files fail visibly; they must not be described
+as a successful SE3 result.
+
+## Remaining validation
+
+1. Complete the current GitHub Actions run after the chart-mode migration:
+   tests, dependency audit and production build on Node 20, 22 and 24.
+2. Verify browser runtime loading and emitted WASM asset on the actual
+   GitHub Pages deployment; CI build alone does not prove browser execution.
+3. Compare the same full chart inputs with GERMES 2.43 and native Swiss
+   Ephemeris C reference values, including house cusps, angles, speeds,
+   Chiron, asteroids, nodes and apsides.
+4. Add full per-chart metadata (engine version, data range, coordinate frame,
+   zodiac, house system and data-file status) to every report and archive item.
+5. Choose a self-hosted location and integrity/version strategy for the
+   extended `.se3` files before enabling dates outside 1200–2400.
+6. Migrate the remaining primary-direction coordinate transform to SE3 and
+   finish the full Placidus semi-arc primary-direction implementation before
+   describing it as a complete professional direction system.
 
 ## Third-party notices
 
@@ -91,9 +120,9 @@ Required follow-up:
 - `swe3wasm@3.2.0`: WebAssembly and JavaScript binding maintained by
   Astrodienst; its source repository contains the applicable license and
   attribution to contributors, including the author of `swisseph-wasm`.
-- `astronomy-engine@2.1.19` remains in use by the existing application
-  calculation path during migration. It must not be removed until every
-  dependent calculation has been migrated and verified.
+- `astronomy-engine@2.1.19` remains in use for the separately modelled Selena
+  h56 point and the restricted primary-direction coordinate transform. It
+  must not be removed until those remaining uses have been migrated and verified.
 
 Preserve all upstream copyright and license notices when redistributing
 third-party code or binaries. Do not use Astrodienst's name to promote this
