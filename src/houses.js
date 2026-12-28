@@ -48,6 +48,8 @@ export function calculateAnglesAndHouses({ instant, latitude, longitude, houseSy
     houseSystem,
     houseSystemCode: code,
     houseSystemName: result.systemName,
+    effectiveHouseSystem: result.effectiveSystem,
+    polarFallback: result.polarFallback,
     julianDayUT: result.julianDayUT,
     julianDayTT: result.julianDayTT,
     cusps: result.cusps,
@@ -57,7 +59,7 @@ export function calculateAnglesAndHouses({ instant, latitude, longitude, houseSy
     limitations: Object.freeze([
       "Куспиды, Ascendant, MC, Vertex и ARMC рассчитаны Swiss Ephemeris 3.02.00.",
       "Равнодомная система использует код E; целые знаки — код W; Плацидус — код P.",
-      "Если Swiss Ephemeris не может рассчитать выбранную систему или момент, расчёт завершается ошибкой без подмены результата."
+      "Для Плацидуса за полярным кругом Swiss Ephemeris может явно вернуть куспиды Порфирия с ERR и предупреждением; такой документированный fallback помечается в результате."
     ])
   });
 }
