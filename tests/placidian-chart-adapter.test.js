@@ -138,6 +138,12 @@ test("enumerates direct zodiacal aspect directions from natal significators", ()
     ["conjunction", "sextile", "square", "trine", "opposition"].includes(item.aspect)
   ));
   assert.ok(result.directions.every(item => item.semiArcPoint === "promissor"));
+  assert.ok(result.directions.every(item => {
+    if (item.aspectRayAltitude > 0) {
+      return item.quadrant === (item.aspectRayMeridianDelta < 0 ? 3 : 4);
+    }
+    return item.quadrant === (item.aspectRayMeridianDelta > 0 ? 1 : 2);
+  }));
 });
 
 test("supports classical converse and both aspect direction modes", () => {
