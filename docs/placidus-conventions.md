@@ -49,3 +49,12 @@ A full primary-direction system additionally needs an explicit, sourced conventi
 ## Validation status
 
 The automated suite checks algebraic controls, spherical-coordinate transforms, root residuals, antipodal symmetry and broad latitude/LST grids. These are mathematical consistency checks. A first external numerical control has now been added against Astrodienst's published Swiss Ephemeris Placidus table: ARMC 0°, mean-ecliptic obliquity 23°26′21″, northern latitudes 20° and 45°, house 11. The published table rounds to arcminutes, so the automated comparison allows 0.01° (36 arcseconds). This is a limited cross-check of one intermediate cusp, not validation of all cusps, angles, polar behavior, or full chart integration. Independent comparison across more professional chart vectors remains necessary before enabling Placidus in the user interface.
+
+
+## Дополнительная независимая сверка Placidus по ERFA
+
+В `tests/fixtures/placidus-erfa-controls.json` сохранены пять опубликованных контрольных карт из conformance suite `zodiacs-org/engine` (commit cabe0e15cc2650e47d46419ff72ec180a14979e5): широты 45°N, 45°S, 15°S, 15°N и 60°N. Источник рассчитывает GAST и истинную наклонность по ERFA 2.0.1 (IAU 2006/2000A), а промежуточные куспиды — независимым решением определения Placidus. Исходные данные `conformance/` имеют лицензию CC0 1.0.
+
+Тест сравнивает только те промежуточные куспиды, которые реализованы исследовательским решателем (5, 6, 11 и 12): всего 20 значений. Для углового кадра используется GAST и истинная наклонность Astronomy Engine; время UT1 передаётся через Date как UTC, поэтому остаётся субсекундная разница UT1−UTC и небольшая разница моделей нутации. Первоначальный допуск — 0.02° (72″), который нужно ужесточать только после измерения остатков. Кейс на широте 66° исключён, поскольку текущий решатель документирован для строго меньших широт. Контроль не включает полную сборку 12 куспидов и не разрешает включать Placidus в UI.
+
+Источник: https://github.com/zodiacs-org/engine/blob/cabe0e15cc2650e47d46419ff72ec180a14979e5/conformance/vectors/0.2.0/L2-houses-angles.json и https://github.com/zodiacs-org/engine/blob/cabe0e15cc2650e47d46419ff72ec180a14979e5/conformance/arbiters/l2/README.md.
