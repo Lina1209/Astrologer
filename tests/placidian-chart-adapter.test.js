@@ -15,7 +15,7 @@ const base = {
   cusps,
   houseSystem: "placidus",
   geographicLatitude: 40,
-  midheaven: 280
+  midheaven: 270
 };
 
 test("adapts a Placidus natal chart into all four significator quadrants", () => {
