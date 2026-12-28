@@ -16,3 +16,14 @@ No real GERMES reference chart is committed yet. The checked-in JSON file is a b
 ## Numeric comparison coverage
 
 The comparison module reports missing numeric fields explicitly in `missingNumericValues`, including whether a value is absent from the reference, the observed chart, or both. `numericCoverage.complete` is false when any numeric field or whole object is missing. A missing latitude, speed, angle or cusp is never treated as zero and is not silently included in residual statistics. `unmatchedPositions` separately identifies objects present in only one dataset. A chart must also pass the settings and UT/TT metadata compatibility gate before its residuals can be interpreted as a like-for-like comparison.
+
+
+## Сверка с реально рассчитанной картой в приложении
+
+После загрузки заполненного JSON-эталона постройте натальную карту или карту момента с точным временем и нажмите «Сравнить с последней рассчитанной картой». Приложение формирует второй нормализованный набор непосредственно из результата своего расчёта Swiss Ephemeris: положения тел, геоцентрические координаты, скорости, углы, куспиды и UT/TT Julian Day. Значения эталона не используются для заполнения результата приложения.
+
+Часовой пояс и UTC-смещение определяются на дату расчёта. Для фиксированного UTC-смещения DST считается выключенным. При IANA-зоне сезонный признак определяется сравнением смещения момента с сезонными смещениями этого года; исторические изменения часовых правил следует отдельно сверять с исходным экспортом.
+
+В приложении одновременно рассчитываются средний и истинный узлы, а также средний и истинный апогей. Поэтому эталон с выбором одного из этих вариантов может сопоставляться с рассчитанным набором обоих вариантов; это не означает, что один вариант подменяет другой. Система домов берётся из реально использованного кода Swiss Ephemeris.
+
+Отчёт показывает медиану, 95-й процентиль и максимальный абсолютный остаток. Для углов и долгот остатки переводятся в угловые секунды; для скоростей остаются в градусах в сутки. Если настройки, эпохи или полнота численных данных не совпадают, интерфейс явно предупреждает: такие остатки нельзя трактовать как чистую оценку точности эфемерид. Табличные CSV/TSV/HTML-файлы по-прежнему только просматриваются: автоматическое извлечение колонок из них не выполняется без реального образца GERMES 2.43.
