@@ -55,6 +55,15 @@ test("ecliptic latitude mode excludes objects without actual latitude", () => {
   }]);
 });
 
+test("rejects unordered/duplicate cusps and a mismatched MC", () => {
+  assert.throws(() => calculatePtolemyNatalDirectionPairs({
+    ...base, cusps: [0, 30, 60, 90, 120, 150, 180, 210, 240, 270, 270, 330]
+  }), /уникальными/);
+  assert.throws(() => calculatePtolemyNatalDirectionPairs({
+    ...base, midheaven: 250
+  }), /10-м куспидом/);
+});
+
 test("rejects malformed cusps and missing chart geometry", () => {
   assert.throws(() => calculatePtolemyNatalDirectionPairs({
     ...base, cusps: [0, 30, 60]
