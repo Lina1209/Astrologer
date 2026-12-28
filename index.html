@@ -365,7 +365,7 @@ document.getElementById("chartForm").addEventListener("submit",async e=>{
       const reading=interpretNatalChart({positions:result.positions,cusps:[],aspects});
       const detailedReading=interpretDetailedPlacements({positions:result.positions,cusps:[]});
       const detailedAspects=interpretDetailedAspects(aspects);
-      out.__wheelContext={placements:reading.placements,aspects:reading.aspects};
+      out.__wheelContext={placements:detailedReading,aspects:detailedAspects};
       const wheelPoints=Object.fromEntries(Object.entries(result.positions).map(([name,item])=>[name,item.longitude]));
       const wheel=renderWheel({positions:wheelPoints,cusps:[],title:"Натальная карта · без времени рождения"});
       const rows=detailedReading.map(item=>"<tr><td>"+esc(item.planet)+"</td><td>"+esc(item.sign)+" "+item.degree.toFixed(2)+"°</td><td>"+item.longitude.toFixed(5)+"°</td><td>—</td><td>"+esc(item.text)+"</td></tr>").join("");
