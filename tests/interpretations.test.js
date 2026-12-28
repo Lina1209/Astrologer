@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { houseOf, interpretNatalChart, interpretSensitivePoints } from "../src/interpretations.js";
+import { houseOf, interpretNatalChart, interpretSensitivePoints, summarizeChartPatterns } from "../src/interpretations.js";
 
 const equalCusps = Array.from({ length: 12 }, (_, i) => i * 30);
 
@@ -96,4 +96,36 @@ test("interprets hypothetical Selena h56 without equating it to lunar perigee", 
   assert.equal(result.placements.length, 1);
   assert.match(result.placements[0].text, /гипотетическая точка/);
   assert.match(result.placements[0].text, /не физическое небесное тело/);
+});
+
+
+test("summarizes element and modality distribution for the ten main planets only", () => {
+  const result = summarizeChartPatterns({
+    "Солнце": { longitude: 0 },       // Aries: Fire, cardinal
+    "Луна": { longitude: 30 },        // Taurus: Earth, fixed
+    "Меркурий": { longitude: 60 },    // Gemini: Air, mutable
+    "Венера": { longitude: 90 },      // Cancer: Water, cardinal
+    "Марс": { longitude: 120 },       // Leo: Fire, fixed
+    "Юпитер": { longitude: 150 },     // Virgo: Earth, mutable
+    "Сатурн": { longitude: 180 },     // Libra: Air, cardinal
+    "Уран": { longitude: 210 },       // Scorpio: Water, fixed
+    "Нептун": { longitude: 240 },     // Sagittarius: Fire, mutable
+    "Плутон": { longitude: 270 },     // Capricorn: Earth, cardinal
+    "Северный узел": { longitude: 0 },
+    "Лилит (средний апогей)": { longitude: 0 }
+  }, equalCusps);
+  assert.equal(result.count, 10);
+  assert.deepEqual(result.elements, { "Огонь": 3, "Земля": 3, "Воздух": 2, "Вода": 2 });
+  assert.deepEqual(result.modalities, { "Кардинальный": 4, "Фиксированный": 3, "Мутабельный": 3 });
+  assert.deepEqual(result.leadingElements, ["Огонь", "Земля"]);
+  assert.deepEqual(result.emphasizedHouses, [ "1", "2", "3", "4", "5", "6", "7", "8", "9", "10" ]);
+  assert.match(result.note, /не является измерением личности/);
+});
+
+test("does not fabricate chart pattern counts for missing or invalid positions", () => {
+  const result = summarizeChartPatterns({ "Солнце": { longitude: Number.NaN } }, []);
+  assert.equal(result.count, 0);
+  assert.deepEqual(result.leadingElements, []);
+  assert.deepEqual(result.leadingModalities, []);
+  assert.deepEqual(result.emphasizedHouses, []);
 });
