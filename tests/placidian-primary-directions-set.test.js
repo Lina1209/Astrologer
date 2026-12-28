@@ -66,3 +66,43 @@ test("rejects duplicate point names and oversized inputs", () => {
     rightAscensionMC: 130
   }), /100 точек/);
 });
+
+
+test("classical converse exchanges fixed and moving points; both mode returns both", () => {
+  const fixedPromissors = proms.map((point, index) => ({
+    ...point, quadrant: index === 0 ? 4 : 2
+  }));
+  const args = {
+    significators: sigs,
+    promissors: fixedPromissors,
+    geographicLatitude: 40,
+    rightAscensionMC: 130
+  };
+  const direct = calculatePtolemyDirectionSet({ ...args, directionMode: "direct" });
+  const converse = calculatePtolemyDirectionSet({ ...args, directionMode: "converse" });
+  const both = calculatePtolemyDirectionSet({ ...args, directionMode: "both" });
+  assert.equal(direct.count, 3);
+  assert.equal(converse.count, 3);
+  assert.equal(both.count, 6);
+  const directMarsSun = direct.directions.find(item =>
+    item.promissor === "Mars" && item.significator === "Sun"
+  );
+  const converseMarsSun = converse.directions.find(item =>
+    item.promissor === "Mars" && item.significator === "Sun"
+  );
+  assert.equal(directMarsSun.direction, "direct");
+  assert.equal(converseMarsSun.direction, "converse");
+  assert.equal(converseMarsSun.isConverse, true);
+  assert.equal(converseMarsSun.quadrant, 2);
+  assert.equal(both.directions.filter(item => item.isConverse).length, 3);
+});
+
+test("converse requires a quadrant for the point that becomes fixed", () => {
+  assert.throws(() => calculatePtolemyDirectionSet({
+    significators: sigs,
+    promissors: [{ name: "Mars", rightAscension: 80, declination: 5 }],
+    geographicLatitude: 40,
+    rightAscensionMC: 130,
+    directionMode: "converse"
+  }), /квадрант/);
+});
