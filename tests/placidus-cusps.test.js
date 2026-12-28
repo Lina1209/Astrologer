@@ -264,3 +264,51 @@ test("Placidus eastern nocturnal cusps occupy the correct quadrant and temporal 
     }
   }
 });
+
+
+test("high-latitude boundary never returns partial or non-finite cusp sets", () => {
+  for (const geographicLatitude of [-65.9, -65, 65, 65.9]) {
+    for (const localSiderealTime of [0, 30, 90, 150, 210, 270, 330]) {
+      const result = calculatePlacidusIntermediateCusps({
+        localSiderealTime,
+        geographicLatitude,
+        obliquity: 23.4392911,
+        samples: 720
+      });
+      assert.ok(["solved", "incomplete"].includes(result.status));
+      if (result.status === "incomplete") {
+        assert.equal(result.cusps, null);
+        assert.ok(Object.values(result.diagnostics).some(item => item.status !== "solved"));
+      } else {
+        assert.deepEqual(Object.keys(result.cusps).sort(), ["11", "12", "2", "3", "5", "6", "8", "9"]);
+        for (const value of Object.values(result.cusps)) {
+          assert.ok(Number.isFinite(value) && value >= 0 && value < 360);
+        }
+      }
+    }
+  }
+});
+
+test("Placidus solver rejects both sides of its documented latitude boundary", () => {
+  for (const geographicLatitude of [-90, -66, 66, 90]) {
+    assert.throws(
+      () => calculatePlacidusIntermediateCusps({ ...base, geographicLatitude }),
+      /широтами/
+    );
+  }
+});
+
+test("normalizes sidereal time without changing the Placidus cusp solution", () => {
+  const positive = calculatePlacidusIntermediateCusps({ ...base, localSiderealTime: 73.25 });
+  const wrapped = calculatePlacidusIntermediateCusps({ ...base, localSiderealTime: 433.25 });
+  const negative = calculatePlacidusIntermediateCusps({ ...base, localSiderealTime: -286.75 });
+  assert.equal(positive.status, "solved");
+  assert.equal(wrapped.status, "solved");
+  assert.equal(negative.status, "solved");
+  for (const house of [2, 3, 5, 6, 8, 9, 11, 12]) {
+    for (const candidate of [wrapped, negative]) {
+      const error = Math.abs(((candidate.cusps[house] - positive.cusps[house] + 540) % 360) - 180);
+      assert.ok(error < 1e-7, "house " + house);
+    }
+  }
+});

@@ -1,6 +1,7 @@
 /**
- * Numerically solves the four intermediate Placidus ecliptic cusps.
- * This limited solver is not a complete Placidus house or primary-direction engine.
+ * Numerically solves the six independent intermediate Placidus ecliptic cusps
+ * and derives their four antipodal counterparts. This research module is not
+ * a primary-direction engine.
  */
 import { norm } from "./astro-math.js";
 import { calculateLocalSphericalPosition } from "./local-sphere.js";
@@ -95,7 +96,7 @@ export function calculatePlacidusIntermediateCusps({
   }) : null;
   return Object.freeze({
     status: solved ? "solved" : "incomplete",
-    method: "Численное решение временных долей дневной и ночной полу дуг Плацидуса",
+    method: "Численное решение временных долей дневной и ночной полудуг Плацидуса",
     localSiderealTime: norm(localSiderealTime),
     geographicLatitude, obliquity, cusps,
     diagnostics: Object.freeze(diagnostics),

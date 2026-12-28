@@ -48,7 +48,7 @@ A full primary-direction system additionally needs an explicit, sourced conventi
 
 ## Validation status
 
-The automated suite checks algebraic controls, spherical-coordinate transforms, root residuals, antipodal symmetry and broad latitude/LST grids. These are mathematical consistency checks. A first external numerical control has now been added against Astrodienst's published Swiss Ephemeris Placidus table: ARMC 0°, mean-ecliptic obliquity 23°26′21″, northern latitudes 20° and 45°, house 11. The published table rounds to arcminutes, so the automated comparison allows 0.01° (36 arcseconds). This is a limited cross-check of one intermediate cusp, not validation of all cusps, angles, polar behavior, or full chart integration. Independent comparison across more professional chart vectors remains necessary before enabling Placidus in the user interface.
+The automated suite checks algebraic controls, spherical-coordinate transforms, root residuals, antipodal symmetry, all twelve assembled houses, and broad latitude/LST grids. External numerical controls include Astrodienst's published Swiss Ephemeris Placidus table (house 11 at 20°N and 45°N) and five ERFA reference charts spanning both hemispheres through 60° latitude. These remain a limited sample: polar and near-polar behavior, additional professional chart vectors, and end-to-end birth-data integration still require validation before enabling Placidus in the user interface.
 
 
 ## Дополнительная независимая сверка Placidus по ERFA
@@ -62,6 +62,6 @@ The automated suite checks algebraic controls, spherical-coordinate transforms, 
 
 ## Граница проверки полной системы домов
 
-Куспиды 2 и 3 теперь независимо решаются на восточной ночной полу́дуге: для 2-го дома целевая ночная доля равна 5/6, для 3-го — 2/3. Куспиды 8 и 9 вычисляются как точные антиподы 2 и 3 соответственно. Куспиды 5, 6, 11 и 12 продолжают решаться независимо. Противоположные пары: 2/8, 3/9, 5/11 и 6/12. Код теперь возвращает только четыре действительно рассчитанных значения, а тесты явно проверяют отсутствие остальных.
+Куспиды 2 и 3 теперь независимо решаются на восточной ночной полу́дуге: для 2-го дома целевая ночная доля равна 5/6, для 3-го — 2/3. Куспиды 8 и 9 вычисляются как точные антиподы 2 и 3 соответственно. Куспиды 5, 6, 11 и 12 продолжают решаться независимо. Противоположные пары: 2/8, 3/9, 5/11 и 6/12. Код возвращает все восемь промежуточных куспидов: шесть решаются независимо, два выводятся как точные антиподы. Тесты проверяют полный набор и правильность противоположных пар.
 
-Добавлены проверки всех восьми промежуточных куспидов и полной последовательности 12 домов на пяти ERFA-картах. Следующие незакрытые задачи — расширение независимой выборки, полярные/вырожденные случаи и проверка интеграции с вводом времени и координат. Широтный предел строго между −66° и +66°, полярные случаи и автоматический fallback остаются отдельными незакрытыми задачами. Placidus не включается в пользовательский интерфейс.
+Добавлены проверки всех восьми промежуточных куспидов и полной последовательности 12 домов на пяти ERFA-картах. Следующие незакрытые задачи — расширение независимой выборки, полярные/вырожденные случаи и проверка интеграции с вводом времени и координат. Текущая реализация намеренно ограничена строго широтами между −66° и +66°; вблизи границы она должна возвращать либо полный набор восьми промежуточных куспидов, либо статус incomplete без частичного набора. Автоматический fallback пока не реализован. Placidus не включается в пользовательский интерфейс.
