@@ -66,6 +66,6 @@ test("describes the exact object scope without claiming apogee points are exclud
   const notes=result.limitations.join(" ");
   assert.match(notes,/средние и истинные узлы/);
   assert.match(notes,/лунного апогея\/перигея/);
-  assert.match(notes,/Углы карты, куспиды домов и Хирон не включены/);
+  assert.match(notes,/Углы карты и куспиды домов не включены/);
   assert.doesNotMatch(notes,/апогей не включен/i);
 });
