@@ -1,8 +1,8 @@
 /**
- * Geocentric ecliptic positions from Astronomy Engine.
- * Planet longitudes are apparent geocentric ecliptic-of-date values.
- * Lunar nodes and apsides use separately documented mean/osculating definitions.
+ * Geocentric ecliptic positions from Swiss Ephemeris 3.02.00.
+ * Selena h56 remains a separately documented hypothetical orbital model.
  */
+import { calculateSwissGeocentricPositionsSync } from "./swiss-ephemeris.js";
 import {
   Body,
   GeoVector,
