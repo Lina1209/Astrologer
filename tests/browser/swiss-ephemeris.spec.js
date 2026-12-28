@@ -118,7 +118,24 @@ test("production browser loads Swiss Ephemeris WASM and builds a natal chart", a
   await expect(page.locator("#germesComparisonResult")).toContainText("Сравнение не является сопоставимым");
   await expect(page.locator("#germesComparisonResult")).toContainText("epochs.jdUT");
   await expect(page.locator("#germesComparisonResult")).toContainText("house 1");
-  
+
+  // Save, export, and reopen a chart through the local archive workflow.
+  await page.locator("#result [data-save-chart]").click();
+  await expect(page.locator("#result [data-save-chart]")).toHaveText("Сохранено в архиве");
+  await page.locator('[data-mode="archive"]').click();
+  await expect(page.locator("#archiveList")).toContainText("Browser smoke test");
+  const archiveDownload = page.waitForEvent("download");
+  await page.locator("#exportArchive").click();
+  const archiveFile = await archiveDownload;
+  expect(archiveFile.suggestedFilename()).toContain("astrologer-archive-");
+  const archiveText = await readFile(await archiveFile.path(), "utf8");
+  const archiveData = JSON.parse(archiveText);
+  expect(archiveData).toHaveLength(1);
+  expect(archiveData[0].name).toBe("Browser smoke test");
+  await page.locator("#archiveList [data-open-chart]").click();
+  await expect(result.locator("h2").first()).toContainText("Натальная карта");
+  await expect(result).toContainText("Паспорт расчёта");
+
   // Each calculation mode must disclose the same engine and data provenance.
   await page.locator('[data-mode="synastry"]').click();
   await page.locator("#personB").fill("Second browser smoke chart");
