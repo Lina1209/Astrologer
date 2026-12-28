@@ -306,11 +306,16 @@ document.getElementById("chartForm").addEventListener("submit",e=>{
         const heading=document.createElement("b");heading.textContent=name+(planet.dataset.wheelRing==="secondary"?" · второй круг":"");
         const detail=document.createElement("span");detail.textContent=place.formatted+" · эклиптическая долгота "+longitude.toFixed(5)+"°";
         panel.append(heading,detail);
+        const placement=out.__wheelContext?.placements?.find(item=>item.planet===name);
+        if(placement){const explanation=document.createElement("p");explanation.textContent=placement.text;panel.append(explanation);}
       }else{
-        const heading=document.createElement("b");heading.textContent=aspect.dataset.wheelAspectA+" — "+aspect.dataset.wheelAspectName+" — "+aspect.dataset.wheelAspectB;
+        const aspectA=aspect.dataset.wheelAspectA,aspectB=aspect.dataset.wheelAspectB,aspectName=aspect.dataset.wheelAspectName;
+        const heading=document.createElement("b");heading.textContent=aspectA+" — "+aspectName+" — "+aspectB;
         const detail=document.createElement("span");const angle=Number(aspect.dataset.wheelAspectAngle),orb=aspect.dataset.wheelAspectOrb;
         detail.textContent="Точный угол: "+angle+"°"+(orb!==""?" · орбис: "+Number(orb).toFixed(2)+"°":" · межкарточный контакт");
         panel.append(heading,detail);
+        const explanationData=out.__wheelContext?.aspects?.find(item=>item.a===aspectA&&item.b===aspectB&&item.name===aspectName);
+        if(explanationData){const explanation=document.createElement("p");explanation.textContent=explanationData.text;panel.append(explanation);}
       }
     });
     out.addEventListener("keydown",event=>{
@@ -335,6 +340,7 @@ document.getElementById("chartForm").addEventListener("submit",e=>{
     if(birthTimeUnknown && mode==="natal"){
       const aspects=findAspects(result.positions);
       const reading=interpretNatalChart({positions:result.positions,cusps:[],aspects});
+      out.__wheelContext={placements:reading.placements,aspects:reading.aspects};
       const wheelPoints=Object.fromEntries(Object.entries(result.positions).map(([name,item])=>[name,item.longitude]));
       const wheel=renderWheel({positions:wheelPoints,cusps:[],title:"Натальная карта · без времени рождения"});
       const rows=reading.placements.map(item=>"<tr><td>"+esc(item.planet)+"</td><td>"+esc(item.sign)+" "+item.degree.toFixed(2)+"°</td><td>"+item.longitude.toFixed(5)+"°</td><td>—</td><td>"+esc(item.text)+"</td></tr>").join("");
@@ -526,6 +532,7 @@ document.getElementById("chartForm").addEventListener("submit",e=>{
     const chartTitle=mode==="moment"?"Карта выбранного момента":"Натальная карта";
     const wheel=renderWheel({positions:chartPoints,cusps:houses.cusps,aspects,title:chartTitle});
     const interpretation=interpretNatalChart({positions:result.positions,cusps:houses.cusps,aspects});
+    out.__wheelContext={placements:interpretation.placements,aspects:interpretation.aspects};
     const placementInterpretations=interpretation.placements.map(item=>"<article style=\"padding:12px 0;border-bottom:1px solid var(--line)\"><h4 style=\"margin:0 0 5px;color:var(--gold2)\">"+esc(item.planet)+" · "+esc(item.sign)+" · "+(item.house?item.house+"-й дом":"дом не определён")+"</h4><p style=\"margin:0\">"+esc(item.text)+"</p></article>").join("");
     const aspectInterpretations=interpretation.aspects.map(item=>"<article style=\"padding:10px 0;border-bottom:1px solid var(--line)\"><strong>"+esc(item.a)+" — "+esc(item.name)+" — "+esc(item.b)+"</strong><p style=\"margin:4px 0 0\">"+esc(item.text)+"</p></article>").join("");
     const patternTable=(label,values)=>"<div class='mini'><b>"+label+"</b><span>"+Object.entries(values).map(([name,count])=>esc(name)+": "+count).join(" · ")+"</span></div>";
