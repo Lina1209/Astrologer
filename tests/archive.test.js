@@ -52,7 +52,7 @@ test("rejects malformed angles, geographic coordinates, cusps and aspect contain
 
 test("validates individual aspect records before importing an archive",()=> {
  const s=memoryStorage();
- const valid={a:"Солнце",b:"Луна",name:"Соединение",angle:0,symbol:"☌",separation:0,orb:1.25,applying:null};
+ const valid={a:"Солнце",b:"Луна",name:"Соединение",angle:0,symbol:"☌",separation:1.25,orb:1.25,applying:null};
  const payload=items=>JSON.stringify({schema:"astrologer-chart-archive",version:1,items:[{...chart("aspects"),aspects:items}]});
  assert.equal(importArchive(payload([valid]),{storage:s})[0].aspects.length,1);
  const invalid=[
