@@ -481,7 +481,7 @@ const placeChoiceWrap=document.getElementById("placeChoiceWrap");
 const placeChoice=document.getElementById("placeChoice");
 let placeCandidates=[];
 let resolvedBirthPlaceKey="";
-function currentBirthPlaceKey(){return document.getElementById("birthPlace").value.trim().toLocaleLowerCase("ru")+"|"+document.getElementById("birthDate").value;}
+function currentBirthPlaceKey(){return document.getElementById("birthPlace").value.trim().toLocaleLowerCase("ru");}
 function showBirthZoneOffset(){
   const date=document.getElementById("birthDate").value;
   const zone=document.getElementById("timezone").value.trim();
@@ -559,9 +559,7 @@ placeChoice.addEventListener("change",async()=>{
   finally{placeChoice.disabled=false;}
 });
 document.getElementById("birthDate").addEventListener("change",()=>{
-  resolvedBirthPlaceKey="";
-  if(document.getElementById("birthPlace").value.trim())resolveBirthPlace();
-  else showBirthZoneOffset();
+  showBirthZoneOffset();
 });
 document.getElementById("birthPlace").addEventListener("input",()=>{
   resolvedBirthPlaceKey="";
