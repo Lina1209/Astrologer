@@ -301,9 +301,11 @@ function localBirthInstant(dateText,timeText,zoneOrOffset){
 document.getElementById("chartForm").addEventListener("submit",async e=>{
   e.preventDefault();
   const birthPlace=document.getElementById("birthPlace").value.trim();
-  if(birthPlace&&resolvedBirthPlaceKey!==currentBirthPlaceKey()){
+  const manualCoordinates=["latitude","longitude"].every(id=>{const value=document.getElementById(id).value.trim();return value!==""&&Number.isFinite(Number(value));});
+  const hasTimezone=Boolean(document.getElementById("timezone").value.trim());
+  if(birthPlace&&(!manualCoordinates||!hasTimezone)&&resolvedBirthPlaceKey!==currentBirthPlaceKey()){
     const resolved=await resolveBirthPlace();
-    if(!resolved){placeLookupStatus.textContent+=" После выбора найденного варианта нажмите «Подготовить карту» ещё раз." ;return;}
+    if(!resolved){placeLookupStatus.textContent+=" После выбора найденного варианта нажмите «Подготовить карту» ещё раз.";return;}
   }
   const out=document.getElementById("result");
   if(!out.dataset.wheelInspectorReady){
