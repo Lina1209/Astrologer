@@ -80,7 +80,7 @@ test("angle and cusp interpretations explain each supplied calculated value",()=
 });
 
 test("traditional dignity and chart ruler explanations are traceable to the selected traditional scheme",()=>{
- const dignities=interpretTraditionalDignities({positions:{
+ const dignities=interpretTraditionalDignities({sect:"night",positions:{
   "Солнце":{longitude:125},"Луна":{longitude:45},"Венера":{longitude:165},"Сатурн":{longitude:105}
  }});
  assert.equal(dignities.length,4);
@@ -88,6 +88,9 @@ test("traditional dignity and chart ruler explanations are traceable to the sele
  assert.equal(mercury.state,"обитель и экзальтация");
  assert.equal(dignities[0].state,"обитель");
  assert.equal(dignities[1].state,"экзальтация");
+ const moon=interpretTraditionalDignities({sect:"night",positions:{"Луна":{longitude:45+15}}})[0];
+ assert.ok(moon.modifiers.some(x=>x.includes("ночного триплицитета")));
+ assert.ok(moon.modifiers.some(x=>x.includes("декана")));
  assert.match(dignities[2].text,/падение/);
  const ruler=interpretChartRuler({ascendant:15,positions:{"Марс":{longitude:95}},cusps});
  assert.equal(ruler.ruler,"Марс");
