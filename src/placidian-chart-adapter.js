@@ -3,8 +3,8 @@
  * Ptolemy / Placidus-classic pair engine.
  *
  * Requires Placidus cusps to classify each significator's quadrant.
- * It is a research output: no event dating, aspect promissors, or mundane
- * position-circle directions are inferred here.
+ * It is a research output: no event dating or mundane position-circle
+ * directions are inferred here.
  */
 import { houseOf } from "./interpretations.js";
 import { equatorialFromEcliptic, trueObliquity } from "./primary-directions.js";
