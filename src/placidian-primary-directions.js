@@ -61,11 +61,12 @@ export function calculatePtolemySemiArcDirection({
   // the meridian distance, while the moving promissor supplies the
   // semi-arc used as the denominator. For aspect directions the horizon
   // side is therefore the side occupied by the fixed aspect point.
-  // Geometric half-arcs: DSA = 90° + AD; NSA = 90° - AD.
-  // Regulus' note prints NSA = 180° - AD; that alternate convention still
-  // needs a worked-sheet control and is not silently substituted here.
+  // Regulus Technical Notes, pp. 4 and 13: DSA = 90° + AD,
+  // NSA = 180° - AD. The latter is the worksheet's lower semi-arc
+  // convention for LMD/NSA; do not replace it with the common 90° - AD
+  // complementary half-arc used in other semi-arc formulations.
   const diurnalSemiArc = 90 + promAD;
-  const nocturnalSemiArc = 90 - promAD;
+  const nocturnalSemiArc = 180 - promAD;
   const raSig = norm(significator.rightAscension);
   const raProm = norm(promissor.rightAscension);
   const raMC = norm(rightAscensionMC);
