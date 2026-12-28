@@ -577,7 +577,7 @@ document.getElementById("chartForm").addEventListener("submit",async e=>{
     const cuspRows=houses.cusps.map((value,i)=>"<tr><td>"+(i+1)+"</td><td>"+value.toFixed(5)+"°</td><td>"+esc(zodiacPosition(value).formatted)+"</td></tr>").join("");
     const angleInterpretationHtml=interpretDetailedAngles({ascendant:houses.ascendant,descendant:houses.descendant,midheaven:houses.midheaven,imumCoeli:houses.imumCoeli}).map(a=>"<article><strong>"+esc(a.angle)+" · "+esc(a.formatted)+"</strong><p>"+esc(a.text)+"</p></article>").join("");
     const cuspInterpretationHtml=interpretHouseCusps(houses.cusps).map(h=>"<article><strong>"+h.house+"-й дом · "+esc(h.formatted)+"</strong><p>"+esc(h.text)+"</p></article>").join("");
-    const dignityHtml=interpretTraditionalDignities({positions:result.positions}).map(d=>"<article><strong>"+esc(d.planet)+" · "+esc(d.sign)+" · "+esc(d.state)+"</strong><p>"+esc(d.text)+"</p></article>").join("");
+    const dignityHtml=interpretTraditionalDignities({positions:result.positions,sect:sensitive.sect}).map(d=>"<article><strong>"+esc(d.planet)+" · "+esc(d.sign)+" · "+esc(d.state)+"</strong><p>"+esc(d.text)+"</p></article>").join("");
     const chartRuler=interpretChartRuler({ascendant:houses.ascendant,positions:result.positions,cusps:houses.cusps});
     const rulerHtml=chartRuler?"<article><strong>Управитель карты · "+esc(chartRuler.ruler)+"</strong><p>"+esc(chartRuler.text)+"</p></article>":"";
     const houseRulerHtml=interpretHouseRulers({cusps:houses.cusps,positions:result.positions}).map(r=>"<article><strong>"+r.house+"-й дом · "+esc(r.sign)+" · управитель "+esc(r.ruler)+"</strong><p>"+esc(r.text)+"</p></article>").join("");
