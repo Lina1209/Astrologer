@@ -30,10 +30,10 @@ export function calculateAnglesAndHouses({ instant, latitude, longitude, houseSy
   if (!Number.isFinite(longitude) || longitude < -180 || longitude > 180) {
     throw new RangeError("Долгота должна быть от −180° до +180°; восточная долгота положительная.");
   }
-  const systemCodes = { equal: "E", "whole-sign": "W" };
+  const systemCodes = { equal: "E", "whole-sign": "W", placidus: "P" };
   const code = systemCodes[houseSystem];
   if (!code) {
-    throw new RangeError("Пока в интерфейсе поддерживаются равнодомная система и целые знаки; другие системы включаются после проверки.");
+    throw new RangeError("Пока в интерфейсе поддерживаются равнодомная система, целые знаки и Плацидус; остальные системы включаются после независимой проверки.");
   }
 
   const result = calculateSwissHousesSync(date, latitude, longitude, code);
@@ -54,7 +54,7 @@ export function calculateAnglesAndHouses({ instant, latitude, longitude, houseSy
     source: result.source,
     limitations: Object.freeze([
       "Куспиды, Ascendant, MC, Vertex и ARMC рассчитаны Swiss Ephemeris 3.02.00.",
-      "Равнодомная система использует код E; целые знаки — код W.",
+      "Равнодомная система использует код E; целые знаки — код W; Плацидус — код P.",
       "Если Swiss Ephemeris не может рассчитать выбранную систему или момент, расчёт завершается ошибкой без подмены результата."
     ])
   });
