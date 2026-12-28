@@ -125,3 +125,10 @@ test("rejects array maps and invalid supplied coordinates instead of silently sk
   assert.throws(() => calculateMeridianPrimaryDirections({...base, natalPositions: {"Луна": {longitude: 90, latitude: NaN}}}), /широта объекта/);
   assert.throws(() => calculateMeridianPrimaryDirections({...base, natalPositions: {"Луна": null}}), /Долгота объекта/);
 });
+
+
+test("rejects an empty natal position map for primary directions", () => {
+  assert.throws(() => calculateMeridianPrimaryDirections({
+    natalInstant: "2000-01-01T12:00:00Z", natalPositions: {}, natalAngles: {mc: 0}
+  }), /не содержит объектов/);
+});

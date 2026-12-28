@@ -67,6 +67,9 @@ export function calculateMeridianPrimaryDirections({
   if (!natalAngles || typeof natalAngles !== "object" || Array.isArray(natalAngles)) {
     throw new TypeError("Натальные углы должны быть объектом.");
   }
+  if (Object.keys(natalPositions).length === 0) {
+    throw new RangeError("Натальная карта не содержит объектов для дирекций.");
+  }
   for (const [name, item] of Object.entries(natalPositions)) {
     if (!item || typeof item !== "object" ||
         !Number.isFinite(item.longitude) || item.longitude < 0 || item.longitude >= 360) {
