@@ -7,14 +7,14 @@ const ANGLE_ALIASES = new Map([
 
 function cleanLabel(value) {
   return String(value ?? "").trim().toLocaleLowerCase("ru-RU")
-    .replace(/[.:]/g, "").replace(/\\s+/g, " ");
+    .replace(/[.:]/g, "").replace(/\s+/g, " ");
 }
 
 function parseNumber(value, label, { angle = false, format = "decimal" } = {}) {
   const source = String(value ?? "").trim();
   if (!source) return null;
   if (format === "dms" && angle && /[°'′″":]/.test(source)) {
-    const match = /^([+-]?\\d+(?:[.,]\\d+)?)\\s*(?:°|d)?\\s*(?:(\\d+(?:[.,]\\d+)?)\\s*(?:'|′|m))?\\s*(?:(\\d+(?:[.,]\\d+)?)\\s*(?:"|″|s))?$/i.exec(source);
+    const match = /^([+-]?\d+(?:[.,]\d+)?)\s*(?:°|d)?\s*(?:(\d+(?:[.,]\d+)?)\s*(?:'|′|m))?\s*(?:(\d+(?:[.,]\d+)?)\s*(?:"|″|s))?$/i.exec(source);
     if (!match) throw new TypeError("Не удалось прочитать угол в формате градусы-минуты-секунды: " + label + " = «" + source + "».");
     const degrees = Number(match[1].replace(",", "."));
     const minutes = Number((match[2] || "0").replace(",", "."));
@@ -23,8 +23,8 @@ function parseNumber(value, label, { angle = false, format = "decimal" } = {}) {
     const sign = source.trim().startsWith("-") ? -1 : 1;
     return sign * (Math.abs(degrees) + minutes / 60 + seconds / 3600);
   }
-  const normalized = source.replace(/\\s/g, "").replace(",", ".");
-  if (!/^[+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+)(?:[eE][+-]?\\d+)?$/.test(normalized)) {
+  const normalized = source.replace(/\s/g, "").replace(",", ".");
+  if (!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/.test(normalized)) {
     throw new TypeError("Значение «" + source + "» в поле " + label + " не является числом. Для долготы используйте абсолютные градусы, не название знака зодиака.");
   }
   const number = Number(normalized);
@@ -60,7 +60,7 @@ export function mapGermesPositionTable(rows, mapping, { angleFormat = "decimal" 
     if (!sourceName) continue;
     const label = cleanLabel(sourceName);
     const angleName = ANGLE_ALIASES.get(label);
-    const cuspMatch = /^(?:house|cusp|дом|куспид)\\s*(1[0-2]|[1-9])$/.exec(label);
+    const cuspMatch = /^(?:house|cusp|дом|куспид)\s*(1[0-2]|[1-9])$/.exec(label);
     const rawLongitude = selectedCell(row, longitudeColumn, "долгота");
     if (angleName || cuspMatch) {
       const value = parseNumber(rawLongitude, sourceName, { angle: true, format: angleFormat });
