@@ -113,7 +113,7 @@ import { calculateMeridianPrimaryDirections } from "./src/primary-directions.js"
 import { findSecondaryProgressionEvents, classifyProgressionAspectMotion } from "./src/progression-events.js";
 import { interpretProgressions } from "./src/progression-interpretations.js";
 import { calculateSynastry } from "./src/synastry.js";
-import { interpretDetailedPlacements, interpretDetailedAspects, interpretDetailedAngles, interpretHouseCusps, interpretHouseRulers, interpretTraditionalDignities, interpretDispositorChains, interpretTraditionalReceptions, interpretChartRuler, synthesizeTraditionalChart, interpretProgressionAspects, interpretMeridianDirections, detectAspectConfigurations, interpretSynastryDetails, interpretTransitDetails } from "./src/detailed-interpretations.js";
+import { interpretDetailedPlacements, interpretDetailedAspects, interpretDetailedAngles, interpretHouseCusps, interpretHouseRulers, interpretTraditionalDignities, interpretDispositorChains, interpretTraditionalReceptions, interpretChartRuler, synthesizeTraditionalChart, interpretProgressionAspects, interpretMeridianDirections, detectAspectConfigurations, interpretAspectConfigurationContext, interpretSynastryDetails, interpretTransitDetails } from "./src/detailed-interpretations.js";
 import { localTimeToUtc, normalizeTimeZoneInput } from "./src/timezone.js";
 import { listArchivedCharts, saveArchivedChart, deleteArchivedChart, exportArchive, importArchive, escapeArchiveHtml } from "./src/archive.js";
 import { parseGermesReferenceJSON } from "./src/germes-reference-import.js";
@@ -890,7 +890,7 @@ document.getElementById("chartForm").addEventListener("submit",async e=>{
     const interpretation=interpretNatalChart({positions:result.positions,cusps:houses.cusps,aspects});
     const detailedNatal=interpretDetailedPlacements({positions:result.positions,cusps:houses.cusps});
     const detailedNatalAspects=interpretDetailedAspects(aspects);
-    const aspectConfigurations=detectAspectConfigurations(aspects);
+    const aspectConfigurations=interpretAspectConfigurationContext({aspects,positions:result.positions,cusps:houses.cusps,ascendant:houses.ascendant,sect:sensitive.sect});
     const aspectConfigurationHtml=aspectConfigurations.map(p=>"<article><strong>"+esc(p.type)+" · "+esc(p.planets.join(" — "))+"</strong><p>"+esc(p.text)+"</p></article>").join("");
     out.__wheelContext={placements:detailedNatal,aspects:detailedNatalAspects};
     const placementInterpretations=detailedNatal.map(item=>"<article style=\"padding:12px 0;border-bottom:1px solid var(--line)\"><h4 style=\"margin:0 0 5px;color:var(--gold2)\">"+esc(item.planet)+" · "+esc(item.formatted)+" · "+(item.house?item.house+"-й дом":"дом не определён")+"</h4><p style=\"margin:0\">"+esc(item.text)+"</p></article>").join("");
