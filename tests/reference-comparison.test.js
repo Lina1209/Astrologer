@@ -36,6 +36,25 @@ test("reference comparison reports grouped residual statistics and ignores missi
   assert.equal(result.numericCoverage.missing, 2);
 });
 
+test("matches common English GERMES planet labels to Russian application names", () => {
+  const result = compareReferenceCharts(
+    { positions: { Sun: { longitudeDeg: 280, latitudeDeg: 0, longitudeSpeedDegPerDay: 1.01 } } },
+    { positions: { "Солнце": { longitudeDeg: 280.1, latitudeDeg: 0.01, longitudeSpeedDegPerDay: 1 } } }
+  );
+  assert.equal(result.longitude.count, 1);
+  assert.equal(result.latitude.count, 1);
+  assert.equal(result.speed.count, 1);
+  assert.deepEqual(result.unmatchedPositions, []);
+  assert.equal(result.longitude.residuals[0].key, "Солнце.longitudeDeg");
+});
+
+test("rejects duplicate aliases for the same body instead of double-counting", () => {
+  assert.throws(() => compareReferenceCharts(
+    { positions: { Sun: { longitudeDeg: 1 }, "Солнце": { longitudeDeg: 1 } } },
+    { positions: {} }
+  ), /Два названия одного объекта/);
+});
+
 test("comparison rejects malformed numeric values rather than silently hiding them", () => {
   assert.throws(() => compareReferenceCharts(
     { positions: { Sun: { longitudeDeg: "bad" } } },
