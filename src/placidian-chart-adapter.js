@@ -34,7 +34,7 @@ function quadrantForHouse(house) {
 
 export function calculatePtolemyNatalDirectionPairs({
   natalInstant, positions, cusps, houseSystem, geographicLatitude,
-  midheaven, latitudeMode = "zodiacal", regionMode = "quadrant-table"
+  midheaven, latitudeMode = "zodiacal", regionMode = "quadrant-table", directionMode = "direct"
 } = {}) {
   if (houseSystem !== "placidus") {
     throw new RangeError("Для исследовательского пакетного метода выберите систему домов Placidus: квадранты нельзя выводить из Whole Sign или равнодомной системы.");
@@ -101,7 +101,8 @@ export function calculatePtolemyNatalDirectionPairs({
     promissors,
     geographicLatitude,
     rightAscensionMC: mcEquatorial.rightAscension,
-    regionMode
+    regionMode,
+    directionMode
   });
   return Object.freeze({
     natalInstant,
