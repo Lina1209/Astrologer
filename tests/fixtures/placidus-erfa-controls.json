@@ -3,7 +3,6 @@
   "sourceCommit": "cabe0e15cc2650e47d46419ff72ec180a14979e5",
   "sourceLicense": "CC0-1.0 (conformance/ directory)",
   "arbiter": "ERFA 2.0.1; IAU 2006 precession and IAU 2000A nutation; published Placidus semi-arc construction",
-  "toleranceDegrees": 0.02,
   "controls": [
     {
       "id": "L2-CSP-0002",
@@ -110,5 +109,6 @@
         136.197267471
       ]
     }
-  ]
+  ],
+  "toleranceArcsec": 0.5
 }

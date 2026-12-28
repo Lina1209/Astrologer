@@ -36,11 +36,12 @@ test("Placidus intermediate cusps agree with independent ERFA house vectors", ()
     assert.equal(result.status, "solved", control.id);
     for (const house of [5, 6, 11, 12]) {
       const residual = difference(result.cusps[house], control.cusps[house - 1]);
+      const residualArcsec = residual * 3600;
       stats.count++;
       stats.maxResidualDegrees = Math.max(stats.maxResidualDegrees, residual);
-      stats.residualsArcsec.push(residual * 3600);
-      assert.ok(residual < fixture.toleranceDegrees,
-        control.id + " house " + house + " residual " + residual + "°");
+      stats.residualsArcsec.push(residualArcsec);
+      assert.ok(residualArcsec < fixture.toleranceArcsec,
+        control.id + " house " + house + " residual " + residualArcsec + " arcsec");
     }
   }
   console.log("Independent ERFA Placidus maximum residual:",
