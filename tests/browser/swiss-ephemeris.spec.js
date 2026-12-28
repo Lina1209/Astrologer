@@ -10,18 +10,18 @@ test("production browser loads Swiss Ephemeris WASM and builds a natal chart", a
 
   // Commit-level navigation lets us inspect the WASM response before waiting
   // for the application's top-level-await module graph to finish.
-  await page.goto("/", { waitUntil: "commit" });
+  await page.goto("/", { waitUntil: "commit", timeout: 10_000 });
   await expect(page.getByRole("heading", { name: "Астролог" })).toBeVisible();
 
   const wasmResponse = await page.waitForResponse(
     response => response.url().includes(".wasm"),
-    { timeout: 20_000 }
+    { timeout: 10_000 }
   );
   expect(wasmResponse.status()).toBe(200);
   const wasmBytes = await wasmResponse.body();
   expect(Array.from(wasmBytes.slice(0, 4))).toEqual([0, 97, 115, 109]);
 
-  await page.waitForLoadState("load", { timeout: 15_000 });
+  await page.waitForLoadState("load", { timeout: 10_000 });
 
   // Manual coordinates and IANA timezone keep this test independent of
   // third-party geocoding and timezone lookup services.
