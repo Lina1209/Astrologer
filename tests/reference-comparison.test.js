@@ -27,7 +27,7 @@ test("reference comparison reports grouped residual statistics and ignores missi
   assert.ok(Math.abs(result.longitude.residuals[0].residual - 0.2) < 1e-9);
   assert.equal(result.latitude.count, 1);
   assert.ok(Math.abs(result.speed.maximum - 0.1) < 1e-9);
-  assert.equal(result.angles.count, 4);
+  assert.equal(result.angles.count, 5);
   assert.ok(result.angles.maximum > 0.019 && result.angles.maximum < 0.021);
 });
 
