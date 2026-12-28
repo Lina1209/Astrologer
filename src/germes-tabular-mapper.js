@@ -20,7 +20,8 @@ function parseNumber(value, label, { angle = false, format = "decimal" } = {}) {
     const minutes = Number((match[2] || "0").replace(",", "."));
     const seconds = Number((match[3] || "0").replace(",", "."));
     if (minutes >= 60 || seconds >= 60) throw new RangeError("Минуты и секунды угла должны быть меньше 60: " + label + ".");
-    return Math.sign(degrees || 1) * (Math.abs(degrees) + minutes / 60 + seconds / 3600);
+    const sign = source.trim().startsWith("-") ? -1 : 1;
+    return sign * (Math.abs(degrees) + minutes / 60 + seconds / 3600);
   }
   const normalized = source.replace(/\\s/g, "").replace(",", ".");
   if (!/^[+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+)(?:[eE][+-]?\\d+)?$/.test(normalized)) {
