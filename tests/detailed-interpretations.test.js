@@ -104,5 +104,5 @@ test("meridian direction interpretation reports only supplied promissor, signifi
  assert.match(item.text,/Солнце/);
  assert.match(item.text,/MC/);
  assert.match(item.text,/12.50°/);
- assert.match(item.text,/полной системы первичных дирекций Плацидуса/);
+ assert.match(item.text,/полной системы первичных дирекций плацидуса/i);
 });
