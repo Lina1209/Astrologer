@@ -38,6 +38,18 @@ test("SVG renderer includes accessible planet descriptions and escapes title tex
   assert.match(svg,/Карта &lt;тест&gt;/);
 });
 
+test("wheel renderer supports a second chart ring and cross-chart aspect lines",()=>{
+  const svg=renderWheel({
+    positions:{Солнце:10,Луна:130},
+    secondaryPositions:{Солнце:20,Марс:250},
+    secondaryAspects:[{a:"Солнце",b:"Марс",exactAngle:120}],
+    title:"Синастрия"
+  });
+  assert.match(svg,/class="secondary-dot"/);
+  assert.match(svg,/второй набор/);
+  assert.match(svg,/class="harmonic"/);
+});
+
 test("aspect engine handles wrap-around and reports exact orb",()=>{
   const aspects=findAspects({A:359,B:1});
   const conjunction=aspects.find(a=>a.a==="A"&&a.b==="B"&&a.name==="Соединение");
