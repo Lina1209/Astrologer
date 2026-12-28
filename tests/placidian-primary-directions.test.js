@@ -32,8 +32,9 @@ test("uses nocturnal semi-arc and lower meridian distance below horizon", () => 
 });
 
 test("oblique-descension convention changes the region construction in quadrant 2", () => {
-  const standard = calculatePtolemySemiArcDirection({ ...base, quadrant: 2 });
-  const alternate = calculatePtolemySemiArcDirection({ ...base, quadrant: 2, regionMode: "oblique-descension" });
+  const westBelow = { ...base, significator: { rightAscension: 250, declination: 10 }, promissor: { rightAscension: 230, declination: 5 } };
+  const standard = calculatePtolemySemiArcDirection({ ...westBelow, quadrant: 2 });
+  const alternate = calculatePtolemySemiArcDirection({ ...westBelow, quadrant: 2, regionMode: "oblique-descension" });
   assert.equal(alternate.convention, "oblique-descension");
   assert.ok(Math.abs(alternate.sor - alternate.obliqueDescensionSignificator +
     alternate.obliqueDescensionPromissor) < 1e-8 ||
