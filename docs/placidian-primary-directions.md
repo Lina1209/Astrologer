@@ -98,3 +98,18 @@ This is a first software implementation of zodiacal aspect directions, not a cla
 `calculatePtolemyNatalDirectionPairs` accepts `includeHouseCusps: true`. It adds all 12 supplied Placidus cusp longitudes as zodiacal points to both the significator and promissor sets. The four angular cusps are labeled ASC (1), IC (4), DSC (7) and MC (10); intermediate cusps retain their house numbers. For a cusp exactly on a quadrant boundary, the adapter applies an explicit following-house convention: cusp 1 → quadrant I, 4 → II, 7 → III, 10 → IV. The option is off by default to preserve the existing planet-only pair count.
 
 This is a zodiacal cusp-point extension of the same Ptolemy pair kernel. It is **not** a complete mundane direction of the angles and does not replace the separate MC/IC meridian calculation. The ASC/DSC horizon-angle and all intermediate cusp results still require independent comparison against a published cusp/angle workbook and GERMES 2.43 before professional validation. The UI exposes the option as a checkbox; it is not silently enabled.
+
+
+## Separate zodiacal directions to ASC and DSC (OA/OD)
+
+`src/horizon-angle-directions.js` implements the distinct horizon-angle method for zodiacal promissors:
+- to ASC: `OA_P = RA_P − AD_P`, `OA_ASC = RAMC + 90°`, arc = `OA_P − OA_ASC`;
+- to DSC: `OD_P = RA_P + AD_P`, `OD_DSC = RAMC − 90°`, arc = `OD_P − OD_DSC`;
+- `AD = asin(tan(latitude) × tan(declination))`, retaining signed declination and geographic latitude;
+- positive and negative arcs are preserved as direct and converse directions; the age uses the absolute arc and selected key.
+
+The implementation is deliberately separate from both the MC/IC meridian subset and the Ptolemy proportional semi-arc pair engine. It supports zodiacal projection (zero ecliptic latitude) and actual ecliptic latitude, and reports circumpolar/tangent points as excluded rather than inventing an OA/OD.
+
+Formula-level regression tests reproduce the published Prince Charles example: Pluto to ASC (15.70°) and Jupiter to DSC (−45.54°), within rounding tolerance. Reference: *Primary Directions*, Chapter II, formulas II-1 and II-2 and the zodiacal examples, pp. 22 and 26: https://www.krizna.in/001-Epics/Primary-Directions-Astrology-English/001-Primary-Directions-Astrology-English.pdf
+
+This is a first zodiacal OA/OD implementation, not a complete primary-direction system. It does not yet include ASC/DSC as promissors, aspect projections to these angles, mundane/under-the-pole variants, or independent numerical parity against GERMES 2.43.
