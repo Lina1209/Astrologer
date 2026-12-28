@@ -64,3 +64,21 @@ test("validates custom orb overrides and rejects malformed natal maps", () => {
   assert.throws(()=>findSecondaryProgressionEvents({...base,natalPositions:[]}),/должны быть объектом/);
   assert.throws(()=>findSecondaryProgressionEvents({...base,positionCalculator:null}),/должен быть функцией/);
 });
+
+
+test("progression event search rejects every malformed supplied natal coordinate",()=>{
+ const base={natalInstant:"2000-01-01T00:00:00Z",startInstant:"2000-01-01T00:00:00Z",endInstant:"2001-01-01T00:00:00Z"};
+ for(const natalPositions of [
+  {"Солнце":{longitude:-1}}, {"Солнце":{longitude:360}},
+  {"Солнце":{longitude:"12"}}, {"Солнце":null},
+  {"Солнце":[]}, {"Солнце":{longitude:NaN}}, []
+ ]){
+  assert.throws(()=>findSecondaryProgressionEvents({...base,natalPositions}),/Долгота объекта|должны быть объектом/);
+ }
+});
+
+test("progression motion classification validates supplied natal coordinates and aspect list",()=>{
+ const base={natalInstant:"2000-01-01T00:00:00Z",targetInstant:"2001-01-01T00:00:00Z"};
+ assert.throws(()=>classifyProgressionAspectMotion({...base,natalPositions:{"Солнце":{longitude:360}},aspects:[]}),/Долгота объекта/);
+ assert.throws(()=>classifyProgressionAspectMotion({...base,aspects:{}}),/должен быть массивом/);
+});

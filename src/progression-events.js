@@ -14,6 +14,18 @@ const separation=(a,b)=>{const d=Math.abs(norm(a)-norm(b));return Math.min(d,360
 const dateOf=v=>{const d=v instanceof Date?new Date(v.getTime()):new Date(v);if(!Number.isFinite(d.getTime()))throw new TypeError("Укажите корректную дату для поиска аспектов.");if(typeof v==="string"&&!/(?:Z|[+-]\d{2}:\d{2})$/i.test(v))throw new TypeError("Строковая дата должна содержать часовой пояс (Z или ±HH:MM).");return d;};
 const progressedInstant=(natalMs,targetMs)=>new Date(natalMs+(targetMs-natalMs)/TROPICAL_YEAR_MS*DAY_MS);
 
+function validatePositionMap(value,label){
+  if(value===null||typeof value!=="object"||Array.isArray(value))
+    throw new TypeError(label+" должны быть объектом с долготами.");
+  for(const [name,position] of Object.entries(value)){
+    if(!position||typeof position!=="object"||Array.isArray(position)||
+       !Number.isFinite(position.longitude)||position.longitude<0||position.longitude>=360){
+      throw new RangeError("Долгота объекта «"+name+"» в "+label+" должна быть числом от 0° включительно до 360°.");
+    }
+  }
+  return value;
+}
+
 function getPositions(targetMs,natalMs,calculator,cache){
   if(!cache.has(targetMs))cache.set(targetMs,calculator(progressedInstant(natalMs,targetMs)).positions);
   return cache.get(targetMs);
@@ -34,10 +46,9 @@ export function findSecondaryProgressionEvents({
   if(!Number.isInteger(maxIterations)||maxIterations<8||maxIterations>60)throw new RangeError("Число итераций уточнения должно быть от 8 до 60.");
   if (typeof positionCalculator !== "function") throw new TypeError("Калькулятор эфемерид должен быть функцией.");
   customOrbs=validateCustomOrbs(customOrbs);
-  if (natalPositions !== undefined && (!natalPositions || typeof natalPositions !== "object" || Array.isArray(natalPositions))) {
-    throw new TypeError("Натальные положения должны быть объектом с долготами.");
-  }
-  const natalMap=natalPositions||positionCalculator(natal).positions;
+  if (natalPositions !== undefined) validatePositionMap(natalPositions, "натальные положения");
+  const natalMap=natalPositions===undefined ? positionCalculator(natal).positions : natalPositions;
+  validatePositionMap(natalMap, "натальные положения");
   const natalNames=POINTS.filter(n=>Number.isFinite(natalMap[n]?.longitude));
   if(!natalNames.length)throw new RangeError("Для поиска аспектов нужны рассчитанные натальные долготы.");
   const stepMs=stepYears*TROPICAL_YEAR_MS;
@@ -109,7 +120,11 @@ export function classifyProgressionAspectMotion({natalInstant,targetInstant,aspe
   const natal=dateOf(natalInstant),target=dateOf(targetInstant);
   if(target<natal)throw new RangeError("Дата прогрессии не может быть раньше рождения.");
   if(!Number.isFinite(probeDays)||probeDays<=0||probeDays>60)throw new RangeError("Интервал оценки движения должен быть от 0 до 60 дней.");
-  const base=natalPositions||calculateGeocentricPositions(natal).positions;
+  const base=natalPositions===undefined
+    ? calculateGeocentricPositions(natal).positions
+    : validatePositionMap(natalPositions,"натальные положения");
+  validatePositionMap(base,"натальные положения");
+  if(!Array.isArray(aspects))throw new TypeError("Список аспектов должен быть массивом.");
   const now=calculateGeocentricPositions(progressedInstant(natal.getTime(),target.getTime())).positions;
   const future=calculateGeocentricPositions(progressedInstant(natal.getTime(),target.getTime()+probeDays*DAY_MS)).positions;
   return Object.freeze((aspects||[]).map(a=>{
