@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { localTimeToUtc } from "../src/timezone.js";
+import { localTimeToUtc, normalizeTimeZoneInput } from "../src/timezone.js";
 
 test("converts a Kazakhstan local time using the IANA zone rules",()=>{
   const result=localTimeToUtc({date:"2024-01-15",time:"12:00",timeZone:"Asia/Almaty"});
@@ -60,4 +60,12 @@ test("preserves Gregorian years 0001–0099 instead of shifting them into 1901�
   assert.equal(year0099.toISOString(),"0099-01-15T07:00:00.000Z");
   const year0001=localTimeToUtc({date:"0001-01-15",time:"12:00",timeZone:"+05:00"});
   assert.equal(year0001.toISOString(),"0001-01-15T07:00:00.000Z");
+});
+
+test("normalizes Kazakhstan city labels but preserves historical IANA rules",()=>{
+  assert.equal(normalizeTimeZoneInput("Алматы +5 часов"),"Asia/Almaty");
+  assert.equal(normalizeTimeZoneInput("Семипалатинск"),"Asia/Almaty");
+  assert.equal(normalizeTimeZoneInput("Семей +6 часов"),"Asia/Almaty");
+  const historical=localTimeToUtc({date:"1970-09-12",time:"12:00",timeZone:"Алматы +5 часов"});
+  assert.equal(historical.toISOString(),"1970-09-12T06:00:00.000Z");
 });
