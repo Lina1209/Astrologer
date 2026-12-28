@@ -197,10 +197,16 @@ export function calculateSwissHousesSync(input, latitude, longitude, houseSystem
   const engine = swissEphemeris;
   const { date, jdTT, jdUT } = julianDays(engine, input);
   const result = engine.houses_ex2(jdUT, 0, latitude, longitude, houseSystem);
-  if (result.retflag === engine.ERR) {
+  // Swiss Ephemeris deliberately returns ERR when Placidus/Koch cusps cannot
+  // exist in polar regions, while still returning valid Porphyry cusps and an
+  // explicit warning. Preserve that documented fallback; reject all other ERRs.
+  const polarPorphyryFallback = result.retflag === engine.ERR
+    && /within polar circle, switched to Porphyry/i.test(result.serr || "");
+  if (result.retflag === engine.ERR && !polarPorphyryFallback) {
     throw new Error(result.serr || "Swiss Ephemeris не смог рассчитать выбранную систему домов.");
   }
-  const cusps = Array.from({ length: 12 }, (_, index) => result.cusps[index + 1]);
+  const cuspCount = houseSystem === "G" ? 36 : 12;
+  const cusps = Array.from({ length: cuspCount }, (_, index) => result.cusps[index + 1]);
   if (cusps.some(value => !Number.isFinite(value))) {
     throw new Error("Swiss Ephemeris вернул неполный набор куспидов.");
   }
@@ -214,7 +220,10 @@ export function calculateSwissHousesSync(input, latitude, longitude, houseSystem
   return Object.freeze({
     instant: date.toISOString(),
     system: houseSystem,
-    systemName: engine.house_name(houseSystem),
+    requestedSystemName: engine.house_name(houseSystem),
+    effectiveSystem: polarPorphyryFallback ? "O" : houseSystem,
+    systemName: polarPorphyryFallback ? "Porphyry (автоматическая замена Swiss Ephemeris)" : engine.house_name(houseSystem),
+    polarFallback: polarPorphyryFallback,
     warning: result.serr || null,
     returnFlag: result.retflag,
     cusps: Object.freeze(cusps),
