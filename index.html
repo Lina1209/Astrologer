@@ -112,7 +112,7 @@ import { calculateTransitCalendar } from "./src/transit-calendar.js";
 import { calculateSecondaryProgressions } from "./src/progressions.js";
 import { calculateSolarReturn, calculateLunarReturn, calculateSolarArcDirections } from "./src/returns-directions.js";
 import { calculateMeridianPrimaryDirections } from "./src/primary-directions.js";
-import { calculatePtolemyNatalDirectionPairs, calculatePtolemyNatalAspectPromissorGeometry } from "./src/placidian-chart-adapter.js";
+import { calculatePtolemyNatalDirectionPairs, calculatePtolemyNatalAspectDirections } from "./src/placidian-chart-adapter.js";
 import { findSecondaryProgressionEvents, classifyProgressionAspectMotion } from "./src/progression-events.js";
 import { interpretProgressions } from "./src/progression-interpretations.js";
 import { calculateSynastry } from "./src/synastry.js";
@@ -770,19 +770,18 @@ document.getElementById("chartForm").addEventListener("submit",async e=>{
         });
         const supported=placidian.directions.filter(item=>item.status==="ok");
         const unsupported=placidian.directions.filter(item=>item.status!=="ok");
-        const aspectGeometry=calculatePtolemyNatalAspectPromissorGeometry({
+        const aspectDirections=calculatePtolemyNatalAspectDirections({
           natalInstant:instant.toISOString(),
           positions:result.positions,
           cusps:houses.cusps,
           houseSystem:"placidus",
           geographicLatitude:latitude,
           midheaven:houses.midheaven,
-          latitudeMode:document.getElementById("directionLatitudeMode").value
+          latitudeMode:document.getElementById("directionLatitudeMode").value,
+          directionMode:document.getElementById("primaryDirectionMode").value
         });
-        const aspectSupported=aspectGeometry.candidates.filter(item=>item.status==="ok");
-        const aspectUnsupported=aspectGeometry.candidates.filter(item=>item.status!=="ok");
-        const aspectRows=aspectSupported.slice(0,60).map(item=>"<tr><td>"+esc(item.sourcePromissor)+"</td><td>"+esc(item.aspect)+" "+esc(item.side)+"</td><td>"+item.rayLongitude.toFixed(4)+"°</td><td>"+item.altitude.toFixed(3)+"°</td><td>"+esc(item.selectedSemiArc==="diurnal"?"Дневная":"Ночная")+"</td><td>"+item.semiArc.toFixed(4)+"°</td></tr>").join("");
-        const aspectUnsupportedRows=aspectUnsupported.slice(0,20).map(item=>"<tr><td>"+esc(item.sourcePromissor)+"</td><td>"+esc(item.aspect)+" "+esc(item.side)+"</td><td>"+esc(item.status)+"</td><td>"+esc(item.explanation||"Геометрия не поддерживается")+"</td></tr>").join("");
+        const aspectRows=aspectDirections.directions.slice(0,100).map(item=>"<tr><td>"+(item.isConverse?"Классическая обратная":"Прямая")+"</td><td>"+esc(item.promissor)+"</td><td>"+esc(item.aspect+" "+item.aspectSide)+"</td><td>"+esc(item.significator)+"</td><td>"+item.aspectRayAltitude.toFixed(3)+"°</td><td>"+esc(item.quadrant===1||item.quadrant===2?"Ночная":"Дневная")+"</td><td>"+item.directionalArc.toFixed(5)+"°</td></tr>").join("");
+        const aspectUnsupportedRows=aspectDirections.unsupported.slice(0,30).map(item=>"<tr><td>"+(item.isConverse?"Классическая обратная":"Прямая")+"</td><td>"+esc(item.promissor)+"</td><td>"+esc(item.aspect+" "+item.aspectSide)+"</td><td>"+esc(item.significator)+"</td><td>"+esc(item.status)+"</td><td>"+esc(item.explanation||"Геометрия не поддерживается")+"</td></tr>").join("");
         const placidianRows=supported.map(item=>"<tr><td>"+(item.isConverse?"Классическая обратная":"Прямая")+"</td><td>"+esc(item.promissor)+"</td><td>"+esc(item.significator)+"</td><td>"+item.quadrant+"</td><td>"+item.directionalArc.toFixed(5)+"°</td><td>"+item.proportionalRatio.toFixed(5)+"</td></tr>").join("");
         const unsupportedRows=unsupported.map(item=>"<tr><td>"+esc(item.promissor)+"</td><td>"+esc(item.significator)+"</td><td>"+esc(item.status)+"</td><td>"+esc(item.explanation||"Геометрия не поддерживается")+"</td></tr>").join("");
         out.insertAdjacentHTML("beforeend",
@@ -792,13 +791,13 @@ document.getElementById("chartForm").addEventListener("submit",async e=>{
           "<p class='hint'>Проекция: "+esc(placidian.latitudeMode)+" · истинное наклонение: "+placidian.obliquity.toFixed(6)+"° · квадранты определены по домам Placidus.</p>"+
           "<div style='overflow:auto'><table style='width:100%;font-size:13px'><thead><tr><th>Режим</th><th>Промиссор</th><th>Сигнификатор</th><th>Квадрант</th><th>Геометрическая дуга</th><th>Доля полу́дуги</th></tr></thead><tbody>"+(placidianRows||"<tr><td colspan='6'>Нет поддержанных пар.</td></tr>")+"</tbody></table></div>"+
           (unsupportedRows?"<h4>Пары без поддержанной геометрии</h4><div style='overflow:auto'><table style='width:100%;font-size:13px'><thead><tr><th>Промиссор</th><th>Сигнификатор</th><th>Статус</th><th>Причина</th></tr></thead><tbody>"+unsupportedRows+"</tbody></table></div>":"")+
-          "<h3>Аспектные промиссоры: геометрия лучей</h3>"+
-          "<p class='hint'>Отдельная диагностика: положение аспектного луча относительно горизонта и выбор дневной/ночной полу́дуги исходной планеты. Это ещё не дуги дирекций.</p>"+
-          "<div class='cards'><div class='mini'><b>Аспектные лучи</b><span>"+aspectGeometry.count+"</span></div><div class='mini'><b>Геометрия поддержана</b><span>"+aspectGeometry.supportedCount+"</span></div><div class='mini'><b>Граничные/неподдержанные</b><span>"+aspectGeometry.unsupportedCount+"</span></div></div>"+
-          "<div style='overflow:auto'><table style='width:100%;font-size:13px'><thead><tr><th>Планета</th><th>Аспектный луч</th><th>Долгота луча</th><th>Высота</th><th>Выбранная полу́дуга</th><th>Величина</th></tr></thead><tbody>"+(aspectRows||"<tr><td colspan='6'>Нет лучей с поддержанной геометрией.</td></tr>")+"</tbody></table></div>"+
-          (aspectSupported.length>60?"<p class='hint'>Показаны первые 60 из "+aspectSupported.length+" геометрически поддержанных лучей.</p>":"")+
-          (aspectUnsupportedRows?"<h4>Аспектные лучи без поддержанной геометрии</h4><div style='overflow:auto'><table style='width:100%;font-size:13px'><thead><tr><th>Планета</th><th>Луч</th><th>Статус</th><th>Причина</th></tr></thead><tbody>"+aspectUnsupportedRows+"</tbody></table></div>":"")+
-          "<div class='notice'>"+aspectGeometry.limitations.map(esc).join(" ")+"</div>"+
+          "<h3>Первичные дирекции к аспектным точкам</h3>"+
+          "<p class='hint'>Зодиакальные аспектные лучи натальных сигнификаторов. В прямом режиме движется натальный промиссор к аспектной точке; в классическом converse роли меняются. Для полу́дуги движущейся точки учитывается сторона горизонта, на которой находится фиксированная цель.</p>"+
+          "<div class='cards'><div class='mini'><b>Рассчитанные дуги</b><span>"+aspectDirections.count+"</span></div><div class='mini'><b>Неподдержанные случаи</b><span>"+aspectDirections.unsupportedCount+"</span></div><div class='mini'><b>Пропущено совпадений</b><span>"+aspectDirections.skippedCount+"</span></div></div>"+
+          "<div style='overflow:auto'><table style='width:100%;font-size:13px'><thead><tr><th>Режим</th><th>Движущийся объект</th><th>Аспект цели</th><th>Цель</th><th>Высота луча</th><th>Полу́дуга</th><th>Дуга</th></tr></thead><tbody>"+(aspectRows||"<tr><td colspan='7'>Нет поддержанных аспектных дирекций.</td></tr>")+"</tbody></table></div>"+
+          (aspectDirections.directions.length>100?"<p class='hint'>Показаны первые 100 из "+aspectDirections.count+" поддержанных аспектных дирекций.</p>":"")+
+          (aspectUnsupportedRows?"<h4>Неподдержанные аспектные дирекции</h4><div style='overflow:auto'><table style='width:100%;font-size:13px'><thead><tr><th>Режим</th><th>Движущийся объект</th><th>Аспект</th><th>Цель</th><th>Статус</th><th>Причина</th></tr></thead><tbody>"+aspectUnsupportedRows+"</tbody></table></div>":"")+
+          "<div class='notice'>"+aspectDirections.limitations.map(esc).join(" ")+"</div>"+
           "<div class='notice'>"+placidian.limitations.map(esc).join(" ")+" Это исследовательский результат: он не датирует события и не прошёл независимую числовую сверку с GERMES 2.43.</div>"
         );
       }else{
