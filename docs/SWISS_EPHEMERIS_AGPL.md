@@ -22,8 +22,9 @@ Official license and project sources:
 The project uses the Astrodienst Swiss Ephemeris **3.02.00** calculation
 library compiled to WebAssembly by the `swe3wasm@3.2.0` binding project
 (maintainer: Alois Treindl). It supports browsers, web workers and Node.js.
-The package contains a 5.4 MB WASM module; Vite bundles it without special
-configuration.
+The package contains a 5.4 MB WASM module. The project uses Vite 8.4.6 and
+excludes `swe3wasm` from dependency pre-bundling so the Emscripten module can
+resolve its adjacent WASM binary correctly during development.
 
 The new adapter is `src/swiss-ephemeris.js` and imports `swe3wasm`.
 It uses the same C API names, constants and result structures as Swiss
@@ -98,20 +99,30 @@ self-hosted file origin or download/cache extended files automatically.
 Calculations without required files fail visibly; they must not be described
 as a successful SE3 result.
 
+## Verification status
+
+The latest GitHub Actions run passed:
+- Node.js 20, 22 and 24: unit tests, dependency audit and production build.
+- Chromium Playwright production smoke: one natal chart was calculated from
+  the built site. The test verified a successful HTTP 200 WASM response with
+  the WebAssembly magic header, app module readiness, valid form submission,
+  Swiss Ephemeris 3.02.00 result metadata, chart-wheel SVG, twelve house cusps,
+  and no uncaught browser or console errors.
+- GitHub Pages preview build and deployment.
+
+The browser smoke currently covers the natal-chart path only. It does not
+replace per-mode browser checks or independent astronomical comparison.
+
 ## Remaining validation
 
-1. Complete the current GitHub Actions run after the chart-mode migration:
-   tests, dependency audit and production build on Node 20, 22 and 24.
-2. Verify browser runtime loading and emitted WASM asset on the actual
-   GitHub Pages deployment; CI build alone does not prove browser execution.
-3. Compare the same full chart inputs with GERMES 2.43 and native Swiss
+1. Compare identical full chart inputs against GERMES 2.43 and native Swiss
    Ephemeris C reference values, including house cusps, angles, speeds,
    Chiron, asteroids, nodes and apsides.
-4. Add full per-chart metadata (engine version, data range, coordinate frame,
+2. Add full per-chart metadata (engine version, data range, coordinate frame,
    zodiac, house system and data-file status) to every report and archive item.
-5. Choose a self-hosted location and integrity/version strategy for the
+3. Choose a self-hosted location and integrity/version strategy for the
    extended `.se3` files before enabling dates outside 1200–2400.
-6. Finish the full Placidus semi-arc primary-direction implementation before
+4. Finish the full Placidus semi-arc primary-direction implementation before
    describing it as a complete professional direction system.
 
 ## Third-party notices
@@ -122,9 +133,11 @@ as a successful SE3 result.
   Treindl; it contains the Swiss Ephemeris 3.02.00 C library from Astrodienst.
   Preserve the upstream copyright and dual-license notice included in the
   package and its source repository.
-- `astronomy-engine@2.1.19` remains in use for the separately modelled Selena
-  h56 point and the restricted primary-direction coordinate transform. It
-  must not be removed until those remaining uses have been migrated and verified.
+- `astronomy-engine@2.1.19` remains in use for auxiliary orbital calculations
+  and the separately modelled hypothetical Selena h56 point. The limited
+  MC/IC primary-direction module now obtains true obliquity from Swiss
+  Ephemeris 3.02.00; this does not make the current meridian method a complete
+  Placidus semi-arc primary-direction implementation.
 
 Preserve all upstream copyright and license notices when redistributing
 third-party code or binaries. Do not use Astrodienst's name to promote this
