@@ -47,3 +47,51 @@ test("rejects malformed aspect definitions and missing retained latitude", () =>
     latitudeMode: "promissor", aspects: [{ name: "square", angle: 90 }]
   }), /широт/);
 });
+
+import { placidianAspectRaySemiArc } from "../src/primary-direction-aspect-promissors.js";
+
+test("selects the promissor diurnal semi-arc when its aspect ray is above horizon", () => {
+  const result = placidianAspectRaySemiArc({
+    aspectRay: { rightAscension: 0, declination: 0 },
+    promissorEquatorial: { declination: 10 },
+    geographicLatitude: 40,
+    rightAscensionMC: 0
+  });
+  assert.equal(result.status, "ok");
+  assert.equal(result.aspectRaySide, "above-horizon");
+  assert.equal(result.selectedSemiArc, "diurnal");
+  assert.ok(result.semiArc > 90);
+});
+
+test("selects the promissor nocturnal semi-arc when its aspect ray is below horizon", () => {
+  const result = placidianAspectRaySemiArc({
+    aspectRay: { rightAscension: 180, declination: 0 },
+    promissorEquatorial: { declination: 10 },
+    geographicLatitude: 40,
+    rightAscensionMC: 0
+  });
+  assert.equal(result.status, "ok");
+  assert.equal(result.aspectRaySide, "below-horizon");
+  assert.equal(result.selectedSemiArc, "nocturnal");
+  assert.ok(result.semiArc < 90);
+});
+
+test("does not guess the semi-arc at the horizon or for a circumpolar promissor", () => {
+  const boundary = placidianAspectRaySemiArc({
+    aspectRay: { rightAscension: 90, declination: 0 },
+    promissorEquatorial: { declination: 10 },
+    geographicLatitude: 0,
+    rightAscensionMC: 0
+  });
+  assert.equal(boundary.status, "horizon-boundary");
+  assert.equal(boundary.semiArc, null);
+
+  const circumpolar = placidianAspectRaySemiArc({
+    aspectRay: { rightAscension: 0, declination: 0 },
+    promissorEquatorial: { declination: 80 },
+    geographicLatitude: 60,
+    rightAscensionMC: 0
+  });
+  assert.equal(circumpolar.status, "unsupported-circumpolar-promissor");
+  assert.equal(circumpolar.semiArc, null);
+});
