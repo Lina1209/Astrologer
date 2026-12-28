@@ -28,7 +28,7 @@ test("Venus control documentation is a real Markdown section, not escaped text",
   assert.ok(start >= 0 && end > start);
   const section = documentation.slice(start, end);
   assert.match(section, /Astronomical Almanac 2016/);
-  assert.match(section, /2457496\\.000787/);
-  assert.match(section, /14\\.56313696°/);
+  assert.ok(section.includes("2457496.000787"));
+  assert.ok(section.includes("14.56313696°"));
   assert.doesNotMatch(section, /\\\\n/);
 });
