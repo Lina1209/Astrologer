@@ -86,6 +86,7 @@ button,input,select{font:inherit}button{cursor:pointer}.shell{max-width:1200px;m
 <div class="field"><label for="germesTabularFile">Таблица GERMES — CSV / TSV / HTML</label><input id="germesTabularFile" type="file" accept=".csv,.tsv,.txt,.html,.htm,text/csv,text/html,text/tab-separated-values"></div>
 <div id="germesTabularStatus" class="hint" role="status" aria-live="polite">Табличный файл не загружен.</div>
 <div id="germesTabularDetails" class="hidden"></div>
+<div id="germesColumnMapper" class="hidden"></div>
 <div class="field"><label for="germesReferenceFile">Подготовленный JSON-эталон</label><input id="germesReferenceFile" type="file" accept=".json,application/json"></div>
 <div id="germesReferenceStatus" class="hint" role="status" aria-live="polite">Эталон не загружен.</div>
 <div id="germesReferenceDetails" class="hidden"></div>
@@ -119,6 +120,7 @@ import { parseGermesReferenceJSON } from "./src/germes-reference-import.js";
 import { compareReferenceCharts } from "./src/reference-comparison.js";
 import { buildObservedGermesChart } from "./src/germes-chart-adapter.js";
 import { parseGermesTabularExport } from "./src/germes-tabular-export.js";
+import { mapGermesPositionTable } from "./src/germes-tabular-mapper.js";
 const titles={natal:"Данные рождения",moment:"Параметры карты выбранного момента",synastry:"Данные двух людей",transits:"Натальная карта и выбранный момент",progressions:"Данные для прогрессий",returns:"Возвраты и солнечная дуга",directions:"Первичные дирекции · MC/IC",archive:"Личный архив"};
 let mode="natal";
 let importedGermesReference=null;
@@ -128,6 +130,9 @@ const germesComparisonResult=document.getElementById("germesComparisonResult");
 const germesTabularInput=document.getElementById("germesTabularFile");
 const germesTabularStatus=document.getElementById("germesTabularStatus");
 const germesTabularDetails=document.getElementById("germesTabularDetails");
+const germesColumnMapper=document.getElementById("germesColumnMapper");
+let activeGermesTabular=null;
+let activeGermesFilename="germes-export";
 germesTabularInput.addEventListener("change",async()=>{
   const file=germesTabularInput.files?.[0];
   if(!file)return;
@@ -140,6 +145,86 @@ germesTabularInput.addEventListener("change",async()=>{
     summary.className="hint";
     summary.textContent="Формат: "+parsed.format+" · таблиц: "+parsed.tableCount+" · строк: "+parsed.rowCount+". Показаны исходные значения; смысл и единицы столбцов не угадываются.";
     germesTabularDetails.append(summary);
+    activeGermesTabular=parsed;
+    activeGermesFilename=file.name;
+    germesColumnMapper.replaceChildren();
+    germesColumnMapper.classList.remove("hidden");
+    const mapperTitle=document.createElement("h4");
+    mapperTitle.textContent="Явное сопоставление столбцов";
+    const mapperHint=document.createElement("p");
+    mapperHint.className="hint";
+    mapperHint.textContent="Выберите таблицу и столбцы вручную. Подписи заголовков показаны только для удобства — приложение не определяет их смысл автоматически.";
+    germesColumnMapper.append(mapperTitle,mapperHint);
+    const controls=document.createElement("div");
+    controls.className="grid";
+    const addSelect=(label,id,options)=>{
+      const wrap=document.createElement("div");wrap.className="field";
+      const caption=document.createElement("label");caption.textContent=label;caption.htmlFor=id;
+      const select=document.createElement("select");select.id=id;
+      options.forEach(option=>{const item=document.createElement("option");item.value=option.value;item.textContent=option.label;select.append(item);});
+      wrap.append(caption,select);controls.append(wrap);return select;
+    };
+    const tableSelect=addSelect("Таблица для положений","germesMapTable",parsed.tables.map((rows,index)=>({value:String(index),label:"Таблица "+(index+1)+" · "+rows.length+" строк"})));
+    const headerWrap=document.createElement("label");headerWrap.className="hint";
+    const headerCheck=document.createElement("input");headerCheck.type="checkbox";headerCheck.checked=true;headerCheck.id="germesMapHeader";
+    headerWrap.append(headerCheck,document.createTextNode(" Первая строка — заголовки"));germesColumnMapper.append(controls,headerWrap);
+    const columnControls=document.createElement("div");columnControls.className="grid";germesColumnMapper.append(columnControls);
+    const rebuildColumnChoices=()=>{
+      columnControls.replaceChildren();
+      const rows=parsed.tables[Number(tableSelect.value)]||[];
+      const width=Math.max(0,...rows.slice(0,20).map(row=>row.length));
+      const options=Array.from({length:width},(_,index)=>{
+        const header=headerCheck.checked?String(rows[0]?.[index]??"").trim():"";
+        return {value:String(index),label:"Столбец "+(index+1)+(header?" — "+header.slice(0,48):"")};
+      });
+      const addColumn=(label,id,required)=>{
+        const wrap=document.createElement("div");wrap.className="field";
+        const caption=document.createElement("label");caption.textContent=label;caption.htmlFor=id;
+        const select=document.createElement("select");select.id=id;
+        if(!required){const none=document.createElement("option");none.value="";none.textContent="Не использовать";select.append(none);}
+        options.forEach(option=>{const item=document.createElement("option");item.value=option.value;item.textContent=option.label;select.append(item);});
+        wrap.append(caption,select);columnControls.append(wrap);return select;
+      };
+      addColumn("Название объекта","germesMapObject",true);
+      addColumn("Эклиптическая долгота","germesMapLongitude",true);
+      addColumn("Эклиптическая широта (если есть)","germesMapLatitude",false);
+      addColumn("Скорость долготы °/сутки (если есть)","germesMapSpeed",false);
+    };
+    tableSelect.addEventListener("change",rebuildColumnChoices);
+    headerCheck.addEventListener("change",rebuildColumnChoices);
+    rebuildColumnChoices();
+    const formatWrap=document.createElement("div");formatWrap.className="field";
+    const formatLabel=document.createElement("label");formatLabel.textContent="Формат угловых значений";
+    const formatSelect=document.createElement("select");formatSelect.id="germesMapAngleFormat";
+    [["decimal","Десятичные градусы"],["dms","Градусы / минуты / секунды"]].forEach(([value,label])=>{const option=document.createElement("option");option.value=value;option.textContent=label;formatSelect.append(option);});
+    formatWrap.append(formatLabel,formatSelect);
+    const buildButton=document.createElement("button");buildButton.type="button";buildButton.className="primary";buildButton.textContent="Сформировать JSON-эталон из выбранных столбцов";
+    const mapStatus=document.createElement("p");mapStatus.className="hint";mapStatus.setAttribute("role","status");mapStatus.setAttribute("aria-live","polite");
+    buildButton.addEventListener("click",()=>{
+      try{
+        const mapped=mapGermesPositionTable(parsed.tables[Number(tableSelect.value)],{
+          objectColumn:document.getElementById("germesMapObject").value,
+          longitudeColumn:document.getElementById("germesMapLongitude").value,
+          latitudeColumn:document.getElementById("germesMapLatitude").value,
+          speedColumn:document.getElementById("germesMapSpeed").value,
+          headerRow:headerCheck.checked
+        },{angleFormat:formatSelect.value});
+        const documentData={
+          schemaVersion:1,
+          reference:{software:"GERMES",version:"2.43",sourceFile:file.name,capturedAt:new Date().toISOString(),notes:"Создано ручным сопоставлением столбцов. Проверьте метаданные и единицы по исходному экспорту."},
+          settings:{dateLocal:"",timeLocal:"",timeZone:"",utcOffset:"",daylightSaving:null,latitudeDeg:null,longitudeDeg:null,zodiac:"tropical",ayanamsha:null,center:"geocentric",houseSystem:"",nodeType:"",apogeeType:"",deltaTSource:""},
+          epochs:{jdUT:null,jdTT:null},
+          positions:mapped.positions,
+          angles:mapped.angles
+        };
+        const blob=new Blob([JSON.stringify(documentData,null,2)],{type:"application/json"});
+        const url=URL.createObjectURL(blob);
+        const link=document.createElement("a");link.href=url;link.download=file.name.replace(/\\.[^.]+$/,"")+".germes-reference-draft.json";
+        document.body.append(link);link.click();link.remove();URL.revokeObjectURL(url);
+        mapStatus.textContent="Черновик создан: объектов "+mapped.positionRows+", строк углов/куспидов "+mapped.angleRows+", незаполненных куспидов "+mapped.missingCusps+". Заполните в JSON точную дату/время, зону, координаты, зодиак, систему домов, узлы/апогей и JD UT/TT по GERMES перед сравнением.";
+      }catch(error){mapStatus.textContent=String(error.message||error);}
+    });
+    germesColumnMapper.append(formatWrap,buildButton,mapStatus);
     parsed.tables.forEach((rows,index)=>{
       const heading=document.createElement("h4");
       heading.textContent="Таблица "+(index+1);
@@ -165,7 +250,7 @@ germesTabularInput.addEventListener("change",async()=>{
         germesTabularDetails.append(note);
       }
     });
-    germesTabularStatus.textContent="Табличный экспорт прочитан. Это предварительный просмотр, не численная сверка.";
+    germesTabularStatus.textContent="Табличный экспорт прочитан. Укажите столбцы вручную и сформируйте черновик JSON; перед сверкой обязательно заполните параметры карты.";
     germesTabularDetails.classList.remove("hidden");
   }catch(error){
     germesTabularStatus.textContent=String(error.message||error);
