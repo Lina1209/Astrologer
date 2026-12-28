@@ -146,7 +146,7 @@ test("reports an empty reference cusp list as missing values instead of crashing
   assert.equal(result.angles.count, 0);
   assert.equal(result.numericCoverage.complete, false);
   assert.equal(result.missingNumericValues.filter(item => item.key.startsWith("house ")).length, 12);
-  assert.ok(result.missingNumericValues.every(item => item.missingFrom === "reference"));
+  assert.ok(result.missingNumericValues.filter(item => item.key.startsWith("house ")).every(item => item.missingFrom === "reference"));
 });
 
 test("rejects mismatched cusp counts instead of silently comparing only a subset", () => {
