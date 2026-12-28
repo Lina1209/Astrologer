@@ -2,7 +2,9 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   calculateHorizonAnglePrimaryDirections,
-  horizonAscensionalDifference
+  horizonAscensionalDifference,
+  normalizeHorizonAngle,
+  signedHorizonArc
 } from "../src/horizon-angle-directions.js";
 
 test("reproduces the published zodiacal OA direction to ASC example", () => {
@@ -86,14 +88,16 @@ test("rejects invalid chart inputs and unsupported keys", () => {
   assert.throws(() => calculateHorizonAnglePrimaryDirections({ ...base, natalInstant: "2026-02-30T12:00:00Z" }), /существующую календарную дату/);
 });
 
-\ntest("normalizes RA/OA/OD wraparound and preserves signed short arcs", () => {
+
+test("normalizes RA/OA/OD wraparound and preserves signed short arcs", () => {
   assert.equal(normalizeHorizonAngle(450), 90);
   assert.equal(normalizeHorizonAngle(-10), 350);
   assert.equal(signedHorizonArc(2, 350), 12);
   assert.equal(signedHorizonArc(350, 2), -12);
   assert.equal(signedHorizonArc(360, 0), 0);
 });
-\ntest("keeps near-polar but non-circumpolar geometry supported", () => {
+
+test("keeps near-polar but non-circumpolar geometry supported", () => {
   const result = horizonAscensionalDifference(10, 80);
   assert.equal(result.supported, true);
   assert.ok(Number.isFinite(result.value));
