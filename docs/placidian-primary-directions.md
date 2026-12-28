@@ -1,21 +1,40 @@
-# Ptolemy / Placidus-classic primary-direction kernel
+# Ptolemy / Placidus-classic primary-direction research modules
 
-The module src/placidian-primary-directions.js implements the published proportional semi-arc construction for one supplied promissor/significator pair.
+## Pair kernel
 
-## Implemented
-- Equatorial coordinates are supplied explicitly (RA and declination).
-- Ascensional difference and the significator's diurnal/nocturnal semi-arcs are calculated for the birth latitude.
-- The significator's quadrant selects lower-meridian-distance/nocturnal-semi-arc or upper-meridian-distance/diurnal-semi-arc proportion.
-- SRC, SOR, proportional part and directional arc are returned as inspectable diagnostics.
-- Both published regional conventions are explicit: eight quadrant-table permutations, or oblique descensions in quadrants 2 and 3 with the uniform adjustment.
-- Circumpolar or inconsistent semi-arc positions return explicit unsupported statuses.
+`src/placidian-primary-directions.js` implements the proportional semi-arc construction for one supplied promissor/significator pair. It calculates ascensional difference, diurnal/nocturnal semi-arcs, SRC/SOR, proportional part and directional arc. It exposes two regional conventions explicitly and returns unsupported statuses for circumpolar or inconsistent geometry.
 
-## Not yet a complete chart-wide engine
-The kernel does not yet enumerate all planets and aspect promissors, calculate chart positions from natal input, derive significator quadrants from verified quadrant cusps, implement mundane/Placidus position-circle directions, filter direct/converse events, or convert arcs to dates with Ptolemy/Naibod/solar-RA keys. The caller must not infer a significator quadrant from Whole Sign houses. This kernel is not exposed as a production UI mode.
+## Chart-wide pair enumeration
+
+`src/placidian-primary-directions-set.js` enumerates supplied promissor/significator pairs, skips same-name self-pairs, validates coordinates and requires an explicit quadrant for each significator. It does not infer houses or coordinates.
+
+`src/placidian-chart-adapter.js` adapts a calculated natal chart:
+- requires the selected house system to be Placidus;
+- derives each point's house from the supplied 12 cusps;
+- maps houses 1–3, 4–6, 7–9 and 10–12 to the four quadrants;
+- converts ecliptic coordinates to equatorial RA/declination using Swiss Ephemeris true obliquity;
+- offers a zodiacal projection (beta = 0) and an actual-ecliptic-latitude projection;
+- reports excluded objects instead of silently assuming missing latitude.
+
+This is a research adapter, not a complete or professionally validated primary-direction engine. The quadrant mapping depends on the supplied Placidus cusp sequence and the current house assignment convention; validate it against independent worked charts before treating it as a production result.
+
+## Not implemented by these modules
+
+- aspect promissors (dexter/sinister) and their exact projection conventions;
+- ASC/DSC, MC/IC and house-cusp significators in the pair engine;
+- direct/converse event selection and duplicate-event resolution for the full chart;
+- key-based conversion of directional arcs to ages/dates;
+- Placidus Under the Pole;
+- full Placidian Mundo position-circle construction;
+- Regiomontanus directions.
+
+Do not label solar arc or secondary progressions as primary directions. Do not mix the zodiacal semi-arc construction with Mundo or Under-the-Pole methods.
 
 ## Validation status
-Unit tests cover geometry branches and diagnostics; they are not independent published chart controls. Before professional validation, compare a complete natal input and worked direction against an independent implementation and record the exact convention. No GERMES 2.43 export has been supplied or run.
+
+Unit tests cover pair enumeration, input validation, quadrant assignment and explicit unsupported cases. They are software regression tests, not independent numerical controls. The adapter has not been validated against a published complete-chart result, native Swiss Ephemeris C output, or a supplied GERMES 2.43 export. It must remain clearly marked as research until those controls pass.
 
 ## References
-- Regulus Astrology, Technical Notes on Primary Directions, pp. 4–5: SRC/SOR proportional-part construction and quadrant-specific adjustment: https://regulus-astrology.com/pdf/PD%20-%20Technical%20Notes%20on%20Primary%20Directions.pdf
+
+- Regulus Astrology, Technical Notes on Primary Directions (2009/2011), mathematical outline for Ptolemy directions, Placidus-under-the-pole section, and Placidian Mundo worked examples: https://regulus-astrology.com/pdf/PD%20-%20Technical%20Notes%20on%20Primary%20Directions.pdf
 - Astro Gold, Primary Directions Options: distinctions between semi-arc, Regiomontanus, Placidus-under-the-pole and zodiacal/mundo methods: https://www.astrogold.io/AG-MacOS-Help/primary_directions_options.html
