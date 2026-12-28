@@ -18,6 +18,17 @@ function toDate(value, label) {
   if (typeof value === "string" && !/(?:Z|[+-]\d{2}:\d{2})$/i.test(value)) {
     throw new TypeError("Строковая дата для «" + label + "» должна содержать часовой пояс (Z или ±HH:MM).");
   }
+  if (typeof value === "string") {
+    const match = /^(\d{4})-(\d{2})-(\d{2})(?:T|$)/.exec(value);
+    if (match) {
+      const year=Number(match[1]), month=Number(match[2]), day=Number(match[3]);
+      const leap=year%4===0&&(year%100!==0||year%400===0);
+      const monthDays=[31,leap?29:28,31,30,31,30,31,31,30,31,30,31];
+      if(month<1||month>12||day<1||day>monthDays[month-1]) {
+        throw new RangeError("Дата для «" + label + "» содержит несуществующий календарный день.");
+      }
+    }
+  }
   const date = value instanceof Date ? new Date(value.getTime()) : new Date(value);
   if (!Number.isFinite(date.getTime())) throw new TypeError("Укажите корректную дату: " + label + ".");
   return date;

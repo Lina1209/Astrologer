@@ -86,3 +86,11 @@ test("secondary progressions reject maps without supported planetary names", () 
     natalPositions: { "Sun": { longitude: 15 }, "Ascendant": { longitude: 123 } }
   }), /нет поддерживаемых объектов прогрессий/);
 });
+
+test("secondary progressions reject impossible Gregorian calendar dates",()=>{
+ const base={targetInstant:"2030-01-01T00:00:00Z"};
+ assert.throws(()=>calculateSecondaryProgressions({...base,natalInstant:"2025-02-30T12:00:00Z"}),/несуществующий календарный день/);
+ assert.throws(()=>calculateSecondaryProgressions({natalInstant:"2000-01-01T00:00:00Z",targetInstant:"2025-04-31T00:00:00Z"}),/несуществующий календарный день/);
+ assert.throws(()=>calculateSecondaryProgressions({natalInstant:"1900-02-29T12:00:00Z",targetInstant:"2000-01-01T00:00:00Z"}),/несуществующий календарный день/);
+ assert.doesNotThrow(()=>calculateSecondaryProgressions({natalInstant:"2000-02-29T12:00:00Z",targetInstant:"2001-01-01T00:00:00Z"}));
+});
