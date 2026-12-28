@@ -51,3 +51,12 @@ test("changing birth date reuses the resolved birthplace and does not repeat geo
   assert.match(html, /document\.getElementById\("birthDate"\)\.addEventListener\("change",\(\)=>\{\s*showBirthZoneOffset\(\);\s*\}\);/);
   assert.doesNotMatch(html, /birthDate"\)\.addEventListener\("change",\(\)=>\{\s*resolvedBirthPlaceKey="";\s*if\(document\.getElementById\("birthPlace"\)\.value\.trim\(\)\)resolveBirthPlace\(\)/);
 });
+
+
+test("birth timezone remains manually editable when external place lookup is unavailable", () => {
+  const timezoneField = html.match(/<input id="timezone"[^>]*>/)?.[0] || "";
+  assert.match(timezoneField, /required/);
+  assert.doesNotMatch(timezoneField, /readonly|disabled/);
+  assert.match(timezoneField, /Asia\\/Almaty/);
+  assert.match(html, /Можно продолжить с ручным вводом координат и часового пояса/);
+});
