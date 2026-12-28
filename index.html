@@ -36,7 +36,7 @@ button,input,select{font:inherit}button{cursor:pointer}.shell{max-width:1200px;m
 <div id="synastryFields" class="hidden">
 <h3>Вторая натальная карта</h3>
 <div class="field"><label for="personB">Имя второго человека</label><input id="personB" placeholder="Второй человек"></div>
-<div class="grid"><div class="field"><label for="birthDateB">Дата рождения</label><input id="birthDateB" type="date"></div><div class="field"><label for="birthTimeB">Местное время</label><input id="birthTimeB" type="time" value="12:00"></div></div>
+<div class="grid"><div class="field"><label for="birthDateB">Дата рождения</label><input id="birthDateB" type="date"></div><div class="field"><label for="birthTimeB">Местное время</label><input id="birthTimeB" type="time" value="12:00"></div></div><label class="hint"><input id="unknownTimeB" type="checkbox"> Время рождения второго человека неизвестно или приблизительно</label><p class="hint" id="unknownTimeBHint">При неизвестном времени сравниваются планетные положения; дома второй карты не рассчитываются.</p>
 <div class="field"><label for="birthPlaceB">Место рождения</label><input id="birthPlaceB" placeholder="Город, страна"></div>
 <div class="grid"><div class="field"><label for="latitudeB">Широта</label><input id="latitudeB" type="number" step="any"></div><div class="field"><label for="longitudeB">Долгота</label><input id="longitudeB" type="number" step="any"></div></div>
 <div class="field"><label for="timezoneB">Часовой пояс второго человека</label><input id="timezoneB" placeholder="Europe/Moscow или +05:00"></div>
@@ -109,6 +109,11 @@ const birthTimeControl=document.getElementById("birthTime");
 function syncUnknownTimeControl(){birthTimeControl.required=!unknownTimeControl.checked;birthTimeControl.disabled=unknownTimeControl.checked;document.getElementById("unknownTimeHint").classList.toggle("hidden",!unknownTimeControl.checked);}
 unknownTimeControl.addEventListener("change",syncUnknownTimeControl);
 syncUnknownTimeControl();
+const unknownTimeBControl=document.getElementById("unknownTimeB");
+const birthTimeBControl=document.getElementById("birthTimeB");
+function syncUnknownTimeBControl(){birthTimeBControl.required=!unknownTimeBControl.checked;birthTimeBControl.disabled=unknownTimeBControl.checked;document.getElementById("unknownTimeBHint").classList.toggle("hidden",!unknownTimeBControl.checked);}
+unknownTimeBControl.addEventListener("change",syncUnknownTimeBControl);
+syncUnknownTimeBControl();
 document.querySelectorAll("[data-mode]").forEach(b=>b.addEventListener("click",()=>{mode=b.dataset.mode;document.querySelectorAll("[data-mode]").forEach(x=>x.classList.toggle("active",x===b));document.getElementById("formTitle").textContent=titles[mode];document.getElementById("chartForm").classList.toggle("hidden",mode==="archive");document.getElementById("archiveControls").classList.toggle("hidden",mode!=="archive");document.getElementById("synastryFields").classList.toggle("hidden",mode!=="synastry");document.getElementById("transitFields").classList.toggle("hidden",mode!=="transits");document.getElementById("progressionsFields").classList.toggle("hidden",mode!=="progressions");document.getElementById("returnsFields").classList.toggle("hidden",mode!=="returns");document.getElementById("directionsFields").classList.toggle("hidden",mode!=="directions");document.getElementById("welcome").classList.remove("hidden");document.getElementById("result").classList.add("hidden");if(mode==="archive")renderArchive();}));
 
 let pendingArchiveRecord=null;
@@ -203,7 +208,7 @@ document.getElementById("chartForm").addEventListener("submit",e=>{
   out.classList.remove("hidden");
   if(mode==="archive"){renderArchive();document.getElementById("welcome").classList.add("hidden");out.classList.add("hidden");return;}
   const birthTimeUnknown=document.getElementById("unknownTime").checked;
-  if(birthTimeUnknown && !["natal","progressions"].includes(mode)){
+  if(birthTimeUnknown && !["natal","progressions","synastry"].includes(mode)){
     out.innerHTML="<h2>Недостаточно данных для выбранного режима</h2><p>Время рождения отмечено как неизвестное. В этом режиме требуются точные углы или дома натальной карты. Снимите отметку и укажите подтверждённое местное время. Неизвестное время нельзя заменять полуднем для расчёта углов.</p>";
     return;
   }
@@ -225,7 +230,7 @@ document.getElementById("chartForm").addEventListener("submit",e=>{
       return;
     }
     let latitude=null,longitude=null,houses=null;
-    if(mode!=="progressions"){
+    if(mode!=="progressions" && !(birthTimeUnknown && mode==="synastry")){
       const latText=document.getElementById("latitude").value.trim();
       const lonText=document.getElementById("longitude").value.trim();
       if(!latText||!lonText) throw new Error("Введите широту и долготу места рождения. Приблизительные координаты не подставляются автоматически.");
@@ -323,19 +328,24 @@ document.getElementById("chartForm").addEventListener("submit",e=>{
     }
     if(mode==="synastry"){
       const dateB=document.getElementById("birthDateB").value;
-      const timeB=document.getElementById("birthTimeB").value;
+      const unknownTimeB=document.getElementById("unknownTimeB").checked;
+      const timeB=unknownTimeB?"12:00":document.getElementById("birthTimeB").value;
       const timezoneB=document.getElementById("timezoneB").value.trim();
-      if(!dateB||!timeB||!timezoneB) throw new Error("Для второго человека укажите дату, местное время и часовой пояс рождения.");
+      if(!dateB||(!unknownTimeB&&!timeB)||!timezoneB) throw new Error("Для второго человека укажите дату, местное время (или отметьте, что оно неизвестно) и часовой пояс рождения.");
       const instantB=localBirthInstant(dateB,timeB,timezoneB);
-      const latBText=document.getElementById("latitudeB").value.trim(),lonBText=document.getElementById("longitudeB").value.trim();
-      if(!latBText||!lonBText) throw new Error("Введите широту и долготу места рождения второго человека.");
-      const latB=Number(latBText),lonB=Number(lonBText);
       const chartB=calculateGeocentricPositions(instantB);
-      const housesB=calculateAnglesAndHouses({instant:instantB,latitude:latB,longitude:lonB,houseSystem:document.getElementById("houseSystem").value});
-      const syn=calculateSynastry({personA:result.positions,personB:chartB.positions,cuspsA:houses.cusps,cuspsB:housesB.cusps});
+      let housesB=null;
+      if(!unknownTimeB){
+        const latBText=document.getElementById("latitudeB").value.trim(),lonBText=document.getElementById("longitudeB").value.trim();
+        if(!latBText||!lonBText) throw new Error("Для точного времени второго человека введите широту и долготу места рождения.");
+        const latB=Number(latBText),lonB=Number(lonBText);
+        housesB=calculateAnglesAndHouses({instant:instantB,latitude:latB,longitude:lonB,houseSystem:document.getElementById("houseSystem").value});
+      }
+      const syn=calculateSynastry({personA:result.positions,personB:chartB.positions,cuspsA:houses?.cusps||[],cuspsB:housesB?.cusps||[]});
       const interRows=syn.interAspects.map(a=>"<tr><td>"+esc(a.planetA)+"</td><td>"+esc(a.symbol+" "+a.name)+"</td><td>"+esc(a.planetB)+"</td><td>"+a.separation.toFixed(2)+"°</td><td>"+a.orb.toFixed(2)+"°</td></tr>").join("");
       const overlayRows=items=>items.map(x=>"<tr><td>"+esc(x.planet)+"</td><td>"+(x.house??"—")+"</td><td>"+esc(zodiacPosition(x.longitude).formatted)+"</td></tr>").join("");
-      out.innerHTML="<h2>Синастрия · "+esc(document.getElementById("person").value)+" и "+esc(document.getElementById("personB").value)+"</h2><p class=\"hint\">Первая карта: "+result.instant+". Вторая карта: "+chartB.instant+".</p><h3>Межпланетные аспекты</h3><div style=\"overflow:auto\"><table style=\"width:100%;font-size:13px\"><thead><tr><th>Планета A</th><th>Аспект</th><th>Планета B</th><th>Угол</th><th>Орбис</th></tr></thead><tbody>"+interRows+"</tbody></table></div><h3>Планеты A в домах B</h3><div style=\"overflow:auto\"><table style=\"width:100%;font-size:13px\"><thead><tr><th>Планета A</th><th>Дом B</th><th>Положение</th></tr></thead><tbody>"+overlayRows(syn.aInB)+"</tbody></table></div><h3>Планеты B в домах A</h3><div style=\"overflow:auto\"><table style=\"width:100%;font-size:13px\"><thead><tr><th>Планета B</th><th>Дом A</th><th>Положение</th></tr></thead><tbody>"+overlayRows(syn.bInA)+"</tbody></table></div><div class=\"notice\">Синастрия показывает символические астрологические связи, а не измеряет качество отношений и не заменяет общение. "+syn.limitations.join(" ")+"</div>";
+      const unknownNote=(birthTimeUnknown?"Время первой карты неизвестно: планетные долготы рассчитаны на условный полдень; дома первой карты не показаны. ":"")+(unknownTimeB?"Время второй карты неизвестно: планетные долготы рассчитаны на условный полдень; дома второй карты не показаны. ":"");
+      out.innerHTML="<h2>Синастрия · "+esc(document.getElementById("person").value)+" и "+esc(document.getElementById("personB").value)+"</h2><p class=\"hint\">Первая карта: "+result.instant+". Вторая карта: "+chartB.instant+".</p>"+(unknownNote?"<div class=\"notice\">"+esc(unknownNote)+" Положение Луны и быстрых объектов может отличаться в течение суток; интерпретируйте их осторожно. Межпланетные аспекты остаются ориентировочными.</div>":"")+"<h3>Межпланетные аспекты</h3><div style=\"overflow:auto\"><table style=\"width:100%;font-size:13px\"><thead><tr><th>Планета A</th><th>Аспект</th><th>Планета B</th><th>Угол</th><th>Орбис</th></tr></thead><tbody>"+interRows+"</tbody></table></div><h3>Планеты A в домах B</h3><div style=\"overflow:auto\"><table style=\"width:100%;font-size:13px\"><thead><tr><th>Планета A</th><th>Дом B</th><th>Положение</th></tr></thead><tbody>"+overlayRows(syn.aInB)+"</tbody></table></div><h3>Планеты B в домах A</h3><div style=\"overflow:auto\"><table style=\"width:100%;font-size:13px\"><thead><tr><th>Планета B</th><th>Дом A</th><th>Положение</th></tr></thead><tbody>"+overlayRows(syn.bInA)+"</tbody></table></div><div class=\"notice\">Синастрия показывает символические астрологические связи, а не измеряет качество отношений и не заменяет общение. "+syn.limitations.join(" ")+"</div>";
       out.insertAdjacentHTML("afterbegin",reportExportToolbar);
       return;
     }

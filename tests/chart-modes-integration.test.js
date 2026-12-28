@@ -60,3 +60,13 @@ test("meridian primary-directions pipeline returns dated events from calculated 
  assert.equal(result.natalInstant,natalInstant.toISOString()); assert.ok(result.directions.length>0);
  assert.ok(result.directions.every(item=>Number.isFinite(Date.parse(item.date))&&item.ageYears>=0&&item.ageYears<=100));
 });
+
+test("synastry remains available when either birth time is unknown, without inventing house overlays",()=>{
+ const instantA=localTimeToUtc({date:"2000-01-15",time:"12:00",timeZone:"Asia/Almaty"});
+ const instantB=localTimeToUtc({date:"1985-06-20",time:"12:00",timeZone:"Europe/Moscow"});
+ const chartA=calculateGeocentricPositions(instantA),chartB=calculateGeocentricPositions(instantB);
+ const synastry=calculateSynastry({personA:chartA.positions,personB:chartB.positions,cuspsA:[],cuspsB:[]});
+ assert.ok(synastry.interAspects.length>0);
+ assert.ok(synastry.aInB.every(item=>item.house===null));
+ assert.ok(synastry.bInA.every(item=>item.house===null));
+});

@@ -23,3 +23,11 @@ test("unknown-time birth is rejected for modes that require natal angles or hous
   assert.match(html, /требуются точные углы или дома натальной карты/);
   assert.match(html, /Неизвестное время нельзя заменять полуднем для расчёта углов/);
 });
+
+test("synastry exposes a separate unknown-time control for the second person", () => {
+  assert.match(html, /id="unknownTimeB"[^>]*type="checkbox"|type="checkbox"[^>]*id="unknownTimeB"/);
+  assert.match(html, /birthTimeBControl\.required=!unknownTimeBControl\.checked/);
+  assert.match(html, /birthTimeBControl\.disabled=unknownTimeBControl\.checked/);
+  assert.match(html, /if\(birthTimeUnknown && !\["natal","progressions","synastry"\]\.includes\(mode\)\)/);
+  assert.match(html, /cuspsA:houses\?\.cusps\|\|\[\],cuspsB:housesB\?\.cusps\|\|\[\]/);
+});
