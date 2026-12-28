@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   interpretDetailedPlacements, interpretDetailedAspects, interpretDetailedAngles, interpretHouseCusps, interpretHouseRulers, interpretDispositorChains, interpretTraditionalReceptions,
-  interpretSynastryDetails, interpretTransitDetails, interpretTraditionalDignities, interpretChartRuler, synthesizeTraditionalChart, interpretProgressionAspects, interpretMeridianDirections, detectAspectConfigurations,
+  interpretSynastryDetails, interpretTransitDetails, interpretTraditionalDignities, interpretChartRuler, synthesizeTraditionalChart, interpretProgressionAspects, interpretMeridianDirections, detectAspectConfigurations, interpretAspectConfigurationContext,
   DETAILED_INTERPRETATION_COVERAGE
 } from "../src/detailed-interpretations.js";
 
@@ -243,4 +243,24 @@ test("integrated synthesis reports missing data explicitly",()=>{
  assert.equal(result.coverage.houseRulers,0);
  assert.match(result.sections[0].text,/Асцендент не передан/);
  assert.match(result.sections[3].text,/не переданы/);
+});
+
+test("aspect configuration context identifies the apex and relates participants to houses and chart ruler",()=>{
+ const positions={"Солнце":{longitude:15},"Луна":{longitude:95},"Марс":{longitude:185},"Венера":{longitude:45},"Меркурий":{longitude:75},"Юпитер":{longitude:255},"Сатурн":{longitude:285}};
+ const aspects=[{a:"Солнце",b:"Луна",name:"Оппозиция"},{a:"Солнце",b:"Марс",name:"Квадрат"},{a:"Луна",b:"Марс",name:"Квадрат"}];
+ const result=interpretAspectConfigurationContext({aspects,positions,cusps,ascendant:15,sect:"day"});
+ assert.equal(result.length,1);
+ assert.equal(result[0].type,"Тау-квадрат");
+ assert.equal(result[0].apex,"Марс");
+ assert.deepEqual(result[0].base,["Солнце","Луна"]);
+ assert.equal(result[0].rulerInvolved,true);
+ assert.match(result[0].context,/управитель Ascendant/);
+ assert.equal(result[0].planetDetails.length,3);
+});
+test("aspect context does not invent missing positions or configurations",()=>{
+ const result=interpretAspectConfigurationContext({aspects:[{a:"Солнце",b:"Луна",name:"Оппозиция"},{a:"Солнце",b:"Марс",name:"Квадрат"},{a:"Луна",b:"Марс",name:"Квадрат"}],positions:{}});
+ assert.equal(result.length,1);
+ assert.ok(result[0].planetDetails.every(x=>x.includes("отсутствует")));
+ assert.equal(result[0].rulerInvolved,false);
+ assert.deepEqual(interpretAspectConfigurationContext({}),[]);
 });
