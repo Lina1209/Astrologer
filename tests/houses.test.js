@@ -96,3 +96,19 @@ test("accepts equivalent explicit UTC offsets for house angles", () => {
   assert.equal(utc.midheaven, offset.midheaven);
   assert.deepEqual(utc.cusps, offset.cusps);
 });
+
+
+test("marks the explicit Porphyry fallback when Placidus cusps are undefined at polar latitude", () => {
+  const result = calculateAnglesAndHouses({
+    instant: "2026-12-11T12:00:00Z",
+    latitude: 70,
+    longitude: 25,
+    houseSystem: "placidus"
+  });
+  assert.equal(result.polarFallback, true);
+  assert.equal(result.effectiveHouseSystem, "O");
+  assert.match(result.houseSystemName, /Porphyry/);
+  assert.equal(result.returnFlag, -1);
+  assert.match(result.warning, /switched to Porphyry/i);
+  assert.equal(result.cusps.length, 12);
+});
