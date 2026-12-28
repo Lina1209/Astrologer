@@ -438,6 +438,7 @@ document.getElementById("archiveList").addEventListener("click",event=>{
       document.getElementById("longitude").value=record.longitude??"";
       document.getElementById("houseSystem").value=["equal","whole-sign","placidus"].includes(record.houseSystem)?record.houseSystem:"whole-sign";
       document.getElementById("unknownTime").checked=false;
+      syncUnknownTimeControl();
       document.getElementById("chartForm").requestSubmit();
     }catch(error){alert("Не удалось открыть карту: "+error.message);}
     return;
