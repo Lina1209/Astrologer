@@ -79,8 +79,11 @@ export function calculateSecondaryProgressions({
     ? { positions: validateNatalPositions(natalPositions), instant: natalDate.toISOString(), source: "Переданные натальные положения" }
     : calculateGeocentricPositions(natalDate);
   const progressedChart = calculateGeocentricPositions(progressedInstant);
-  const natal = Object.fromEntries(PLANETS.filter(name => Number.isFinite(natalChart.positions[name]?.longitude))
-    .map(name => [name, natalChart.positions[name]]));
+  const recognizedNatalNames = PLANETS.filter(name => Number.isFinite(natalChart.positions[name]?.longitude));
+  if (!recognizedNatalNames.length) {
+    throw new RangeError("В переданной натальной карте нет поддерживаемых объектов прогрессий.");
+  }
+  const natal = Object.fromEntries(recognizedNatalNames.map(name => [name, natalChart.positions[name]]));
   const progressed = Object.fromEntries(PLANETS.filter(name => Number.isFinite(progressedChart.positions[name]?.longitude))
     .map(name => [name, progressedChart.positions[name]]));
   if (!Object.keys(natal).length) throw new RangeError("В натальной карте нет рассчитанных долгот планет.");

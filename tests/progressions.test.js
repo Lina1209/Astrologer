@@ -78,3 +78,11 @@ test("secondary progressions are invariant to equivalent ISO timezone representa
  assert.equal(offset.ageYears,utc.ageYears);
  assert.deepEqual(offset.positions,utc.positions);
 });
+
+test("secondary progressions reject maps without supported planetary names", () => {
+  assert.throws(() => calculateSecondaryProgressions({
+    natalInstant: "2000-01-01T00:00:00Z",
+    targetInstant: "2001-01-01T00:00:00Z",
+    natalPositions: { "Sun": { longitude: 15 }, "Ascendant": { longitude: 123 } }
+  }), /нет поддерживаемых объектов прогрессий/);
+});
