@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
-  interpretDetailedPlacements, interpretDetailedAspects,
+  interpretDetailedPlacements, interpretDetailedAspects, interpretDetailedAngles, interpretHouseCusps,
   interpretSynastryDetails, interpretTransitDetails,
   DETAILED_INTERPRETATION_COVERAGE
 } from "../src/detailed-interpretations.js";
@@ -65,4 +65,16 @@ test("transit interpretation distinguishes the transiting and natal planets and 
  assert.match(result.aspects[0].text,/Транзитная Марс/);
  assert.match(result.aspects[0].text,/сходится к точному аспекту/);
  assert.match(result.aspects[0].text,/90.00°/);
+});
+
+test("angle and cusp interpretations explain each supplied calculated value",()=>{
+ const angles=interpretDetailedAngles({ascendant:15,descendant:195,midheaven:105,imumCoeli:285});
+ const houses=interpretHouseCusps(cusps);
+ assert.equal(angles.length,4);
+ assert.equal(houses.length,12);
+ assert.match(angles[0].text,/Ascendant/);
+ assert.match(angles[2].text,/общественная роль/);
+ assert.match(houses[0].text,/1-й дом/);
+ assert.match(houses[11].text,/12-й дом/);
+ assert.deepEqual(interpretHouseCusps([]),[]);
 });
