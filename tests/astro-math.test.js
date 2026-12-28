@@ -131,3 +131,29 @@ test("synastry wheel accepts ephemeris records in both chart rings",()=>{
   assert.match(svg,/data-wheel-ring="secondary"/);
   assert.match(svg,/data-wheel-aspect-name="Трин"/);
 });
+
+
+test("aspect engine determines applying and separating motion from daily speeds",()=>{
+  const applying=findAspects({A:{longitude:0,speed:1},B:{longitude:91,speed:0}});
+  const separating=findAspects({A:{longitude:0,speed:0},B:{longitude:89,speed:1}});
+  const unknown=findAspects({A:0,B:89});
+  const a=applying.find(x=>x.name==="Квадрат");
+  const s=separating.find(x=>x.name==="Квадрат");
+  const u=unknown.find(x=>x.name==="Квадрат");
+  assert.equal(a.applying,true);
+  assert.equal(a.motion,"Сходящийся");
+  assert.equal(a.orbChangeDegPerDay,-1);
+  assert.equal(s.applying,false);
+  assert.equal(s.motion,"Расходящийся");
+  assert.equal(s.orbChangeDegPerDay,1);
+  assert.equal(u.applying,null);
+  assert.equal(u.motion,"Скорость не указана");
+});
+
+test("aspect motion handles the 0/360 degree wrap-around",()=>{
+  const aspects=findAspects({A:{longitude:359,speed:1},B:{longitude:1,speed:0}});
+  const conjunction=aspects.find(x=>x.name==="Соединение");
+  assert.ok(conjunction);
+  assert.equal(conjunction.applying,true);
+  assert.equal(conjunction.orbChangeDegPerDay,-1);
+});
