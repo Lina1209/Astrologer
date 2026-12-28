@@ -84,9 +84,6 @@ export function calculateMeridianPrimaryDirections({
     throw new RangeError("Долгота натального MC должна быть в диапазоне от 0° до 360°.");
   }
   if (!KEYS[key]) throw new RangeError("Поддерживаемые ключи: Naibod и Ptolemy.");
-  if (Object.keys(natalPositions).length === 0) {
-    throw new RangeError("Натальная карта не содержит объектов для дирекций.");
-  }
   if (!Number.isFinite(maxYears) || maxYears <= 0 || maxYears > 150) {
     throw new RangeError("Максимальный возраст должен быть больше 0 и не более 150 лет.");
   }
@@ -95,6 +92,9 @@ export function calculateMeridianPrimaryDirections({
   }
   if (typeof includeConverse !== "boolean") {
     throw new TypeError("Параметр includeConverse должен быть логическим значением.");
+  }
+  if (Object.keys(natalPositions).length === 0) {
+    throw new RangeError("Натальная карта не содержит объектов для дирекций.");
   }
   if (latitudeMode === "ecliptic") {
     for (const [name, item] of Object.entries(natalPositions)) {
