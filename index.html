@@ -80,6 +80,13 @@ button,input,select{font:inherit}button{cursor:pointer}.shell{max-width:1200px;m
 <p class="hint">Для точного расчёта необходимы координаты места и исторический часовой пояс. Если время неизвестно, углы и дома нельзя считать достоверными.</p>
 </form>
 <div id="archiveControls" class="hidden"><p class="hint">Архив хранится только в этом браузере на этом устройстве. Регулярно скачивайте резервную копию: очистка данных сайта может удалить локальные записи.</p><button class="primary" type="button" id="exportArchive">Скачать резервную копию JSON</button><div class="field"><label for="importArchiveFile">Восстановить или объединить архив из JSON</label><input id="importArchiveFile" type="file" accept="application/json,.json"></div><div class="field"><label><input type="checkbox" id="replaceArchive"> Заменить текущий архив вместо объединения</label></div><div id="archiveList" aria-live="polite"></div></div>
+<section class="mini" id="germesReferencePanel" aria-labelledby="germesReferenceTitle" style="margin-top:14px">
+<h3 id="germesReferenceTitle">Эталон GERMES 2.43</h3>
+<p class="hint">Загрузите подготовленный JSON с фактическими данными, перенесёнными из таблиц GERMES 2.43. Пустой шаблон и неподтверждённые значения не принимаются. Исходный файл GERMES CSV/HTML пока не разбирается напрямую.</p>
+<div class="field"><label for="germesReferenceFile">Файл эталона JSON</label><input id="germesReferenceFile" type="file" accept=".json,application/json"></div>
+<div id="germesReferenceStatus" class="hint" role="status" aria-live="polite">Эталон не загружен.</div>
+<div id="germesReferenceDetails" class="hidden"></div>
+</section>
 </section>
 <section class="panel workspace"><div id="welcome" class="empty"><div><div class="orb"><span>☉</span></div><h2>Карта начинается с точных данных</h2><p>Выберите раздел и заполните данные. Здесь будут отображаться круг карты, таблицы положений, дома, аспекты и подробная расшифровка.</p><div class="notice">Расчётные разделы уже подключены: натальная карта, синастрия, транзиты, прогрессии, возвраты, дирекции и архив. Доступны равнодомная система и целые знаки; Placidus и полные первичные дирекции ещё проверяются и пока не предлагаются как готовые методы.</div></div></div><div id="result" class="hidden" aria-live="polite"></div></section>
 </div>
@@ -103,8 +110,59 @@ import { calculateSynastry } from "./src/synastry.js";
 import { interpretDetailedPlacements, interpretDetailedAspects, interpretDetailedAngles, interpretHouseCusps, interpretHouseRulers, interpretTraditionalDignities, interpretChartRuler, interpretProgressionAspects, interpretMeridianDirections, detectAspectConfigurations, interpretSynastryDetails, interpretTransitDetails } from "./src/detailed-interpretations.js";
 import { localTimeToUtc, normalizeTimeZoneInput } from "./src/timezone.js";
 import { listArchivedCharts, saveArchivedChart, deleteArchivedChart, exportArchive, importArchive, escapeArchiveHtml } from "./src/archive.js";
+import { parseGermesReferenceJSON } from "./src/germes-reference-import.js";
 const titles={natal:"Данные рождения",moment:"Параметры карты выбранного момента",synastry:"Данные двух людей",transits:"Натальная карта и выбранный момент",progressions:"Данные для прогрессий",returns:"Возвраты и солнечная дуга",directions:"Первичные дирекции · MC/IC",archive:"Личный архив"};
 let mode="natal";
+let importedGermesReference=null;
+const germesFileInput=document.getElementById("germesReferenceFile");
+const germesStatus=document.getElementById("germesReferenceStatus");
+const germesDetails=document.getElementById("germesReferenceDetails");
+germesFileInput.addEventListener("change",async()=>{
+  const file=germesFileInput.files?.[0];
+  if(!file)return;
+  importedGermesReference=null;
+  germesDetails.replaceChildren();
+  germesDetails.classList.add("hidden");
+  if(file.size>2*1024*1024){
+    germesStatus.textContent="Файл превышает 2 МБ. Проверьте, что выбран компактный JSON-экспорт.";
+    germesFileInput.value="";
+    return;
+  }
+  germesStatus.textContent="Проверяю структуру и происхождение данных…";
+  try{
+    const imported=parseGermesReferenceJSON(await file.text());
+    importedGermesReference=imported;
+    germesStatus.textContent="Эталон принят: GERMES "+imported.provenance.version+" · "+imported.provenance.sourceFile+" · снят "+imported.provenance.capturedAt+".";
+    const summary=document.createElement("p");
+    summary.className="hint";
+    summary.textContent="Заполнено числовых значений: "+imported.populatedValues+"; отсутствует: "+imported.missingValues+". Значения сохранены без округления.";
+    const heading=document.createElement("h4");
+    heading.textContent="Положения из эталона";
+    const table=document.createElement("table");
+    table.style.cssText="width:100%;font-size:12px";
+    const thead=document.createElement("thead");
+    thead.innerHTML="<tr><th>Объект</th><th>Долгота</th><th>Широта</th><th>Скорость</th></tr>";
+    const tbody=document.createElement("tbody");
+    for(const [name,value] of Object.entries(imported.document.positions)){
+      const tr=document.createElement("tr");
+      for(const cell of [name,value.longitudeDeg,value.latitudeDeg,value.longitudeSpeedDegPerDay]){
+        const td=document.createElement("td");
+        td.textContent=cell==null?"—":typeof cell==="number"?cell.toFixed(8):String(cell);
+        tr.append(td);
+      }
+      tbody.append(tr);
+    }
+    table.append(thead,tbody);
+    const note=document.createElement("p");
+    note.className="notice";
+    note.textContent="Данные проверены по формату и происхождению, но ещё не сравнены с расчётом приложения. Для численного сравнения необходимы совпадающие дата, время, место, часовой пояс, зодиак, система домов и остальные настройки.";
+    germesDetails.append(summary,heading,table,note);
+    germesDetails.classList.remove("hidden");
+  }catch(error){
+    germesStatus.textContent=String(error.message||error);
+  }
+});
+
 const unknownTimeControl=document.getElementById("unknownTime");
 const birthTimeControl=document.getElementById("birthTime");
 function syncUnknownTimeControl(){birthTimeControl.required=!unknownTimeControl.checked;birthTimeControl.disabled=unknownTimeControl.checked;document.getElementById("unknownTimeHint").classList.toggle("hidden",!unknownTimeControl.checked);}
