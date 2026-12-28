@@ -112,7 +112,9 @@ test("reports metadata fields that cannot be checked because one side is missing
     { settings: {} }
   );
   assert.equal(result.compatibility.comparable, false);
-  assert.deepEqual(result.compatibility.missing, ["settings.houseSystem"]);
+  assert.ok(result.compatibility.missing.includes("settings.houseSystem"));
+  assert.ok(result.compatibility.missing.includes("settings.dateLocal"));
+  assert.ok(result.compatibility.missing.includes("epochs.jdUT"));
 });
 
 test("rejects non-object planet collections", () => {
