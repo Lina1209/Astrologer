@@ -119,6 +119,17 @@ test("compares all twelve house cusps with circular residuals", () => {
   assert.ok(result.angles.residuals.every(item => Math.abs(item.residual - 0.01) < 1e-9));
 });
 
+test("reports an empty reference cusp list as missing values instead of crashing", () => {
+  const result = compareReferenceCharts(
+    { angles: { houseCuspsDeg: [] } },
+    { angles: { houseCuspsDeg: Array(12).fill(0) } }
+  );
+  assert.equal(result.angles.count, 0);
+  assert.equal(result.numericCoverage.complete, false);
+  assert.equal(result.missingNumericValues.filter(item => item.key.startsWith("house ")).length, 12);
+  assert.ok(result.missingNumericValues.every(item => item.missingFrom === "reference"));
+});
+
 test("rejects mismatched cusp counts instead of silently comparing only a subset", () => {
   assert.throws(() => compareReferenceCharts(
     { angles: { houseCuspsDeg: Array(12).fill(0) } },
