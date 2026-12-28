@@ -73,9 +73,15 @@ export function renderWheel({positions={},secondaryPositions={},cusps=[],aspects
     const p=wheelPoint(av,112),q=wheelPoint(bv,112);
     return `<line x1="${p.x}" y1="${p.y}" x2="${q.x}" y2="${q.y}" class="${a.angle===120||a.angle===60?"harmonic":"tense"}"/>`;
   }).join("");
+  const glyphFor=name=>({
+    "Солнце":"☉","Луна":"☽","Меркурий":"☿","Венера":"♀","Марс":"♂",
+    "Юпитер":"♃","Сатурн":"♄","Уран":"♅","Нептун":"♆","Плутон":"♇",
+    "Северный узел":"☊","Южный узел":"☋","Истинный Северный узел":"☊","Истинный Южный узел":"☋",
+    "Ascendant":"ASC","MC":"MC","Descendant":"DSC","IC":"IC","Vertex":"Vx","Парс Фортуны":"PF"
+  }[name]||name.slice(0,2));
   const labels=planetEntries.map(([name,lon])=>{
     const p=wheelPoint(lon,planetR);
-    return `<g><title>${escapeXml(name)} — ${escapeXml(zodiacPosition(lon).formatted)}</title><circle cx="${p.x}" cy="${p.y}" r="12" class="planet-dot"/><text x="${p.x}" y="${p.y+4}" text-anchor="middle" class="planet-label">${escapeXml(name.slice(0,2))}</text></g>`;
+    return `<g><title>${escapeXml(name)} — ${escapeXml(zodiacPosition(lon).formatted)}</title><circle cx="${p.x}" cy="${p.y}" r="12" class="planet-dot"/><text x="${p.x}" y="${p.y+4}" text-anchor="middle" class="planet-label">${escapeXml(glyphFor(name))}</text></g>`;
   }).join("");
   const secondaryEntries=Object.entries(secondaryPositions).filter(([,v])=>Number.isFinite(v));
   const secondaryLines=secondaryAspects.map(a=>{
@@ -85,7 +91,7 @@ export function renderWheel({positions={},secondaryPositions={},cusps=[],aspects
   }).join("");
   const secondaryLabels=secondaryEntries.map(([name,lon])=>{
     const p=wheelPoint(lon,secondaryR);
-    return `<g><title>${escapeXml(name)} · второй набор · ${escapeXml(zodiacPosition(lon).formatted)}</title><circle cx="${p.x}" cy="${p.y}" r="10" class="secondary-dot"/><text x="${p.x}" y="${p.y+3}" text-anchor="middle" class="planet-label">${escapeXml(name.slice(0,2))}</text></g>`;
+    return `<g><title>${escapeXml(name)} · второй набор · ${escapeXml(zodiacPosition(lon).formatted)}</title><circle cx="${p.x}" cy="${p.y}" r="10" class="secondary-dot"/><text x="${p.x}" y="${p.y+3}" text-anchor="middle" class="planet-label">${escapeXml(glyphFor(name))}</text></g>`;
   }).join("");
   const houseLines=cusps.length===12?cusps.map((lon,i)=>{
     const p=wheelPoint(lon,inner),q=wheelPoint(lon,outer);
