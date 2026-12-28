@@ -381,3 +381,35 @@ export function synthesizeTraditionalChart({ascendant,positions={},cusps=[],aspe
  sections.push({title:"Аспектный контекст",text:valid.length?"В синтез передано "+valid.length+" аспектных связей. Связи с управителем карты выделены в первом разделе; остальные читаются по парам, орбисам и динамике в таблице аспектов.":"Аспектные данные отсутствуют; выводы о связях планет не формируются."});
  return Object.freeze({sections:Object.freeze(sections.map(x=>Object.freeze(x))),coverage:Object.freeze({hasAscendant:Boolean(ruler),dignityPlanets:dignities.length,dispositorChains:chains.chains.length,receptions:receptions.receptions.length,houseRulers:houseRulers.length,aspects:valid.length}),note:"Традиционный символический синтез вычисленных факторов, а не научная диагностика или детерминистический прогноз. Результат зависит от системы достоинств, сектной принадлежности, точности времени и полноты исходных данных."});
 }
+
+/**
+ * Enrich geometric aspect patterns with chart context. Pattern detection remains
+ * separate from interpretation; only supplied aspects and positions are used.
+ */
+export function interpretAspectConfigurationContext({aspects=[],positions={},cusps=[],ascendant,sect=null}={}) {
+ const patterns=detectAspectConfigurations(aspects);
+ const dignityMap=new Map(interpretTraditionalDignities({positions,sect}).map(x=>[x.planet,x]));
+ const chartRuler=interpretChartRuler({ascendant,positions,cusps});
+ const pair=(a,b)=>Array.isArray(aspects)?aspects.find(x=>x&&((x.a===a&&x.b===b)||(x.a===b&&x.b===a))):null;
+ return Object.freeze(patterns.map(pattern=>{
+  const planets=pattern.planets||[];
+  let apex=null,base=[];
+  if(pattern.type==="Тау-квадрат"||pattern.type==="Йод"){
+   for(const candidate of planets){
+    const others=planets.filter(x=>x!==candidate);
+    const expected=pattern.type==="Тау-квадрат"?"Квадрат":"Квинконс";
+    if(others.length===2&&pair(candidate,others[0])?.name===expected&&pair(candidate,others[1])?.name===expected&&pair(others[0],others[1])?.name===(pattern.type==="Тау-квадрат"?"Оппозиция":"Секстиль")){apex=candidate;base=others;break;}
+   }
+  }
+  const details=planets.map(name=>{
+   const p=positions[name],d=dignityMap.get(name);
+   if(!p||!Number.isFinite(p.longitude))return name+": положение отсутствует в переданных данных";
+   const z=zodiacPosition(p.longitude),house=houseOfLongitude(p.longitude,cusps);
+   return name+" — "+z.sign+(house?", "+house+"-й дом":"; дом не определён")+(d?"; "+d.state:"; достоинство не рассчитано");
+  });
+  const rulerInvolved=Boolean(chartRuler&&planets.includes(chartRuler.ruler));
+  const role=apex?"Вершина конфигурации — "+apex+"; основание — "+base.join(" и ")+". ": "";
+  const context=role+"Положения участников: "+details.join("; ")+". "+(rulerInvolved?"В конфигурации участвует управитель Ascendant ("+chartRuler.ruler+"), поэтому её темы особенно важны для общего прочтения карты.":"Управитель Ascendant"+(chartRuler?" ("+chartRuler.ruler+")":"")+" в эту конфигурацию не входит.")+" Дома и достоинства описывают контекст, но не меняют геометрию аспектной фигуры.";
+  return Object.freeze({...pattern,apex,base:Object.freeze(base),rulerInvolved,planetDetails:Object.freeze(details),context,text:pattern.text+" "+context});
+ }));
+}
