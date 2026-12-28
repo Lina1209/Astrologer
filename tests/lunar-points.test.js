@@ -11,7 +11,7 @@ test("adds mean lunar apogee with Meeus inclination projection",()=>{
   assert.ok(Number.isFinite(p.latitude));
   assert.ok(Math.abs(p.longitude-263.47)<0.15);
   assert.ok(Math.abs(p.latitude-3.42)<0.15);
-  assert.match(p.method,/Meeus/);
+  assert.match(p.method,/Swiss Ephemeris/);
 });
 
 test("calculates true osculating lunar nodes as opposite points",()=>{
@@ -29,6 +29,6 @@ test("calculates osculating lunar apogee separately from mean Lilith",()=>{
   assert.ok(Number.isFinite(truth.longitude));
   assert.ok(Number.isFinite(truth.latitude));
   assert.ok(Number.isFinite(truth.speed));
-  assert.match(truth.method,/вектору эксцентриситета/);
+  assert.match(truth.method,/вектора эксцентриситета/);
   assert.notEqual(truth.longitude,mean.longitude);
 });
