@@ -88,7 +88,7 @@ test("traditional dignity and chart ruler explanations are traceable to the sele
  assert.equal(mercury.state,"обитель и экзальтация");
  assert.equal(dignities[0].state,"обитель");
  assert.equal(dignities[1].state,"экзальтация");
- const moon=interpretTraditionalDignities({sect:"night",positions:{"Луна":{longitude:45+15}}})[0];
+ const moon=interpretTraditionalDignities({sect:"night",positions:{"Луна":{longitude:45}}})[0];
  assert.ok(moon.modifiers.some(x=>x.includes("ночного триплицитета")));
  assert.ok(moon.modifiers.some(x=>x.includes("декана")));
  assert.match(dignities[2].text,/падение/);
