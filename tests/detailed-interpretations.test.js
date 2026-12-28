@@ -84,6 +84,18 @@ test("synastry interpretation includes cross-chart aspects and both house overla
  assert.match(result.note,/не вычисляет вероятность брака/);
 });
 
+test("transit interpretation adds separate transit and natal sign/house context without mixing same-named planets",()=>{
+ const result=interpretTransitDetails({
+  positions:{"Марс":{longitude:95,house:4}},
+  natalPositions:{"Марс":{longitude:15},"Солнце":{longitude:45}},
+  cusps,ascendant:15,sect:"day",
+  aspects:[{transitPlanet:"Марс",natalPlanet:"Солнце",name:"Квадрат",orb:0.8,exactAngle:90,motion:"сходящийся"}]
+ });
+ assert.match(result.aspects[0].chartContext,/транзитная Марс: Рак · 4-й дом/);
+ assert.match(result.aspects[0].chartContext,/натальная Солнце: Телец · 2-й дом/);
+ assert.match(result.aspects[0].chartContext,/Управитель Ascendant — Марс/);
+ assert.match(result.aspects[0].text,/Контекст не меняет рассчитанные угол и орбис/);
+});
 test("transit interpretation distinguishes the transiting and natal planets and motion phase",()=>{
  const result=interpretTransitDetails({
   positions:{"Марс":{longitude:15,house:1,retrograde:false}},
