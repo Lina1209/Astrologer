@@ -60,7 +60,7 @@ export function buildZodiacalAspectPromissors({
         promissor: promissor.name,
         aspect: aspect.name,
         aspectAngle: aspect.angle,
-        side: side < 0 ? "minus" : side > 0 ? "plus" : "single",
+        side: aspect.angle === 180 ? "single" : side < 0 ? "minus" : side > 0 ? "plus" : "single",
         eclipticLongitude: longitude,
         eclipticLatitude: latitude,
         ...equatorialFromEcliptic(longitude, latitude, obliquity)
