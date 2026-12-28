@@ -2,9 +2,9 @@
  * Chart-wide pair enumeration for the explicitly limited Ptolemy /
  * Placidus-classic proportional semi-arc kernel.
  *
- * This module does not calculate aspect rays, mundane directions, directions
- * to house cusps/angles, or converse directions. Each significator must carry
- * its quadrant from the chart's quadrant-house system.
+ * This module does not calculate aspect rays, mundane directions,
+ * directions to house cusps/angles, or a complete converse engine.
+ * Each fixed point must carry its quadrant from the chart's quadrant-house system.
  */
 import { calculatePtolemySemiArcDirection } from "./placidian-primary-directions.js";
 
@@ -34,7 +34,10 @@ export function calculatePtolemyDirectionSet({
   significators, promissors, geographicLatitude, rightAscensionMC,
   regionMode = "quadrant-table", directionMode = "direct"
 } = {}) {
-  if (!["direct", "converse", "both"].includes(directionMode)) {\n    throw new RangeError("Режим направления должен быть direct, converse или both.");\n  }\n  validatePoints(significators, "сигнификаторы");
+  if (!["direct", "converse", "both"].includes(directionMode)) {
+    throw new RangeError("Режим направления должен быть direct, converse или both.");
+  }
+  validatePoints(significators, "сигнификаторы");
   validatePoints(promissors, "промиссоры");
   if (significators.length * promissors.length > 10000) {
     throw new RangeError("Слишком много сочетаний для одного расчёта дирекций (максимум 10 000).");
@@ -48,10 +51,12 @@ export function calculatePtolemyDirectionSet({
         "» укажите квадрант 1–4 по системе домов квадрантного типа.");
     }
   }
-  for (const promissor of promissors) {
-    if (![1, 2, 3, 4].includes(promissor.quadrant)) {
-      throw new RangeError("Для промиссора «" + promissor.name +
-        "» укажите квадрант 1–4 для расчёта классического converse.");
+  if (directionMode !== "direct") {
+    for (const promissor of promissors) {
+      if (![1, 2, 3, 4].includes(promissor.quadrant)) {
+        throw new RangeError("Для промиссора «" + promissor.name +
+          "» укажите квадрант 1–4 для расчёта классического converse.");
+      }
     }
   }
   for (const significator of significators) {
@@ -89,11 +94,13 @@ export function calculatePtolemyDirectionSet({
   directions.sort((a, b) => {
     if (a.status !== b.status) return a.status === "ok" ? -1 : 1;
     return a.significator.localeCompare(b.significator, "ru") ||
-      a.promissor.localeCompare(b.promissor, "ru");
+      a.promissor.localeCompare(b.promissor, "ru") ||
+      a.direction.localeCompare(b.direction, "en");
   });
   return Object.freeze({
     method: "Ptolemy / Placidus-classic proportional semi-arc",
     regionMode,
+    directionMode,
     count: directions.length,
     successfulCount: directions.filter(item => item.status === "ok").length,
     unsupportedCount: directions.filter(item => item.status !== "ok").length,
@@ -102,8 +109,8 @@ export function calculatePtolemyDirectionSet({
     skipped: Object.freeze(skipped),
     limitations: Object.freeze([
       "Это пакетный расчёт пар точек, а не полный движок первичных дирекций.",
-      "Квадрант каждого сигнификатора должен быть определён по фактическим куспидам квадрантной системы домов.",
-      "Аспектные промиссоры, углы и куспиды, mundane-направления и датировка по ключам здесь не рассчитываются. Converse в этом модуле реализован только как классическая перестановка фиксированной и движущейся точек.",
+      "Квадрант каждого фиксированного пункта должен быть определён по фактическим куспидам квадрантной системы домов.",
+      "Аспектные промиссоры, углы и куспиды, mundane-направления и датировка по ключам здесь не рассчитываются. Converse реализован только как классическая перестановка фиксированной и движущейся точек.",
       "Циркумполярные и геометрически неподдерживаемые случаи сохраняются в результате как отдельные статусы, а не подменяются числовой дугой."
     ])
   });
