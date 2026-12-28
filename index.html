@@ -28,9 +28,9 @@ button,input,select{font:inherit}button{cursor:pointer}.shell{max-width:1200px;m
 <form id="chartForm">
 <div class="field"><label for="person">Имя человека / название карты</label><input id="person" name="person" placeholder="Например, Моя натальная карта" required></div>
 <div class="grid"><div class="field"><label for="birthDate">Дата рождения</label><input id="birthDate" type="date" required></div><div class="field"><label for="birthTime">Местное время</label><input id="birthTime" type="time" value="12:00" required></div></div>
-<div class="field"><label for="birthPlace">Город и страна рождения</label><input id="birthPlace" placeholder="Например, Семей, Казахстан" required><button class="secondary" type="button" id="resolveBirthPlace">Определить место и часовой пояс</button><p class="hint" id="placeLookupStatus" aria-live="polite">После ввода города и даты часовой пояс можно определить автоматически. Проверьте найденное место.</p><div class="hidden" id="placeChoiceWrap"><label for="placeChoice" class="hint">Уточните, какой город имеется в виду</label><select id="placeChoice"></select><button class="secondary" type="button" id="applyPlaceChoice">Использовать выбранное место</button></div></div>
+<div class="field"><label for="birthPlace">Город и страна рождения</label><input id="birthPlace" placeholder="Например, Семей, Казахстан" required><button class="secondary" type="button" id="resolveBirthPlace">Определить место и часовой пояс</button><p class="hint" id="placeLookupStatus" aria-live="polite">После ввода города и даты часовой пояс можно определить автоматически. Проверьте найденное место.</p><div class="hidden" id="placeChoiceWrap"><label for="placeChoice" class="hint">Уточните город — координаты и часовой пояс заполнятся автоматически</label><select id="placeChoice"><option value="">Выберите город</option></select></div></div>
 <div class="grid"><div class="field"><label for="latitude">Широта</label><input id="latitude" type="number" step="any" placeholder="50.41"></div><div class="field"><label for="longitude">Долгота</label><input id="longitude" type="number" step="any" placeholder="80.23"></div></div>
-<div class="field"><label for="timezone">Часовой пояс IANA или UTC-смещение</label><input id="timezone" placeholder="Asia/Almaty или +05:00" list="timeZoneSuggestions" required><datalist id="timeZoneSuggestions"><option value="Asia/Almaty"><option value="Asia/Aqtobe"><option value="Asia/Atyrau"><option value="Asia/Qyzylorda"><option value="+05:00"><option value="+06:00"></datalist><p class="hint">Для прошлых дат используйте IANA (например, Asia/Almaty): приложение учтёт историческое смещение, а не только сегодняшний UTC+5.</p></div>
+<div class="field"><label for="timezone">Часовой пояс места рождения</label><input id="timezone" placeholder="Определится автоматически" required readonly><p class="hint">Определяется автоматически по выбранному городу и историческим правилам на дату рождения.</p></div>
 <div class="field"><label for="houseSystem">Система домов</label><select id="houseSystem"><option value="whole-sign">Целые знаки</option><option value="equal">Равнодомная от Asc</option></select><p class="hint">Плацидус, Кох и Региомонтан появятся после реализации и независимой проверки.</p></div>
 <label class="hint"><input id="unknownTime" type="checkbox"> Время рождения неизвестно или приблизительно</label><p class="hint" id="unknownTimeHint">При неизвестном времени можно построить планетную часть натальной карты без Asc, MC, домов и чувствительных точек.</p>
 <div id="synastryFields" class="hidden">
@@ -265,15 +265,18 @@ async function resolveBirthPlace(){
   }finally{button.disabled=false;}
 }
 document.getElementById("resolveBirthPlace").addEventListener("click",resolveBirthPlace);
-document.getElementById("applyPlaceChoice").addEventListener("click",async()=>{
+placeChoice.addEventListener("change",async()=>{
   const selected=placeCandidates[Number(placeChoice.value)];
   if(!selected)return;
-  const button=document.getElementById("applyPlaceChoice");button.disabled=true;
+  placeChoice.disabled=true;
   try{await applyResolvedPlace(selected);}
   catch(error){placeLookupStatus.textContent="Не удалось определить часовой пояс: "+error.message;}
-  finally{button.disabled=false;}
+  finally{placeChoice.disabled=false;}
 });
-document.getElementById("birthDate").addEventListener("change",showBirthZoneOffset);
+document.getElementById("birthDate").addEventListener("change",()=>{
+  if(document.getElementById("birthPlace").value.trim())resolveBirthPlace();
+  else showBirthZoneOffset();
+});
 document.getElementById("timezone").addEventListener("change",showBirthZoneOffset);
 document.getElementById("birthPlace").addEventListener("change",()=>{
   if(document.getElementById("birthDate").value)resolveBirthPlace();
