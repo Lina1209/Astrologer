@@ -172,3 +172,29 @@ test("reports physical ecliptic latitudes instead of silently forcing them to ze
   assert.ok(Math.abs(actual["Луна"].latitude)>0.1,"Moon latitude must not be hard-coded to zero");
   assert.ok(Math.abs(actual["Меркурий"].latitude)>0.001,"planet latitude must not be hard-coded to zero");
 });
+
+
+test("matches the published Astronomical Almanac apparent Venus position at a TT epoch",()=>{
+  // Astronomical Almanac 2016, p. B70; 17 Apr 2016, 12:01:08 TT.
+  // Published apparent geocentric equatorial coordinates:
+  // RA 00h55m53.8912s, Dec +04°23'25.333".
+  // Convert the independent RA/Dec pair to ecliptic coordinates using
+  // the published true obliquity at that epoch (23°26'13.7749").
+  const epoch=AstroTime.FromTerrestrialTime(2457496.000787-2451545.0).date;
+  const ra=(0+55/60+53.8912/3600)*15*Math.PI/180;
+  const dec=(4+23/60+25.333/3600)*Math.PI/180;
+  const epsilon=(23+26/60+13.7749/3600)*Math.PI/180;
+  const expectedLongitude=Math.atan2(
+    Math.sin(ra)*Math.cos(epsilon)+Math.tan(dec)*Math.sin(epsilon),
+    Math.cos(ra)
+  )*180/Math.PI;
+  const expectedLatitude=Math.asin(
+    Math.sin(dec)*Math.cos(epsilon)-Math.cos(dec)*Math.sin(epsilon)*Math.sin(ra)
+  )*180/Math.PI;
+  const venus=calculateGeocentricPositions(epoch).positions["Венера"];
+  const longitudeResidual=((venus.longitude-expectedLongitude+540)%360)-180;
+  assert.ok(Math.abs(longitudeResidual)<0.02,
+    "longitude residual: "+longitudeResidual+" deg");
+  assert.ok(Math.abs(venus.latitude-expectedLatitude)<0.02,
+    "latitude residual: "+(venus.latitude-expectedLatitude)+" deg");
+});
