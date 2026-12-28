@@ -106,9 +106,9 @@ This is a zodiacal cusp-point extension of the same Ptolemy pair kernel. It is *
 - to ASC: `OA_P = RA_P − AD_P`, `OA_ASC = RAMC + 90°`, arc = `OA_P − OA_ASC`;
 - to DSC: `OD_P = RA_P + AD_P`, `OD_DSC = RAMC − 90°`, arc = `OD_P − OD_DSC`;
 - `AD = asin(tan(latitude) × tan(declination))`, retaining signed declination and geographic latitude;
-- positive and negative arcs are preserved as direct and converse directions; the age uses the absolute arc and selected key.
+- equatorial coordinates are normalized to [0°, 360°); the signed arc is the shortest directed difference in [−180°, +180°), preserving positive/direct and negative/converse motion; the age uses the absolute arc and selected key.
 
-The implementation is deliberately separate from both the MC/IC meridian subset and the Ptolemy proportional semi-arc pair engine. It supports zodiacal projection (zero ecliptic latitude) and actual ecliptic latitude, and reports circumpolar/tangent points as excluded rather than inventing an OA/OD.
+The implementation is deliberately separate from both the MC/IC meridian subset and the Ptolemy proportional semi-arc pair engine. It supports zodiacal projection (zero ecliptic latitude) and actual ecliptic latitude, reports circumpolar/tangent points as excluded rather than inventing an OA/OD, and explicitly handles 0°/360° wraparound. High-latitude cases are accepted only while the ascensional-difference geometry remains real and non-tangent.
 
 Formula-level regression tests reproduce the published Prince Charles example: Pluto to ASC (15.70°) and Jupiter to DSC (−45.54°), within rounding tolerance. Reference: *Primary Directions*, Chapter II, formulas II-1 and II-2 and the zodiacal examples, pp. 22 and 26: https://www.krizna.in/001-Epics/Primary-Directions-Astrology-English/001-Primary-Directions-Astrology-English.pdf
 
