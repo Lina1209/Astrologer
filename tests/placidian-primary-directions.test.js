@@ -72,7 +72,7 @@ test("uses the fixed significator semi-arc, not the moving promissor semi-arc", 
     quadrant: 4
   });
   assert.equal(result.status, "ok");
-  assert.ok(Math.abs(result.diurnalSemiArc - (90 + result.promissorAscensionalDifference)) < 1e-10);
+  assert.ok(Math.abs(result.diurnalSemiArc - (90 + result.significatorAscensionalDifference)) < 1e-10);
   assert.equal(result.diurnalSemiArc, 90 + result.significatorAscensionalDifference);
 });
 
