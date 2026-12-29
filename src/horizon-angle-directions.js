@@ -123,6 +123,8 @@ export function calculateHorizonAnglePrimaryDirections({
       { significator: "DSC", promissorCoordinate: od, targetCoordinate: odDsc, coordinate: "OD" }
     ]) {
       const arc = signedHorizonArc(target.promissorCoordinate, target.targetCoordinate);
+      const coincident = Math.abs(arc) < 1e-10;
+      const halfCircle = Math.abs(Math.abs(arc) - 180) < 1e-10;
       const ageYears = Math.abs(arc) / KEYS[key].degreesPerYear;
       if (ageYears > maxYears) continue;
       directions.push(Object.freeze({
@@ -134,7 +136,9 @@ export function calculateHorizonAnglePrimaryDirections({
         obliqueCoordinate: normalizeHorizonAngle(target.promissorCoordinate),
         natalAngleCoordinate: normalizeHorizonAngle(target.targetCoordinate),
         arc: Number(arc.toFixed(8)),
-        motion: Math.abs(arc) < 1e-10 ? "Совпадение" : arc > 0 ? "Прямая" : "Обратная",
+        motion: coincident ? "Совпадение" : halfCircle ? "Прямая/обратная" : arc > 0 ? "Прямая" : "Обратная",
+        arcBoundary: coincident ? "conjunction" : halfCircle ? "half-circle" : null,
+        arcSignAmbiguous: halfCircle,
         ageYears: Number(ageYears.toFixed(6)),
         date: new Date(birth.getTime() + ageYears * TROPICAL_YEAR_DAYS * DAY_MS).toISOString(),
         key: KEYS[key].label,
@@ -160,7 +164,7 @@ export function calculateHorizonAnglePrimaryDirections({
     limitations: Object.freeze([
       "This is the zodiacal OA/OD horizon-angle method, not the Ptolemy proportional semi-arc pair kernel.",
       "It does not implement mundane directions, Placidus under-the-pole, aspect projections to ASC/DSC, or directions of the angles as promissors.",
-      "Equatorial coordinates are normalized to 0–360°; signed arcs use the shortest directed interval [−180°, +180°).",
+      "Equatorial coordinates are normalized to 0–360°; signed arcs use the shortest directed interval [−180°, +180°). At an exact 180° half-circle the sign is mathematically ambiguous and is labeled direct/converse rather than assigned a false motion.",
       "Circumpolar and tangent-to-horizon promissors are excluded explicitly.",
       "Age conversion uses the selected static Ptolemy or Naibod key; this is a convention, not an astronomical result.",
       "The published worked example is reproduced by formula-level tests; numerical parity against GERMES 2.43 remains unverified."
