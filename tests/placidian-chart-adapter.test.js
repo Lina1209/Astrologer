@@ -403,3 +403,80 @@ test("aspect directions enumerate cusp points in both fixed and moving roles", (
   assert.equal(result.count + result.unsupportedCount, 3840);
   assert.equal(result.skippedCount, 16);
 });
+
+
+test("independently classifies all four local-sphere quadrants from RA, declination and latitude", () => {
+  const cases = [
+    { delta: 120, expected: 1, altitude: -30 },
+    { delta: -120, expected: 2, altitude: -30 },
+    { delta: -60, expected: 3, altitude: 30 },
+    { delta: 60, expected: 4, altitude: 30 }
+  ];
+  for (const item of cases) {
+    const result = placidianRayQuadrant({
+      rightAscension: item.delta, declination: 0,
+      geographicLatitude: 0, rightAscensionMC: 0
+    });
+    assert.equal(result.status, "ok");
+    assert.equal(result.quadrant, item.expected);
+    assert.ok(Math.abs(result.altitude - item.altitude) < 1e-10);
+    assert.ok(Math.abs(result.meridianDelta - item.delta) < 1e-10);
+  }
+});
+
+test("computes altitude with non-zero declination and geographic latitude", () => {
+  const latitude = 30, declination = 20, delta = 60;
+  const expectedAltitude = Math.asin(
+    Math.sin(latitude * Math.PI / 180) * Math.sin(declination * Math.PI / 180) +
+    Math.cos(latitude * Math.PI / 180) * Math.cos(declination * Math.PI / 180) *
+      Math.cos(delta * Math.PI / 180)
+  ) * 180 / Math.PI;
+  const result = placidianRayQuadrant({
+    rightAscension: 60, declination, geographicLatitude: latitude,
+    rightAscensionMC: 0
+  });
+  assert.equal(result.status, "ok");
+  assert.equal(result.quadrant, 4);
+  assert.ok(Math.abs(result.altitude - expectedAltitude) < 1e-10);
+});
+
+test("marks horizon and both meridian boundaries explicitly", () => {
+  const common = { declination: 0, geographicLatitude: 0, rightAscensionMC: 0 };
+  for (const rightAscension of [90, 270]) {
+    const result = placidianRayQuadrant({ ...common, rightAscension });
+    assert.equal(result.status, "boundary");
+    assert.equal(result.quadrant, null);
+    assert.ok(Math.abs(result.altitude) < 1e-10);
+  }
+  for (const rightAscension of [0, 180, 360]) {
+    const result = placidianRayQuadrant({ ...common, rightAscension });
+    assert.equal(result.status, "boundary");
+    assert.equal(result.quadrant, null);
+  }
+});
+
+test("normalizes RA wraparound before local-sphere quadrant classification", () => {
+  const east = placidianRayQuadrant({
+    rightAscension: 5, declination: 0, geographicLatitude: 0,
+    rightAscensionMC: 355
+  });
+  const west = placidianRayQuadrant({
+    rightAscension: 355, declination: 0, geographicLatitude: 0,
+    rightAscensionMC: 5
+  });
+  assert.equal(east.meridianDelta, 10);
+  assert.equal(east.quadrant, 4);
+  assert.equal(west.meridianDelta, -10);
+  assert.equal(west.quadrant, 3);
+});
+
+test("rejects non-physical declination and invalid geographic latitude", () => {
+  assert.throws(() => placidianRayQuadrant({
+    rightAscension: 10, declination: 90.01, geographicLatitude: 40,
+    rightAscensionMC: 0
+  }), /корректные экваториальные координаты/);
+  assert.throws(() => placidianRayQuadrant({
+    rightAscension: 10, declination: 10, geographicLatitude: -90,
+    rightAscensionMC: 0
+  }), /корректные экваториальные координаты/);
+});
