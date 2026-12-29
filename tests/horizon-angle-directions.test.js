@@ -213,3 +213,32 @@ test("integrated OA/OD arcs match independently recomputed equatorial geometry",
     assert.ok(Math.abs(d.ageYears-Math.abs(expectedArc)/0.98564736)<1e-5);
   }
 });
+
+test("includes all four natal angles as explicit zodiacal OA/OD promissors without self-pairs",()=>{
+  const result=calculateHorizonAnglePrimaryDirections({
+    natalInstant:"2000-01-01T12:00:00Z",
+    natalPositions:{"Солнце":{longitude:280}},
+    natalAngles:{mc:180,asc:0},
+    geographicLatitude:0,
+    maxYears:150,
+    latitudeMode:"ecliptic"
+  });
+  const angleRows=result.directions.filter(d=>d.promissorSource==="angle");
+  assert.deepEqual(new Set(angleRows.map(d=>d.promissor)),new Set(["ASC","DSC","MC","IC"]));
+  assert.ok(angleRows.every(d=>["ASC","DSC"].includes(d.significator)));
+  assert.ok(!angleRows.some(d=>d.promissor===d.significator));
+  assert.ok(angleRows.every(d=>Number.isFinite(d.arc)));
+  assert.deepEqual(result.excludedObjects,[]);
+});
+test("angle promissors can be disabled and malformed natal Ascendant is rejected",()=>{
+  const base={
+    natalInstant:"2000-01-01T12:00:00Z",
+    natalPositions:{"Солнце":{longitude:280}},
+    natalAngles:{mc:180,asc:0},
+    geographicLatitude:0,
+    maxYears:150
+  };
+  const withoutAngles=calculateHorizonAnglePrimaryDirections({...base,includeAnglesAsPromissors:false});
+  assert.ok(withoutAngles.directions.every(d=>d.promissorSource==="planet"));
+  assert.throws(()=>calculateHorizonAnglePrimaryDirections({...base,natalAngles:{mc:180,asc:360}}),/натального MC/);
+});
