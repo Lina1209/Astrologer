@@ -72,6 +72,7 @@ export function buildZodiacalAspectPromissors({
 
 
 const DEG = Math.PI / 180;
+const TANGENCY_TOLERANCE = 1e-12;
 
 /**
  * Select the promissor's semi-arc from the aspect ray's actual side of the
@@ -85,8 +86,9 @@ export function placidianAspectRaySemiArc({
   aspectRay, promissorEquatorial, geographicLatitude, rightAscensionMC
 } = {}) {
   if (!aspectRay || !Number.isFinite(aspectRay.rightAscension) ||
-      !Number.isFinite(aspectRay.declination) ||
-      !promissorEquatorial || !Number.isFinite(promissorEquatorial.declination)) {
+      !Number.isFinite(aspectRay.declination) || Math.abs(aspectRay.declination) > 90 ||
+      !promissorEquatorial || !Number.isFinite(promissorEquatorial.declination) ||
+      Math.abs(promissorEquatorial.declination) > 90) {
     throw new TypeError("Нужны экваториальные координаты аспектного луча и исходного промиссора.");
   }
   if (!Number.isFinite(geographicLatitude) || geographicLatitude <= -90 ||
@@ -111,10 +113,26 @@ export function placidianAspectRaySemiArc({
     });
   }
   const product = Math.tan(phi) * Math.tan(promissorEquatorial.declination * DEG);
-  if (!Number.isFinite(product) || Math.abs(product) >= 1) {
+  if (!Number.isFinite(product)) {
     return Object.freeze({
-      status: "unsupported-circumpolar-promissor", altitude, rightAscensionOffsetFromMC, hourAngle,
-      semiArc: null,
+      status: "unsupported-circumpolar-promissor", geometryStatus: "circumpolar",
+      altitude, rightAscensionOffsetFromMC, hourAngle, semiArc: null,
+      explanation: "Исходный промиссор циркумполярен: конечная полу́дуга не определена."
+    });
+  }
+  if (Math.abs(Math.abs(product) - 1) <= TANGENCY_TOLERANCE) {
+    return Object.freeze({
+      status: "unsupported-grazing-promissor", geometryStatus: "grazing",
+      altitude, rightAscensionOffsetFromMC, hourAngle, semiArc: null,
+      ascensionalDifferenceProduct: product,
+      explanation: "Исходный промиссор находится на касательной границе восхода/захода; полу́дуга вырождается, дирекция не рассчитывается."
+    });
+  }
+  if (Math.abs(product) > 1) {
+    return Object.freeze({
+      status: "unsupported-circumpolar-promissor", geometryStatus: "circumpolar",
+      altitude, rightAscensionOffsetFromMC, hourAngle, semiArc: null,
+      ascensionalDifferenceProduct: product,
       explanation: "Исходный промиссор циркумполярен: конечная полу́дуга не определена."
     });
   }
