@@ -99,7 +99,8 @@ test("does not silently assume ecliptic latitude in ecliptic mode", () => {
     natalPositions: { "Луна": { longitude: 45 } },
     natalAngles: { mc: 0 },
     geographicLatitude: 51.5,
-    latitudeMode: "ecliptic"
+    latitudeMode: "ecliptic",
+    includeAnglesAsPromissors: false
   });
   assert.equal(result.directions.length, 0);
   assert.deepEqual(result.excludedObjects, [{
@@ -217,7 +218,7 @@ test("integrated OA/OD arcs match independently recomputed equatorial geometry",
 test("includes all four natal angles as explicit zodiacal OA/OD promissors without self-pairs",()=>{
   const result=calculateHorizonAnglePrimaryDirections({
     natalInstant:"2000-01-01T12:00:00Z",
-    natalPositions:{"Солнце":{longitude:280}},
+    natalPositions:{"Солнце":{longitude:280,latitude:0}},
     natalAngles:{mc:180,asc:0},
     geographicLatitude:0,
     maxYears:150,
