@@ -131,3 +131,10 @@ The aspect-ray semi-arc diagnostic uses the same explicit distinction as the pai
 `calculatePtolemyNatalAspectDirections` accepts the same opt-in `includeHouseCusps: true` flag as the pair enumerator. When enabled, all 12 Placidus cusps are inserted into the aspect-ray source/target set at their supplied ecliptic longitudes with zero ecliptic latitude. ASC, IC, DSC and MC are explicitly named; their quadrant assignment uses the documented following-house convention. The UI checkbox controls both the ordinary pair list and the aspect-direction list, and the report states how many cusps were included.
 
 This extends zodiacal aspect rays to the four angles and intermediate house cusps, but it does not implement mundane or Under-the-Pole angle directions. The option remains off by default, and all outputs remain research results pending independent worked-chart and GERMES 2.43 comparisons.
+
+
+### Regression coverage for cusp roles
+
+The regression suite now verifies each of the 12 Placidus cusps in both roles, not merely that cusp labels appear in the returned list. For ordinary Ptolemy pairs, every cusp must occur as a promissor and as a significator in the direct/converse result set. The aspect-direction suite likewise checks every cusp as a natal aspect-ray source and as the other natal moving point. The expected enumeration totals are asserted for the full 12-cusp set, and the same-point exclusions are counted separately.
+
+These tests establish software enumeration and role wiring only. They do not validate the astrological convention for mundane or Under-the-Pole directions, nor numerical agreement with GERMES 2.43.
