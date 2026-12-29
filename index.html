@@ -782,12 +782,12 @@ document.getElementById("chartForm").addEventListener("submit",async e=>{
         latitudeMode:document.getElementById("directionLatitudeMode").value
       });
       const horizonDirectionChart=renderDirectionalArcChart(horizonAngles.directions,{title:"Карта дирекций к ASC и DSC"});
-      const horizonRows=horizonAngles.directions.map(item=>"<tr><td>"+esc(item.promissor)+"</td><td>"+esc(item.motion)+"</td><td>"+esc(item.significator)+"</td><td>"+esc(item.coordinate)+"</td><td>"+item.arc.toFixed(5)+"°</td><td>"+item.ascensionalDifference.toFixed(4)+"°</td><td>"+item.ageYears.toFixed(3)+"</td><td>"+esc(item.date.slice(0,10))+"</td></tr>").join("");
+      const horizonRows=horizonAngles.directions.map(item=>"<tr><td>"+esc(item.promissor)+"</td><td>"+(item.promissorSource==="angle"?"угол карты":"планета/точка")+"</td><td>"+esc(item.motion)+"</td><td>"+esc(item.significator)+"</td><td>"+esc(item.coordinate)+"</td><td>"+item.arc.toFixed(5)+"°</td><td>"+item.ascensionalDifference.toFixed(4)+"°</td><td>"+item.ageYears.toFixed(3)+"</td><td>"+esc(item.date.slice(0,10))+"</td></tr>").join("");
       out.insertAdjacentHTML("beforeend",
         "<h3>Первичные дирекции к ASC и DSC · OA/OD</h3>"+
-        "<p class='hint'>Отдельный горизонтальный метод: к ASC применяется косое восхождение (OA), к DSC — косое нисхождение (OD). Это не меридианные MC/IC и не пропорциональный Ptolemy semi-arc расчёт.</p>"+
+        "<p class='hint'>Отдельный горизонтальный метод: к ASC применяется косое восхождение (OA), к DSC — косое нисхождение (OD). В расчёт также включены ASC, DSC, MC и IC как отдельные зодиакальные промиссоры; это не mundane-направления углов. Это не меридианные MC/IC и не пропорциональный Ptolemy semi-arc расчёт.</p>"+
         "<div class='cards'><div class='mini'><b>Направлений</b><span>"+horizonAngles.directions.length+"</span></div><div class='mini'><b>Исключено точек</b><span>"+horizonAngles.excludedObjects.length+"</span></div><div class='mini'><b>Координаты</b><span>"+esc(horizonAngles.latitudeMode)+"</span></div></div>"+
-        "<div style='overflow:auto'><table style='width:100%;font-size:13px'><thead><tr><th>Промиссор</th><th>Движение</th><th>Угол</th><th>Координата</th><th>Дуга</th><th>AD</th><th>Возраст</th><th>Дата</th></tr></thead><tbody>"+(horizonRows||"<tr><td colspan='8'>В выбранном возрастном окне направлений нет.</td></tr>")+"</tbody></table></div>"+
+        "<div style='overflow:auto'><table style='width:100%;font-size:13px'><thead><tr><th>Промиссор</th><th>Тип промиссора</th><th>Движение</th><th>Угол</th><th>Координата</th><th>Дуга</th><th>AD</th><th>Возраст</th><th>Дата</th></tr></thead><tbody>"+(horizonRows||"<tr><td colspan='9'>В выбранном возрастном окне направлений нет.</td></tr>")+"</tbody></table></div>"+
         "<p class='hint'>"+esc(horizonAngles.method)+"</p>"+
         "<div class='notice'>"+horizonAngles.limitations.map(esc).join(" ")+" "+(horizonAngles.excludedObjects.length?"Исключённые объекты: "+horizonAngles.excludedObjects.map(item=>esc(item.name)+" ("+esc(item.reason)+")").join(", ")+".":"")+"</div>"
       );
