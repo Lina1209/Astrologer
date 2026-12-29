@@ -164,3 +164,8 @@ The signed OA/OD helper necessarily maps an exact 180° separation to one numeri
 ### Explicit meridian arc boundary metadata
 
 The MC/IC meridian arc builder now returns machine-readable boundary flags alongside its display label: exact conjunctions use `arcBoundary: "conjunction"`, exact half-circles use `arcBoundary: "half-circle"` and `arcSignAmbiguous: true`. Ordinary direct and converse arcs explicitly carry an unambiguous sign. This prevents downstream tables, maps and interpretation panels from having to infer mathematical ambiguity from localized display text. It does not choose a tradition-specific direction at the 180° boundary.
+
+
+### Boundary semantics in symbolic key-date conversion
+
+The symbolic key-date helper now treats both signed representations of an exact 180° arc as direction-ambiguous ("Прямая/обратная"), with `arcBoundary: "half-circle"` and `arcSignAmbiguous: true`. It does not silently turn the conventional `-180°` representation into a converse direction. Exact 0° is separately marked as a conjunction. Meridian direction records preserve these boundary fields for downstream rendering and interpretation. The symbolic age remains an absolute magnitude and does not resolve the traditional direction convention.
