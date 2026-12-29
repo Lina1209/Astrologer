@@ -420,6 +420,7 @@ export function calculatePtolemyNatalAspectDirections({
           const common = {
             promissor: natalPromissor.name,
             significator: natalSignificator.name,
+            aspectSourceName: natalSignificator.name,
             aspect: ray.aspect,
             aspectAngle: ray.aspectAngle,
             aspectSide: ray.side,
