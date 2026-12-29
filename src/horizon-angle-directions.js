@@ -187,6 +187,7 @@ export function calculateHorizonAnglePrimaryDirections({
     key: KEYS[key].label,
     maxYears,
     latitudeMode,
+    includeAnglesAsPromissors,
     natalAscendantObliqueAscension: Number(oaAsc.toFixed(8)),
     natalDescendantObliqueDescension: Number(odDsc.toFixed(8)),
     directions: Object.freeze(directions),
