@@ -284,6 +284,16 @@ test("production browser loads Swiss Ephemeris WASM and builds a natal chart", a
   await page.locator("#chartForm button[type='submit']").click();
   await expect(result.locator("h2").first()).toContainText("Соляр, лунар");
   await expect(result).toContainText("Паспорт расчёта");
+  await expect(result.locator(".export-tools [data-export-chart='svg']")).toHaveCount(3);
+  await expect(result.locator(".export-tools [data-export-chart='png']")).toHaveCount(3);
+  const lunarSvgDownload = page.waitForEvent("download");
+  await result.locator(".export-tools [data-export-chart='svg'][data-export-chart-index='1']").click();
+  const lunarSvgFile = await lunarSvgDownload;
+  expect(lunarSvgFile.suggestedFilename()).toContain("лунар.svg");
+  const solarArcPngDownload = page.waitForEvent("download");
+  await result.locator(".export-tools [data-export-chart='png'][data-export-chart-index='2']").click();
+  const solarArcPngFile = await solarArcPngDownload;
+  expect(solarArcPngFile.suggestedFilename()).toContain("солнечная-дуга.png");
   await result.locator('svg[data-wheel-chart="Соляр"] [data-wheel-planet="Vertex"]').click();
   await expect(result.locator(".wheel-inspector")).toContainText("Vertex");
   await expect(result.locator(".wheel-inspector")).toContainText("важными встречами");
