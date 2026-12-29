@@ -220,28 +220,30 @@ test("production browser loads Swiss Ephemeris WASM and builds a natal chart", a
   // Transit and natal markers share one biwheel but must open distinct,
   // ring-specific interpretations from the transit calculation context.
   const transitMomentWheel = result.locator('svg[data-wheel-chart="Отдельная карта момента транзита"]');
+  const transitMomentInspector = transitMomentWheel.locator("xpath=following-sibling::*[1]");
   await expect(transitMomentWheel).toHaveCount(1);
   for (const [marker,expected] of [["Ascendant","Ascendant"],["MC","MC"],["Vertex","Vertex"],["Парс Фортуны","Парс Фортуны"]]) {
     const point = transitMomentWheel.locator('[data-wheel-planet="'+marker+'"]');
     await expect(point).toHaveCount(1);
     await point.dispatchEvent("click");
-    await expect(result.locator(".wheel-inspector").last()).toContainText(expected);
-    await expect(result.locator(".wheel-inspector").last().locator("p")).toHaveCount(1);
+    await expect(transitMomentInspector).toContainText(expected);
+    await expect(transitMomentInspector.locator("p")).toHaveCount(1);
   }
   const transitWheel = result.locator('svg[data-wheel-chart="Транзиты поверх натальной карты"]');
+  const transitInspector = transitWheel.locator("xpath=following-sibling::*[1]");
   const transitSun = transitWheel.locator('[data-wheel-planet="Солнце"][data-wheel-ring="primary"]');
   const natalSunInTransit = transitWheel.locator('[data-wheel-planet="Солнце"][data-wheel-ring="secondary"]');
   await expect(transitWheel).toHaveCount(1);
   await expect(transitSun).toHaveCount(1);
   await expect(natalSunInTransit).toHaveCount(1);
   await transitSun.dispatchEvent("click");
-  await expect(result.locator(".wheel-inspector").last()).toContainText("Солнце");
-  await expect(result.locator(".wheel-inspector").last().locator("p")).toHaveCount(1);
-  const transitSunReading = await result.locator(".wheel-inspector").last().locator("p").textContent();
+  await expect(transitInspector).toContainText("Солнце");
+  await expect(transitInspector.locator("p")).toHaveCount(1);
+  const transitSunReading = await transitInspector.locator("p").textContent();
   await natalSunInTransit.dispatchEvent("click");
-  await expect(result.locator(".wheel-inspector").last()).toContainText("Солнце · второй круг");
-  await expect(result.locator(".wheel-inspector").last().locator("p")).toHaveCount(1);
-  const natalSunReading = await result.locator(".wheel-inspector").last().locator("p").textContent();
+  await expect(transitInspector).toContainText("Солнце · второй круг");
+  await expect(transitInspector.locator("p")).toHaveCount(1);
+  const natalSunReading = await transitInspector.locator("p").textContent();
   expect(natalSunReading).not.toBe(transitSunReading);
   await expect(result.locator(".export-tools [data-export-chart='svg']")).toHaveCount(2);
   await expect(result.locator(".export-tools [data-export-chart='png']")).toHaveCount(2);
