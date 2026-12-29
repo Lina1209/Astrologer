@@ -169,7 +169,10 @@ test("supports classical converse and both aspect direction modes", () => {
       ? 90 - item.promissorAscensionalDifference
       : 90 + item.promissorAscensionalDifference;
     return Math.abs(item.semiArc - expectedSemiArc) < 1e-10 &&
-      item.semiArcPoint === "promissor";
+      item.semiArcPoint === "promissor" &&
+      item.semiArcSelectionBasis === "fixed-significator-quadrant" &&
+      item.selectedSemiArc === (item.quadrant === 1 || item.quadrant === 2 ? "nocturnal" : "diurnal") &&
+      item.fixedSignificatorSide === (item.quadrant === 1 || item.quadrant === 2 ? "below-horizon" : "above-horizon");
   }));
   assert.ok(both.directions.some(item => item.direction === "direct"));
   assert.ok(both.directions.some(item => item.direction === "converse"));
