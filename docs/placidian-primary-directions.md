@@ -277,3 +277,26 @@ Reference: https://heavenastrolabe.wordpress.com/2009/10/30/a-short-guide-to-pto
 Для каждой пары по разные стороны горизонта вызывается самостоятельный temporal-hour kernel. Интерфейс показывает отдельную SVG-схему двух частей дуги, координаты обеих точек, их высоту, полу́дугу, MD и семь строк числовой расшифровки. Пары без допустимой геометрии не маскируются. Отображаются первые 24 схемы и до 100 строк числовой таблицы, чтобы большой список не перегружал страницу.
 
 Ограничение остаётся принципиальным: модуль возвращает unsigned magnitude. Direct/converse sign, ключ возраста и календарная дата не вычисляются. Опубликованный контроль Fiorello/Morinus подтверждает арифметику временных часов на одном speculum, но не доказывает chart-wide parity с GERMES 2.43.
+
+
+## Direct/converse terminology and symbolic dating boundary (29 Dec 2026)
+
+The term *converse* is historically ambiguous and must never be inferred from the sign of a normalized arc alone:
+
+- **Classical/traditional converse** keeps the ordinary primary motion of the celestial sphere (east to west) but exchanges the roles of promissor and significator. The pair engine implements this as a role exchange and labels it explicitly. It is not equivalent to a negative signed arc.
+- **Modern/neo-converse** reverses the direction of motion/time relative to the modern direct calculation. Some modern software represents this with a negative arc and then dates the contact forward from birth using the absolute arc.
+- These conventions are not interchangeable. Martin Gansten describes the historical role-exchange definition and its later change; Regulus explicitly distinguishes the older role-exchange usage from the modern backward-time convention. Aquila's settings likewise expose classical and modern converse as separate options.
+
+Accordingly, `convertPrimaryDirectionArcToKeyDate` now requires an explicit `directionConvention`:
+- `direct`: a nonnegative method-approved signed arc;
+- `modern-converse`: a nonpositive method-approved signed arc;
+- `classical-converse`: deliberately rejected by this generic converter. It must first be calculated by exchanging roles in the selected direction engine, and its method-specific arc/date rule must be independently validated. It must not be represented by simply negating a direct arc.
+
+The converter does not call `shortestSignedPrimaryArc` and does not transform a normalized 340° result into −20°. It accepts only an already method-approved signed arc within [−180°, +180°]. This is a guardrail, not a claim that every primary-direction method naturally produces shortest arcs. The current Placidus proportional pair and temporal-hour modules still do not produce a validated signed arc for symbolic dating, so their age/date fields remain unavailable.
+
+References:
+- Martin Gansten, *Primary Directions*, “The Basics: What are Primary Directions?”, section “Direct and converse”: https://www.martingansten.com/pdf/PrimaryDirectionsChapter.pdf
+- Regulus Astrology, *Primary Directions Notation*, p. 4, note on the historical and modern definitions of converse: https://www.regulus-astrology.com/pdf/Primary%20Directions%20Notation.pdf
+- Aquila, *Primary Direction Settings*, separate definitions for Classical and Modern converse: https://docs.rhythmseven.com/aquila/direction-profection-studies/primary-direction-settings
+
+This terminology correction does not validate a date key for every method and does not establish GERMES 2.43 parity.
