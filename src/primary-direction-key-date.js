@@ -39,10 +39,14 @@ export function convertPrimaryDirectionArcToKeyDate({
     throw new RangeError("Знаковая дуга должна находиться в диапазоне от −180° до +180°.");
   }
   if (!KEYS[key]) throw new RangeError("Поддерживаемые ключи: Ptolemy и Naibod.");
+  const coincident = Math.abs(signedArc) < 1e-10;
+  const halfCircle = Math.abs(Math.abs(signedArc) - 180) < 1e-10;
   const ageYears = Math.abs(signedArc) / KEYS[key].degreesPerYear;
   return Object.freeze({
     signedArc: Number(signedArc.toFixed(8)),
-    motion: Math.abs(signedArc) < 1e-10 ? "Совпадение" : signedArc > 0 ? "Прямая" : "Обратная",
+    motion: coincident ? "Совпадение" : halfCircle ? "Прямая/обратная" : signedArc > 0 ? "Прямая" : "Обратная",
+    arcBoundary: coincident ? "conjunction" : halfCircle ? "half-circle" : null,
+    arcSignAmbiguous: halfCircle,
     key: KEYS[key].label,
     degreesPerYear: KEYS[key].degreesPerYear,
     ageYears: Number(ageYears.toFixed(6)),
