@@ -159,3 +159,8 @@ These controls validate the local-sphere classification helper only. They do not
 ### Exact half-circle boundary in OA/OD angle directions
 
 The signed OA/OD helper necessarily maps an exact 180° separation to one numeric representative (−180°) because the two shortest directions are equally long. The calculation now detects this boundary explicitly: it keeps the 180° magnitude for age conversion, marks the sign as ambiguous, and labels the motion as direct/converse instead of incorrectly claiming a converse direction. Exact conjunctions are likewise labeled separately. These are boundary-labeling safeguards; they do not resolve tradition-specific event selection.
+
+
+### Explicit meridian arc boundary metadata
+
+The MC/IC meridian arc builder now returns machine-readable boundary flags alongside its display label: exact conjunctions use `arcBoundary: "conjunction"`, exact half-circles use `arcBoundary: "half-circle"` and `arcSignAmbiguous: true`. Ordinary direct and converse arcs explicitly carry an unambiguous sign. This prevents downstream tables, maps and interpretation panels from having to infer mathematical ambiguity from localized display text. It does not choose a tradition-specific direction at the 180° boundary.
