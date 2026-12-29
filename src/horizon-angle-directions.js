@@ -103,7 +103,10 @@ export function calculateHorizonAnglePrimaryDirections({
   if (!Number.isFinite(maxYears) || maxYears <= 0 || maxYears > 150) {
     throw new RangeError("Максимальный возраст должен быть больше 0 и не более 150 лет.");
   }
-  if (typeof includeAnglesAsPromissors !== "boolean") {\n    throw new TypeError("Флаг includeAnglesAsPromissors должен быть логическим значением.");\n  }\n  if (!["zodiacal", "ecliptic"].includes(latitudeMode)) {
+  if (typeof includeAnglesAsPromissors !== "boolean") {
+    throw new TypeError("Флаг includeAnglesAsPromissors должен быть логическим значением.");
+  }
+  if (!["zodiacal", "ecliptic"].includes(latitudeMode)) {
     throw new RangeError("Режим координат должен быть zodiacal или ecliptic.");
   }
 
@@ -151,12 +154,13 @@ export function calculateHorizonAnglePrimaryDirections({
       { significator: "ASC", promissorCoordinate: oa, targetCoordinate: oaAsc, coordinate: "OA" },
       { significator: "DSC", promissorCoordinate: od, targetCoordinate: odDsc, coordinate: "OD" }
     ]) {
+      if (promissor === target.significator) continue;
       const arc = signedHorizonArc(target.promissorCoordinate, target.targetCoordinate);
       const arcClassification = classifyHorizonArc(arc);
       const ageYears = Math.abs(arc) / KEYS[key].degreesPerYear;
       if (ageYears > maxYears) continue;
       directions.push(Object.freeze({
-        promissor, significator: target.significator,
+        promissor, promissorSource, significator: target.significator,
         coordinate: target.coordinate,
         rightAscension: equatorial.rightAscension,
         declination: equatorial.declination,
