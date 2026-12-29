@@ -121,7 +121,7 @@ test("production browser loads Swiss Ephemeris WASM and builds a natal chart", a
   await result.locator('svg [data-wheel-house="1"]').click();
   await expect(result.locator(".wheel-inspector")).toContainText("Куспид 1-го дома");
   await result.locator('svg [data-wheel-planet="Ascendant"]').click();
-  await expect(result.locator(".wheel-inspector")).toContainText("Ascendant");
+  await expect(result.locator(".wheel-inspector").last()).toContainText("Ascendant");
   await expect(result.locator(".wheel-inspector")).toContainText("Вопрос для самостоятельного исследования");
 
   // The imported GERMES fixture deliberately lacks JD values and uses
@@ -211,8 +211,8 @@ test("production browser loads Swiss Ephemeris WASM and builds a natal chart", a
   await expect(result.locator(".wheel-inspector")).toContainText("Vertex");
   await expect(result.locator(".wheel-inspector")).toContainText("важными встречами");
   await result.locator('svg[data-wheel-chart="Лунар"] [data-wheel-planet="MC"]').click();
-  await expect(result.locator(".wheel-inspector")).toContainText("MC");
-  await expect(result.locator(".wheel-inspector")).toContainText("Вопрос для самостоятельного исследования");
+  await expect(result.locator(".wheel-inspector").last()).toContainText("MC");
+  await expect(result.locator(".wheel-inspector").last()).toContainText("Вопрос для самостоятельного исследования");
   await result.locator('svg[data-wheel-chart="Солнечная дуга"] [data-wheel-planet="Ascendant"]').click();
   await expect(result.locator(".wheel-inspector")).toContainText("Ascendant");
 
