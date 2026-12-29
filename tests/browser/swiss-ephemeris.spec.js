@@ -170,6 +170,10 @@ test("production browser loads Swiss Ephemeris WASM and builds a natal chart", a
   await expect(result.locator("h2").first()).toContainText("Синастрия");
   await expect(result).toContainText("Карта 2:");
   await expect(result).toContainText("Паспорт расчёта");
+  // The second synastry ring must resolve its own house-cusp explanation.
+  await result.locator('svg[data-wheel-chart="Синастрия · две натальные карты"] [data-wheel-house="1"][data-wheel-house-ring="secondary"]').click();
+  await expect(result.locator(".wheel-inspector").last()).toContainText("Куспид 1-го дома · вторая карта");
+  await expect(result.locator(".wheel-inspector").last()).not.toContainText("Долгота куспида не найдена");
 
   await page.locator('[data-mode="transits"]').click();
   await page.locator("#transitDateTime").fill("2000-02-01T12:00");
