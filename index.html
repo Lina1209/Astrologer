@@ -612,7 +612,7 @@ document.getElementById("chartForm").addEventListener("submit",async e=>{
         panel.append(heading,detail);
         const ring=planet.dataset.wheelRing||"primary";
         const wheelContext=out.__wheelContexts?.[svg.dataset.wheelChart]||out.__wheelContext;
-        const placement=wheelContext?.placements?.find(item=>item.planet===name&&(item.ring||"primary")===ring)||wheelContext?.angles?.find(item=>item.planet===name&&(item.ring||"primary")===ring);
+        const placement=wheelContext?.placements?.find(item=>item.planet===name&&(item.ring||"primary")===ring)||wheelContext?.angles?.find(item=>item.planet===name&&(item.ring||"primary")===ring)||wheelContext?.specialPoints?.find(item=>item.planet===name&&(item.ring||"primary")===ring);
         if(placement){const explanation=document.createElement("p");explanation.textContent=placement.text;panel.append(explanation);}
       }else if(aspect){
         const aspectA=aspect.dataset.wheelAspectA,aspectB=aspect.dataset.wheelAspectB,aspectName=aspect.dataset.wheelAspectName;
@@ -652,7 +652,8 @@ document.getElementById("chartForm").addEventListener("submit",async e=>{
     const result=calculateGeocentricPositions(instant);
     const esc=v=>String(v).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 
-    const calculationMetadataMarkup=(sources=[result],houseSystemLabel=document.getElementById("houseSystem").selectedOptions[0]?.textContent||"Не рассчитана")=>{
+    const interpretWheelSpecialPoints=(points={})=>Object.entries(points).filter(([name,value])=>["Vertex","Парс Фортуны"].includes(name)&&Number.isFinite(value)).map(([point,longitude])=>{const place=zodiacPosition(longitude);const meaning=point==="Vertex"?"Вертекс — геометрически рассчитанная точка пересечения первого вертикала и эклиптики; в астрологической традиции её связывают с темами значимых встреч и внешних обстоятельств.":"Парс Фортуны — расчётная арабская часть, положение которой зависит от Ascendant, Солнца и Луны; её традиционно связывают с телесными и материальными условиями.";return {planet:point,formatted:place.formatted,longitude,text:point+" расположен в "+place.formatted+" ("+longitude.toFixed(5)+"°). "+meaning+" Это символическая трактовка, а не прогноз события."};});
+     const calculationMetadataMarkup=(sources=[result],houseSystemLabel=document.getElementById("houseSystem").selectedOptions[0]?.textContent||"Не рассчитана")=>{
       const safe=value=>esc(value??"Не указано");
       const first=sources[0]||result;
       const sourceRows=sources.map((source,index)=>"<li>Карта "+(index+1)+": "+safe(source.instant||"момент указан в отчёте")+" · "+safe(source.source||first.source)+" · версия "+safe(source.engineVersion||first.engineVersion)+"</li>").join("");
@@ -988,7 +989,7 @@ document.getElementById("chartForm").addEventListener("submit",async e=>{
     const detailedNatalAspects=interpretDetailedAspects(aspects,"Натальный аспект",{positions:result.positions,cusps:houses.cusps,ascendant:houses.ascendant,sect:sensitive.sect});
     const aspectConfigurations=interpretAspectConfigurationContext({aspects,positions:result.positions,cusps:houses.cusps,ascendant:houses.ascendant,sect:sensitive.sect});
     const aspectConfigurationHtml=aspectConfigurations.map(p=>"<article><strong>"+esc(p.type)+" · "+esc(p.planets.join(" — "))+"</strong><p>"+esc(p.text)+"</p></article>").join("");
-    out.__wheelContext={placements:detailedNatal,aspects:detailedNatalAspects,houseCusps:interpretHouseCusps(houses.cusps).map(item=>({...item,ring:"primary"})),angles:interpretDetailedAngles({ascendant:houses.ascendant,descendant:houses.descendant,midheaven:houses.midheaven,imumCoeli:houses.imumCoeli}).map(item=>({planet:item.angle,formatted:item.formatted,text:item.text,ring:"primary"}))};
+    out.__wheelContext={placements:detailedNatal,aspects:detailedNatalAspects,houseCusps:interpretHouseCusps(houses.cusps).map(item=>({...item,ring:"primary"})),angles:interpretDetailedAngles({ascendant:houses.ascendant,descendant:houses.descendant,midheaven:houses.midheaven,imumCoeli:houses.imumCoeli}).map(item=>({planet:item.angle,formatted:item.formatted,text:item.text,ring:"primary"})),specialPoints:interpretWheelSpecialPoints({Vertex:sensitive.vertex,"Парс Фортуны":sensitive.partOfFortune}).map(item=>({...item,ring:"primary"}))};
     const placementInterpretations=detailedNatal.map(item=>"<article style=\"padding:12px 0;border-bottom:1px solid var(--line)\"><h4 style=\"margin:0 0 5px;color:var(--gold2)\">"+esc(item.planet)+" · "+esc(item.formatted)+" · "+(item.house?item.house+"-й дом":"дом не определён")+"</h4><p style=\"margin:0\">"+esc(item.text)+"</p></article>").join("");
     const aspectInterpretations=detailedNatalAspects.map(item=>"<article style=\"padding:10px 0;border-bottom:1px solid var(--line)\"><strong>"+esc(item.heading)+"</strong><p style=\"margin:4px 0 0\">"+esc(item.text)+"</p></article>").join("");
     const patternTable=(label,values)=>"<div class='mini'><b>"+label+"</b><span>"+Object.entries(values).map(([name,count])=>esc(name)+": "+count).join(" · ")+"</span></div>";
