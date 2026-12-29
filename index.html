@@ -723,7 +723,7 @@ document.getElementById("chartForm").addEventListener("submit",async e=>{
       const progressedRows=Object.entries(progression.positions).map(([name,item])=>{const z=zodiacPosition(item.longitude);const house=cusps.length?houseOfProgression(item.longitude,cusps):null;return "<tr><td>"+esc(name)+"</td><td>"+item.longitude.toFixed(5)+"°</td><td>"+esc(z.formatted)+"</td><td>"+(house??"—")+"</td><td>"+item.speed.toFixed(4)+"°/сутки</td><td>"+(item.retrograde?"Ретроградное":"Прямое")+"</td></tr>";}).join("");
       const progressedPoints=Object.fromEntries(Object.entries(progression.positions).map(([name,item])=>[name,item.longitude]));
       if(progressedHouses){
-        progressedPoints["Ascendant"]=progressedHouses.ascendant;progressedPoints["MC"]=progressedHouses.midheaven;
+        progressedPoints["Ascendant"]=progressedHouses.ascendant;progressedPoints["Descendant"]=progressedHouses.descendant;progressedPoints["MC"]=progressedHouses.midheaven;progressedPoints["IC"]=progressedHouses.imumCoeli;
         progressedPoints["Vertex"]=progressedSensitive.vertex;progressedPoints["Парс Фортуны"]=progressedSensitive.partOfFortune;
       }
       const progressedWheel=renderWheel({positions:progressedPoints,secondaryPositions:Object.fromEntries(Object.entries(result.positions).map(([name,item])=>[name,item.longitude])),secondaryAspects:progression.aspects.map(item=>({a:item.progressedPlanet,b:item.natalPlanet,name:item.name,exactAngle:item.exactAngle,orb:item.orb})),cusps,title:"Круг вторичных прогрессий"});
