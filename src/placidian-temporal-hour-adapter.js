@@ -11,10 +11,11 @@ const DEG=Math.PI/180;
 const norm=v=>((v%360)+360)%360;
 const signed=v=>((v+540)%360)-180;
 
-function pointSpeculum(name,position,obliquity,latitude,ramc){
+function pointSpeculum(name,position,obliquity,latitude,ramc,latitudeMode){
  if(!position||!Number.isFinite(position.longitude)||position.longitude<0||position.longitude>=360)
   return {status:"unsupported",name,reason:"Нет корректной эклиптической долготы."};
- const beta=Number.isFinite(position.latitude)?position.latitude:0;
+ const beta=latitudeMode==="ecliptic"?(Number.isFinite(position.latitude)?position.latitude:NaN):0;
+ if(!Number.isFinite(beta)||Math.abs(beta)>90) return {status:"unsupported",name,reason:"Для режима ecliptic отсутствует корректная эклиптическая широта."};
  const eq=equatorialFromEcliptic(position.longitude,beta,obliquity);
  const phi=latitude*DEG,dec=eq.declination*DEG;
  const delta=signed(eq.rightAscension-ramc);
@@ -34,14 +35,15 @@ function pointSpeculum(name,position,obliquity,latitude,ramc){
  return Object.freeze({status:"ok",name,side,altitude,...eq,ascensionalDifference:ad,semiArc,meridianDistance:md});
 }
 
-export function calculatePlacidianTemporalHourChart({natalInstant,positions,geographicLatitude,midheaven}={}){
+export function calculatePlacidianTemporalHourChart({natalInstant,positions,geographicLatitude,midheaven,latitudeMode="zodiacal"}={}){
  if(typeof natalInstant!=="string"||!Number.isFinite(Date.parse(natalInstant))) throw new TypeError("Нужен корректный натальный момент ISO.");
  if(!positions||typeof positions!=="object"||Array.isArray(positions)||!Object.keys(positions).length) throw new TypeError("Нужны натальные положения объектов.");
  if(!Number.isFinite(geographicLatitude)||geographicLatitude<=-90||geographicLatitude>=90) throw new RangeError("Нужна корректная географическая широта.");
  if(!Number.isFinite(midheaven)||midheaven<0||midheaven>=360) throw new RangeError("Нужна корректная долгота MC.");
+ if(!["zodiacal","ecliptic"].includes(latitudeMode)) throw new RangeError("Режим широты должен быть zodiacal или ecliptic.");
  const obliquity=trueObliquity(natalInstant);
  const ramc=equatorialFromEcliptic(midheaven,0,obliquity).rightAscension;
- const points=Object.entries(positions).map(([name,p])=>pointSpeculum(name,p,obliquity,geographicLatitude,ramc));
+ const points=Object.entries(positions).map(([name,p])=>pointSpeculum(name,p,obliquity,geographicLatitude,ramc,latitudeMode));
  const supportedPoints=points.filter(p=>p.status==="ok");
  const unsupportedPoints=points.filter(p=>p.status!=="ok");
  const day=supportedPoints.filter(p=>p.side==="day"),night=supportedPoints.filter(p=>p.side==="night");
@@ -70,7 +72,7 @@ export function calculatePlacidianTemporalHourChart({natalInstant,positions,geog
  }
  directions.sort((a,b)=>a.directionalArcMagnitude-b.directionalArcMagnitude);
  return Object.freeze({
-  natalInstant:new Date(natalInstant).toISOString(),method:"Placidian cross-horizon temporal-hour directions",
+  natalInstant:new Date(natalInstant).toISOString(),method:"Placidian cross-horizon temporal-hour directions",latitudeMode,
   obliquity,ramc,pointCount:points.length,supportedPointCount:supportedPoints.length,
   dayPointCount:day.length,nightPointCount:night.length,
   count:directions.length,directions:Object.freeze(directions),
