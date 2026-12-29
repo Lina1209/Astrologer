@@ -595,8 +595,9 @@ document.getElementById("chartForm").addEventListener("submit",async e=>{
     out.addEventListener("click",event=>{
       const planet=event.target.closest("[data-wheel-planet]");
       const aspect=event.target.closest("[data-wheel-aspect-a]");
-      if(!planet&&!aspect)return;
-      const svg=(planet||aspect).closest("svg");
+      const house=event.target.closest("[data-wheel-house]");
+      if(!planet&&!aspect&&!house)return;
+      const svg=(planet||aspect||house).closest("svg");
       if(!svg)return;
       let panel=svg.nextElementSibling;
       if(!panel||!panel.classList.contains("wheel-inspector")){
@@ -613,7 +614,7 @@ document.getElementById("chartForm").addEventListener("submit",async e=>{
         const wheelContext=out.__wheelContexts?.[svg.dataset.wheelChart]||out.__wheelContext;
         const placement=wheelContext?.placements?.find(item=>item.planet===name&&(item.ring||"primary")===ring);
         if(placement){const explanation=document.createElement("p");explanation.textContent=placement.text;panel.append(explanation);}
-      }else{
+      }else if(aspect){
         const aspectA=aspect.dataset.wheelAspectA,aspectB=aspect.dataset.wheelAspectB,aspectName=aspect.dataset.wheelAspectName;
         const heading=document.createElement("b");heading.textContent=aspectA+" — "+aspectName+" — "+aspectB;
         const detail=document.createElement("span");const angle=Number(aspect.dataset.wheelAspectAngle),orb=aspect.dataset.wheelAspectOrb;
@@ -622,10 +623,17 @@ document.getElementById("chartForm").addEventListener("submit",async e=>{
         const wheelContext=out.__wheelContexts?.[svg.dataset.wheelChart]||out.__wheelContext;
         const explanationData=wheelContext?.aspects?.find(item=>item.a===aspectA&&item.b===aspectB&&item.name===aspectName);
         if(explanationData){const explanation=document.createElement("p");explanation.textContent=explanationData.text;panel.append(explanation);}
+      }else{
+        const number=Number(house.dataset.wheelHouse),ring=house.dataset.wheelHouseRing||"primary";
+        const heading=document.createElement("b");heading.textContent="Куспид "+number+"-го дома"+(ring==="secondary"?" · вторая карта":"");
+        const wheelContext=out.__wheelContexts?.[svg.dataset.wheelChart]||out.__wheelContext;
+        const item=wheelContext?.houseCusps?.find(x=>x.house===number&&(x.ring||"primary")===ring);
+        const detail=document.createElement("span");detail.textContent=item?.formatted||"Долгота куспида не найдена";panel.append(heading,detail);
+        if(item?.text){const explanation=document.createElement("p");explanation.textContent=item.text;panel.append(explanation);}
       }
     });
     out.addEventListener("keydown",event=>{
-      if((event.key==="Enter"||event.key===" ")&&event.target.matches("[data-wheel-planet],[data-wheel-aspect-a]")){event.preventDefault();event.target.dispatchEvent(new MouseEvent("click",{bubbles:true}));}
+      if((event.key==="Enter"||event.key===" ")&&event.target.matches("[data-wheel-planet],[data-wheel-aspect-a],[data-wheel-house]")){event.preventDefault();event.target.dispatchEvent(new MouseEvent("click",{bubbles:true}));}
     });
   }
   document.getElementById("welcome").classList.add("hidden");
