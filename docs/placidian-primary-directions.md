@@ -243,3 +243,21 @@ These are synthetic spherical regression fixtures derived from the documented eq
 The UI no longer converts every normalized [0°, 360°) pair arc to its shortest signed representative before calculating a Ptolemy/Naibod age and date. That conversion could silently turn, for example, a 340° arc into −20°, changing the implied age by 320 years under a 1°/year key. The existing shortest-signed helper remains available as a mathematical representation helper, but it is not used to date the experimental Ptolemy / Placidus-classic pair or aspect-direction rows.
 
 Those rows now show the original normalized arc and explicitly leave age/date blank until the tradition-specific direct/converse and long/short arc selection is established from a method-matched source and GERMES 2.43. The key selector is labeled for the meridian and horizon-angle methods where the application already has separate date-conversion rules. This is an intentional accuracy safeguard, not a missing calculation.
+
+
+## Separate Placidian temporal-hour control — Fiorello / Morinus (29.12.2026)
+
+The cross-horizon temporal-hour construction is now isolated in `src/placidian-temporal-hour.js`; it is not merged into the Ptolemy proportional semi-arc pair kernel. The module accepts explicit speculum semi-arcs, meridian distances and horizon sides, computes the promissor temporal hour and hourly distance, switches to the complementary temporal hour after horizon crossing, and returns the unsigned arc magnitude. It intentionally does not infer direct/converse sign or a key date.
+
+A published worked example by Margherita Fiorello (30 Oct 2009), using Morinus for the chart of Piero Marrazzo, gives:
+- Saturn sextile promissor semi-arc 83°03′57″ and meridian distance 56°19′31″;
+- Sun significator semi-arc 72°17′39″ and meridian distance 54°07′41″;
+- promissor temporal hour 13.8443 and hourly distance 4.06848;
+- after crossing the Descendant, complementary temporal hour 16.1557;
+- significator hourly distance 4.49232;
+- resulting arc magnitude 51.098217°, matching the published Morinus result 51.098°.
+
+The regression transcribes the article's displayed DMS values and independently reconstructs all intermediate quantities. It also checks the reverse horizon-side arrangement as a mathematical symmetry case, but does not claim a second historical worked example. This validates one cross-horizon temporal-hour example only; it does not establish all Placidian quadrants, all direction signs, or GERMES 2.43 parity.
+
+Reference: https://heavenastrolabe.wordpress.com/2009/10/30/a-short-guide-to-ptolemaic-primary-directions/ (Margherita Fiorello, 30 Oct 2009). A Russian transcription is available at https://arimoya.ru/Astrology/primary_directions.html.
+
