@@ -740,6 +740,7 @@ document.getElementById("chartForm").addEventListener("submit",async e=>{
       const targetZone=document.getElementById("progressedTimezone").value.trim()||timezoneInput;
       const targetInstant=localBirthInstant(targetParts[0],targetParts[1],targetZone);
       const progression=calculateSecondaryProgressions({natalInstant:instant,targetInstant,natalPositions:result.positions});
+      pendingArchiveRecord={...pendingArchiveRecord,name:"Вторичные прогрессии · "+(document.getElementById("person").value.trim()||"карта"),instant:progression.progressedInstant,positions:progression.positions,angles:{},cusps:[],aspects:[]};
       const latitudeText=document.getElementById("latitude").value.trim();
       const longitudeText=document.getElementById("longitude").value.trim();
       let progressedHouses=null;
@@ -808,6 +809,7 @@ document.getElementById("chartForm").addEventListener("submit",async e=>{
         includeConverse:true,
         latitudeMode:document.getElementById("directionLatitudeMode").value
       });
+       pendingArchiveRecord={...pendingArchiveRecord,name:"Первичные дирекции · "+(document.getElementById("person").value.trim()||"натальная карта"),instant:result.instant,positions:result.positions,angles:{Asc:houses.ascendant,MC:houses.midheaven},cusps:houses.cusps,aspects:[]};
       const rows=directionResult.directions.map(d=>"<tr><td>"+esc(d.promissor)+"</td><td>"+esc(d.motion)+"</td><td>"+esc(d.significator)+"</td><td>"+d.arc.toFixed(5)+"°</td><td>"+d.promissorDeclination.toFixed(4)+"°</td><td>"+d.ageYears.toFixed(3)+"</td><td>"+esc(d.date.slice(0,10))+"</td></tr>").join("");
       out.innerHTML="<h2>Первичные дирекции · меридианные направления</h2><p class='hint'>Натальный момент: "+esc(directionResult.natalInstant)+" · MC: "+houses.midheaven.toFixed(5)+"° · ключ: "+esc(directionResult.key)+" · истинное наклонение эклиптики даты: "+directionResult.obliquity.toFixed(6)+"°</p><div class='cards'><div class='mini'><b>Найдено направлений</b><span>"+directionResult.directions.length+"</span></div><div class='mini'><b>Ключ</b><span>"+esc(directionResult.key)+"</span></div><div class='mini'><b>Окно</b><span>0–"+directionResult.maxYears+" лет</span></div></div><div style='overflow:auto'><table style='width:100%;font-size:13px'><thead><tr><th>Промиссор</th><th>Движение</th><th>Сигнификатор</th><th>Дуга</th><th>Склонение промиссора</th><th>Возраст</th><th>Дата</th></tr></thead><tbody>"+rows+"</tbody></table></div><p class='hint'>"+esc(directionResult.method)+"</p><div class='notice'>"+directionResult.limitations.map(esc).join(" ")+" Время рождения и координаты должны быть точными; неизвестное или приблизительное время не подходит для дирекций.</div>";
       const directionReadings=interpretMeridianDirections(directionResult.directions);
@@ -931,6 +933,7 @@ document.getElementById("chartForm").addEventListener("submit",async e=>{
       const solar=calculateSolarReturn({natalInstant:instant,targetYear:year});
       const lunar=calculateLunarReturn({natalInstant:instant,targetInstant:target});
       const directions=calculateSolarArcDirections({natalInstant:instant,targetInstant:target,natalPositions:result.positions,natalAngles:{Asc:houses.ascendant,Desc:houses.descendant,MC:houses.midheaven,IC:houses.imumCoeli}});
+       pendingArchiveRecord={...pendingArchiveRecord,name:"Соляр, лунар и солнечная дуга · "+year,instant:solar.instant,positions:solar.positions,angles:{},cusps:[],aspects:[]};
       const returnLatText=document.getElementById("returnLatitude").value.trim(),returnLonText=document.getElementById("returnLongitude").value.trim();
       if(Boolean(returnLatText)!==Boolean(returnLonText)) throw new Error("Введите обе координаты места возврата или оставьте оба поля пустыми.");
       const returnLatitude=returnLatText?Number(returnLatText):latitude,returnLongitude=returnLonText?Number(returnLonText):longitude;
@@ -998,6 +1001,7 @@ document.getElementById("chartForm").addEventListener("submit",async e=>{
         housesB=calculateAnglesAndHouses({instant:instantB,latitude:latB,longitude:lonB,houseSystem:document.getElementById("houseSystem").value});
       }
       const syn=calculateSynastry({personA:result.positions,personB:chartB.positions,cuspsA:houses?.cusps||[],cuspsB:housesB?.cusps||[]});
+       pendingArchiveRecord={...pendingArchiveRecord,name:"Синастрия · "+(document.getElementById("person").value.trim()||"A")+" и "+(document.getElementById("personB").value.trim()||"B"),instant:result.instant,positions:Object.fromEntries([...Object.entries(result.positions).map(([name,value])=>["A · "+name,value]),...Object.entries(chartB.positions).map(([name,value])=>["B · "+name,value])]),angles:{},cusps:[],aspects:[]};
       const synastryWheel=renderWheel({positions:Object.fromEntries(Object.entries(result.positions).map(([n,p])=>[n,p.longitude])),secondaryPositions:Object.fromEntries(Object.entries(chartB.positions).map(([n,p])=>[n,p.longitude])),secondaryAspects:syn.interAspects.map(a=>({a:a.planetA,b:a.planetB,name:a.name,exactAngle:a.exactAngle,orb:a.orb})),cusps:houses?.cusps||[],secondaryCusps:housesB?.cusps||[],title:"Синастрия · две натальные карты"});
       const synReading=interpretSynastryDetails({...syn,positionsA:result.positions,positionsB:chartB.positions,cuspsA:houses?.cusps||[],cuspsB:housesB?.cusps||[],ascendantA:houses?.ascendant??null,ascendantB:housesB?.ascendant??null});
       const detailedA=interpretDetailedPlacements({positions:result.positions,cusps:houses?.cusps||[]});
@@ -1022,6 +1026,7 @@ document.getElementById("chartForm").addEventListener("submit",async e=>{
       const transitZone=document.getElementById("transitOffset").value.trim();
       const transitInstant=localBirthInstant(parts[0],parts[1],transitZone);
       const transit=calculateTransits({natalPositions:result.positions,transitInstant,cusps:houses.cusps});
+      pendingArchiveRecord={...pendingArchiveRecord,name:"Транзиты · "+(document.getElementById("person").value.trim()||"натальная карта"),instant:transit.instant,positions:transit.positions,angles:{},cusps:[],aspects:[]};
       const transitWheel=renderWheel({positions:Object.fromEntries(Object.entries(transit.positions).map(([n,p])=>[n,p.longitude])),secondaryPositions:Object.fromEntries(Object.entries(result.positions).map(([n,p])=>[n,p.longitude])),secondaryAspects:transit.aspects.map(a=>({a:a.transitPlanet,b:a.natalPlanet,name:a.name,exactAngle:a.exactAngle,orb:a.orb})),cusps:houses.cusps,title:"Транзиты поверх натальной карты"});
       const transitSensitive=calculateSensitivePoints({instant,latitude,longitude,ascendant:houses.ascendant,sunLongitude:result.positions["Солнце"].longitude,moonLongitude:result.positions["Луна"].longitude});
       const transitReading=interpretTransitDetails({...transit,natalPositions:result.positions,cusps:houses.cusps,ascendant:houses.ascendant,sect:transitSensitive.sect});
