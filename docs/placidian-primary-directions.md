@@ -138,3 +138,12 @@ This extends zodiacal aspect rays to the four angles and intermediate house cusp
 The regression suite now verifies each of the 12 Placidus cusps in both roles, not merely that cusp labels appear in the returned list. For ordinary Ptolemy pairs, every cusp must occur as a promissor and as a significator in the direct/converse result set. The aspect-direction suite likewise checks every cusp as a natal aspect-ray source and as the other natal moving point. The expected enumeration totals are asserted for the full 12-cusp set, and the same-point exclusions are counted separately.
 
 These tests establish software enumeration and role wiring only. They do not validate the astrological convention for mundane or Under-the-Pole directions, nor numerical agreement with GERMES 2.43.
+
+
+## Symbolic key-date conversion for Placidus pair and aspect arcs
+
+`src/primary-direction-key-date.js` provides a separate conversion step for a caller-supplied signed arc. It supports the same explicitly named Ptolemy (1°/year) and Naibod (0.98564736°/year) keys, uses a 365.2422-day tropical year, normalizes offset birth instants to UTC, and returns the age, ISO date, motion label and a warning that the result is a symbolic estimate.
+
+The Placidus pair and aspect-direction tables now display an additional signed arc, key age and symbolic date using the key selected in the directions panel. Because the underlying pair kernel currently returns a normalized [0°, 360°) value, the UI converts it to the shortest signed representation [−180°, +180°) before date conversion. **This is a provisional display convention, not a validated historical rule for every Ptolemy / Placidus-classic direction.** A long arc, alternative converse convention, or tradition-specific arc selection may produce a different age/date. The full arc remains visible on the polar chart; the report labels the converted date as symbolic and explicitly requires comparison against a worked method table and GERMES 2.43.
+
+Tests cover both keys, direct/converse signs, wraparound, UTC offset normalization, and invalid inputs. Passing these tests validates the conversion code only; it does not establish the correct signed arc convention or event-date accuracy.
