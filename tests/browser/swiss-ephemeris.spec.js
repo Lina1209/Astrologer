@@ -36,7 +36,8 @@ test("production browser loads Swiss Ephemeris WASM and builds a natal chart", a
   });
   await expect(page.locator("#germesReferenceStatus")).toContainText("Эталон принят: GERMES 2.43");
   await expect(page.locator("#germesReferenceDetails")).toContainText("SYNTHETIC_TEST_FIXTURE_NOT_A_GERMES_EXPORT");
-  await expect(page.locator("#germesReferenceDetails")).toContainText("SYNTHETIC TEST DATA ONLY");\n  await expect(page.locator("#germesReferenceDetails")).toContainText("Sun");
+  await expect(page.locator("#germesReferenceDetails")).toContainText("SYNTHETIC TEST DATA ONLY");
+  await expect(page.locator("#germesReferenceDetails")).toContainText("Sun");
   await expect(page.locator("#germesReferenceDetails")).toContainText("294.50000000");
   await page.locator("#germesTabularFile").setInputFiles({
     name: "germes-export.csv",
