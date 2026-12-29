@@ -120,7 +120,7 @@ import { convertPrimaryDirectionArcToKeyDate, shortestSignedPrimaryArc } from ".
 import { findSecondaryProgressionEvents, classifyProgressionAspectMotion } from "./src/progression-events.js";
 import { interpretProgressions } from "./src/progression-interpretations.js";
 import { calculateSynastry } from "./src/synastry.js";
-import { interpretDetailedPlacements, interpretDetailedAspects, interpretDetailedAngles, interpretHouseCusps, interpretHouseRulers, interpretTraditionalDignities, interpretDispositorChains, interpretTraditionalReceptions, interpretChartRuler, synthesizeTraditionalChart, interpretProgressionAspects, interpretMeridianDirections, detectAspectConfigurations, interpretAspectConfigurationContext, interpretSynastryDetails, interpretTransitDetails } from "./src/detailed-interpretations.js";
+import { interpretDetailedPlacements, interpretDetailedAspects, interpretDetailedAngles, interpretHouseCusps, interpretHouseRulers, interpretTraditionalDignities, interpretDispositorChains, interpretTraditionalReceptions, interpretChartRuler, synthesizeTraditionalChart, interpretProgressionAspects, interpretMeridianDirections, interpretHorizonAngleDirections, detectAspectConfigurations, interpretAspectConfigurationContext, interpretSynastryDetails, interpretTransitDetails } from "./src/detailed-interpretations.js";
 import { localTimeToUtc, normalizeTimeZoneInput } from "./src/timezone.js";
 import { listArchivedCharts, saveArchivedChart, deleteArchivedChart, exportArchive, importArchive, escapeArchiveHtml } from "./src/archive.js";
 import { parseGermesReferenceJSON } from "./src/germes-reference-import.js";
@@ -792,6 +792,8 @@ document.getElementById("chartForm").addEventListener("submit",async e=>{
         "<div class='notice'>"+horizonAngles.limitations.map(esc).join(" ")+" "+(horizonAngles.excludedObjects.length?"Исключённые объекты: "+horizonAngles.excludedObjects.map(item=>esc(item.name)+" ("+esc(item.reason)+")").join(", ")+".":"")+"</div>"
       );
       out.insertAdjacentHTML("beforeend",horizonDirectionChart);
+      const horizonReadings=interpretHorizonAngleDirections(horizonAngles.directions);
+      out.insertAdjacentHTML("beforeend","<h3>Адресная расшифровка каждой дирекции OA/OD</h3>"+(horizonReadings.length?horizonReadings.map(d=>"<article><strong>"+esc(d.heading)+" · "+esc(d.date.slice(0,10))+"</strong><p>"+esc(d.text)+"</p></article>").join(""):"<p class='hint'>Нет рассчитанных пар для отдельной расшифровки.</p>"));
 
       if(document.getElementById("houseSystem").value==="placidus"){
         const placidian=calculatePtolemyNatalDirectionPairs({
