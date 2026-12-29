@@ -88,3 +88,34 @@ test("diurnal and nocturnal semi-arcs are complementary and each is 90 degrees a
   assert.equal(result.nocturnalSemiArc, 90);
   assert.equal(result.diurnalSemiArc + result.nocturnalSemiArc, 180);
 });
+
+
+test("distinguishes a grazing horizon tangent from a genuinely circumpolar point", () => {
+  const grazingSignificator = calculatePtolemySemiArcDirection({
+    significator: { rightAscension: 0, declination: 45 },
+    promissor: { rightAscension: 20, declination: 5 },
+    geographicLatitude: 45, rightAscensionMC: 0, quadrant: 4
+  });
+  assert.equal(grazingSignificator.status, "unsupported-grazing");
+  assert.equal(grazingSignificator.geometryStatus, "grazing");
+  assert.equal(grazingSignificator.affectedPoint, "Сигнификатор");
+  assert.equal(grazingSignificator.arc, null);
+
+  const grazingPromissor = calculatePtolemySemiArcDirection({
+    significator: { rightAscension: 10, declination: 5 },
+    promissor: { rightAscension: 20, declination: 45 },
+    geographicLatitude: 45, rightAscensionMC: 0, quadrant: 4
+  });
+  assert.equal(grazingPromissor.status, "unsupported-grazing");
+  assert.equal(grazingPromissor.affectedPoint, "Промиссор");
+  assert.equal(grazingPromissor.arc, null);
+
+  const circumpolar = calculatePtolemySemiArcDirection({
+    significator: { rightAscension: 10, declination: 70 },
+    promissor: { rightAscension: 20, declination: 5 },
+    geographicLatitude: 60, rightAscensionMC: 0, quadrant: 4
+  });
+  assert.equal(circumpolar.status, "unsupported-circumpolar");
+  assert.equal(circumpolar.geometryStatus, "circumpolar");
+  assert.equal(circumpolar.arc, null);
+});
