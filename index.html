@@ -878,13 +878,23 @@ document.getElementById("chartForm").addEventListener("submit",async e=>{
       const directedReading=interpretNatalChart({positions:directions.positions,cusps:directedCusps,aspects:directedAspects});
       const solarWheel=renderWheel({positions:solarWheelPoints,cusps:solarHouses.cusps,aspects:solarAspects,title:"Соляр"});
       const lunarWheel=renderWheel({positions:lunarWheelPoints,cusps:lunarHouses.cusps,aspects:lunarAspects,title:"Лунар"});
-      const directedWheelPoints={...Object.fromEntries(Object.entries(directions.positions).map(([n,p])=>[n,p.longitude])),Ascendant:directions.angles.Asc,Descendant:directions.angles.Desc,MC:directions.angles.MC,IC:directions.angles.IC};
+      const natalSensitiveForArc=calculateSensitivePoints({
+        instant,latitude,longitude,ascendant:houses.ascendant,
+        sunLongitude:result.positions["Солнце"].longitude,
+        moonLongitude:result.positions["Луна"].longitude
+      });
+      const directedSensitive={
+        ...natalSensitiveForArc,
+        vertex:((natalSensitiveForArc.vertex+directions.arc)%360+360)%360,
+        partOfFortune:((natalSensitiveForArc.partOfFortune+directions.arc)%360+360)%360
+      };
+      const directedWheelPoints={...Object.fromEntries(Object.entries(directions.positions).map(([n,p])=>[n,p.longitude])),Ascendant:directions.angles.Asc,Descendant:directions.angles.Desc,MC:directions.angles.MC,IC:directions.angles.IC,Vertex:directedSensitive.vertex,"Парс Фортуны":directedSensitive.partOfFortune};
       const directedWheel=renderWheel({positions:directedWheelPoints,cusps:directedCusps,aspects:directedAspects,title:"Солнечная дуга"});
       out.__wheelContexts=out.__wheelContexts||{};
       const wheelContextFor=(positions,cusps,aspects,angleData=null,sensitive=null)=>({placements:interpretDetailedPlacements({positions,cusps}).map(item=>({...item,ring:"primary"})),aspects:interpretDetailedAspects(aspects,"Аспект карты",{positions,cusps,ascendant:angleData?.ascendant??angleData?.Asc,sect:sensitive?.sect}).map(item=>({a:item.a,b:item.b,name:item.name,text:item.text})),houseCusps:interpretHouseCusps(cusps).map(item=>({...item,ring:"primary"})),angles:angleData?interpretDetailedAngles({ascendant:angleData.ascendant??angleData.Asc,descendant:angleData.descendant??angleData.Desc,midheaven:angleData.midheaven??angleData.MC,imumCoeli:angleData.imumCoeli??angleData.IC}).map(item=>({planet:item.angle,formatted:item.formatted,text:item.text,ring:"primary"})):[],specialPoints:sensitive?interpretSensitivePoints({vertex:sensitive.vertex,partOfFortune:sensitive.partOfFortune,cusps,sect:sensitive.sect}).map(item=>({planet:item.point,formatted:zodiacPosition(item.longitude).formatted,longitude:item.longitude,text:item.text,ring:"primary"})):[]});
       out.__wheelContexts["Соляр"]=wheelContextFor(solar.positions,solarHouses.cusps,solarAspects,solarHouses,solarSensitive);
       out.__wheelContexts["Лунар"]=wheelContextFor(lunar.positions,lunarHouses.cusps,lunarAspects,lunarHouses,lunarSensitive);
-      out.__wheelContexts["Солнечная дуга"]=wheelContextFor(directions.positions,directedCusps,directedAspects,{Asc:directions.angles.Asc,Desc:directions.angles.Desc,MC:directions.angles.MC,IC:directions.angles.IC});
+      out.__wheelContexts["Солнечная дуга"]=wheelContextFor(directions.positions,directedCusps,directedAspects,{Asc:directions.angles.Asc,Desc:directions.angles.Desc,MC:directions.angles.MC,IC:directions.angles.IC},directedSensitive);
       const returnTable=positions=>Object.entries(positions).map(([name,p])=>"<tr><td>"+esc(name)+"</td><td>"+esc(zodiacPosition(p.longitude).formatted)+"</td><td>"+p.longitude.toFixed(4)+"°</td></tr>").join("");
       const directedTable=Object.entries(directions.positions).map(([name,p])=>"<tr><td>"+esc(name)+"</td><td>"+esc(zodiacPosition(p.longitude).formatted)+"</td><td>"+p.longitude.toFixed(4)+"°</td></tr>").join("");
       const angleTable=h=>[["Asc",h.ascendant],["Desc",h.descendant],["MC",h.midheaven],["IC",h.imumCoeli]].map(([name,value])=>"<tr><td>"+name+"</td><td>"+esc(zodiacPosition(value).formatted)+"</td><td>"+value.toFixed(4)+"°</td></tr>").join("");
