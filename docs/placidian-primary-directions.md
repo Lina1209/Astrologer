@@ -227,3 +227,12 @@ Therefore:
 - The symbolic-key helper's shortest-signed conversion remains a provisional display convention; it cannot choose a traditional direct/converse arc or prove event-date parity.
 
 The next validation gate is four independent quadrant fixtures (I–IV), each with non-zero declination and at least one RA wraparound case, followed by a method-matched published example for the alternative Placidian temporal-hour construction. Full GERMES 2.43 parity remains unverified.
+
+
+## Four-quadrant synthetic regression fixtures (29.12.2026)
+
+A new regression covers all four significator quadrants with non-zero declinations (fixed point +10°, moving point +5°) at geographic latitude +40° and RAMC 130°. The fixed-point RA fixtures are 250° (QI), 5° (QII), 80° (QIII), and 170° (QIV). The QII pair deliberately crosses the 0°/360° RA boundary: fixed RA 5°, moving RA 355°.
+
+The regression independently pins the expected fixed-point meridian distances (60°, 55°, 50°, 40°), selected semi-arcs (81.491513° nocturnal for QI/QII; 98.508487° diurnal for QIII/QIV), proportional ratios, SRC/SOR values, proportional parts and final normalized arcs. This exercises both horizon-side branches, all four quadrant add/subtract branches, non-zero AD, and RA wraparound.
+
+These are synthetic spherical regression fixtures derived from the documented equations, not published historical chart examples and not an external GERMES 2.43 comparison. They establish deterministic behavior of the current implementation only. The direct/converse arc-sign convention and alternative Placidian temporal-hour formula remain separate unresolved validation gates.
