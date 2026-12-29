@@ -404,11 +404,14 @@ document.querySelectorAll("[data-mode]").forEach(b=>b.addEventListener("click",(
 
 let pendingArchiveRecord=null;
 const reportExportToolbar = "<div class='export-tools' aria-label='Печать отчёта'><button type='button' data-export-chart='print'>Печать / сохранить PDF</button></div>";
-function installChartExportControls(){
+function getExportableCharts(){
   const result=document.getElementById("result");
-  const charts=[...result.querySelectorAll("svg[data-wheel-chart]")];
+  return [...result.querySelectorAll("svg[data-wheel-chart], .direction-arc-chart svg, .temporal-hour-card svg")];
+}
+function installChartExportControls(){
+  const charts=getExportableCharts();
   charts.forEach((svg,index)=>{
-    const label=svg.getAttribute("data-wheel-chart")||"Астрологическая карта";
+    const label=svg.getAttribute("data-wheel-chart")||svg.getAttribute("aria-label")||svg.closest(".temporal-hour-card")?.querySelector("h4")?.textContent||"Карта направлений";
     const toolbar=document.createElement("div");
     toolbar.className="export-tools";
     toolbar.setAttribute("aria-label","Экспорт: "+label);
@@ -476,7 +479,7 @@ document.getElementById("archiveList").addEventListener("click",event=>{
 document.getElementById("result").addEventListener("click",event=>{
  const button=event.target.closest("[data-export-chart]"); if(!button)return;
  if(button.dataset.exportChart==="print"){window.print();return;}
- const chartRoot=button.closest("#result"); const charts=[...(chartRoot?.querySelectorAll("svg[data-wheel-chart]")||[])]; const targetIndex=button.dataset.exportChartIndex; const svg=targetIndex===undefined?charts[0]:charts[Number(targetIndex)]; if(!svg){alert("SVG-карта не найдена.");return;}
+ const charts=getExportableCharts(); const targetIndex=button.dataset.exportChartIndex; const svg=targetIndex===undefined?charts[0]:charts[Number(targetIndex)]; if(!svg){alert("SVG-карта не найдена.");return;}
  const chartLabel=svg.getAttribute("data-wheel-chart")||"astrologer-chart";
  const safeChartName=chartLabel.toLowerCase().replace(/[^a-zа-яё0-9]+/gi,"-").replace(/^-+|-+$/g,"")||"astrologer-chart";
  const clone=svg.cloneNode(true); clone.setAttribute("xmlns","http://www.w3.org/2000/svg");
