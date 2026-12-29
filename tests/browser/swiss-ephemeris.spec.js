@@ -303,6 +303,20 @@ test("production browser loads Swiss Ephemeris WASM and builds a natal chart", a
   await result.locator('svg[data-wheel-chart="Круг вторичных прогрессий"] [data-wheel-planet="Солнце"][data-wheel-ring="secondary"] circle.secondary-dot').click();
   await expect(result.locator(".wheel-inspector")).toContainText("Солнце · второй круг");
 
+  // The progression archive snapshot must retain its chart and its targeted readings.
+  await result.locator("[data-save-chart]").click();
+  await expect(result.locator("[data-save-chart]")).toContainText("Сохранено в архиве");
+  await page.locator('[data-mode="archive"]').click();
+  const progressionArchiveArticle = page.locator("#archiveList article").filter({hasText:"режим: progressions"});
+  await expect(progressionArchiveArticle).toHaveCount(1);
+  await progressionArchiveArticle.locator("[data-view-chart]").click();
+  await expect(page.locator("#archivedCalculationView")).toContainText("сохранённый снимок исходного расчёта");
+  await expect(page.locator("#archivedCalculationView")).toContainText("Интерпретация прогрессивных положений");
+  await expect(page.locator("#archivedCalculationView button")).toHaveCount(1);
+  await expect(page.locator("#archivedCalculationView button").first()).toContainText("Круг вторичных прогрессий");
+
+  await page.locator('[data-mode="directions"]').click();
+
   await page.locator('[data-mode="directions"]').click();
   await page.locator("#chartForm button[type='submit']").click();
   await expect(result.locator("h2").first()).toContainText("Первичные дирекции");
@@ -369,6 +383,24 @@ test("production browser loads Swiss Ephemeris WASM and builds a natal chart", a
   await result.locator('svg[data-wheel-chart="Солнечная дуга"] [data-wheel-planet="Парс Фортуны"]').click();
   await expect(result.locator(".wheel-inspector").last()).toContainText("Парс Фортуны");
   await expect(result.locator(".wheel-inspector").last()).toContainText("не обещание богатства");
+
+  // All three return charts and their separate interpretations survive archive reopen.
+  await result.locator("[data-save-chart]").click();
+  await expect(result.locator("[data-save-chart]")).toContainText("Сохранено в архиве");
+  await page.locator('[data-mode="archive"]').click();
+  const returnsArchiveArticle = page.locator("#archiveList article").filter({hasText:"режим: returns"});
+  await expect(returnsArchiveArticle).toHaveCount(1);
+  await returnsArchiveArticle.locator("[data-view-chart]").click();
+  const archivedReturns = page.locator("#archivedCalculationView");
+  await expect(archivedReturns).toContainText("Интерпретация соляра");
+  await expect(archivedReturns).toContainText("Интерпретация лунара");
+  await expect(archivedReturns).toContainText("Дирекции солнечной дуги");
+  await expect(archivedReturns.locator("button")).toHaveCount(3);
+  await expect(archivedReturns.locator("button").nth(0)).toContainText("Соляр");
+  await expect(archivedReturns.locator("button").nth(1)).toContainText("Лунар");
+  await expect(archivedReturns.locator("button").nth(2)).toContainText("Солнечная дуга");
+
+  await page.locator('[data-mode="moment"]').click();
 
   await page.locator('[data-mode="moment"]').click();
   await page.locator("#chartForm button[type='submit']").click();
