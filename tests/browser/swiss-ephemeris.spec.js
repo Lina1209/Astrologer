@@ -240,6 +240,14 @@ test("production browser loads Swiss Ephemeris WASM and builds a natal chart", a
   await result.locator(".export-tools [data-export-chart='svg']").click();
   const transitSvgFile = await transitSvgDownload;
   expect(transitSvgFile.suggestedFilename()).toContain("транзиты-поверх-натальной-карты.svg");
+  await expect(result.locator("[data-save-chart]")).toBeVisible();
+  await result.locator("[data-save-chart]").click();
+  await expect(result.locator("[data-save-chart]")).toContainText("Сохранено в архиве");
+  await page.locator('[data-mode="archive"]').click();
+  await expect(page.locator("#archiveList")).toContainText("режим: transits");
+  await page.locator("#archiveList [data-view-chart]").click();
+  await expect(page.locator("#archivedCalculationView")).toContainText("сохранённый снимок исходного расчёта");
+  await expect(page.locator("#archivedCalculationView")).toContainText("Транзиты к натальной карте");
 
   await page.locator('[data-mode="progressions"]').click();
   await page.locator("#progressedDateTime").fill("2000-02-01T12:00");
