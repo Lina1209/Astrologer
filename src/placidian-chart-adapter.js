@@ -429,7 +429,13 @@ export function calculatePtolemyNatalAspectDirections({
             aspectRayMeridianDelta: geometry.rightAscensionOffsetFromMC,
             quadrantGeometryStatus: rayGeometry?.status ?? "not-applicable",
             direction: mode,
-            isConverse: mode === "converse"
+            isConverse: mode === "converse",
+            fixedPointName: fixedPoint.name,
+            movingPointName: movingPoint.name,
+            fixedRightAscension: fixedPoint.rightAscension,
+            fixedDeclination: fixedPoint.declination,
+            movingRightAscension: movingPoint.rightAscension,
+            movingDeclination: movingPoint.declination
           };
           if (mode === "direct" && geometry.status !== "ok") {
             unsupported.push(Object.freeze({
