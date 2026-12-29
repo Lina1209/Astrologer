@@ -154,6 +154,7 @@ test("enumerates direct zodiacal aspect directions from natal significators", ()
   assert.equal(result.skippedCount, 4);
   assert.equal(result.count + result.unsupportedCount, 96);
   assert.ok(result.directions.every(item => item.direction === "direct"));
+  assert.ok(result.directions.every(item => item.aspectSourceName === item.significator));
   assert.ok(result.directions.every(item => item.promissor !== item.significator));
   assert.ok(result.directions.every(item =>
     ["conjunction", "sextile", "square", "trine", "opposition"].includes(item.aspect)
