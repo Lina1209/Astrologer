@@ -124,3 +124,10 @@ The OA/OD module converts the absolute signed arc to a conventional age using 1.
 ### Tangent boundary in aspect-ray diagnostics
 
 The aspect-ray semi-arc diagnostic uses the same explicit distinction as the pair kernel: a product within 1e-12 of |tan(latitude) × tan(declination)| = 1 is reported as `unsupported-grazing-promissor`; a product strictly beyond that boundary is `unsupported-circumpolar-promissor`. Equatorial declinations outside [−90°, +90°] are rejected rather than passed through trigonometric functions. Neither boundary case returns a semi-arc.
+
+
+### House-cusp and angle targets in aspect directions
+
+`calculatePtolemyNatalAspectDirections` accepts the same opt-in `includeHouseCusps: true` flag as the pair enumerator. When enabled, all 12 Placidus cusps are inserted into the aspect-ray source/target set at their supplied ecliptic longitudes with zero ecliptic latitude. ASC, IC, DSC and MC are explicitly named; their quadrant assignment uses the documented following-house convention. The UI checkbox controls both the ordinary pair list and the aspect-direction list, and the report states how many cusps were included.
+
+This extends zodiacal aspect rays to the four angles and intermediate house cusps, but it does not implement mundane or Under-the-Pole angle directions. The option remains off by default, and all outputs remain research results pending independent worked-chart and GERMES 2.43 comparisons.
