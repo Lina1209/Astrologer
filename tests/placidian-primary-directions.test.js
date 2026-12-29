@@ -14,8 +14,8 @@ test("calculates Ptolemy semi-arc diagnostics above the horizon", () => {
   assert.equal(result.status, "ok");
   assert.equal(result.method, "Ptolemy / Placidus-classic proportional semi-arc");
   assert.ok(result.diurnalSemiArc > 90 && result.diurnalSemiArc < 110);
-  assert.equal(result.semiArcPoint, "promissor");
-  assert.ok(Math.abs(result.diurnalSemiArc - (90 + result.promissorAscensionalDifference)) < 1e-10);
+  assert.equal(result.semiArcPoint, "significator");
+  assert.ok(Math.abs(result.diurnalSemiArc - (90 + result.significatorAscensionalDifference)) < 1e-10);
   assert.ok(result.proportionalRatio > 0 && result.proportionalRatio < 1);
   assert.ok(result.directionalArc >= 0 && result.directionalArc < 360);
   assert.ok(Math.abs(result.src - 20) < 1e-10);
@@ -31,7 +31,7 @@ test("uses nocturnal semi-arc and lower meridian distance below horizon", () => 
   assert.equal(result.status, "ok");
   assert.equal(result.semiArc, result.nocturnalSemiArc);
   assert.ok(Math.abs(result.nocturnalSemiArc -
-    (90 - result.promissorAscensionalDifference)) < 1e-10);
+    (90 - result.significatorAscensionalDifference)) < 1e-10);
   assert.ok(result.nocturnalSemiArc < 90);
   assert.ok(result.meridianDistance < result.semiArc);
 });
@@ -63,7 +63,7 @@ test("rejects invalid quadrant and region convention", () => {
   assert.throws(() => calculatePtolemySemiArcDirection({ ...base, quadrant: 1, regionMode: "guess" }), /конвенция/);
 });
 
-test("uses the moving promissor semi-arc, not the fixed significator semi-arc", () => {
+test("uses the fixed significator semi-arc, not the moving promissor semi-arc", () => {
   const result = calculatePtolemySemiArcDirection({
     significator: { rightAscension: 100, declination: 20 },
     promissor: { rightAscension: 80, declination: 5 },
@@ -73,7 +73,7 @@ test("uses the moving promissor semi-arc, not the fixed significator semi-arc", 
   });
   assert.equal(result.status, "ok");
   assert.ok(Math.abs(result.diurnalSemiArc - (90 + result.promissorAscensionalDifference)) < 1e-10);
-  assert.notEqual(result.diurnalSemiArc, 90 + result.significatorAscensionalDifference);
+  assert.equal(result.diurnalSemiArc, 90 + result.significatorAscensionalDifference);
 });
 
 
