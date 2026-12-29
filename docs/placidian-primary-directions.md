@@ -176,3 +176,13 @@ The symbolic key-date helper now treats both signed representations of an exact 
 The directions report now adds a separate reading for each supported ordinary pair and each supported zodiacal aspect-direction pair shown in the result table. The reading is generated from the row returned by the calculation kernel, not from a generic planet-only template. It names the actual fixed and moving points (including the classical-converse role exchange), prints their equatorial coordinates, the fixed point's quadrant and horizon side, the moving point's AD and selected semi-arc, the fixed point's meridian distance, SRC/SOR, proportional ratio, proportional part and final geometric arc. Aspect rows additionally identify the exact aspect side and the calculated aspect-ray longitude and altitude.
 
 The pair table and its reading list are limited to the first 100 supported rows in the interface to keep the report usable; the total count remains visible. Unsupported rows remain in their own diagnostic table and are not given invented numerical interpretations. This improves traceability from calculation to interpretation, but it does not establish numerical parity with GERMES 2.43 or validate the provisional symbolic key-date convention.
+
+## Independent formula audit — source discrepancy (29 Dec 2026)
+
+The published Regulus *Technical Notes on Primary Directions*, p. 4, prints both:
+- `DSA = 90 + AD`
+- `NSA = 180 - AD`
+
+Taken literally, these values do not form complementary semi-arcs: their sum is `270°` for `AD = 0°`, and in general is `270°`. This conflicts with the astronomical definition of the diurnal and nocturnal semi-arcs as the two complementary halves of the diurnal circle, for which `DSA + NSA = 180°`. The current kernel therefore retains `NSA = 90° - AD` as the geometrically complementary value, but the source discrepancy is now explicitly recorded rather than represented as an exact transcription of p. 4.
+
+This is not yet a complete independent validation of the Ptolemy worksheet algorithm. Before changing the convention, obtain an independently reproducible worked example (preferably the Regulus spreadsheet / its cited Kolev example) and compare every intermediate value: signed AD, DSA/NSA, meridian distance, SRC, SOR, proportional part and final arc. Do not infer the intended formula from a single printed line or claim parity with GERMES 2.43. The UI and interpretation must disclose the selected convention if the discrepancy remains unresolved.
