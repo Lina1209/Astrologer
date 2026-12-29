@@ -6,7 +6,7 @@ import { meanToTrueEcliptic } from "../src/ephemeris.js";
 
 test("calculates finite geocentric ecliptic positions for all classical planets", () => {
   const result = calculateGeocentricPositions("2000-01-01T12:00:00Z");
-  assert.equal(Object.keys(result.positions).length, 24);
+  assert.equal(Object.keys(result.positions).length, 26);
   for (const [name, item] of Object.entries(result.positions)) {
     assert.ok(Number.isFinite(item.longitude), name + " longitude");
     assert.ok(item.longitude >= 0 && item.longitude < 360, name + " range");
