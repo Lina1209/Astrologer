@@ -116,6 +116,7 @@ import { calculateSolarReturn, calculateLunarReturn, calculateSolarArcDirections
 import { calculateMeridianPrimaryDirections } from "./src/primary-directions.js";
 import { calculateHorizonAnglePrimaryDirections } from "./src/horizon-angle-directions.js";
 import { calculatePtolemyNatalDirectionPairs, calculatePtolemyNatalAspectDirections } from "./src/placidian-chart-adapter.js";
+import { convertPrimaryDirectionArcToKeyDate, shortestSignedPrimaryArc } from "./src/primary-direction-key-date.js";
 import { findSecondaryProgressionEvents, classifyProgressionAspectMotion } from "./src/progression-events.js";
 import { interpretProgressions } from "./src/progression-interpretations.js";
 import { calculateSynastry } from "./src/synastry.js";
@@ -819,9 +820,21 @@ document.getElementById("chartForm").addEventListener("submit",async e=>{
           includeHouseCusps:document.getElementById("includeHouseCusps").checked
         });
         const aspectDirectionChart=renderDirectionalArcChart(aspectDirections.directions,{title:"Карта аспектных первичных дирекций"});
-        const aspectRows=aspectDirections.directions.slice(0,100).map(item=>"<tr><td>"+(item.isConverse?"Классическая обратная":"Прямая")+"</td><td>"+esc(item.promissor)+"</td><td>"+esc(item.aspect+" "+item.aspectSide)+"</td><td>"+esc(item.significator)+"</td><td>"+item.aspectRayAltitude.toFixed(3)+"°</td><td>"+esc(item.quadrant===1||item.quadrant===2?"Ночная":"Дневная")+"</td><td>"+item.directionalArc.toFixed(5)+"°</td></tr>").join("");
+        const directionKey=document.getElementById("directionKey").value;
+        const keyDateForArc=arc=>convertPrimaryDirectionArcToKeyDate({
+          natalInstant:instant.toISOString(),
+          signedArc:shortestSignedPrimaryArc(arc),
+          key:directionKey
+        });
+        const aspectRows=aspectDirections.directions.slice(0,100).map(item=>{
+          const keyDate=keyDateForArc(item.directionalArc);
+          return "<tr><td>"+(item.isConverse?"Классическая обратная":"Прямая")+"</td><td>"+esc(item.promissor)+"</td><td>"+esc(item.aspect+" "+item.aspectSide)+"</td><td>"+esc(item.significator)+"</td><td>"+item.aspectRayAltitude.toFixed(3)+"°</td><td>"+esc(item.quadrant===1||item.quadrant===2?"Ночная":"Дневная")+"</td><td>"+keyDate.signedArc.toFixed(5)+"°</td><td>"+keyDate.ageYears.toFixed(3)+"</td><td>"+esc(keyDate.date.slice(0,10))+"</td></tr>";
+        }).join("");
         const aspectUnsupportedRows=aspectDirections.unsupported.slice(0,30).map(item=>"<tr><td>"+(item.isConverse?"Классическая обратная":"Прямая")+"</td><td>"+esc(item.promissor)+"</td><td>"+esc(item.aspect+" "+item.aspectSide)+"</td><td>"+esc(item.significator)+"</td><td>"+esc(item.status)+"</td><td>"+esc(item.explanation||"Геометрия не поддерживается")+"</td></tr>").join("");
-        const placidianRows=supported.map(item=>"<tr><td>"+(item.isConverse?"Классическая обратная":"Прямая")+"</td><td>"+esc(item.promissor)+"</td><td>"+esc(item.significator)+"</td><td>"+item.quadrant+"</td><td>"+item.directionalArc.toFixed(5)+"°</td><td>"+item.proportionalRatio.toFixed(5)+"</td></tr>").join("");
+        const placidianRows=supported.map(item=>{
+          const keyDate=keyDateForArc(item.directionalArc);
+          return "<tr><td>"+(item.isConverse?"Классическая обратная":"Прямая")+"</td><td>"+esc(item.promissor)+"</td><td>"+esc(item.significator)+"</td><td>"+item.quadrant+"</td><td>"+keyDate.signedArc.toFixed(5)+"°</td><td>"+item.proportionalRatio.toFixed(5)+"</td><td>"+keyDate.ageYears.toFixed(3)+"</td><td>"+esc(keyDate.date.slice(0,10))+"</td></tr>";
+        }).join("");
         const placidianDirectionChart=renderDirectionalArcChart(placidian.directions,{title:"Карта парных дирекций Ptolemy / Placidus-classic"});
         const unsupportedRows=unsupported.map(item=>"<tr><td>"+esc(item.promissor)+"</td><td>"+esc(item.significator)+"</td><td>"+esc(item.status)+"</td><td>"+esc(item.explanation||"Геометрия не поддерживается")+"</td></tr>").join("");
         out.insertAdjacentHTML("beforeend",
@@ -829,16 +842,17 @@ document.getElementById("chartForm").addEventListener("submit",async e=>{
           "<p class='hint'>Пакетные геометрические дуги для пар натальных объектов. Это отдельный метод, не меридианные направления выше. "+(placidian.includedHouseCusps.length?"Включены куспиды: "+placidian.includedHouseCusps.length+".":"Куспиды не включены.")+"</p>"+
           "<div class='cards'><div class='mini'><b>Пары</b><span>"+placidian.count+"</span></div><div class='mini'><b>Поддержанные</b><span>"+placidian.successfulCount+"</span></div><div class='mini'><b>Без числовой дуги</b><span>"+placidian.unsupportedCount+"</span></div></div>"+
           "<p class='hint'>Проекция: "+esc(placidian.latitudeMode)+" · истинное наклонение: "+placidian.obliquity.toFixed(6)+"° · квадранты определены по домам Placidus.</p>"+
-          "<div style='overflow:auto'><table style='width:100%;font-size:13px'><thead><tr><th>Режим</th><th>Промиссор</th><th>Сигнификатор</th><th>Квадрант</th><th>Геометрическая дуга</th><th>Доля полу́дуги</th></tr></thead><tbody>"+(placidianRows||"<tr><td colspan='6'>Нет поддержанных пар.</td></tr>")+"</tbody></table></div>"+
+          "<div style='overflow:auto'><table style='width:100%;font-size:13px'><thead><tr><th>Режим</th><th>Промиссор</th><th>Сигнификатор</th><th>Квадрант</th><th>Знаковая дуга*</th><th>Доля полу́дуги</th><th>Возраст по ключу</th><th>Символическая дата</th></tr></thead><tbody>"+(placidianRows||"<tr><td colspan='8'>Нет поддержанных пар.</td></tr>")+"</tbody></table></div>"+
           (unsupportedRows?"<h4>Пары без поддержанной геометрии</h4><div style='overflow:auto'><table style='width:100%;font-size:13px'><thead><tr><th>Промиссор</th><th>Сигнификатор</th><th>Статус</th><th>Причина</th></tr></thead><tbody>"+unsupportedRows+"</tbody></table></div>":"")+
           " "+placidianDirectionChart+
           "<h3>Первичные дирекции к аспектным точкам</h3>"+
           "<p class='hint'>Зодиакальные аспектные лучи натальных объектов"+(aspectDirections.includedHouseCusps.length?" и "+aspectDirections.includedHouseCusps.length+" куспидов Placidus (ASC/IC/DSC/MC включены)":"")+". В прямом режиме движется натальный промиссор к аспектной точке; в классическом converse роли меняются. Для полу́дуги движущейся точки учитывается сторона горизонта, на которой находится фиксированная цель.</p>"+
           "<div class='cards'><div class='mini'><b>Рассчитанные дуги</b><span>"+aspectDirections.count+"</span></div><div class='mini'><b>Неподдержанные случаи</b><span>"+aspectDirections.unsupportedCount+"</span></div><div class='mini'><b>Пропущено совпадений</b><span>"+aspectDirections.skippedCount+"</span></div></div>"+
-          "<div style='overflow:auto'><table style='width:100%;font-size:13px'><thead><tr><th>Режим</th><th>Движущийся объект</th><th>Аспект цели</th><th>Цель</th><th>Высота луча</th><th>Полу́дуга</th><th>Дуга</th></tr></thead><tbody>"+(aspectRows||"<tr><td colspan='7'>Нет поддержанных аспектных дирекций.</td></tr>")+"</tbody></table></div>"+
+          "<div style='overflow:auto'><table style='width:100%;font-size:13px'><thead><tr><th>Режим</th><th>Движущийся объект</th><th>Аспект цели</th><th>Цель</th><th>Высота луча</th><th>Полу́дуга</th><th>Знаковая дуга*</th><th>Возраст по ключу</th><th>Символическая дата</th></tr></thead><tbody>"+(aspectRows||"<tr><td colspan='9'>Нет поддержанных аспектных дирекций.</td></tr>")+"</tbody></table></div>"+
           (aspectDirections.directions.length>100?"<p class='hint'>Показаны первые 100 из "+aspectDirections.count+" поддержанных аспектных дирекций.</p>":"")+
           (aspectUnsupportedRows?"<h4>Неподдержанные аспектные дирекции</h4><div style='overflow:auto'><table style='width:100%;font-size:13px'><thead><tr><th>Режим</th><th>Движущийся объект</th><th>Аспект</th><th>Цель</th><th>Статус</th><th>Причина</th></tr></thead><tbody>"+aspectUnsupportedRows+"</tbody></table></div>":"")+
           "<div class='notice'>"+aspectDirections.limitations.map(esc).join(" ")+"</div>"+
+          "<p class='hint'>* Для отображения дуга приведена к кратчайшему знаковому интервалу [−180°, +180°); возраст и дата рассчитаны по выбранному ключу "+esc(directionKey)+". Это предварительная символическая датировка, а не проверенная дата события. Для этих исследовательских дирекций направление дуги и выбор кратчайшего интервала требуют отдельной сверки с методической таблицей и GERMES 2.43.</p>"+
           "<div class='notice'>"+placidian.limitations.map(esc).join(" ")+" Это исследовательский результат: он не датирует события и не прошёл независимую числовую сверку с GERMES 2.43.</div>"
         );
         out.insertAdjacentHTML("beforeend",aspectDirectionChart);
