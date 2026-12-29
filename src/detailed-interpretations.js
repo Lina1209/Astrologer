@@ -491,20 +491,17 @@ export function interpretAspectConfigurationContext({aspects=[],positions={},cus
  */
 export function interpretPlacidianDirectionPairs(directions = []) {
  return Object.freeze(directions.map(d => {
-  const motion=d.direction==="converse"?"классическая обратная (фиксированная и движущаяся точки поменяны ролями)":"прямая";
+  const fixed=d.fixedPointName||d.significator;
+  const moving=d.movingPointName||d.promissor;
+  const motion=d.direction==="converse"?"классическая обратная: фиксированная и движущаяся точки поменяны ролями":"прямая";
   const aspect=d.aspect
-   ? " Аспектная цель: "+d.aspect+" "+d.aspectSide+" ("+fmt(d.aspectAngle)+"°), координата луча "+fmt(d.aspectRayLongitude)+"°; высота луча "+fmt(d.aspectRayAltitude)+"°."
+   ? " Аспектная цель построена от "+d.significator+": "+d.aspect+" "+d.aspectSide+" ("+fmt(d.aspectAngle)+"°), долгота луча "+fmt(d.aspectRayLongitude)+"°, высота луча "+fmt(d.aspectRayAltitude)+"°."
    : "";
-  const altitudeBasis=d.aspect
-   ? " Для прямого направления квадрант фиксированной аспектной цели определён по её фактической высоте; для converse фиксированной становится натальная точка."
-   : "";
-  const text="Пара "+d.promissor+" → "+d.significator+". Режим: "+motion+"; фиксированный сигнификатор — "+d.significator+", движущийся промиссор — "+d.promissor+"."+aspect+
-   " Квадрант фиксированной точки: "+d.quadrant+"; сторона горизонта: "+(d.fixedSignificatorSide==="below-horizon"?"под горизонтом":"над горизонтом")+
-   ". Прямое восхождение сигнификатора — "+fmt(d.rightAscensionSignificator??d.significatorRightAscension??NaN)+"°; прямое восхождение промиссора — "+fmt(d.rightAscensionPromissor??d.promissorRightAscension??NaN)+"°."+
-   " Склонение промиссора — "+fmt(d.promissorDeclination??d.declinationPromissor??NaN)+"°; его AD — "+fmt(d.promissorAscensionalDifference)+"°; AD сигнификатора — "+fmt(d.significatorAscensionalDifference)+"°."+
-   " Выбрана "+(d.selectedSemiArc==="nocturnal"?"ночная":"дневная")+" полу́дуга промиссора "+fmt(d.semiArc)+"° (DSA "+fmt(d.diurnalSemiArc)+"°, NSA "+fmt(d.nocturnalSemiArc)+"°); расстояние сигнификатора до соответствующего меридиана — "+fmt(d.meridianDistance)+"°, отношение — "+fmt(d.proportionalRatio)+"."+
-   " SRC = "+fmt(d.src)+"°, SOR = "+fmt(d.sor)+"°, разность = "+fmt(d.srcSorDifference)+"°, пропорциональная часть = "+fmt(d.proportionalPart)+"°; итоговая геометрическая дуга = "+fmt(d.directionalArc)+"°."+altitudeBasis+
-   " Это адресное описание именно рассчитанной пары, а не готовое предсказание. Вывод остаётся исследовательским: численная эквивалентность GERMES 2.43 и универсальная конвенция датировки не подтверждены.";
-  return Object.freeze({...d,heading:d.promissor+" → "+d.significator+(d.aspect?" · "+d.aspect+" "+d.aspectSide:"")+" · "+motion,text});
+  const text="Исходная пара "+d.promissor+" / "+d.significator+". Фактическая геометрия: движется "+moving+", фиксирован "+fixed+"; режим — "+motion+"."+aspect+
+   " Квадрант фиксированной точки — "+d.quadrant+"; она находится "+(d.fixedSignificatorSide==="below-horizon"?"под горизонтом":"над горизонтом")+". Координаты фиксированной точки: RA "+fmt(d.fixedRightAscension)+"°, склонение "+fmt(d.fixedDeclination)+"°; движущейся точки: RA "+fmt(d.movingRightAscension)+"°, склонение "+fmt(d.movingDeclination)+"°."+ 
+   " AD движущегося промиссора — "+fmt(d.promissorAscensionalDifference)+"°, AD фиксированного сигнификатора — "+fmt(d.significatorAscensionalDifference)+"°. Выбрана "+(d.selectedSemiArc==="nocturnal"?"ночная":"дневная")+" полу́дуга движущейся точки "+fmt(d.semiArc)+"° (DSA "+fmt(d.diurnalSemiArc)+"°, NSA "+fmt(d.nocturnalSemiArc)+"°); меридианное расстояние фиксированной точки — "+fmt(d.meridianDistance)+"°, отношение — "+fmt(d.proportionalRatio)+"."+ 
+   " SRC = "+fmt(d.src)+"°, SOR = "+fmt(d.sor)+"°, разность = "+fmt(d.srcSorDifference)+"°, пропорциональная часть = "+fmt(d.proportionalPart)+"°; итоговая геометрическая дуга = "+fmt(d.directionalArc)+"°."+ 
+   " Это адресное описание именно рассчитанной пары и её фактических координат, а не готовое предсказание. Метод остаётся исследовательским: численная эквивалентность GERMES 2.43 и универсальная конвенция датировки не подтверждены.";
+  return Object.freeze({...d,heading:moving+" → "+fixed+(d.aspect?" · "+d.aspect+" "+d.aspectSide:"")+" · "+motion,text});
  }));
 }
