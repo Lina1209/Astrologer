@@ -261,3 +261,7 @@ The regression transcribes the article's displayed DMS values and independently 
 
 Reference: https://heavenastrolabe.wordpress.com/2009/10/30/a-short-guide-to-ptolemaic-primary-directions/ (Margherita Fiorello, 30 Oct 2009). A Russian transcription is available at https://arimoya.ru/Astrology/primary_directions.html.
 
+
+
+### Расшифровка по фактическим числам
+`src/placidian-temporal-hour-interpretation.js` экспортирует `explainPlacidianTemporalHourResult(result)`. Она формирует семь отдельных строк из результата расчёта: временной час промиссора, его часовую дистанцию, дополнительный временной час, часовую дистанцию сигнификатора, две части дуги и итоговую величину. Каждая строка содержит точное числовое значение, формулу и объяснение. Итог прямо сообщает, что знак direct/converse и дата не вычислены. Пустые или неподдерживаемые расчёты отклоняются; текст не генерирует значения и не заменяет расчётную карту.
