@@ -167,7 +167,7 @@ test("classifies exact conjunctions and unambiguous signed arcs", () => {
 test("labels exact horizon-angle conjunctions without inventing a motion", () => {
   const result = calculateHorizonAnglePrimaryDirections({
     natalInstant: "2000-01-01T12:00:00Z",
-    natalPositions: { "Солнце": { longitude: 0 } },
+    natalPositions: { "Солнце": { longitude: 90 } },
     natalAngles: { mc: 0 },
     geographicLatitude: 0,
     maxYears: 150
