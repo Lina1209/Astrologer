@@ -1,3 +1,20 @@
+test("wheel uses distinct short labels for mean, osculating and interpolated lunar apsides",()=>{
+ const svg=renderWheel({positions:{
+  "Лилит (средний апогей)":{longitude:12},
+  "Лилит (истинный апогей)":{longitude:48},
+  "Лилит (интерполированный естественный апогей)":{longitude:84},
+  "Приап (интерполированный лунный перигей)":{longitude:120}
+ }});
+ assert.match(svg,/data-wheel-planet="Лилит \(средний апогей\)"/);
+ assert.match(svg,/data-wheel-planet="Лилит \(истинный апогей\)"/);
+ assert.match(svg,/data-wheel-planet="Лилит \(интерполированный естественный апогей\)"/);
+ assert.match(svg,/data-wheel-planet="Приап \(интерполированный лунный перигей\)"/);
+ assert.match(svg,/>Лс<\/text>/);
+ assert.match(svg,/>Ло<\/text>/);
+ assert.match(svg,/>Лн<\/text>/);
+ assert.match(svg,/>Пр<\/text>/);
+});
+
 import test from "node:test";
 import assert from "node:assert/strict";
 import { norm, zodiacPosition, findAspects, wheelPoint, renderWheel } from "../src/astro-math.js";
