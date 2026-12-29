@@ -403,7 +403,7 @@ syncUnknownTimeBControl();
 document.querySelectorAll("[data-mode]").forEach(b=>b.addEventListener("click",()=>{mode=b.dataset.mode;syncUnknownTimeBControl();document.querySelectorAll("[data-mode]").forEach(x=>x.classList.toggle("active",x===b));document.getElementById("formTitle").textContent=titles[mode];document.querySelector('label[for="birthDate"]').textContent=mode==="moment"?"Дата карты":"Дата рождения";document.querySelector('label[for="birthTime"]').textContent=mode==="moment"?"Местное время карты":"Местное время рождения";document.querySelector('label[for="birthPlace"]').textContent=mode==="moment"?"Город и страна для карты":"Город и страна рождения";document.getElementById("unknownTimeLabel").classList.toggle("hidden",mode==="moment");if(mode==="moment")document.getElementById("unknownTime").checked=false;syncUnknownTimeControl();document.getElementById("person").placeholder=mode==="moment"?"Например, Карта на выбранный момент":"Например, Моя натальная карта";document.getElementById("chartForm").classList.toggle("hidden",mode==="archive");document.getElementById("archiveControls").classList.toggle("hidden",mode!=="archive");document.getElementById("synastryFields").classList.toggle("hidden",mode!=="synastry");document.getElementById("transitFields").classList.toggle("hidden",mode!=="transits");document.getElementById("progressionsFields").classList.toggle("hidden",mode!=="progressions");document.getElementById("returnsFields").classList.toggle("hidden",mode!=="returns");document.getElementById("directionsFields").classList.toggle("hidden",mode!=="directions");document.getElementById("welcome").classList.remove("hidden");document.getElementById("result").classList.add("hidden");if(mode==="archive")renderArchive();}));
 
 let pendingArchiveRecord=null;
-const reportExportToolbar = "<div class='export-tools' aria-label='Экспорт отчёта'><button type='button' data-export-chart='print'>Печать / сохранить PDF</button></div>";
+const reportExportToolbar = "<div class='export-tools' aria-label='Экспорт астрологической карты'><button type='button' data-export-chart='print'>Печать / сохранить PDF</button><button type='button' data-export-chart='svg'>Скачать карту SVG</button><button type='button' data-export-chart='png'>Скачать карту PNG</button></div>";
 function renderArchive(){
   const list=document.getElementById("archiveList");
   try{
@@ -457,7 +457,9 @@ document.getElementById("archiveList").addEventListener("click",event=>{
 document.getElementById("result").addEventListener("click",event=>{
  const button=event.target.closest("[data-export-chart]"); if(!button)return;
  if(button.dataset.exportChart==="print"){window.print();return;}
- const svg=document.querySelector("#result svg"); if(!svg){alert("SVG-карта не найдена.");return;}
+ const svg=button.closest("#result")?.querySelector("svg[data-wheel-chart]"); if(!svg){alert("SVG-карта не найдена.");return;}
+ const chartLabel=svg.getAttribute("data-wheel-chart")||"astrologer-chart";
+ const safeChartName=chartLabel.toLowerCase().replace(/[^a-zа-яё0-9]+/gi,"-").replace(/^-+|-+$/g,"")||"astrologer-chart";
  const clone=svg.cloneNode(true); clone.setAttribute("xmlns","http://www.w3.org/2000/svg");
  const viewBox=(clone.getAttribute("viewBox")||"0 0 500 500").trim().split(/[ ,]+/).map(Number);
  if(viewBox.length!==4||!viewBox.every(Number.isFinite)||viewBox[2]<=0||viewBox[3]<=0){alert("У SVG-карты некорректная область просмотра.");return;}
@@ -468,13 +470,13 @@ document.getElementById("result").addEventListener("click",event=>{
  const blob=new Blob([new XMLSerializer().serializeToString(clone)],{type:"image/svg+xml;charset=utf-8"});
  const url=URL.createObjectURL(blob);
  const download=(href,name)=>{const a=document.createElement("a");a.href=href;a.download=name;document.body.append(a);a.click();a.remove();};
- if(button.dataset.exportChart==="svg"){download(url,"astrologer-natal-chart.svg");setTimeout(()=>URL.revokeObjectURL(url),1000);return;}
+ if(button.dataset.exportChart==="svg"){download(url,safeChartName+".svg");setTimeout(()=>URL.revokeObjectURL(url),1000);return;}
  const image=new Image(); image.onload=()=>{
   const w=viewBox[2],h=viewBox[3],scale=Math.min(3,2400/Math.max(w,h));
   const canvas=document.createElement("canvas");canvas.width=Math.round(w*scale);canvas.height=Math.round(h*scale);
   const ctx=canvas.getContext("2d");if(!ctx){URL.revokeObjectURL(url);alert("Canvas недоступен.");return;}
   ctx.fillStyle="#fff";ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(image,0,0,canvas.width,canvas.height);
-  canvas.toBlob(png=>{URL.revokeObjectURL(url);if(!png){alert("Не удалось сформировать PNG.");return;}const pngUrl=URL.createObjectURL(png);download(pngUrl,"astrologer-natal-chart.png");setTimeout(()=>URL.revokeObjectURL(pngUrl),1000);},"image/png");
+  canvas.toBlob(png=>{URL.revokeObjectURL(url);if(!png){alert("Не удалось сформировать PNG.");return;}const pngUrl=URL.createObjectURL(png);download(pngUrl,safeChartName+".png");setTimeout(()=>URL.revokeObjectURL(pngUrl),1000);},"image/png");
  }; image.onerror=()=>{URL.revokeObjectURL(url);alert("Не удалось преобразовать SVG в PNG.");};image.src=url;
 });
 document.getElementById("result").addEventListener("click",event=>{
