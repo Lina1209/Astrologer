@@ -55,8 +55,19 @@ export function renderDirectionalArcChart(items, {
       item.selectedSemiArc ? "Полу́дуга: " + item.selectedSemiArc : "",
       item.coordinate ? "Координата: " + item.coordinate : ""
     ].filter(Boolean).join(" · ");
+    const explanation = item.explanation || item.text || [
+      "Расчётная пара: "+(item.promissor || item.movingPoint || "промиссор")+" направляется к "+(item.significator || item.target || "сигнификатору")+".",
+      item.aspect ? "Аспектная цель: "+item.aspect+" "+(item.aspectSide || "")+"." : "",
+      "Знаковая направленная дуга: "+value.toFixed(5)+"°; это величина данного метода, а не эклиптическая долгота объекта.",
+      Number.isFinite(item.ageYears) ? "Возраст по выбранному ключу перевода дуги: "+item.ageYears.toFixed(3)+" года." : "",
+      item.date ? "Расчётная дата по этой дуге: "+String(item.date).slice(0,10)+"." : "",
+      Number.isInteger(item.quadrant) ? "Квадрант неподвижной геометрии: "+item.quadrant+"." : "",
+      item.selectedSemiArc ? "Для движущейся точки выбрана "+item.selectedSemiArc+" полу́дуга." : "",
+      item.coordinate ? "Использованная координатная конвенция: "+item.coordinate+"." : ""
+    ].filter(Boolean).join(" ");
     return '<li><strong>'+(index+1)+'. '+escapeSvg(label)+'</strong> — '+value.toFixed(5)+'°' +
-      (details ? '<p class="hint">'+escapeSvg(details)+'</p>' : '') + '</li>';
+      (details ? '<p class="hint">'+escapeSvg(details)+'</p>' : '') +
+      '<p>'+escapeSvg(explanation)+'</p></li>';
   }).join("");
   return '<section class="direction-arc-chart"><h4>'+escapeSvg(title)+'</h4>' +
     '<p class="hint">Полярная диаграмма рассчитанных направленных дуг. Положение луча показывает направление дуги по кругу; подпись сохраняет исходный знак (в том числе обратное направление), это не эклиптическая долгота.</p>' +
