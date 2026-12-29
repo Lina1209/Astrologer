@@ -127,6 +127,19 @@ test("production browser loads Swiss Ephemeris WASM and builds a natal chart", a
   await expect(result.locator(".wheel-inspector").last()).toContainText("Ascendant");
   await expect(result.locator(".wheel-inspector")).toContainText("Вопрос для самостоятельного исследования");
 
+  // Interpolated lunar apsides must be visible, independently selectable,
+  // and resolved to their own interpretation from this natal chart.
+  const naturalApogee = result.locator('svg [data-wheel-planet="Лилит (интерполированный естественный апогей)"]');
+  await expect(naturalApogee).toHaveCount(1);
+  await naturalApogee.click();
+  await expect(result.locator(".wheel-inspector").last()).toContainText("интерполированный естественный лунный апогей Swiss Ephemeris");
+  await expect(result.locator(".wheel-inspector").last()).toContainText("не совпадающая с осциллирующим апогеем");
+  const interpolatedPerigee = result.locator('svg [data-wheel-planet="Приап (интерполированный лунный перигей)"]');
+  await expect(interpolatedPerigee).toHaveCount(1);
+  await interpolatedPerigee.click();
+  await expect(result.locator(".wheel-inspector").last()).toContainText("интерполированный естественный лунный перигей Swiss Ephemeris");
+  await expect(result.locator(".wheel-inspector").last()).toContainText("не считать его средним перигеем или физическим объектом");
+
   // The imported GERMES fixture deliberately lacks JD values and uses
   // different metadata, so the UI must show a diagnostic-only comparison.
   await expect(page.locator("#compareGermesButton")).toBeEnabled();
