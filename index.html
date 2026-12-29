@@ -815,7 +815,8 @@ document.getElementById("chartForm").addEventListener("submit",async e=>{
           geographicLatitude:latitude,
           midheaven:houses.midheaven,
           latitudeMode:document.getElementById("directionLatitudeMode").value,
-          directionMode:document.getElementById("primaryDirectionMode").value
+          directionMode:document.getElementById("primaryDirectionMode").value,
+          includeHouseCusps:document.getElementById("includeHouseCusps").checked
         });
         const aspectDirectionChart=renderDirectionalArcChart(aspectDirections.directions,{title:"Карта аспектных первичных дирекций"});
         const aspectRows=aspectDirections.directions.slice(0,100).map(item=>"<tr><td>"+(item.isConverse?"Классическая обратная":"Прямая")+"</td><td>"+esc(item.promissor)+"</td><td>"+esc(item.aspect+" "+item.aspectSide)+"</td><td>"+esc(item.significator)+"</td><td>"+item.aspectRayAltitude.toFixed(3)+"°</td><td>"+esc(item.quadrant===1||item.quadrant===2?"Ночная":"Дневная")+"</td><td>"+item.directionalArc.toFixed(5)+"°</td></tr>").join("");
