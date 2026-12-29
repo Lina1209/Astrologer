@@ -68,8 +68,11 @@ test("switching from unknown-time natal mode to moment mode re-enables the time 
 });
 
 
-test("restoring an archived chart synchronizes the enabled birth time field before submit", () => {
-  assert.match(html, /document\.getElementById\("unknownTime"\)\.checked=false;\s*syncUnknownTimeControl\(\);\s*document\.getElementById\("chartForm"\)\.requestSubmit\(\);/);
+test("opening an archived calculation restores its saved snapshot without silently recalculating", () => {
+  assert.match(html, /data-view-chart/);
+  assert.match(html, /Это сохранённый снимок исходного расчёта/);
+  assert.match(html, /record\.snapshot\.reportText/);
+  assert.doesNotMatch(html, /data-view-chart[\s\S]{0,1500}requestSubmit\(\)/);
 });
 
 
