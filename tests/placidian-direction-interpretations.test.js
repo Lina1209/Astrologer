@@ -59,3 +59,14 @@ test("explains classical converse role exchange and aspect-ray details", () => {
   assert.match(reading.text, /высота луча 12/);
   assert.match(reading.text, /фиксирован/);
 });
+
+test("does not invent horizon side or semi-arc when optional geometry is absent", () => {
+  const [reading] = interpretPlacidianDirectionPairs([{
+    promissor: "Марс", significator: "Солнце",
+    direction: "direct", fixedPointName: "Солнце", movingPointName: "Марс"
+  }]);
+  assert.match(reading.text, /сторона горизонта не указана/);
+  assert.match(reading.text, /полу́дуга движущейся точки не определена/);
+  assert.match(reading.text, /RA не рассчитано/);
+  assert.doesNotMatch(reading.text, /NaN/);
+});
