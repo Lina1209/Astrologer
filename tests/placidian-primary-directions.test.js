@@ -119,3 +119,38 @@ test("distinguishes a grazing horizon tangent from a genuinely circumpolar point
   assert.equal(circumpolar.geometryStatus, "circumpolar");
   assert.equal(circumpolar.arc, null);
 });
+
+
+test("classical converse exchanges the fixed point and moving promissor with independent zero-AD controls", () => {
+  const direct = calculatePtolemySemiArcDirection({
+    significator: { rightAscension: 100, declination: 0 },
+    promissor: { rightAscension: 80, declination: 0 },
+    geographicLatitude: 40,
+    rightAscensionMC: 130,
+    quadrant: 4
+  });
+  // Classical converse: the original promissor is fixed (Q3),
+  // and the original significator becomes the moving promissor.
+  const converse = calculatePtolemySemiArcDirection({
+    significator: { rightAscension: 80, declination: 0 },
+    promissor: { rightAscension: 100, declination: 0 },
+    geographicLatitude: 40,
+    rightAscensionMC: 130,
+    quadrant: 3
+  });
+  assert.equal(direct.status, "ok");
+  assert.equal(converse.status, "ok");
+  assert.equal(direct.semiArc, 90);
+  assert.equal(converse.semiArc, 90);
+  assert.equal(direct.meridianDistance, 30);
+  assert.equal(converse.meridianDistance, 50);
+  assert.equal(direct.proportionalRatio, 1 / 3);
+  assert.ok(Math.abs(converse.proportionalRatio - (50 / 90)) < 1e-12);
+  assert.equal(direct.src, 20);
+  assert.equal(direct.sor, 20);
+  assert.equal(direct.directionalArc, 20);
+  assert.equal(converse.src, 340);
+  assert.equal(converse.sor, 340);
+  assert.equal(converse.directionalArc, 340);
+  assert.notEqual(direct.directionalArc, converse.directionalArc);
+});
