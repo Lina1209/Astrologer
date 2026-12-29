@@ -276,6 +276,13 @@ test("production browser loads Swiss Ephemeris WASM and builds a natal chart", a
   await expect(result.getByRole("heading",{name:"Адресная расшифровка каждой дирекции OA/OD"})).toBeVisible();
   await expect(result.locator('svg[aria-label="Карта парных дирекций Ptolemy / Placidus-classic"]')).toBeVisible();
   await expect(result.locator('svg[aria-label="Карта аспектных первичных дирекций"]')).toBeVisible();
+  const directionSvgCount=await result.locator(".direction-arc-chart svg").count();
+  expect(directionSvgCount).toBeGreaterThan(0);
+  await expect(result.locator(".direction-arc-chart .export-tools [data-export-chart='svg']")).toHaveCount(directionSvgCount);
+  const directionSvgDownload=page.waitForEvent("download");
+  await result.locator(".direction-arc-chart .export-tools [data-export-chart='svg']").first().click();
+  const directionSvgFile=await directionSvgDownload;
+  expect(directionSvgFile.suggestedFilename()).toContain("карта-парных-дирекций-ptolemy-placidus-classic.svg");
 
   await page.locator('[data-mode="returns"]').click();
   await page.locator("#returnYear").fill("2001");
