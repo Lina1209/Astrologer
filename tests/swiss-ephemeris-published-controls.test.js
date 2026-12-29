@@ -130,3 +130,39 @@ test("reproduces printed Astronomical Almanac 2016 Mars and Venus controls", () 
     assert.ok(Number.isFinite(result.xx[3]), control.name + " RA speed must be finite");
   }
 });
+
+// Internal consistency check only: compare Swiss Ephemeris' analytic speed
+// components with a centered finite difference of the same engine around the
+// epoch. This can catch speed/sign/unit wiring defects, but is not an external
+// accuracy benchmark because all three positions come from Swiss Ephemeris.
+test("analytic Swiss speeds agree with centered finite differences for planets and lunar points", () => {
+  const epoch = Date.parse("2026-06-15T12:00:00Z");
+  const halfStepDays = 1 / 144; // ten minutes on either side
+  const halfStepMs = halfStepDays * 86400000;
+  const before = calculateSwissGeocentricPositionsSync(new Date(epoch - halfStepMs));
+  const center = calculateSwissGeocentricPositionsSync(new Date(epoch));
+  const after = calculateSwissGeocentricPositionsSync(new Date(epoch + halfStepMs));
+  const names = [
+    "Солнце", "Луна", "Меркурий", "Венера", "Марс", "Юпитер",
+    "Сатурн", "Уран", "Нептун", "Плутон", "Северный узел",
+    "Истинный Северный узел", "Лилит (средний апогей)",
+    "Лилит (истинный апогей)",
+    "Лилит (интерполированный естественный апогей)",
+    "Приап (интерполированный лунный перигей)",
+    "Хирон", "Фол", "Церера", "Паллада", "Юнона", "Веста",
+    "Южный узел", "Истинный Южный узел"
+  ];
+  const wrap = angle => ((angle + 180) % 360 + 360) % 360 - 180;
+  for (const name of names) {
+    const a = before.positions[name];
+    const c = center.positions[name];
+    const b = after.positions[name];
+    const longitudeRate = wrap(b.longitude - a.longitude) / (2 * halfStepDays);
+    const latitudeRate = (b.latitude - a.latitude) / (2 * halfStepDays);
+    assert.ok(Math.abs(longitudeRate - c.speed) < 0.001,
+      name + " longitude speed differs from centered finite difference: " + (longitudeRate - c.speed));
+    assert.ok(Math.abs(latitudeRate - c.latitudeSpeed) < 0.001,
+      name + " latitude speed differs from centered finite difference: " + (latitudeRate - c.latitudeSpeed));
+  }
+});
+
