@@ -35,7 +35,7 @@ Do not label solar arc or secondary progressions as primary directions. Do not m
 
 For the Ptolemy / Placidus-classic worksheet implementation, the kernel uses the geometrically complementary semi-arcs: DSA = 90° + AD and NSA = 90° − AD. Their sum is exactly 180°. The Regulus Technical Notes, p. 4, print `NSA = 180° − AD`; taken literally alongside the printed DSA formula, this gives a sum of 270° and cannot represent the two complementary semi-arcs. Independent primary-directions references give NSA = 90° − AD, consistent with the spherical geometry. We therefore treat the Regulus line as a likely typographical error, not as an alternative convention. The regression suite now explicitly checks both formulas and the 180° identity. Page 13 of the Regulus PDF contains a worked horizon-side example, but it belongs to the separate Placidian Mundo section (pp. 11–13), not the Ptolemy zodiacal method. It must not be cited as a worked validation of this zodiacal kernel. For Ptolemy, the selection follows the fixed significator's above/below-horizon position as described on p. 4; when the fixed significator is an aspect point, its own calculated position is used to classify that point.
 
-This resolves the semi-arc identity question at the formula level, but not the full numerical parity question. A worked example for the Ptolemy zodiacal worksheet and a GERMES 2.43 control chart are still required before claiming professional equivalence.
+This resolves the semi-arc identity and reproduces one published Ptolemy worked pair, including the fixed-significator denominator and proportional part. It does not establish full chart-wide parity or equivalence with GERMES 2.43; a complete chart comparison is still required.
 
 ## Validation status
 
@@ -190,7 +190,7 @@ This resolves the semi-arc identity only. It does not validate the full SRC/SOR 
 
 ## Semi-arc identity regression (29.12.2026)
 
-The non-zero-declination Ptolemy control now explicitly asserts `DSA = 90° + AD`, `NSA = 90° − AD`, and `DSA + NSA = 180°`, and rejects the literal `180° − AD` reading as the nocturnal semi-arc. This prevents the documented Regulus p. 4 typographical inconsistency from being reintroduced. The independent source supports the standard complementary definitions; no Ptolemy worked workbook or GERMES 2.43 full-chart comparison has yet been reproduced.
+The non-zero-declination Ptolemy control now explicitly asserts `DSA = 90° + AD`, `NSA = 90° − AD`, and `DSA + NSA = 180°`, and rejects the literal `180° − AD` reading as the nocturnal semi-arc. This prevents the documented Regulus p. 4 typographical inconsistency from being reintroduced. The independent source supports the standard complementary definitions. The published Zoller/Kolev worked pair is now reproduced by a separate regression; a complete chart-level workbook or GERMES 2.43 comparison has not yet been reproduced.
 
 
 ## Published Ptolemy control — Robert Zoller / Rumen Kolev (29.12.2026)
