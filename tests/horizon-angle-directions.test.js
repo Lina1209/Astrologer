@@ -7,25 +7,55 @@ import {
   normalizeHorizonAngle,
   signedHorizonArc
 } from "../src/horizon-angle-directions.js";
+import { trueObliquity } from "../src/primary-directions.js";
 
-test("reproduces the published zodiacal OA direction to ASC example", () => {
-  const ad = horizonAscensionalDifference(15.88, 51.5);
-  assert.equal(ad.supported, true);
-  assert.ok(Math.abs(ad.value - 20.95) < 0.02);
-  const oa = 139.02 - ad.value;
-  const arc = oa - 102.37;
-  assert.ok(Math.abs(oa - 118.07) < 0.02);
-  assert.ok(Math.abs(arc - 15.70) < 0.02);
+function eclipticLongitudeForEquatorial(ra, obliquity) {
+  const radians = Math.PI / 180;
+  const angle = ra * radians;
+  const epsilon = obliquity * radians;
+  return ((Math.atan2(Math.sin(angle), Math.cos(angle) * Math.cos(epsilon)) / radians) % 360 + 360) % 360;
+}
+
+test("integrates the published zodiacal OA direction to ASC example through the production calculator", () => {
+  const natalInstant = "2000-01-01T12:00:00Z";
+  const obliquity = trueObliquity(natalInstant);
+  const result = calculateHorizonAnglePrimaryDirections({
+    natalInstant,
+    natalPositions: { "Контрольный промиссор": { longitude: eclipticLongitudeForEquatorial(139.02, obliquity) } },
+    natalAngles: { mc: eclipticLongitudeForEquatorial(12.37, obliquity) },
+    geographicLatitude: 51.5,
+    key: "ptolemy",
+    maxYears: 150,
+    includeAnglesAsPromissors: false
+  });
+  const direction = result.directions.find(item => item.promissor === "Контрольный промиссор" && item.significator === "ASC");
+  assert.ok(direction, "the worked-example OA/ASC pair must be calculated");
+  assert.ok(Math.abs(direction.declination - 15.88) < 0.02);
+  assert.ok(Math.abs(direction.ascensionalDifference - 20.95) < 0.02);
+  assert.ok(Math.abs(direction.obliqueCoordinate - 118.07) < 0.03);
+  assert.ok(Math.abs(direction.natalAngleCoordinate - 102.37) < 0.03);
+  assert.ok(Math.abs(direction.arc - 15.70) < 0.04);
 });
 
-test("reproduces the published zodiacal OD direction to DSC example", () => {
-  const ad = horizonAscensionalDifference(-23.45, 51.5);
-  assert.equal(ad.supported, true);
-  assert.ok(Math.abs(ad.value - (-33.04)) < 0.02);
-  const od = 269.87 + ad.value;
-  const arc = od - 282.37;
-  assert.ok(Math.abs(od - 236.83) < 0.02);
-  assert.ok(Math.abs(arc - (-45.54)) < 0.02);
+test("integrates the published zodiacal OD direction to DSC example through the production calculator", () => {
+  const natalInstant = "2000-01-01T12:00:00Z";
+  const obliquity = trueObliquity(natalInstant);
+  const result = calculateHorizonAnglePrimaryDirections({
+    natalInstant,
+    natalPositions: { "Контрольный промиссор": { longitude: eclipticLongitudeForEquatorial(269.87, obliquity) } },
+    natalAngles: { mc: eclipticLongitudeForEquatorial(12.37, obliquity) },
+    geographicLatitude: 51.5,
+    key: "ptolemy",
+    maxYears: 150,
+    includeAnglesAsPromissors: false
+  });
+  const direction = result.directions.find(item => item.promissor === "Контрольный промиссор" && item.significator === "DSC");
+  assert.ok(direction, "the worked-example OD/DSC pair must be calculated");
+  assert.ok(Math.abs(direction.declination - (-23.45)) < 0.02);
+  assert.ok(Math.abs(direction.ascensionalDifference - (-33.04)) < 0.02);
+  assert.ok(Math.abs(direction.obliqueCoordinate - 236.83) < 0.03);
+  assert.ok(Math.abs(direction.natalAngleCoordinate - 282.37) < 0.03);
+  assert.ok(Math.abs(direction.arc - (-45.54)) < 0.04);
 });
 
 test("returns an explicit unsupported status for circumpolar and tangent points", () => {
