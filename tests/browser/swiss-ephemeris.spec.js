@@ -1,0 +1,196 @@
+import { test, expect } from "@playwright/test";
+import { readFile } from "node:fs/promises";
+
+test("production browser loads Swiss Ephemeris WASM and builds a natal chart", async ({ page }) => {
+  const pageErrors = [];
+  const consoleErrors = [];
+  page.on("pageerror", error => pageErrors.push(error.message));
+  page.on("console", message => {
+    if (message.type() === "error") consoleErrors.push(message.text());
+  });
+
+  // The application module graph initializes the Swiss WASM engine at startup.
+  const wasmResponsePromise = page.waitForResponse(
+    response => response.url().includes(".wasm"),
+    { timeout: 15_000 }
+  );
+
+  await page.goto("/", { waitUntil: "commit", timeout: 10_000 });
+  await expect(page.getByRole("heading", { name: "Астролог" })).toBeVisible();
+  await page.waitForLoadState("load", { timeout: 10_000 });
+  await expect.poll(() => page.locator("html").getAttribute("data-app-ready"), { timeout: 10_000 }).toBe("true");
+  await expect(page.getByRole("heading", { name: "Эталон GERMES 2.43" })).toBeVisible();
+  const germesSample = {
+    schemaVersion: 1,
+    reference: { software: "GERMES", version: "2.43", sourceFile: "chart-export.csv (manually transcribed)", capturedAt: "2026-12-28T12:00:00Z", notes: "Browser integration fixture" },
+    settings: { dateLocal: "2000-01-15", timeLocal: "12:00:00", timeZone: "Asia/Almaty", utcOffset: "+06:00", daylightSaving: false, latitudeDeg: 50.41, longitudeDeg: 80.23, zodiac: "tropical", ayanamsha: "none", center: "geocentric", houseSystem: "P", nodeType: "mean", apogeeType: "mean", deltaTSource: "Swiss Ephemeris" },
+    epochs: { jdUT: null, jdTT: null },
+    positions: { Sun: { longitudeDeg: 294.5, latitudeDeg: 0, longitudeSpeedDegPerDay: 1.018 } },
+    angles: { ascendantDeg: 36.8, midheavenDeg: 276.1, vertexDeg: null, armcDeg: null, houseCuspsDeg: [] }
+  };
+  await page.locator("#germesReferenceFile").setInputFiles({
+    name: "germes-reference.json",
+    mimeType: "application/json",
+    buffer: Buffer.from(JSON.stringify(germesSample))
+  });
+  await expect(page.locator("#germesReferenceStatus")).toContainText("Эталон принят: GERMES 2.43");
+  await expect(page.locator("#germesReferenceDetails")).toContainText("Sun");
+  await expect(page.locator("#germesReferenceDetails")).toContainText("294.50000000");
+  await page.locator("#germesTabularFile").setInputFiles({
+    name: "germes-export.csv",
+    mimeType: "text/csv",
+    buffer: Buffer.from("Объект;Долгота;Скорость\r\nСолнце;294.5;1.018\r\nЛуна;123.4;13.2", "utf8")
+  });
+  await expect(page.locator("#germesTabularStatus")).toContainText("Табличный экспорт прочитан");
+  await expect(page.locator("#germesTabularDetails")).toContainText("Солнце");
+  await expect(page.locator("#germesTabularDetails")).toContainText("294.5");
+  await expect(page.locator("#germesColumnMapper")).toBeVisible();
+  await page.locator("#germesMapObject").selectOption("0");
+  await page.locator("#germesMapLongitude").selectOption("1");
+  await page.locator("#germesMapLatitude").selectOption("");
+  await page.locator("#germesMapSpeed").selectOption("2");
+  const draftDownload = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Сформировать JSON-эталон из выбранных столбцов" }).click();
+  const downloadedDraft = await draftDownload;
+  expect(downloadedDraft.suggestedFilename()).toContain(".germes-reference-draft.json");
+  const draftText = await readFile(await downloadedDraft.path(), "utf8");
+  const draft = JSON.parse(draftText);
+  expect(draft.positions["Солнце"].longitudeDeg).toBe(294.5);
+  expect(draft.positions["Луна"].longitudeSpeedDegPerDay).toBe(13.2);
+  expect(draft.settings.timeZone).toBe("");
+  await expect(page.locator("#germesColumnMapper")).toContainText("Заполните в JSON точную дату/время");
+
+  // Manual coordinates and IANA timezone keep this test independent of
+  // third-party geocoding and timezone lookup services.
+  await page.locator("#person").fill("Browser smoke test");
+  await page.locator("#birthDate").fill("2000-01-15");
+  await page.locator("#birthTime").fill("12:00");
+  await page.locator("#birthPlace").evaluate(element => element.removeAttribute("required"));
+  await page.locator("#latitude").fill("50.41");
+  await page.locator("#longitude").fill("80.23");
+  await page.locator("#houseSystem").selectOption("placidus");
+  await page.locator("#timezone").evaluate(element => {
+    element.value = "Asia/Almaty";
+    element.dispatchEvent(new Event("input", { bubbles: true }));
+    element.dispatchEvent(new Event("change", { bubbles: true }));
+  });
+
+  expect(pageErrors, "uncaught browser errors before submit").toEqual([]);
+  expect(consoleErrors, "browser console errors before submit").toEqual([]);
+
+  const formState = await page.locator("#chartForm").evaluate(form => ({
+    valid: form.checkValidity(),
+    invalidFields: [...form.querySelectorAll(":invalid")].map(element => ({
+      id: element.id,
+      value: element.value,
+      required: element.required,
+      hidden: Boolean(element.closest(".hidden"))
+    }))
+  }));
+  expect(formState.valid, JSON.stringify(formState)).toBe(true);
+  expect(formState.invalidFields, JSON.stringify(formState.invalidFields)).toEqual([]);
+  await page.locator("#chartForm").evaluate(form => {
+    form.addEventListener("submit", () => { window.__smokeSubmitted = true; }, { once: true });
+  });
+
+  await page.locator("#chartForm button[type='submit']").click();
+  await expect.poll(() => page.evaluate(() => window.__smokeSubmitted === true), { timeout: 10_000 }).toBe(true);
+  const wasmResponse = await wasmResponsePromise;
+  expect(wasmResponse.status()).toBe(200);
+  const wasmBytes = await wasmResponse.body();
+  expect(Array.from(wasmBytes.slice(0, 4))).toEqual([0, 97, 115, 109]);
+
+  const result = page.locator("#result");
+  await expect(result.locator("h2").first()).toContainText("Натальная карта");
+  await expect(result).toContainText("Swiss Ephemeris 3.02.00");
+  await expect(result).toContainText("1200–2400 CE");
+  await expect(result).toContainText("тропический");
+  await expect(result).toContainText("Placidus");
+  await expect(result.locator("svg").first()).toBeVisible();
+  await expect(result).toContainText("Куспиды домов");
+  await expect(result).toContainText("Паспорт расчёта");
+  await expect(result).toContainText("Swiss Ephemeris DE441-derived built-in data");
+
+  // The imported GERMES fixture deliberately lacks JD values and uses
+  // different metadata, so the UI must show a diagnostic-only comparison.
+  await expect(page.locator("#compareGermesButton")).toBeEnabled();
+  await page.locator("#compareGermesButton").click();
+  await expect(page.locator("#germesComparisonResult")).toContainText("Сравнение не является сопоставимым");
+  await expect(page.locator("#germesComparisonResult")).toContainText("epochs.jdUT");
+  await expect(page.locator("#germesComparisonResult")).toContainText("house 1");
+
+  // Save, export, and reopen a chart through the local archive workflow.
+  await page.locator("#result [data-save-chart]").click();
+  await expect(page.locator("#result [data-save-chart]")).toHaveText("Сохранено в архиве");
+  await page.locator('[data-mode="archive"]').click();
+  await expect(page.locator("#archiveList")).toContainText("Browser smoke test");
+  const archiveDownload = page.waitForEvent("download");
+  await page.locator("#exportArchive").click();
+  const archiveFile = await archiveDownload;
+  expect(archiveFile.suggestedFilename()).toContain("astrologer-archive-");
+  const archiveText = await readFile(await archiveFile.path(), "utf8");
+  const archiveData = JSON.parse(archiveText);
+  expect(archiveData.schema).toBe("astrologer-chart-archive");
+  expect(archiveData.items).toHaveLength(1);
+  expect(archiveData.items[0].name).toBe("Browser smoke test");
+  await page.locator("#archiveList [data-open-chart]").click();
+  await expect(result.locator("h2").first()).toContainText("Натальная карта");
+  await expect(result).toContainText("Паспорт расчёта");
+  await page.locator('[data-mode="archive"]').click();
+  page.once("dialog", dialog => dialog.accept());
+  await page.locator("#archiveList [data-delete-chart]").click();
+  await expect(page.locator("#archiveList")).toContainText("Архив пока пуст");
+  page.once("dialog", dialog => dialog.accept());
+  await page.locator("#importArchiveFile").setInputFiles(await archiveFile.path());
+  await expect(page.locator("#archiveList")).toContainText("Browser smoke test");
+
+  // Each calculation mode must disclose the same engine and data provenance.
+  await page.locator('[data-mode="synastry"]').click();
+  await page.locator("#personB").fill("Second browser smoke chart");
+  await page.locator("#birthDateB").fill("1998-06-20");
+  await page.locator("#birthTimeB").fill("08:30");
+  await page.locator("#birthPlaceB").fill("Семей, Казахстан");
+  await page.locator("#latitudeB").fill("50.41");
+  await page.locator("#longitudeB").fill("80.23");
+  await page.locator("#timezoneB").fill("Asia/Almaty");
+  await page.locator("#chartForm button[type='submit']").click();
+  await expect(result.locator("h2").first()).toContainText("Синастрия");
+  await expect(result).toContainText("Карта 2:");
+  await expect(result).toContainText("Паспорт расчёта");
+
+  await page.locator('[data-mode="transits"]').click();
+  await page.locator("#transitDateTime").fill("2000-02-01T12:00");
+  await page.locator("#transitOffset").fill("Asia/Almaty");
+  await page.locator("#chartForm button[type='submit']").click();
+  const transitOutput = await result.textContent();
+  expect(transitOutput, "Transit calculation output (including the application error detail)").toContain("Транзиты");
+  await expect(result).toContainText("Паспорт расчёта");
+
+  await page.locator('[data-mode="progressions"]').click();
+  await page.locator("#progressedDateTime").fill("2000-02-01T12:00");
+  await page.locator("#progressedTimezone").fill("Asia/Almaty");
+  await page.locator("#chartForm button[type='submit']").click();
+  await expect(result.locator("h2").first()).toContainText("Вторичные прогрессии");
+  await expect(result).toContainText("Паспорт расчёта");
+
+  await page.locator('[data-mode="directions"]').click();
+  await page.locator("#chartForm button[type='submit']").click();
+  await expect(result.locator("h2").first()).toContainText("Первичные дирекции");
+  await expect(result).toContainText("Паспорт расчёта");
+
+  await page.locator('[data-mode="returns"]').click();
+  await page.locator("#returnYear").fill("2001");
+  await page.locator("#returnTargetDateTime").fill("2001-01-15T12:00");
+  await page.locator("#returnTimezone").fill("Asia/Almaty");
+  await page.locator("#chartForm button[type='submit']").click();
+  await expect(result.locator("h2").first()).toContainText("Соляр, лунар");
+  await expect(result).toContainText("Паспорт расчёта");
+
+  await page.locator('[data-mode="moment"]').click();
+  await page.locator("#chartForm button[type='submit']").click();
+  await expect(result.locator("h2").first()).toContainText("Карта выбранного момента");
+  await expect(result).toContainText("Паспорт расчёта");
+
+  expect(pageErrors).toEqual([]);
+  expect(consoleErrors).toEqual([]);
+});

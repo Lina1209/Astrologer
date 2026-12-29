@@ -1,0 +1,984 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101725">
+<meta name="description" content="Астролог — натальные карты, синастрия и транзиты.">
+<link rel="manifest" href="./manifest.webmanifest">
+<title>Астролог — личная астрологическая лаборатория</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1220;--panel:#121d2e;--panel2:#172438;--gold:#d8b878;--gold2:#f0d9a6;--text:#f4efe5;--muted:#aab4c2;--line:#33445b;--blue:#7bb7e5;--red:#d98989}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#263a54 0,transparent 55%),var(--bg);color:var(--text);font:15px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+button,input,select{font:inherit}button{cursor:pointer}.shell{max-width:1200px;margin:auto;padding:20px}.top{display:flex;align-items:center;justify-content:space-between;gap:16px;border-bottom:1px solid var(--line);padding:8px 0 18px}.brand{display:flex;gap:12px;align-items:center}.logo{width:44px;height:44px;border:1px solid var(--gold);border-radius:50%;display:grid;place-items:center;color:var(--gold);font-size:25px}.brand h1{font:normal 27px Georgia,serif;color:var(--gold2);margin:0}.sub{color:var(--muted);font-size:12px}.status{font-size:12px;color:var(--muted);border:1px solid var(--line);padding:6px 10px;border-radius:20px}
+.nav{display:flex;gap:8px;overflow:auto;padding:16px 0}.nav button,.secondary{background:transparent;border:1px solid var(--line);color:var(--text);padding:9px 14px;border-radius:9px;white-space:nowrap}.nav button.active,.primary{background:linear-gradient(120deg,#d8b878,#a9854d);color:#17130d;border:0;font-weight:650}
+.layout{display:grid;grid-template-columns:minmax(260px,350px) 1fr;gap:16px}.panel{background:linear-gradient(160deg,var(--panel),#101a29);border:1px solid var(--line);border-radius:15px;padding:18px;min-width:0}.panel h2,.panel h3{font:normal 20px Georgia,serif;color:var(--gold2);margin:0 0 12px}.field{margin:10px 0}.field label{display:block;color:var(--muted);font-size:12px;margin-bottom:5px}.field input,.field select{width:100%;padding:10px 11px;border-radius:8px;border:1px solid var(--line);background:#0b1422;color:var(--text)}.grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}.primary{padding:11px 16px;border-radius:9px;width:100%;margin-top:10px}.secondary{margin-top:10px}.hint{color:var(--muted);font-size:12px}.workspace{min-height:460px}.empty{min-height:420px;display:grid;place-items:center;text-align:center;color:var(--muted);padding:25px}.orb{width:min(300px,75vw);aspect-ratio:1;border-radius:50%;border:1px solid #8c754d;display:grid;place-items:center;margin:0 auto 20px;background:repeating-radial-gradient(circle,transparent 0 36px,#8c754d33 37px 38px),conic-gradient(from 0deg,#b38a4a22,#29486644,#b38a4a22);position:relative}.orb:before,.orb:after{content:"";position:absolute;inset:12%;border:1px solid #c7a96b66;border-radius:50%}.orb:after{inset:28%;border-color:#c7a96b44}.orb span{font:42px Georgia;color:var(--gold)}.hidden{display:none!important}.notice{border-left:3px solid var(--gold);padding:10px 13px;background:#d8b87812;color:#d8d1c4;font-size:13px;margin-top:14px}.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:15px}.mini{background:var(--panel2);padding:13px;border-radius:10px;border:1px solid var(--line)}.mini b{display:block;color:var(--gold2);font-size:13px}.mini span{font-size:12px;color:var(--muted)}footer{padding:24px 0;color:var(--muted);font-size:12px;text-align:center}
+.export-tools{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 18px}.export-tools button{background:#172438;border:1px solid var(--line);color:var(--text);padding:8px 12px;border-radius:8px}
+@media print{body{background:#fff!important;color:#111!important}.shell{max-width:none;padding:0}.top,.nav,#formPanel,footer,.export-tools,[data-save-chart]{display:none!important}.layout{display:block}.workspace,.panel{background:#fff!important;border:0!important;color:#111!important;padding:0!important}.workspace h2,.workspace h3,.workspace h4{color:#111!important}.workspace .hint,.workspace .notice{color:#333!important}.workspace svg{max-width:100%;height:auto}.workspace tr{break-inside:avoid}}
+@media(max-width:760px){.shell{padding:13px}.layout{grid-template-columns:1fr}.workspace{min-height:300px}.empty{min-height:320px}.cards{grid-template-columns:1fr 1fr}.status{display:none}.brand h1{font-size:23px}}
+</style>
+</head>
+<body><main class="shell">
+<header class="top"><div class="brand"><div class="logo">✧</div><div><h1>Астролог</h1><div class="sub">Личная астрологическая лаборатория</div></div></div><div class="status">Самостоятельный проект · ранняя разработка</div></header>
+<nav class="nav" aria-label="Разделы">
+<button class="active" data-mode="natal">Натальная карта</button><button data-mode="moment">Карта момента</button><button data-mode="synastry">Синастрия</button><button data-mode="transits">Транзиты</button><button data-mode="progressions">Прогрессии</button><button data-mode="returns">Возвраты и солнечная дуга</button><button data-mode="directions">Первичные дирекции</button><button data-mode="archive">Архив</button>
+</nav>
+<div class="layout">
+<section class="panel" id="formPanel"><h2 id="formTitle">Данные рождения</h2>
+<form id="chartForm">
+<div class="field"><label for="person">Имя человека / название карты</label><input id="person" name="person" placeholder="Например, Моя натальная карта" required></div>
+<div class="grid"><div class="field"><label for="birthDate">Дата рождения</label><input id="birthDate" type="date" required></div><div class="field"><label for="birthTime">Местное время</label><input id="birthTime" type="time" value="12:00" required></div></div>
+<div class="field"><label for="birthPlace">Город и страна рождения</label><input id="birthPlace" placeholder="Например, Семей, Казахстан" required><button class="secondary" type="button" id="resolveBirthPlace">Определить место и часовой пояс</button><p class="hint" id="placeLookupStatus" aria-live="polite">После ввода города и даты часовой пояс можно определить автоматически. Проверьте найденное место.</p><div class="hidden" id="placeChoiceWrap"><label for="placeChoice" class="hint">Уточните город — координаты и часовой пояс заполнятся автоматически</label><select id="placeChoice"><option value="">Выберите город</option></select></div></div>
+<div class="grid"><div class="field"><label for="latitude">Широта</label><input id="latitude" type="number" step="any" placeholder="50.41"></div><div class="field"><label for="longitude">Долгота</label><input id="longitude" type="number" step="any" placeholder="80.23"></div></div>
+<div class="field"><label for="timezone">Часовой пояс места рождения</label><input id="timezone" placeholder="Например, Asia/Almaty или +05:00" required><p class="hint">Определяется автоматически по выбранному городу и историческим правилам на дату рождения.</p></div>
+<div class="field"><label for="houseSystem">Система домов</label><select id="houseSystem"><option value="whole-sign">Целые знаки</option><option value="equal">Равнодомная от Asc</option><option value="placidus">Плацидус</option></select><p class="hint">Плацидус рассчитывается Swiss Ephemeris. На высоких широтах возможен явный отказ движка; подмена другой системой не выполняется. Кох и Региомонтан пока не включены.</p></div>
+<label class="hint" id="unknownTimeLabel"><input id="unknownTime" type="checkbox"> Время рождения неизвестно или приблизительно</label><p class="hint" id="unknownTimeHint">При неизвестном времени можно построить планетную часть натальной карты без Asc, MC, домов и чувствительных точек.</p>
+<div id="synastryFields" class="hidden">
+<h3>Вторая натальная карта</h3>
+<div class="field"><label for="personB">Имя второго человека</label><input id="personB" placeholder="Второй человек"></div>
+<div class="grid"><div class="field"><label for="birthDateB">Дата рождения</label><input id="birthDateB" type="date"></div><div class="field"><label for="birthTimeB">Местное время</label><input id="birthTimeB" type="time" value="12:00"></div></div><label class="hint"><input id="unknownTimeB" type="checkbox"> Время рождения второго человека неизвестно или приблизительно</label><p class="hint" id="unknownTimeBHint">При неизвестном времени сравниваются планетные положения; дома второй карты не рассчитываются.</p>
+<div class="field"><label for="birthPlaceB">Место рождения</label><input id="birthPlaceB" placeholder="Город, страна"></div>
+<div class="grid"><div class="field"><label for="latitudeB">Широта</label><input id="latitudeB" type="number" step="any"></div><div class="field"><label for="longitudeB">Долгота</label><input id="longitudeB" type="number" step="any"></div></div>
+<div class="field"><label for="timezoneB">Часовой пояс второго человека</label><input id="timezoneB" placeholder="Europe/Moscow или +05:00"></div>
+</div>
+<div id="transitFields" class="hidden">
+<h3>Выбранный момент транзита</h3>
+<div class="field"><label for="transitDateTime">Местная дата и время</label><input id="transitDateTime" type="datetime-local"></div>
+<div class="field"><label for="transitOffset">Часовой пояс выбранного момента</label><input id="transitOffset" placeholder="Asia/Almaty или +05:00"></div>
+<h3>Календарь точных транзитных аспектов</h3>
+<div class="grid"><div class="field"><label for="transitCalendarStart">Начало периода</label><input id="transitCalendarStart" type="date"></div><div class="field"><label for="transitCalendarEnd">Конец периода</label><input id="transitCalendarEnd" type="date"></div></div>
+<div class="field"><label for="transitCalendarStep">Шаг сканирования</label><select id="transitCalendarStep"><option value="0.25">6 часов — подробный поиск</option><option value="0.5">12 часов</option><option value="1" selected>1 сутки</option><option value="2">2 суток</option><option value="3">3 суток — обзорно</option></select></div>
+<p class="hint">Календарь ищет точные контакты транзитных планет с натальными положениями, включая повторные прохождения при ретроградном движении. Для быстрых объектов выбирайте меньший шаг.</p>
+<p class="hint">Можно указать IANA-зону (например, Asia/Almaty): историческое смещение и переходы часов будут учтены. Допустимо и явное UTC-смещение.</p>
+</div>
+<div id="returnsFields" class="hidden">
+<h3>Год солнечного возвращения</h3>
+<div class="field"><label for="returnYear">Год соляра</label><input id="returnYear" type="number" min="1900" max="2200" placeholder="2027"></div>
+<h3>Дата для лунного возвращения и солнечной дуги</h3>
+<div class="field"><label for="returnTargetDateTime">Местная дата и время</label><input id="returnTargetDateTime" type="datetime-local"></div>
+<div class="field"><label for="returnTimezone">Часовой пояс выбранной даты</label><input id="returnTimezone" placeholder="Asia/Almaty или +05:00"></div>
+<h3>Место, где встречается возврат</h3>
+<div class="field"><label for="returnPlace">Город и страна</label><input id="returnPlace" placeholder="Например, Семей, Казахстан"></div>
+<div class="grid"><div class="field"><label for="returnLatitude">Широта</label><input id="returnLatitude" type="number" step="any" placeholder="50.41"></div><div class="field"><label for="returnLongitude">Долгота</label><input id="returnLongitude" type="number" step="any" placeholder="80.23"></div></div>
+<p class="hint">Введите координаты места, где человек будет находиться в момент соляра/лунара. Если оставить оба поля пустыми, будут использованы координаты рождения. Место влияет на углы и дома карты возврата, но не на геоцентрический момент точного возвращения.</p>
+<p class="hint">Соляр ищется по точному возвращению Солнца к натальной долготе; лунар — Луны. Дирекции — отдельный метод солнечной дуги, не первичные дирекции.</p>
+</div>
+<div id="directionsFields" class="hidden">
+<h3>Параметры первичных дирекций</h3>
+<div class="field"><label for="directionKey">Ключ перевода дуги в возраст</label><select id="directionKey"><option value="naibod">Naibod · 0,985647° в год</option><option value="ptolemy">Ptolemy · 1° в год</option></select></div>
+<div class="field"><label for="directionMaxYears">Максимальный возраст, лет</label><input id="directionMaxYears" type="number" min="1" max="150" value="100"></div>
+<div class="field"><label for="directionLatitudeMode">Преобразование координат промиссора</label><select id="directionLatitudeMode"><option value="zodiacal">Зодиакальное · широта = 0°</option><option value="ecliptic">Фактическая эклиптическая широта</option></select></div>
+<div class="field"><label for="primaryDirectionMode">Направление первичной дирекции</label><select id="primaryDirectionMode"><option value="direct">Прямые</option><option value="converse">Классические обратные</option><option value="both">Прямые и классические обратные</option></select></div>
+<div class="field"><label for="directionRegionMode">Региональная конвенция исследовательского semi-arc расчёта</label><select id="directionRegionMode"><option value="quadrant-table">Табличная конвенция по квадрантам</option><option value="oblique-descension">Конвенция с косым нисхождением в квадрантах II–III</option></select></div>
+<div class="field"><label><input id="includeHouseCusps" type="checkbox"> Включить 12 куспидов домов (ASC, IC, DSC, MC) в пары Ptolemy</label></div>
+<p class="hint">Проекция применяется к меридианным направлениям к MC/IC и исследовательским парам. Региональная конвенция относится только к исследовательскому Ptolemy / Placidus-classic расчёту; сравнивайте варианты отдельно. Ни один из вариантов не заменяет полный профессиональный движок.</p>
+</div>
+<div id="progressionsFields" class="hidden">
+<h3>Дата прогрессии</h3>
+<div class="field"><label for="progressedDateTime">Местная дата и время, на которые строится прогрессия</label><input id="progressedDateTime" type="datetime-local"></div>
+<div class="field"><label for="progressedTimezone">Часовой пояс выбранной даты (если пусто — используется пояс рождения)</label><input id="progressedTimezone" placeholder="Asia/Almaty или +05:00"></div>
+<p class="hint">Вторичные прогрессии: один эфемеридный день за один тропический год жизни. Натальная карта остаётся неизменной.</p>
+</div>
+<button class="primary" type="submit">Подготовить карту</button>
+<p class="hint">Для точного расчёта необходимы координаты места и исторический часовой пояс. Если время неизвестно, углы и дома нельзя считать достоверными.</p>
+</form>
+<div id="archiveControls" class="hidden"><p class="hint">Архив хранится только в этом браузере на этом устройстве. Регулярно скачивайте резервную копию: очистка данных сайта может удалить локальные записи.</p><button class="primary" type="button" id="exportArchive">Скачать резервную копию JSON</button><div class="field"><label for="importArchiveFile">Восстановить или объединить архив из JSON</label><input id="importArchiveFile" type="file" accept="application/json,.json"></div><div class="field"><label><input type="checkbox" id="replaceArchive"> Заменить текущий архив вместо объединения</label></div><div id="archiveList" aria-live="polite"></div></div>
+<section class="mini" id="germesReferencePanel" aria-labelledby="germesReferenceTitle" style="margin-top:14px">
+<h3 id="germesReferenceTitle">Эталон GERMES 2.43</h3>
+<p class="hint">Загрузите табличный экспорт GERMES (CSV, TSV или HTML) для просмотра исходных строк либо подготовленный JSON-эталон для проверки числовых значений. Таблицы отображаются без догадок о единицах измерения и назначении столбцов.</p>
+<div class="field"><label for="germesTabularFile">Таблица GERMES — CSV / TSV / HTML</label><input id="germesTabularFile" type="file" accept=".csv,.tsv,.txt,.html,.htm,text/csv,text/html,text/tab-separated-values"></div>
+<div id="germesTabularStatus" class="hint" role="status" aria-live="polite">Табличный файл не загружен.</div>
+<div id="germesTabularDetails" class="hidden"></div>
+<div id="germesColumnMapper" class="hidden"></div>
+<div class="field"><label for="germesReferenceFile">Подготовленный JSON-эталон</label><input id="germesReferenceFile" type="file" accept=".json,application/json"></div>
+<div id="germesReferenceStatus" class="hint" role="status" aria-live="polite">Эталон не загружен.</div>
+<div id="germesReferenceDetails" class="hidden"></div>
+<button type="button" class="secondary" id="compareGermesButton" disabled>Сравнить с последней рассчитанной картой</button>
+<div id="germesComparisonResult" class="hidden" role="status" aria-live="polite"></div>
+</section>
+</section>
+<section class="panel workspace"><div id="welcome" class="empty"><div><div class="orb"><span>☉</span></div><h2>Карта начинается с точных данных</h2><p>Выберите раздел и заполните данные. Здесь будут отображаться круг карты, таблицы положений, дома, аспекты и подробная расшифровка.</p><div class="notice">Расчётные разделы подключены: натальная карта, синастрия, транзиты, прогрессии, возвраты, исследовательские дирекции и архив. Доступны равнодомная система и целые знаки; Placidus также можно выбрать для расчёта домов на поддерживаемых широтах, но его численная сверка с GERMES ещё не завершена. Полный профессионально проверенный движок первичных дирекций пока не реализован.</div></div></div><div id="result" class="hidden" aria-live="polite"></div></section>
+</div>
+<div class="cards"><div class="mini"><b>Натал</b><span>Планеты · дома · аспекты · полный разбор</span></div><div class="mini"><b>Синастрия</b><span>Две карты · межкарточные аспекты</span></div><div class="mini"><b>Транзиты</b><span>Карта момента · наложение на натал</span></div></div>
+<footer>Астролог · независимое приложение. Астрологические трактовки не являются научно подтверждёнными прогнозами.</footer>
+</main>
+<script type="module">
+import { calculateGeocentricPositions } from "./src/ephemeris.js";
+import { calculateAnglesAndHouses, calculateSensitivePoints } from "./src/houses.js";
+import { houseOf as houseOfProgression } from "./src/interpretations.js";
+import { zodiacPosition, findAspects, renderWheel } from "./src/astro-math.js";
+import { interpretNatalChart, interpretSensitivePoints, synthesizeNatalChart } from "./src/interpretations.js";
+import { calculateTransits } from "./src/transits.js";
+import { calculateTransitCalendar } from "./src/transit-calendar.js";
+import { calculateSecondaryProgressions } from "./src/progressions.js";
+import { calculateSolarReturn, calculateLunarReturn, calculateSolarArcDirections } from "./src/returns-directions.js";
+import { calculateMeridianPrimaryDirections } from "./src/primary-directions.js";
+import { calculateHorizonAnglePrimaryDirections } from "./src/horizon-angle-directions.js";
+import { calculatePtolemyNatalDirectionPairs, calculatePtolemyNatalAspectDirections } from "./src/placidian-chart-adapter.js";
+import { findSecondaryProgressionEvents, classifyProgressionAspectMotion } from "./src/progression-events.js";
+import { interpretProgressions } from "./src/progression-interpretations.js";
+import { calculateSynastry } from "./src/synastry.js";
+import { interpretDetailedPlacements, interpretDetailedAspects, interpretDetailedAngles, interpretHouseCusps, interpretHouseRulers, interpretTraditionalDignities, interpretDispositorChains, interpretTraditionalReceptions, interpretChartRuler, synthesizeTraditionalChart, interpretProgressionAspects, interpretMeridianDirections, detectAspectConfigurations, interpretAspectConfigurationContext, interpretSynastryDetails, interpretTransitDetails } from "./src/detailed-interpretations.js";
+import { localTimeToUtc, normalizeTimeZoneInput } from "./src/timezone.js";
+import { listArchivedCharts, saveArchivedChart, deleteArchivedChart, exportArchive, importArchive, escapeArchiveHtml } from "./src/archive.js";
+import { parseGermesReferenceJSON } from "./src/germes-reference-import.js";
+import { compareReferenceCharts } from "./src/reference-comparison.js";
+import { buildObservedGermesChart } from "./src/germes-chart-adapter.js";
+import { parseGermesTabularExport } from "./src/germes-tabular-export.js";
+import { mapGermesPositionTable } from "./src/germes-tabular-mapper.js";
+const titles={natal:"Данные рождения",moment:"Параметры карты выбранного момента",synastry:"Данные двух людей",transits:"Натальная карта и выбранный момент",progressions:"Данные для прогрессий",returns:"Возвраты и солнечная дуга",directions:"Первичные дирекции · MC/IC",archive:"Личный архив"};
+let mode="natal";
+let importedGermesReference=null;
+let lastCalculatedReferenceChart=null;
+const compareGermesButton=document.getElementById("compareGermesButton");
+const germesComparisonResult=document.getElementById("germesComparisonResult");
+const germesTabularInput=document.getElementById("germesTabularFile");
+const germesTabularStatus=document.getElementById("germesTabularStatus");
+const germesTabularDetails=document.getElementById("germesTabularDetails");
+const germesColumnMapper=document.getElementById("germesColumnMapper");
+let activeGermesTabular=null;
+let activeGermesFilename="germes-export";
+germesTabularInput.addEventListener("change",async()=>{
+  const file=germesTabularInput.files?.[0];
+  if(!file)return;
+  germesTabularDetails.replaceChildren();
+  germesTabularDetails.classList.add("hidden");
+  germesTabularStatus.textContent="Читаю табличный экспорт…";
+  try{
+    const parsed=parseGermesTabularExport(await file.text(),file.name);
+    const summary=document.createElement("p");
+    summary.className="hint";
+    summary.textContent="Формат: "+parsed.format+" · таблиц: "+parsed.tableCount+" · строк: "+parsed.rowCount+". Показаны исходные значения; смысл и единицы столбцов не угадываются.";
+    germesTabularDetails.append(summary);
+    activeGermesTabular=parsed;
+    activeGermesFilename=file.name;
+    germesColumnMapper.replaceChildren();
+    germesColumnMapper.classList.remove("hidden");
+    const mapperTitle=document.createElement("h4");
+    mapperTitle.textContent="Явное сопоставление столбцов";
+    const mapperHint=document.createElement("p");
+    mapperHint.className="hint";
+    mapperHint.textContent="Выберите таблицу и столбцы вручную. Подписи заголовков показаны только для удобства — приложение не определяет их смысл автоматически.";
+    germesColumnMapper.append(mapperTitle,mapperHint);
+    const controls=document.createElement("div");
+    controls.className="grid";
+    const addSelect=(label,id,options)=>{
+      const wrap=document.createElement("div");wrap.className="field";
+      const caption=document.createElement("label");caption.textContent=label;caption.htmlFor=id;
+      const select=document.createElement("select");select.id=id;
+      options.forEach(option=>{const item=document.createElement("option");item.value=option.value;item.textContent=option.label;select.append(item);});
+      wrap.append(caption,select);controls.append(wrap);return select;
+    };
+    const tableSelect=addSelect("Таблица для положений","germesMapTable",parsed.tables.map((rows,index)=>({value:String(index),label:"Таблица "+(index+1)+" · "+rows.length+" строк"})));
+    const headerWrap=document.createElement("label");headerWrap.className="hint";
+    const headerCheck=document.createElement("input");headerCheck.type="checkbox";headerCheck.checked=true;headerCheck.id="germesMapHeader";
+    headerWrap.append(headerCheck,document.createTextNode(" Первая строка — заголовки"));germesColumnMapper.append(controls,headerWrap);
+    const columnControls=document.createElement("div");columnControls.className="grid";germesColumnMapper.append(columnControls);
+    const rebuildColumnChoices=()=>{
+      columnControls.replaceChildren();
+      const rows=parsed.tables[Number(tableSelect.value)]||[];
+      const width=Math.max(0,...rows.slice(0,20).map(row=>row.length));
+      const options=Array.from({length:width},(_,index)=>{
+        const header=headerCheck.checked?String(rows[0]?.[index]??"").trim():"";
+        return {value:String(index),label:"Столбец "+(index+1)+(header?" — "+header.slice(0,48):"")};
+      });
+      const addColumn=(label,id,required)=>{
+        const wrap=document.createElement("div");wrap.className="field";
+        const caption=document.createElement("label");caption.textContent=label;caption.htmlFor=id;
+        const select=document.createElement("select");select.id=id;
+        if(!required){const none=document.createElement("option");none.value="";none.textContent="Не использовать";select.append(none);}
+        options.forEach(option=>{const item=document.createElement("option");item.value=option.value;item.textContent=option.label;select.append(item);});
+        wrap.append(caption,select);columnControls.append(wrap);return select;
+      };
+      addColumn("Название объекта","germesMapObject",true);
+      addColumn("Эклиптическая долгота","germesMapLongitude",true);
+      addColumn("Эклиптическая широта (если есть)","germesMapLatitude",false);
+      addColumn("Скорость долготы °/сутки (если есть)","germesMapSpeed",false);
+    };
+    tableSelect.addEventListener("change",rebuildColumnChoices);
+    headerCheck.addEventListener("change",rebuildColumnChoices);
+    rebuildColumnChoices();
+    const formatWrap=document.createElement("div");formatWrap.className="field";
+    const formatLabel=document.createElement("label");formatLabel.textContent="Формат угловых значений";
+    const formatSelect=document.createElement("select");formatSelect.id="germesMapAngleFormat";
+    [["decimal","Десятичные градусы"],["dms","Градусы / минуты / секунды"]].forEach(([value,label])=>{const option=document.createElement("option");option.value=value;option.textContent=label;formatSelect.append(option);});
+    formatWrap.append(formatLabel,formatSelect);
+    const buildButton=document.createElement("button");buildButton.type="button";buildButton.className="primary";buildButton.textContent="Сформировать JSON-эталон из выбранных столбцов";
+    const mapStatus=document.createElement("p");mapStatus.className="hint";mapStatus.setAttribute("role","status");mapStatus.setAttribute("aria-live","polite");
+    buildButton.addEventListener("click",()=>{
+      try{
+        const mapped=mapGermesPositionTable(parsed.tables[Number(tableSelect.value)],{
+          objectColumn:document.getElementById("germesMapObject").value,
+          longitudeColumn:document.getElementById("germesMapLongitude").value,
+          latitudeColumn:document.getElementById("germesMapLatitude").value,
+          speedColumn:document.getElementById("germesMapSpeed").value,
+          headerRow:headerCheck.checked
+        },{angleFormat:formatSelect.value});
+        const documentData={
+          schemaVersion:1,
+          reference:{software:"GERMES",version:"2.43",sourceFile:file.name,capturedAt:new Date().toISOString(),notes:"Создано ручным сопоставлением столбцов. Проверьте метаданные и единицы по исходному экспорту."},
+          settings:{dateLocal:"",timeLocal:"",timeZone:"",utcOffset:"",daylightSaving:null,latitudeDeg:null,longitudeDeg:null,zodiac:"tropical",ayanamsha:null,center:"geocentric",houseSystem:"",nodeType:"",apogeeType:"",deltaTSource:""},
+          epochs:{jdUT:null,jdTT:null},
+          positions:mapped.positions,
+          angles:mapped.angles
+        };
+        const blob=new Blob([JSON.stringify(documentData,null,2)],{type:"application/json"});
+        const url=URL.createObjectURL(blob);
+        const link=document.createElement("a");link.href=url;link.download=file.name.replace(/\\.[^.]+$/,"")+".germes-reference-draft.json";
+        document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+        mapStatus.textContent="Черновик создан: объектов "+mapped.positionRows+", строк углов/куспидов "+mapped.angleRows+", незаполненных куспидов "+mapped.missingCusps+". Заполните в JSON точную дату/время, зону, координаты, зодиак, систему домов, узлы/апогей и JD UT/TT по GERMES перед сравнением.";
+      }catch(error){mapStatus.textContent=String(error.message||error);}
+    });
+    germesColumnMapper.append(formatWrap,buildButton,mapStatus);
+    parsed.tables.forEach((rows,index)=>{
+      const heading=document.createElement("h4");
+      heading.textContent="Таблица "+(index+1);
+      const table=document.createElement("table");
+      table.style.cssText="width:100%;font-size:12px;display:block;overflow-x:auto;white-space:nowrap;margin-bottom:14px";
+      const tbody=document.createElement("tbody");
+      rows.slice(0,100).forEach(row=>{
+        const tr=document.createElement("tr");
+        row.forEach(cell=>{
+          const td=document.createElement("td");
+          td.textContent=cell;
+          td.style.cssText="padding:5px 8px;border-bottom:1px solid var(--line)";
+          tr.append(td);
+        });
+        tbody.append(tr);
+      });
+      table.append(tbody);
+      germesTabularDetails.append(heading,table);
+      if(rows.length>100){
+        const note=document.createElement("p");
+        note.className="hint";
+        note.textContent="В предпросмотре показаны первые 100 строк из "+rows.length+".";
+        germesTabularDetails.append(note);
+      }
+    });
+    germesTabularStatus.textContent="Табличный экспорт прочитан. Укажите столбцы вручную и сформируйте черновик JSON; перед сверкой обязательно заполните параметры карты.";
+    germesTabularDetails.classList.remove("hidden");
+  }catch(error){
+    germesTabularStatus.textContent=String(error.message||error);
+  }
+});
+const germesFileInput=document.getElementById("germesReferenceFile");
+const germesStatus=document.getElementById("germesReferenceStatus");
+const germesDetails=document.getElementById("germesReferenceDetails");
+germesFileInput.addEventListener("change",async()=>{
+  const file=germesFileInput.files?.[0];
+  if(!file)return;
+  importedGermesReference=null;
+  compareGermesButton.disabled=true;
+  germesDetails.replaceChildren();
+  germesDetails.classList.add("hidden");
+  if(file.size>2*1024*1024){
+    germesStatus.textContent="Файл превышает 2 МБ. Проверьте, что выбран компактный JSON-экспорт.";
+    germesFileInput.value="";
+    return;
+  }
+  germesStatus.textContent="Проверяю структуру и происхождение данных…";
+  try{
+    const imported=parseGermesReferenceJSON(await file.text());
+    importedGermesReference=imported;
+    compareGermesButton.disabled=!lastCalculatedReferenceChart;
+    germesComparisonResult.classList.add("hidden");
+    germesStatus.textContent="Эталон принят: GERMES "+imported.provenance.version+" · "+imported.provenance.sourceFile+" · снят "+imported.provenance.capturedAt+".";
+    const summary=document.createElement("p");
+    summary.className="hint";
+    summary.textContent="Заполнено числовых значений: "+imported.populatedValues+"; отсутствует: "+imported.missingValues+". Значения сохранены без округления.";
+    const heading=document.createElement("h4");
+    heading.textContent="Положения из эталона";
+    const table=document.createElement("table");
+    table.style.cssText="width:100%;font-size:12px";
+    const thead=document.createElement("thead");
+    thead.innerHTML="<tr><th>Объект</th><th>Долгота</th><th>Широта</th><th>Скорость</th></tr>";
+    const tbody=document.createElement("tbody");
+    for(const [name,value] of Object.entries(imported.document.positions)){
+      const tr=document.createElement("tr");
+      for(const cell of [name,value.longitudeDeg,value.latitudeDeg,value.longitudeSpeedDegPerDay]){
+        const td=document.createElement("td");
+        td.textContent=cell==null?"—":typeof cell==="number"?cell.toFixed(8):String(cell);
+        tr.append(td);
+      }
+      tbody.append(tr);
+    }
+    table.append(thead,tbody);
+    const note=document.createElement("p");
+    note.className="notice";
+    note.textContent="Данные проверены по формату и происхождению, но ещё не сравнены с расчётом приложения. Для численного сравнения необходимы совпадающие дата, время, место, часовой пояс, зодиак, система домов и остальные настройки.";
+    germesDetails.append(summary,heading,table,note);
+    germesDetails.classList.remove("hidden");
+  }catch(error){
+    germesStatus.textContent=String(error.message||error);
+  }
+});
+
+function renderGermesComparison(){
+  germesComparisonResult.replaceChildren();
+  if(!importedGermesReference||!lastCalculatedReferenceChart){
+    germesComparisonResult.textContent="Сначала загрузите JSON-эталон GERMES 2.43 и рассчитайте натальную карту или карту момента с точным временем.";
+    germesComparisonResult.classList.remove("hidden");
+    return;
+  }
+  try{
+    const report=compareReferenceCharts(importedGermesReference.document,lastCalculatedReferenceChart);
+    const heading=document.createElement("h4");
+    heading.textContent="Численная сверка · GERMES 2.43";
+    const compatibility=document.createElement("p");
+    compatibility.className=report.compatibility.comparable?"notice":"notice";
+    compatibility.textContent=report.compatibility.comparable
+      ?"Настройки и временные шкалы совпадают. Численные остатки можно интерпретировать как сравнение одинаковых условий."
+      :"Сравнение не является сопоставимым: настройки или временные шкалы различаются либо отсутствуют. Численные остатки показаны только для диагностики.";
+    germesComparisonResult.append(heading,compatibility);
+    if(report.compatibility.mismatches.length){
+      const list=document.createElement("ul");
+      report.compatibility.mismatches.forEach(item=>{
+        const li=document.createElement("li");
+        li.textContent=item.field+": GERMES — "+String(item.reference)+"; приложение — "+String(item.observed);
+        list.append(li);
+      });
+      germesComparisonResult.append(list);
+    }
+    if(report.compatibility.missing.length){
+      const p=document.createElement("p");p.className="hint";
+      p.textContent="Не хватает метаданных: "+report.compatibility.missing.join(", ");
+      germesComparisonResult.append(p);
+    }
+    const table=document.createElement("table");
+    table.style.cssText="width:100%;font-size:12px;margin-top:10px";
+    const head=document.createElement("thead");
+    head.innerHTML="<tr><th>Группа</th><th>Значений</th><th>Медиана</th><th>95-й процентиль</th><th>Максимум</th></tr>";
+    const body=document.createElement("tbody");
+    const format=(value,multiplier,suffix)=>value==null?"—":(value*multiplier).toFixed(3)+" "+suffix;
+    for(const [label,key,multiplier,suffix] of [
+      ["Долготы","longitude",3600,"″"],["Широты","latitude",3600,"″"],
+      ["Скорости","speed",1,"°/сутки"],["Углы и куспиды","angles",3600,"″"]
+    ]){
+      const stats=report[key],row=document.createElement("tr");
+      const cells=[label,String(stats.count),format(stats.median,multiplier,suffix),format(stats.p95,multiplier,suffix),format(stats.maximum,multiplier,suffix)];
+      cells.forEach(value=>{const td=document.createElement("td");td.textContent=value;row.append(td);});
+      body.append(row);
+    }
+    table.append(head,body);
+    const coverage=document.createElement("p");coverage.className="hint";
+    coverage.textContent="Полнота численных данных: "+(report.numericCoverage.complete?"полная":"неполная")+
+      " · пропущено числовых значений: "+report.numericCoverage.missing+
+      " · объектов только в одном наборе: "+report.numericCoverage.unmatchedObjects+".";
+    germesComparisonResult.append(table,coverage);
+    if(report.missingNumericValues.length||report.unmatchedPositions.length){
+      const details=document.createElement("ul");
+      report.missingNumericValues.forEach(item=>{
+        const li=document.createElement("li");li.textContent=item.key+" — отсутствует в наборе: "+item.missingFrom;details.append(li);
+      });
+      report.unmatchedPositions.forEach(item=>{
+        const li=document.createElement("li");li.textContent=item.name+" — объект отсутствует в наборе: "+item.missingFrom;details.append(li);
+      });
+      germesComparisonResult.append(details);
+    }
+    germesComparisonResult.classList.remove("hidden");
+  }catch(error){
+    const message=document.createElement("p");message.className="notice";message.textContent=String(error.message||error);
+    germesComparisonResult.append(message);germesComparisonResult.classList.remove("hidden");
+  }
+}
+compareGermesButton.addEventListener("click",renderGermesComparison);
+
+const unknownTimeControl=document.getElementById("unknownTime");
+const birthTimeControl=document.getElementById("birthTime");
+function syncUnknownTimeControl(){birthTimeControl.required=!unknownTimeControl.checked;birthTimeControl.disabled=unknownTimeControl.checked;document.getElementById("unknownTimeHint").classList.toggle("hidden",!unknownTimeControl.checked);}
+unknownTimeControl.addEventListener("change",syncUnknownTimeControl);
+syncUnknownTimeControl();
+const unknownTimeBControl=document.getElementById("unknownTimeB");
+const birthTimeBControl=document.getElementById("birthTimeB");
+function syncUnknownTimeBControl(){birthTimeBControl.required=mode==="synastry"&&!unknownTimeBControl.checked;birthTimeBControl.disabled=mode!=="synastry"||unknownTimeBControl.checked;document.getElementById("unknownTimeBHint").classList.toggle("hidden",mode!=="synastry"||!unknownTimeBControl.checked);}
+unknownTimeBControl.addEventListener("change",syncUnknownTimeBControl);
+syncUnknownTimeBControl();
+document.querySelectorAll("[data-mode]").forEach(b=>b.addEventListener("click",()=>{mode=b.dataset.mode;syncUnknownTimeBControl();document.querySelectorAll("[data-mode]").forEach(x=>x.classList.toggle("active",x===b));document.getElementById("formTitle").textContent=titles[mode];document.querySelector('label[for="birthDate"]').textContent=mode==="moment"?"Дата карты":"Дата рождения";document.querySelector('label[for="birthTime"]').textContent=mode==="moment"?"Местное время карты":"Местное время рождения";document.querySelector('label[for="birthPlace"]').textContent=mode==="moment"?"Город и страна для карты":"Город и страна рождения";document.getElementById("unknownTimeLabel").classList.toggle("hidden",mode==="moment");if(mode==="moment")document.getElementById("unknownTime").checked=false;syncUnknownTimeControl();document.getElementById("person").placeholder=mode==="moment"?"Например, Карта на выбранный момент":"Например, Моя натальная карта";document.getElementById("chartForm").classList.toggle("hidden",mode==="archive");document.getElementById("archiveControls").classList.toggle("hidden",mode!=="archive");document.getElementById("synastryFields").classList.toggle("hidden",mode!=="synastry");document.getElementById("transitFields").classList.toggle("hidden",mode!=="transits");document.getElementById("progressionsFields").classList.toggle("hidden",mode!=="progressions");document.getElementById("returnsFields").classList.toggle("hidden",mode!=="returns");document.getElementById("directionsFields").classList.toggle("hidden",mode!=="directions");document.getElementById("welcome").classList.remove("hidden");document.getElementById("result").classList.add("hidden");if(mode==="archive")renderArchive();}));
+
+let pendingArchiveRecord=null;
+const reportExportToolbar = "<div class='export-tools' aria-label='Экспорт отчёта'><button type='button' data-export-chart='print'>Печать / сохранить PDF</button></div>";
+function renderArchive(){
+  const list=document.getElementById("archiveList");
+  try{
+    const items=listArchivedCharts();
+    if(!items.length){list.innerHTML="<p class='hint'>Архив пока пуст. Рассчитайте натальную карту и нажмите «Сохранить в архив».</p>";return;}
+    list.innerHTML=items.map(item=>"<article class='mini' style='margin:10px 0'><b>"+escapeArchiveHtml(item.name)+"</b><span>"+escapeArchiveHtml(item.birthDate)+" · "+escapeArchiveHtml(item.birthPlace)+"</span><span class='hint'>UTC: "+escapeArchiveHtml(item.instant)+" · объектов: "+Object.keys(item.positions).length+"</span><button class='secondary' type='button' data-open-chart='"+escapeArchiveHtml(item.id)+"'>Открыть карту</button><button class='secondary' type='button' data-delete-chart='"+escapeArchiveHtml(item.id)+"'>Удалить запись</button></article>").join("");
+  }catch(error){list.innerHTML="<p class='notice'>Не удалось прочитать архив: "+escapeArchiveHtml(error.message)+"</p>";}
+}
+document.getElementById("exportArchive").addEventListener("click",()=>{
+  try{
+    const blob=new Blob([exportArchive()],{type:"application/json;charset=utf-8"});
+    const url=URL.createObjectURL(blob),a=document.createElement("a");
+    a.href=url;a.download="astrologer-archive-"+new Date().toISOString().slice(0,10)+".json";a.click();
+    setTimeout(()=>URL.revokeObjectURL(url),1000);
+  }catch(error){alert(error.message);}
+});
+document.getElementById("importArchiveFile").addEventListener("change",async event=>{
+  const file=event.target.files?.[0];if(!file)return;
+  try{
+    const text=await file.text();
+    const items=importArchive(text,{replace:document.getElementById("replaceArchive").checked});
+    renderArchive();alert("Архив восстановлен. Записей: "+items.length+".");
+  }catch(error){alert("Не удалось импортировать архив: "+error.message);}
+  event.target.value="";
+});
+document.getElementById("archiveList").addEventListener("click",event=>{
+  const openButton=event.target.closest("[data-open-chart]");
+  if(openButton){
+    try{
+      const record=listArchivedCharts().find(item=>item.id===openButton.dataset.openChart);
+      if(!record)throw new Error("Запись не найдена в архиве.");
+      document.querySelector('[data-mode="natal"]').click();
+      document.getElementById("person").value=record.name;
+      document.getElementById("birthDate").value=record.birthDate;
+      document.getElementById("birthTime").value=record.birthTime;
+      document.getElementById("birthPlace").value=record.birthPlace;
+      document.getElementById("timezone").value=record.timezone;
+      document.getElementById("latitude").value=record.latitude??"";
+      document.getElementById("longitude").value=record.longitude??"";
+      document.getElementById("houseSystem").value=["equal","whole-sign","placidus"].includes(record.houseSystem)?record.houseSystem:"whole-sign";
+      document.getElementById("unknownTime").checked=false;
+      syncUnknownTimeControl();
+      document.getElementById("chartForm").requestSubmit();
+    }catch(error){alert("Не удалось открыть карту: "+error.message);}
+    return;
+  }
+  const button=event.target.closest("[data-delete-chart]");if(!button)return;
+  if(!confirm("Удалить эту запись из локального архива?"))return;
+  try{deleteArchivedChart(button.dataset.deleteChart);renderArchive();}catch(error){alert(error.message);}
+});
+document.getElementById("result").addEventListener("click",event=>{
+ const button=event.target.closest("[data-export-chart]"); if(!button)return;
+ if(button.dataset.exportChart==="print"){window.print();return;}
+ const svg=document.querySelector("#result svg"); if(!svg){alert("SVG-карта не найдена.");return;}
+ const clone=svg.cloneNode(true); clone.setAttribute("xmlns","http://www.w3.org/2000/svg");
+ const viewBox=(clone.getAttribute("viewBox")||"0 0 500 500").trim().split(/[ ,]+/).map(Number);
+ if(viewBox.length!==4||!viewBox.every(Number.isFinite)||viewBox[2]<=0||viewBox[3]<=0){alert("У SVG-карты некорректная область просмотра.");return;}
+ clone.setAttribute("viewBox",viewBox.join(" "));
+ clone.setAttribute("width",String(viewBox[2]));
+ clone.setAttribute("height",String(viewBox[3]));
+ clone.setAttribute("preserveAspectRatio","xMidYMid meet");
+ const blob=new Blob([new XMLSerializer().serializeToString(clone)],{type:"image/svg+xml;charset=utf-8"});
+ const url=URL.createObjectURL(blob);
+ const download=(href,name)=>{const a=document.createElement("a");a.href=href;a.download=name;document.body.append(a);a.click();a.remove();};
+ if(button.dataset.exportChart==="svg"){download(url,"astrologer-natal-chart.svg");setTimeout(()=>URL.revokeObjectURL(url),1000);return;}
+ const image=new Image(); image.onload=()=>{
+  const w=viewBox[2],h=viewBox[3],scale=Math.min(3,2400/Math.max(w,h));
+  const canvas=document.createElement("canvas");canvas.width=Math.round(w*scale);canvas.height=Math.round(h*scale);
+  const ctx=canvas.getContext("2d");if(!ctx){URL.revokeObjectURL(url);alert("Canvas недоступен.");return;}
+  ctx.fillStyle="#fff";ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(image,0,0,canvas.width,canvas.height);
+  canvas.toBlob(png=>{URL.revokeObjectURL(url);if(!png){alert("Не удалось сформировать PNG.");return;}const pngUrl=URL.createObjectURL(png);download(pngUrl,"astrologer-natal-chart.png");setTimeout(()=>URL.revokeObjectURL(pngUrl),1000);},"image/png");
+ }; image.onerror=()=>{URL.revokeObjectURL(url);alert("Не удалось преобразовать SVG в PNG.");};image.src=url;
+});
+document.getElementById("result").addEventListener("click",event=>{
+  const button=event.target.closest("[data-save-chart]");if(!button||!pendingArchiveRecord)return;
+  try{
+    saveArchivedChart(pendingArchiveRecord);
+    button.textContent="Сохранено в архиве";button.disabled=true;
+  }catch(error){alert("Не удалось сохранить карту: "+error.message);}
+});
+const placeLookupStatus=document.getElementById("placeLookupStatus");
+const placeChoiceWrap=document.getElementById("placeChoiceWrap");
+const placeChoice=document.getElementById("placeChoice");
+let placeCandidates=[];
+let resolvedBirthPlaceKey="";
+function currentBirthPlaceKey(){return document.getElementById("birthPlace").value.trim().toLocaleLowerCase("ru");}
+function showBirthZoneOffset(){
+  const date=document.getElementById("birthDate").value;
+  const zone=document.getElementById("timezone").value.trim();
+  if(!date||!zone)return;
+  try{
+    const instant=localBirthInstant(date,"12:00",zone);
+    const wall=new Date(date+"T12:00:00Z").getTime();
+    const minutes=Math.round((wall-instant.getTime())/60000);
+    const sign=minutes<0?"−":"+";
+    const absolute=Math.abs(minutes);
+    placeLookupStatus.textContent="Часовой пояс: "+zone+" · историческое смещение на дату рождения: UTC"+sign+String(Math.floor(absolute/60)).padStart(2,"0")+":"+String(absolute%60).padStart(2,"0")+".";
+  }catch(error){placeLookupStatus.textContent="Часовой пояс указан, но проверить его для этой даты не удалось: "+error.message;}
+}
+async function applyResolvedPlace(place){
+  const lat=Number(place.lat),lon=Number(place.lon);
+  if(!Number.isFinite(lat)||!Number.isFinite(lon))throw new Error("Сервис не вернул координаты выбранного места.");
+  placeLookupStatus.textContent="Место найдено. Определяю часовой пояс…";
+  const url=new URL("https://api.geotimezone.com/public/timezone");
+  url.searchParams.set("latitude",String(lat));url.searchParams.set("longitude",String(lon));
+  const response=await fetch(url);
+  if(!response.ok)throw new Error("Сервис часовых поясов ответил: "+response.status);
+  const data=await response.json();
+  if(!data.iana_timezone)throw new Error("Для выбранных координат не найден идентификатор часового пояса.");
+  document.getElementById("latitude").value=String(lat);
+  document.getElementById("longitude").value=String(lon);
+  document.getElementById("timezone").value=data.iana_timezone;
+  const address=place.address||{};
+  const label=[place.name||place.display_name?.split(",")[0],address.state||address.region,address.country].filter(Boolean).join(", ");
+  resolvedBirthPlaceKey=currentBirthPlaceKey();
+  placeLookupStatus.textContent="Найдено: "+(label||place.display_name||"место")+" · "+data.iana_timezone+". Смещение будет рассчитано по историческим правилам для даты рождения.";
+  placeChoiceWrap.classList.add("hidden");
+  showBirthZoneOffset();
+}
+async function resolveBirthPlace(){
+  const query=document.getElementById("birthPlace").value.trim();
+  const date=document.getElementById("birthDate").value;
+  if(!query){placeLookupStatus.textContent="Сначала укажите город и страну рождения.";return false;}
+  if(!date){placeLookupStatus.textContent="Сначала укажите дату рождения — она нужна для проверки исторического смещения.";return false;}
+  const button=document.getElementById("resolveBirthPlace");
+  button.disabled=true;placeChoiceWrap.classList.add("hidden");
+  placeLookupStatus.textContent="Ищу место…";
+  try{
+    const url=new URL("https://nominatim.openstreetmap.org/search");
+    url.searchParams.set("format","jsonv2");url.searchParams.set("addressdetails","1");
+    url.searchParams.set("limit","5");url.searchParams.set("accept-language","ru");
+    url.searchParams.set("q",query);
+    const response=await fetch(url,{headers:{Accept:"application/json"}});
+    if(!response.ok)throw new Error("Сервис поиска мест ответил: "+response.status);
+    const matches=await response.json();
+    if(!matches.length)throw new Error("Место не найдено. Уточните название города и страну или введите координаты вручную.");
+    placeCandidates=matches;
+    if(matches.length===1){await applyResolvedPlace(matches[0]);return true;}
+    placeChoice.replaceChildren();
+    matches.forEach((place,index)=>{
+      const option=document.createElement("option");
+      option.value=String(index);option.textContent=place.display_name;
+      placeChoice.append(option);
+    });
+    placeChoiceWrap.classList.remove("hidden");
+    placeLookupStatus.textContent="Найдено несколько вариантов. Выберите нужный город.";
+    return false;
+  }catch(error){
+    resolvedBirthPlaceKey="";
+    placeLookupStatus.textContent="Автоматически определить не удалось: "+error.message+" Можно продолжить с ручным вводом координат и часового пояса.";
+    return false;
+  }finally{button.disabled=false;}
+}
+document.getElementById("resolveBirthPlace").addEventListener("click",resolveBirthPlace);
+placeChoice.addEventListener("change",async()=>{
+  const selected=placeCandidates[Number(placeChoice.value)];
+  if(!selected)return;
+  placeChoice.disabled=true;
+  try{await applyResolvedPlace(selected);}
+  catch(error){placeLookupStatus.textContent="Не удалось определить часовой пояс: "+error.message;}
+  finally{placeChoice.disabled=false;}
+});
+document.getElementById("birthDate").addEventListener("change",()=>{
+  showBirthZoneOffset();
+});
+document.getElementById("birthPlace").addEventListener("input",()=>{
+  resolvedBirthPlaceKey="";
+  document.getElementById("latitude").value="";
+  document.getElementById("longitude").value="";
+  document.getElementById("timezone").value="";
+  placeLookupStatus.textContent="Город изменён. Координаты и исторический часовой пояс будут определены заново.";
+});
+document.getElementById("timezone").addEventListener("change",showBirthZoneOffset);
+document.getElementById("birthPlace").addEventListener("change",()=>{
+  if(document.getElementById("birthDate").value)resolveBirthPlace();
+});
+function localBirthInstant(dateText,timeText,zoneOrOffset){
+  return localTimeToUtc({date:dateText,time:timeText,timeZone:normalizeTimeZoneInput(zoneOrOffset)});
+}
+document.getElementById("chartForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  lastCalculatedReferenceChart=null;
+  compareGermesButton.disabled=true;
+  germesComparisonResult.classList.add("hidden");
+  const birthPlace=document.getElementById("birthPlace").value.trim();
+  const manualCoordinates=["latitude","longitude"].every(id=>{const value=document.getElementById(id).value.trim();return value!==""&&Number.isFinite(Number(value));});
+  const hasTimezone=Boolean(document.getElementById("timezone").value.trim());
+  if(birthPlace&&(!manualCoordinates||!hasTimezone)&&resolvedBirthPlaceKey!==currentBirthPlaceKey()){
+    const resolved=await resolveBirthPlace();
+    if(!resolved){placeLookupStatus.textContent+=" После выбора найденного варианта нажмите «Подготовить карту» ещё раз.";return;}
+  }
+  const out=document.getElementById("result");
+  if(!out.dataset.wheelInspectorReady){
+    out.dataset.wheelInspectorReady="true";
+    out.addEventListener("click",event=>{
+      const planet=event.target.closest("[data-wheel-planet]");
+      const aspect=event.target.closest("[data-wheel-aspect-a]");
+      if(!planet&&!aspect)return;
+      const svg=(planet||aspect).closest("svg");
+      if(!svg)return;
+      let panel=svg.nextElementSibling;
+      if(!panel||!panel.classList.contains("wheel-inspector")){
+        panel=document.createElement("section");panel.className="wheel-inspector mini";svg.insertAdjacentElement("afterend",panel);
+      }
+      panel.replaceChildren();
+      if(planet){
+        const name=planet.dataset.wheelPlanet,longitude=Number(planet.dataset.wheelLongitude);
+        const place=zodiacPosition(longitude);
+        const heading=document.createElement("b");heading.textContent=name+(planet.dataset.wheelRing==="secondary"?" · второй круг":"");
+        const detail=document.createElement("span");detail.textContent=place.formatted+" · эклиптическая долгота "+longitude.toFixed(5)+"°";
+        panel.append(heading,detail);
+        const ring=planet.dataset.wheelRing||"primary";
+        const placement=out.__wheelContext?.placements?.find(item=>item.planet===name&&(item.ring||"primary")===ring);
+        if(placement){const explanation=document.createElement("p");explanation.textContent=placement.text;panel.append(explanation);}
+      }else{
+        const aspectA=aspect.dataset.wheelAspectA,aspectB=aspect.dataset.wheelAspectB,aspectName=aspect.dataset.wheelAspectName;
+        const heading=document.createElement("b");heading.textContent=aspectA+" — "+aspectName+" — "+aspectB;
+        const detail=document.createElement("span");const angle=Number(aspect.dataset.wheelAspectAngle),orb=aspect.dataset.wheelAspectOrb;
+        detail.textContent="Точный угол: "+angle+"°"+(orb!==""?" · орбис: "+Number(orb).toFixed(2)+"°":" · межкарточный контакт");
+        panel.append(heading,detail);
+        const explanationData=out.__wheelContext?.aspects?.find(item=>item.a===aspectA&&item.b===aspectB&&item.name===aspectName);
+        if(explanationData){const explanation=document.createElement("p");explanation.textContent=explanationData.text;panel.append(explanation);}
+      }
+    });
+    out.addEventListener("keydown",event=>{
+      if((event.key==="Enter"||event.key===" ")&&event.target.matches("[data-wheel-planet],[data-wheel-aspect-a]")){event.preventDefault();event.target.dispatchEvent(new MouseEvent("click",{bubbles:true}));}
+    });
+  }
+  document.getElementById("welcome").classList.add("hidden");
+  out.classList.remove("hidden");
+  if(mode==="archive"){renderArchive();document.getElementById("welcome").classList.add("hidden");out.classList.add("hidden");return;}
+  const birthTimeUnknown=document.getElementById("unknownTime").checked;
+  if(birthTimeUnknown && mode==="moment"){out.innerHTML="<h2>Для карты момента требуется точное время</h2><p>Укажите местное время выбранного момента и снимите отметку о неизвестном времени рождения.</p>";return;}
+  if(birthTimeUnknown && !["natal","progressions","synastry"].includes(mode)){
+    out.innerHTML="<h2>Недостаточно данных для выбранного режима</h2><p>Время рождения отмечено как неизвестное. В этом режиме требуются точные углы или дома натальной карты. Снимите отметку и укажите подтверждённое местное время. Неизвестное время нельзя заменять полуднем для расчёта углов.</p>";
+    return;
+  }
+  try{
+    const timezoneInput=document.getElementById("timezone").value.trim();
+    const birthTime=birthTimeUnknown?"12:00":document.getElementById("birthTime").value;
+    const instant=localBirthInstant(document.getElementById("birthDate").value,birthTime,timezoneInput);
+    const result=calculateGeocentricPositions(instant);
+    const esc=v=>String(v).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+    const calculationMetadataMarkup=(sources=[result],houseSystemLabel=document.getElementById("houseSystem").selectedOptions[0]?.textContent||"Не рассчитана")=>{
+      const safe=value=>esc(value??"Не указано");
+      const first=sources[0]||result;
+      const sourceRows=sources.map((source,index)=>"<li>Карта "+(index+1)+": "+safe(source.instant||"момент указан в отчёте")+" · "+safe(source.source||first.source)+" · версия "+safe(source.engineVersion||first.engineVersion)+"</li>").join("");
+      return "<section class='notice' aria-label='Паспорт эфемеридного расчёта'><strong>Паспорт расчёта</strong><ul>"+sourceRows+"</ul><p>Эфемериды: "+safe(first.ephemeris)+" · встроенное покрытие: "+safe(first.builtInCoverage)+". Координаты: геоцентрические видимые эклиптические координаты даты · зодиак: тропический · система домов: "+safe(houseSystemLabel)+". Расширенные файлы .se3: не загружались автоматически. Для дат вне встроенного диапазона расчёт должен завершаться явной ошибкой без подмены эфемерид.</p></section>";
+    };
+    if(birthTimeUnknown && mode==="natal"){
+      const aspects=findAspects(result.positions);
+      const reading=interpretNatalChart({positions:result.positions,cusps:[],aspects});
+      const detailedReading=interpretDetailedPlacements({positions:result.positions,cusps:[]});
+      const detailedAspects=interpretDetailedAspects(aspects,"Натальный аспект",{positions:result.positions});
+      out.__wheelContext={placements:detailedReading,aspects:detailedAspects};
+      const wheelPoints=Object.fromEntries(Object.entries(result.positions).map(([name,item])=>[name,item.longitude]));
+      const wheel=renderWheel({positions:wheelPoints,cusps:[],title:"Натальная карта · без времени рождения"});
+      const rows=detailedReading.map(item=>"<tr><td>"+esc(item.planet)+"</td><td>"+esc(item.sign)+" "+item.degree.toFixed(2)+"°</td><td>"+item.longitude.toFixed(5)+"°</td><td>—</td><td>"+esc(item.text)+"</td></tr>").join("");
+      const aspectRows=detailedAspects.map(item=>"<tr><td>"+esc(item.a)+"</td><td>"+esc(item.name)+"</td><td>"+esc(item.b)+"</td><td>"+Number(item.orb).toFixed(2)+"°</td><td>"+esc(item.text)+"</td></tr>").join("");
+      out.innerHTML="<h2>Натальная карта без известного времени</h2><p class='hint'>Местная дата: "+esc(document.getElementById("birthDate").value)+" · условный расчётный момент 12:00 · UTC: "+esc(instant.toISOString())+"</p><div class='notice'>Показаны только планетные положения и аспекты. Ascendant, MC, дома, Vertex и Парс Фортуны не рассчитаны. Положение Луны и быстрых объектов может заметно отличаться в течение суток; трактуйте их осторожно. Круг без домов не является полной картой с углами.</div>"+wheel+"<h3>Планетные положения и символическая интерпретация</h3><div style='overflow:auto'><table style='width:100%;font-size:13px'><thead><tr><th>Объект</th><th>Знак</th><th>Долгота</th><th>Дом</th><th>Интерпретация</th></tr></thead><tbody>"+rows+"</tbody></table></div><h3>Аспекты между планетами</h3><div style='overflow:auto'><table style='width:100%;font-size:13px'><thead><tr><th>Объект A</th><th>Аспект</th><th>Объект B</th><th>Орбис</th><th>Динамика</th><th>Изменение орбиса</th><th>Символическое чтение</th></tr></thead><tbody>"+aspectRows+"</tbody></table></div><p class='hint'>"+esc(reading.note)+"</p>";
+      out.insertAdjacentHTML("afterbegin",reportExportToolbar+calculationMetadataMarkup());
+      return;
+    }
+    let latitude=null,longitude=null,houses=null;
+    if(mode!=="progressions" && !(birthTimeUnknown && mode==="synastry")){
+      const latText=document.getElementById("latitude").value.trim();
+      const lonText=document.getElementById("longitude").value.trim();
+      if(!latText||!lonText) throw new Error("Введите широту и долготу места рождения. Приблизительные координаты не подставляются автоматически.");
+      latitude=Number(latText);longitude=Number(lonText);
+      houses=calculateAnglesAndHouses({instant,latitude,longitude,houseSystem:document.getElementById("houseSystem").value});
+      if(["natal","moment"].includes(mode)&&!birthTimeUnknown){
+        lastCalculatedReferenceChart=buildObservedGermesChart({
+          instant,dateLocal:document.getElementById("birthDate").value,
+          timeLocal:document.getElementById("birthTime").value,timeZone:timezoneInput,
+          latitude,longitude,positions:result.positions,houses
+        });
+        compareGermesButton.disabled=!importedGermesReference;
+      }else{
+        lastCalculatedReferenceChart=null;
+        compareGermesButton.disabled=true;
+      }
+    }
+    if(mode==="progressions"){
+      const targetValue=document.getElementById("progressedDateTime").value;
+      if(!targetValue) throw new Error("Выберите дату и время, на которые нужно построить прогрессию.");
+      const targetParts=targetValue.split("T");
+      const targetZone=document.getElementById("progressedTimezone").value.trim()||timezoneInput;
+      const targetInstant=localBirthInstant(targetParts[0],targetParts[1],targetZone);
+      const progression=calculateSecondaryProgressions({natalInstant:instant,targetInstant,natalPositions:result.positions});
+      const latitudeText=document.getElementById("latitude").value.trim();
+      const longitudeText=document.getElementById("longitude").value.trim();
+      let progressedHouses=null;
+      if(!birthTimeUnknown&&latitudeText&&longitudeText){
+        progressedHouses=calculateAnglesAndHouses({
+          instant:progression.progressedInstant,latitude:Number(latitudeText),longitude:Number(longitudeText),
+          houseSystem:document.getElementById("houseSystem").value
+        });
+      }
+      const cusps=progressedHouses?.cusps||[];
+      const progressedSensitive=progressedHouses?calculateSensitivePoints({
+        instant:progression.progressedInstant,latitude:Number(latitudeText),longitude:Number(longitudeText),
+        ascendant:progressedHouses.ascendant,
+        sunLongitude:progression.positions["Солнце"].longitude,
+        moonLongitude:progression.positions["Луна"].longitude
+      }):null;
+      const progressedSensitiveRows=progressedSensitive?[[ "Vertex",progressedSensitive.vertex ],[ "Парс Фортуны",progressedSensitive.partOfFortune ]]
+        .map(([name,value])=>"<tr><td>"+name+"</td><td>"+value.toFixed(5)+"°</td><td>"+esc(zodiacPosition(value).formatted)+"</td></tr>").join(""):"";
+      const progressedSensitiveInterpretations=progressedSensitive?interpretSensitivePoints({
+        vertex:progressedSensitive.vertex,partOfFortune:progressedSensitive.partOfFortune,
+        cusps,sect:progressedSensitive.sect
+      }).map(item=>"<article style='padding:10px 0;border-bottom:1px solid var(--line)'><h4 style='margin:0 0 5px;color:var(--gold2)'>"+esc(item.point)+" · "+esc(item.sign)+" · "+(item.house?item.house+"-й дом":"дом не определён")+"</h4><p style='margin:0'>"+esc(item.text)+"</p></article>").join(""):"";
+      const progressedRows=Object.entries(progression.positions).map(([name,item])=>{const z=zodiacPosition(item.longitude);const house=cusps.length?houseOfProgression(item.longitude,cusps):null;return "<tr><td>"+esc(name)+"</td><td>"+item.longitude.toFixed(5)+"°</td><td>"+esc(z.formatted)+"</td><td>"+(house??"—")+"</td><td>"+item.speed.toFixed(4)+"°/сутки</td><td>"+(item.retrograde?"Ретроградное":"Прямое")+"</td></tr>";}).join("");
+      const progressedPoints=Object.fromEntries(Object.entries(progression.positions).map(([name,item])=>[name,item.longitude]));
+      if(progressedHouses){
+        progressedPoints["Ascendant"]=progressedHouses.ascendant;progressedPoints["MC"]=progressedHouses.midheaven;
+        progressedPoints["Vertex"]=progressedSensitive.vertex;progressedPoints["Парс Фортуны"]=progressedSensitive.partOfFortune;
+      }
+      const progressedWheel=renderWheel({positions:progressedPoints,cusps,title:"Круг вторичных прогрессий"});
+      const angleRows=progressedHouses?[[ "Ascendant",progressedHouses.ascendant ],[ "Descendant",progressedHouses.descendant ],[ "MC",progressedHouses.midheaven ],[ "IC",progressedHouses.imumCoeli ]].map(([name,value])=>"<tr><td>"+name+"</td><td>"+value.toFixed(5)+"°</td><td>"+esc(zodiacPosition(value).formatted)+"</td></tr>").join(""):"";
+      const cuspRows=cusps.map((value,i)=>"<tr><td>"+(i+1)+"</td><td>"+value.toFixed(5)+"°</td><td>"+esc(zodiacPosition(value).formatted)+"</td></tr>").join("");
+      const aspectDynamics=classifyProgressionAspectMotion({natalInstant:instant,targetInstant,natalPositions:result.positions,aspects:progression.aspects});
+      const progressionAspectRows=aspectDynamics.map(a=>"<tr><td>"+esc(a.progressedPlanet)+"</td><td>"+esc(a.symbol+" "+a.name)+"</td><td>"+esc(a.natalPlanet)+"</td><td>"+a.separation.toFixed(2)+"°</td><td>"+a.orb.toFixed(2)+"°</td><td>"+esc(a.motion)+"</td><td>"+(a.orbChange===null?"—":a.orbChange.toFixed(5)+"°")+"</td></tr>").join("");
+      const fiveYears=365.2422*86400000*5;
+      const eventStart=new Date(Math.max(Date.parse(instant),Date.parse(targetInstant)-fiveYears));
+      const eventEnd=new Date(Date.parse(targetInstant)+fiveYears);
+      const eventSearch=findSecondaryProgressionEvents({natalInstant:instant,startInstant:eventStart,endInstant:eventEnd,natalPositions:result.positions,stepYears:0.25});
+      const targetMs=Date.parse(targetInstant);
+      const previousEvents=eventSearch.events.filter(e=>Date.parse(e.targetInstant)<targetMs).slice(-12).reverse();
+      const upcomingEvents=eventSearch.events.filter(e=>Date.parse(e.targetInstant)>=targetMs).slice(0,20);
+      const eventRows=[...previousEvents,...upcomingEvents].map(e=>"<tr><td>"+esc(e.targetInstant.slice(0,10))+"</td><td>"+esc(e.progressedInstant.slice(0,10))+"</td><td>"+esc(e.progressedPlanet)+"</td><td>"+esc(e.symbol+" "+e.aspect)+"</td><td>"+esc(e.natalPlanet)+"</td><td>"+e.ageYears.toFixed(2)+"</td></tr>").join("");
+      const eventNotice=eventSearch.events.length?"Найдено точных контактов в окне: "+eventSearch.events.length+". Показаны до 12 предыдущих и 20 ближайших последующих событий.":"В выбранном окне точные контакты по поддерживаемым объектам и аспектам не найдены.";
+      const interpreted=interpretProgressions({positions:progression.positions,cusps,aspects:progression.aspects});
+      const detailedProgression=interpretDetailedPlacements({positions:progression.positions,cusps});
+      const detailedProgressionAspects=interpretProgressionAspects(progression.aspects);
+      const progressionAnglesHtml=progressedHouses?interpretDetailedAngles({ascendant:progressedHouses.ascendant,descendant:progressedHouses.descendant,midheaven:progressedHouses.midheaven,imumCoeli:progressedHouses.imumCoeli}).map(a=>"<article><strong>"+esc(a.angle)+" · "+esc(a.formatted)+"</strong><p>"+esc(a.text)+"</p></article>").join(""):"";
+      const progressionCuspsHtml=progressedHouses?interpretHouseCusps(cusps).map(h=>"<article><strong>"+h.house+"-й дом · "+esc(h.formatted)+"</strong><p>"+esc(h.text)+"</p></article>").join(""):"";
+      const progressionRulersHtml=progressedHouses?interpretHouseRulers({cusps,positions:progression.positions}).map(h=>"<article><strong>"+h.house+"-й дом · "+esc(h.formatted)+" · "+esc(h.ruler)+"</strong><p>"+esc(h.text)+"</p></article>").join(""):"";
+      const placementTexts=detailedProgression.map(item=>"<article style=\"padding:12px 0;border-bottom:1px solid var(--line)\"><h4>"+esc(item.planet)+" · "+esc(item.formatted)+" · "+(item.house?item.house+"-й дом":"дом не определён")+"</h4><p>"+esc(item.text)+"</p></article>").join("");
+      const aspectTexts=detailedProgressionAspects.map(item=>"<article style=\"padding:10px 0;border-bottom:1px solid var(--line)\"><strong>"+esc(item.heading)+"</strong><p>"+esc(item.text)+"</p></article>").join("");
+      out.innerHTML="<h2>Вторичные прогрессии</h2><p class=\"hint\">Натальное рождение: "+progression.natalInstant+". Выбранная дата: "+progression.targetInstant+". Прогрессивный эфемеридный момент: "+progression.progressedInstant+".</p><div class=\"cards\"><div class=\"mini\"><b>Возраст</b><span>"+progression.ageYears.toFixed(3)+" лет</span></div><div class=\"mini\"><b>Прогрессивное смещение</b><span>"+progression.progressedDays.toFixed(3)+" суток</span></div><div class=\"mini\"><b>Метод</b><span>1 день за 1 год</span></div></div><h3>Круг прогрессивной карты</h3><div style=\"max-width:560px;margin:0 auto;overflow:hidden\">"+progressedWheel+"</div><h3>Прогрессивные положения</h3><div style=\"overflow:auto\"><table style=\"width:100%;font-size:13px\"><thead><tr><th>Объект</th><th>Долгота</th><th>Знак и градус</th><th>Дом</th><th>Скорость</th><th>Движение</th></tr></thead><tbody>"+progressedRows+"</tbody></table></div>"+(progressedHouses?"<h3>Прогрессивные углы</h3><div style=\"overflow:auto\"><table style=\"width:100%;font-size:13px\"><thead><tr><th>Угол</th><th>Долгота</th><th>Знак и градус</th></tr></thead><tbody>"+angleRows+"</tbody></table></div><h3>Прогрессивные чувствительные точки</h3><div style='overflow:auto'><table style='width:100%;font-size:13px'><thead><tr><th>Точка</th><th>Долгота</th><th>Знак и градус</th></tr></thead><tbody>"+progressedSensitiveRows+"</tbody></table></div>"+progressedSensitiveInterpretations+"<p class='hint'>Сектор: "+(progressedSensitive.sect==="day"?"дневной":progressedSensitive.sect==="night"?"ночной":"Солнце на горизонте")+"; высота Солнца: "+progressedSensitive.solarAltitude.toFixed(2)+"°. "+esc(progressedSensitive.method)+"</p><h3>Прогрессивные куспиды домов</h3><div style=\"overflow:auto\"><table style=\"width:100%;font-size:13px\"><thead><tr><th>Дом</th><th>Долгота</th><th>Знак и градус</th></tr></thead><tbody>"+cuspRows+"</tbody></table></div>":(birthTimeUnknown?"<div class=\"notice\">Время рождения неизвестно: для расчёта планет использован условный момент 12:00 местного времени. Прогрессивные углы и дома отключены, поскольку их нельзя достоверно восстановить без времени рождения; положения Луны и быстрых точек также могут отличаться.</div>":"<div class=\"notice\">Прогрессивные углы и дома не показаны: укажите широту и долготу места рождения. Без них планетные прогрессии остаются доступными.</div>"))+"<h3>Аспекты прогрессивных планет к натальным</h3><div style=\"overflow:auto\"><table style=\"width:100%;font-size:13px\"><thead><tr><th>Прогрессивная</th><th>Аспект</th><th>Натальная</th><th>Угол</th><th>Орбис</th><th>Фаза</th><th>Изменение орбиса за 7 дней</th></tr></thead><tbody>"+progressionAspectRows+"</tbody></table></div><h3>Календарь точных аспектов прогрессий</h3><p class=\"hint\">"+esc(eventNotice)+" Интервал: "+eventSearch.window.start.slice(0,10)+" — "+eventSearch.window.end.slice(0,10)+".</p><div style=\"overflow:auto\"><table style=\"width:100%;font-size:13px\"><thead><tr><th>Дата события</th><th>Эфемеридный момент</th><th>Прогрессивная</th><th>Аспект</th><th>Натальная</th><th>Возраст</th></tr></thead><tbody>"+eventRows+"</tbody></table></div><p class=\"hint\">"+esc(eventSearch.method)+" "+eventSearch.limitations.map(esc).join(" ")+"</p><h3>Интерпретация прогрессивных положений</h3>"+placementTexts+"<h3>Интерпретация аспектов к наталу</h3>"+aspectTexts+"<p class=\"hint\">"+esc(interpreted.note)+"</p><div class=\"notice\">"+esc(progression.method)+". "+progression.limitations.map(esc).join(" ")+" Прогрессивные углы и дома вычислены повторным расчётом углов на производный эфемеридный момент при сохранении натальных координат и выбранной системе домов. Это одна из используемых технических конвенций, а не единственный универсальный стандарт вторичных прогрессий. "+(progressedHouses?progressedHouses.limitations.map(esc).join(" "):"")+"</div>";
+      out.insertAdjacentHTML("beforeend","<h3>Подробный разбор прогрессивных углов</h3>"+progressionAnglesHtml+"<h3>Подробный разбор прогрессивных куспидов</h3>"+progressionCuspsHtml+"<h3>Управители прогрессивных домов</h3>"+progressionRulersHtml);
+      out.insertAdjacentHTML("afterbegin",reportExportToolbar+calculationMetadataMarkup());
+      return;
+    }
+    if(mode==="directions"){
+      const directionResult=calculateMeridianPrimaryDirections({
+        natalInstant:instant,
+        natalPositions:result.positions,
+        natalAngles:{mc:houses.midheaven},
+        key:document.getElementById("directionKey").value,
+        maxYears:Number(document.getElementById("directionMaxYears").value),
+        includeConverse:true,
+        latitudeMode:document.getElementById("directionLatitudeMode").value
+      });
+      const rows=directionResult.directions.map(d=>"<tr><td>"+esc(d.promissor)+"</td><td>"+esc(d.motion)+"</td><td>"+esc(d.significator)+"</td><td>"+d.arc.toFixed(5)+"°</td><td>"+d.promissorDeclination.toFixed(4)+"°</td><td>"+d.ageYears.toFixed(3)+"</td><td>"+esc(d.date.slice(0,10))+"</td></tr>").join("");
+      out.innerHTML="<h2>Первичные дирекции · меридианные направления</h2><p class='hint'>Натальный момент: "+esc(directionResult.natalInstant)+" · MC: "+houses.midheaven.toFixed(5)+"° · ключ: "+esc(directionResult.key)+" · истинное наклонение эклиптики даты: "+directionResult.obliquity.toFixed(6)+"°</p><div class='cards'><div class='mini'><b>Найдено направлений</b><span>"+directionResult.directions.length+"</span></div><div class='mini'><b>Ключ</b><span>"+esc(directionResult.key)+"</span></div><div class='mini'><b>Окно</b><span>0–"+directionResult.maxYears+" лет</span></div></div><div style='overflow:auto'><table style='width:100%;font-size:13px'><thead><tr><th>Промиссор</th><th>Движение</th><th>Сигнификатор</th><th>Дуга</th><th>Склонение промиссора</th><th>Возраст</th><th>Дата</th></tr></thead><tbody>"+rows+"</tbody></table></div><p class='hint'>"+esc(directionResult.method)+"</p><div class='notice'>"+directionResult.limitations.map(esc).join(" ")+" Время рождения и координаты должны быть точными; неизвестное или приблизительное время не подходит для дирекций.</div>";
+      const directionReadings=interpretMeridianDirections(directionResult.directions);
+      out.insertAdjacentHTML("beforeend","<h3>Подробная символическая интерпретация меридианных дирекций</h3>"+directionReadings.map(d=>"<article><strong>"+esc(d.heading)+" · "+esc(d.date.slice(0,10))+"</strong><p>"+esc(d.text)+"</p></article>").join(""));
+      const horizonAngles=calculateHorizonAnglePrimaryDirections({
+        natalInstant:instant.toISOString(),
+        natalPositions:result.positions,
+        natalAngles:{mc:houses.midheaven},
+        geographicLatitude:latitude,
+        key:document.getElementById("directionKey").value,
+        maxYears:Number(document.getElementById("directionMaxYears").value),
+        latitudeMode:document.getElementById("directionLatitudeMode").value
+      });
+      const horizonRows=horizonAngles.directions.map(item=>"<tr><td>"+esc(item.promissor)+"</td><td>"+esc(item.motion)+"</td><td>"+esc(item.significator)+"</td><td>"+esc(item.coordinate)+"</td><td>"+item.arc.toFixed(5)+"°</td><td>"+item.ascensionalDifference.toFixed(4)+"°</td><td>"+item.ageYears.toFixed(3)+"</td><td>"+esc(item.date.slice(0,10))+"</td></tr>").join("");
+      out.insertAdjacentHTML("beforeend",
+        "<h3>Первичные дирекции к ASC и DSC · OA/OD</h3>"+
+        "<p class='hint'>Отдельный горизонтальный метод: к ASC применяется косое восхождение (OA), к DSC — косое нисхождение (OD). Это не меридианные MC/IC и не пропорциональный Ptolemy semi-arc расчёт.</p>"+
+        "<div class='cards'><div class='mini'><b>Направлений</b><span>"+horizonAngles.directions.length+"</span></div><div class='mini'><b>Исключено точек</b><span>"+horizonAngles.excludedObjects.length+"</span></div><div class='mini'><b>Координаты</b><span>"+esc(horizonAngles.latitudeMode)+"</span></div></div>"+
+        "<div style='overflow:auto'><table style='width:100%;font-size:13px'><thead><tr><th>Промиссор</th><th>Движение</th><th>Угол</th><th>Координата</th><th>Дуга</th><th>AD</th><th>Возраст</th><th>Дата</th></tr></thead><tbody>"+(horizonRows||"<tr><td colspan='8'>В выбранном возрастном окне направлений нет.</td></tr>")+"</tbody></table></div>"+
+        "<p class='hint'>"+esc(horizonAngles.method)+"</p>"+
+        "<div class='notice'>"+horizonAngles.limitations.map(esc).join(" ")+" "+(horizonAngles.excludedObjects.length?"Исключённые объекты: "+horizonAngles.excludedObjects.map(item=>esc(item.name)+" ("+esc(item.reason)+")").join(", ")+".":"")+"</div>"
+      );
+
+      if(document.getElementById("houseSystem").value==="placidus"){
+        const placidian=calculatePtolemyNatalDirectionPairs({
+          natalInstant:instant.toISOString(),
+          positions:result.positions,
+          cusps:houses.cusps,
+          houseSystem:"placidus",
+          geographicLatitude:latitude,
+          midheaven:houses.midheaven,
+          latitudeMode:document.getElementById("directionLatitudeMode").value,
+          regionMode:document.getElementById("directionRegionMode").value,
+          directionMode:document.getElementById("primaryDirectionMode").value,
+          includeHouseCusps:document.getElementById("includeHouseCusps").checked
+        });
+        const supported=placidian.directions.filter(item=>item.status==="ok");
+        const unsupported=placidian.directions.filter(item=>item.status!=="ok");
+        const aspectDirections=calculatePtolemyNatalAspectDirections({
+          natalInstant:instant.toISOString(),
+          positions:result.positions,
+          cusps:houses.cusps,
+          houseSystem:"placidus",
+          geographicLatitude:latitude,
+          midheaven:houses.midheaven,
+          latitudeMode:document.getElementById("directionLatitudeMode").value,
+          directionMode:document.getElementById("primaryDirectionMode").value
+        });
+        const aspectRows=aspectDirections.directions.slice(0,100).map(item=>"<tr><td>"+(item.isConverse?"Классическая обратная":"Прямая")+"</td><td>"+esc(item.promissor)+"</td><td>"+esc(item.aspect+" "+item.aspectSide)+"</td><td>"+esc(item.significator)+"</td><td>"+item.aspectRayAltitude.toFixed(3)+"°</td><td>"+esc(item.quadrant===1||item.quadrant===2?"Ночная":"Дневная")+"</td><td>"+item.directionalArc.toFixed(5)+"°</td></tr>").join("");
+        const aspectUnsupportedRows=aspectDirections.unsupported.slice(0,30).map(item=>"<tr><td>"+(item.isConverse?"Классическая обратная":"Прямая")+"</td><td>"+esc(item.promissor)+"</td><td>"+esc(item.aspect+" "+item.aspectSide)+"</td><td>"+esc(item.significator)+"</td><td>"+esc(item.status)+"</td><td>"+esc(item.explanation||"Геометрия не поддерживается")+"</td></tr>").join("");
+        const placidianRows=supported.map(item=>"<tr><td>"+(item.isConverse?"Классическая обратная":"Прямая")+"</td><td>"+esc(item.promissor)+"</td><td>"+esc(item.significator)+"</td><td>"+item.quadrant+"</td><td>"+item.directionalArc.toFixed(5)+"°</td><td>"+item.proportionalRatio.toFixed(5)+"</td></tr>").join("");
+        const unsupportedRows=unsupported.map(item=>"<tr><td>"+esc(item.promissor)+"</td><td>"+esc(item.significator)+"</td><td>"+esc(item.status)+"</td><td>"+esc(item.explanation||"Геометрия не поддерживается")+"</td></tr>").join("");
+        out.insertAdjacentHTML("beforeend",
+          "<h3>Исследовательский расчёт Ptolemy / Placidus-classic</h3>"+
+          "<p class='hint'>Пакетные геометрические дуги для пар натальных объектов. Это отдельный метод, не меридианные направления выше. "+(placidian.includedHouseCusps.length?"Включены куспиды: "+placidian.includedHouseCusps.length+".":"Куспиды не включены.")+"</p>"+
+          "<div class='cards'><div class='mini'><b>Пары</b><span>"+placidian.count+"</span></div><div class='mini'><b>Поддержанные</b><span>"+placidian.successfulCount+"</span></div><div class='mini'><b>Без числовой дуги</b><span>"+placidian.unsupportedCount+"</span></div></div>"+
+          "<p class='hint'>Проекция: "+esc(placidian.latitudeMode)+" · истинное наклонение: "+placidian.obliquity.toFixed(6)+"° · квадранты определены по домам Placidus.</p>"+
+          "<div style='overflow:auto'><table style='width:100%;font-size:13px'><thead><tr><th>Режим</th><th>Промиссор</th><th>Сигнификатор</th><th>Квадрант</th><th>Геометрическая дуга</th><th>Доля полу́дуги</th></tr></thead><tbody>"+(placidianRows||"<tr><td colspan='6'>Нет поддержанных пар.</td></tr>")+"</tbody></table></div>"+
+          (unsupportedRows?"<h4>Пары без поддержанной геометрии</h4><div style='overflow:auto'><table style='width:100%;font-size:13px'><thead><tr><th>Промиссор</th><th>Сигнификатор</th><th>Статус</th><th>Причина</th></tr></thead><tbody>"+unsupportedRows+"</tbody></table></div>":"")+
+          "<h3>Первичные дирекции к аспектным точкам</h3>"+
+          "<p class='hint'>Зодиакальные аспектные лучи натальных сигнификаторов. В прямом режиме движется натальный промиссор к аспектной точке; в классическом converse роли меняются. Для полу́дуги движущейся точки учитывается сторона горизонта, на которой находится фиксированная цель.</p>"+
+          "<div class='cards'><div class='mini'><b>Рассчитанные дуги</b><span>"+aspectDirections.count+"</span></div><div class='mini'><b>Неподдержанные случаи</b><span>"+aspectDirections.unsupportedCount+"</span></div><div class='mini'><b>Пропущено совпадений</b><span>"+aspectDirections.skippedCount+"</span></div></div>"+
+          "<div style='overflow:auto'><table style='width:100%;font-size:13px'><thead><tr><th>Режим</th><th>Движущийся объект</th><th>Аспект цели</th><th>Цель</th><th>Высота луча</th><th>Полу́дуга</th><th>Дуга</th></tr></thead><tbody>"+(aspectRows||"<tr><td colspan='7'>Нет поддержанных аспектных дирекций.</td></tr>")+"</tbody></table></div>"+
+          (aspectDirections.directions.length>100?"<p class='hint'>Показаны первые 100 из "+aspectDirections.count+" поддержанных аспектных дирекций.</p>":"")+
+          (aspectUnsupportedRows?"<h4>Неподдержанные аспектные дирекции</h4><div style='overflow:auto'><table style='width:100%;font-size:13px'><thead><tr><th>Режим</th><th>Движущийся объект</th><th>Аспект</th><th>Цель</th><th>Статус</th><th>Причина</th></tr></thead><tbody>"+aspectUnsupportedRows+"</tbody></table></div>":"")+
+          "<div class='notice'>"+aspectDirections.limitations.map(esc).join(" ")+"</div>"+
+          "<div class='notice'>"+placidian.limitations.map(esc).join(" ")+" Это исследовательский результат: он не датирует события и не прошёл независимую числовую сверку с GERMES 2.43.</div>"
+        );
+      }else{
+        out.insertAdjacentHTML("beforeend","<h3>Исследовательский расчёт Ptolemy / Placidus-classic</h3><div class='notice'>Этот экспериментальный пакетный метод доступен только при системе домов Placidus: квадранты нельзя корректно выводить из Whole Sign или равнодомной системы. Переключите систему домов на Placidus и пересчитайте карту, если хотите увидеть исследовательские геометрические пары.</div>");
+      }
+      out.insertAdjacentHTML("afterbegin",reportExportToolbar+calculationMetadataMarkup());
+      return;
+    }
+    if(mode==="returns"){
+      const year=Number(document.getElementById("returnYear").value),targetValue=document.getElementById("returnTargetDateTime").value;
+      const returnZone=document.getElementById("returnTimezone").value.trim()||timezoneInput;
+      if(!Number.isInteger(year)) throw new Error("Укажите год солнечного возвращения.");
+      if(!targetValue) throw new Error("Укажите дату для лунного возвращения и солнечной дуги.");
+      const targetParts=targetValue.split("T"),target=localBirthInstant(targetParts[0],targetParts[1],returnZone);
+      const solar=calculateSolarReturn({natalInstant:instant,targetYear:year});
+      const lunar=calculateLunarReturn({natalInstant:instant,targetInstant:target});
+      const directions=calculateSolarArcDirections({natalInstant:instant,targetInstant:target,natalPositions:result.positions,natalAngles:{Asc:houses.ascendant,Desc:houses.descendant,MC:houses.midheaven,IC:houses.imumCoeli}});
+      const returnLatText=document.getElementById("returnLatitude").value.trim(),returnLonText=document.getElementById("returnLongitude").value.trim();
+      if(Boolean(returnLatText)!==Boolean(returnLonText)) throw new Error("Введите обе координаты места возврата или оставьте оба поля пустыми.");
+      const returnLatitude=returnLatText?Number(returnLatText):latitude,returnLongitude=returnLonText?Number(returnLonText):longitude;
+      if(!Number.isFinite(returnLatitude)||returnLatitude <= -90||returnLatitude >= 90||!Number.isFinite(returnLongitude)||returnLongitude < -180||returnLongitude>180) throw new Error("Проверьте координаты места возврата: широта строго между −90° и +90°, долгота от −180° до +180°.");
+      const returnPlaceInput=document.getElementById("returnPlace").value.trim();
+      if(returnPlaceInput&&!returnLatText) throw new Error("Для отдельного места возврата обязательно укажите его широту и долготу.");
+      const returnPlace=returnPlaceInput||(returnLatText?"Указанные координаты":"Место рождения (координаты рождения)");
+      const returnHouseSystem=document.getElementById("houseSystem").value;
+      const solarHouses=calculateAnglesAndHouses({instant:solar.instant,latitude:returnLatitude,longitude:returnLongitude,houseSystem:returnHouseSystem});
+      const lunarHouses=calculateAnglesAndHouses({instant:lunar.instant,latitude:returnLatitude,longitude:returnLongitude,houseSystem:returnHouseSystem});
+      const solarAspects=findAspects(solar.positions),lunarAspects=findAspects(lunar.positions);
+      const directedCusps=houses.cusps.map(c=>((c+directions.arc)%360+360)%360);
+      const directedAspects=findAspects(directions.positions);
+      const solarReading=interpretNatalChart({positions:solar.positions,cusps:solarHouses.cusps,aspects:solarAspects});
+      const lunarReading=interpretNatalChart({positions:lunar.positions,cusps:lunarHouses.cusps,aspects:lunarAspects});
+      const directedReading=interpretNatalChart({positions:directions.positions,cusps:directedCusps,aspects:directedAspects});
+      const solarWheel=renderWheel({positions:Object.fromEntries(Object.entries(solar.positions).map(([n,p])=>[n,p.longitude])),cusps:solarHouses.cusps,aspects:solarAspects,title:"Соляр"});
+      const lunarWheel=renderWheel({positions:Object.fromEntries(Object.entries(lunar.positions).map(([n,p])=>[n,p.longitude])),cusps:lunarHouses.cusps,aspects:lunarAspects,title:"Лунар"});
+      const directedWheel=renderWheel({positions:Object.fromEntries(Object.entries(directions.positions).map(([n,p])=>[n,p.longitude])),cusps:directedCusps,aspects:directedAspects,title:"Солнечная дуга"});
+      const returnTable=positions=>Object.entries(positions).map(([name,p])=>"<tr><td>"+esc(name)+"</td><td>"+esc(zodiacPosition(p.longitude).formatted)+"</td><td>"+p.longitude.toFixed(4)+"°</td></tr>").join("");
+      const directedTable=Object.entries(directions.positions).map(([name,p])=>"<tr><td>"+esc(name)+"</td><td>"+esc(zodiacPosition(p.longitude).formatted)+"</td><td>"+p.longitude.toFixed(4)+"°</td></tr>").join("");
+      const angleTable=h=>[["Asc",h.ascendant],["Desc",h.descendant],["MC",h.midheaven],["IC",h.imumCoeli]].map(([name,value])=>"<tr><td>"+name+"</td><td>"+esc(zodiacPosition(value).formatted)+"</td><td>"+value.toFixed(4)+"°</td></tr>").join("");
+      const readingHtml=(positions,cusps,reading)=>{const placements=interpretDetailedPlacements({positions,cusps}),aspects=interpretDetailedAspects(reading.aspects);return "<div>"+placements.map(p=>"<article><strong>"+esc(p.planet)+" · "+esc(p.formatted)+" · "+(p.house?p.house+"-й дом":"дом не определён")+"</strong><p>"+esc(p.text)+"</p></article>").join("")+"</div><h4>Аспекты</h4>"+aspects.map(a=>"<article><strong>"+esc(a.heading)+"</strong><p>"+esc(a.text)+"</p></article>").join("")+"<p>"+esc(reading.note)+"</p>";};
+      const angleDetailsHtml=(houses)=>interpretDetailedAngles({ascendant:houses.ascendant,descendant:houses.descendant,midheaven:houses.midheaven,imumCoeli:houses.imumCoeli}).map(a=>"<article><strong>"+esc(a.angle)+" · "+esc(a.formatted)+"</strong><p>"+esc(a.text)+"</p></article>").join("");
+      const houseRulersHtml=(positions,cusps)=>interpretHouseRulers({positions,cusps}).map(h=>"<article><strong>"+h.house+"-й дом · "+esc(h.formatted)+" · "+esc(h.ruler)+"</strong><p>"+esc(h.text)+"</p></article>").join("");
+      out.innerHTML="<h2>Соляр, лунар и солнечная дуга</h2><p class='hint'>Место построения углов возвратов: "+esc(returnPlace)+" · "+returnLatitude.toFixed(4)+", "+returnLongitude.toFixed(4)+"</p><h3>Соляр · "+year+"</h3><p>Точный момент UTC: "+solar.instant+"</p><h4>Круг соляра</h4><div style='max-width:520px;margin:0 auto;overflow:hidden'>"+solarWheel+"</div><p class='hint'>"+esc(solar.method)+"</p><div style='overflow:auto'><table style='width:100%;font-size:13px'><thead><tr><th>Планета</th><th>Положение</th><th>Долгота</th></tr></thead><tbody>"+returnTable(solar.positions)+"</tbody></table></div><h4>Углы соляра · "+esc(returnPlace)+"</h4><table style='width:100%'><tbody>"+angleTable(solarHouses)+"</tbody></table><h4>Интерпретация соляра</h4>"+readingHtml(solar.positions,solarHouses.cusps,solarReading)+"<h3>Лунар</h3><p>Точный момент UTC: "+lunar.instant+"</p><h4>Круг лунара</h4><div style='max-width:520px;margin:0 auto;overflow:hidden'>"+lunarWheel+"</div><p class='hint'>"+esc(lunar.method)+"</p><div style='overflow:auto'><table style='width:100%;font-size:13px'><thead><tr><th>Планета</th><th>Положение</th><th>Долгота</th></tr></thead><tbody>"+returnTable(lunar.positions)+"</tbody></table></div><h4>Углы лунара · "+esc(returnPlace)+"</h4><table style='width:100%'><tbody>"+angleTable(lunarHouses)+"</tbody></table><h4>Интерпретация лунара</h4>"+readingHtml(lunar.positions,lunarHouses.cusps,lunarReading)+"<h3>Дирекции солнечной дуги</h3><p>Возраст: "+directions.ageYears.toFixed(3)+" лет · дуга: "+directions.arc.toFixed(5)+"°</p><h4>Круг направленной карты</h4><div style='max-width:520px;margin:0 auto;overflow:hidden'>"+directedWheel+"</div><p class='hint'>"+esc(directions.method)+"</p><div style='overflow:auto'><table style='width:100%;font-size:13px'><thead><tr><th>Объект</th><th>Направленное положение</th><th>Долгота</th></tr></thead><tbody>"+directedTable+"</tbody></table></div><h4>Направленные углы</h4><table style='width:100%'><tbody>"+Object.entries(directions.angles).map(([n,v])=>"<tr><td>"+esc(n)+"</td><td>"+esc(zodiacPosition(v).formatted)+"</td><td>"+v.toFixed(4)+"°</td></tr>").join("")+"</tbody></table><h4>Символическая интерпретация солнечной дуги</h4>"+readingHtml(directions.positions,directedCusps,directedReading)+"<div class='notice'>"+[...solar.limitations,...lunar.limitations,...directions.limitations,...solarHouses.limitations].map(esc).join(" ")+" Интерпретации являются символическими, не научным прогнозом. Направленные куспиды сдвинуты на ту же солнечную дугу.</div>";
+      out.insertAdjacentHTML("beforeend","<h3>Подробный разбор углов соляра</h3>"+angleDetailsHtml(solarHouses)+"<h3>Управители домов соляра</h3>"+houseRulersHtml(solar.positions,solarHouses.cusps)+"<h3>Подробный разбор углов лунара</h3>"+angleDetailsHtml(lunarHouses)+"<h3>Управители домов лунара</h3>"+houseRulersHtml(lunar.positions,lunarHouses.cusps)+"<h3>Управители направленных домов солнечной дуги</h3>"+houseRulersHtml(directions.positions,directedCusps));
+      out.insertAdjacentHTML("afterbegin",reportExportToolbar+calculationMetadataMarkup());
+      return;
+    }
+    if(mode==="synastry"){
+      const dateB=document.getElementById("birthDateB").value;
+      const unknownTimeB=document.getElementById("unknownTimeB").checked;
+      const timeB=unknownTimeB?"12:00":document.getElementById("birthTimeB").value;
+      const timezoneB=document.getElementById("timezoneB").value.trim();
+      if(!dateB||(!unknownTimeB&&!timeB)||!timezoneB) throw new Error("Для второго человека укажите дату, местное время (или отметьте, что оно неизвестно) и часовой пояс рождения.");
+      const instantB=localBirthInstant(dateB,timeB,timezoneB);
+      const chartB=calculateGeocentricPositions(instantB);
+      let housesB=null;
+      if(!unknownTimeB){
+        const latBText=document.getElementById("latitudeB").value.trim(),lonBText=document.getElementById("longitudeB").value.trim();
+        if(!latBText||!lonBText) throw new Error("Для точного времени второго человека введите широту и долготу места рождения.");
+        const latB=Number(latBText),lonB=Number(lonBText);
+        housesB=calculateAnglesAndHouses({instant:instantB,latitude:latB,longitude:lonB,houseSystem:document.getElementById("houseSystem").value});
+      }
+      const syn=calculateSynastry({personA:result.positions,personB:chartB.positions,cuspsA:houses?.cusps||[],cuspsB:housesB?.cusps||[]});
+      const synastryWheel=renderWheel({positions:Object.fromEntries(Object.entries(result.positions).map(([n,p])=>[n,p.longitude])),secondaryPositions:Object.fromEntries(Object.entries(chartB.positions).map(([n,p])=>[n,p.longitude])),secondaryAspects:syn.interAspects.map(a=>({a:a.planetA,b:a.planetB,name:a.name,exactAngle:a.exactAngle,orb:a.orb})),cusps:houses?.cusps||[],title:"Синастрия · две натальные карты"});
+      const synReading=interpretSynastryDetails({...syn,positionsA:result.positions,positionsB:chartB.positions,cuspsA:houses?.cusps||[],cuspsB:housesB?.cusps||[],ascendantA:houses?.ascendant??null,ascendantB:housesB?.ascendant??null});
+      const detailedA=interpretDetailedPlacements({positions:result.positions,cusps:houses?.cusps||[]});
+      const detailedB=interpretDetailedPlacements({positions:chartB.positions,cusps:housesB?.cusps||[]});
+      const synAspectHtml=synReading.aspects.map(a=>"<article><strong>"+esc(a.heading)+"</strong><p>"+esc(a.text)+"</p></article>").join("");
+      const synPlacementHtml="<h3>Положения первой карты</h3>"+detailedA.map(p=>"<article><strong>"+esc(p.planet)+" · "+esc(p.formatted)+"</strong><p>"+esc(p.text)+"</p></article>").join("")+"<h3>Положения второй карты</h3>"+detailedB.map(p=>"<article><strong>"+esc(p.planet)+" · "+esc(p.formatted)+"</strong><p>"+esc(p.text)+"</p></article>").join("");
+      const synOverlayHtml=[...synReading.aInB,...synReading.bInA].map(x=>"<article><strong>"+esc(x.source)+" · "+esc(x.planet)+"</strong><p>"+esc(x.text)+"</p></article>").join("");
+      out.__wheelContext={placements:[...detailedA.map(p=>({...p,ring:"primary"})),...detailedB.map(p=>({...p,ring:"secondary"}))],aspects:synReading.aspects.map(a=>({a:a.a,b:a.b,name:a.name,text:a.text}))};
+      const interRows=syn.interAspects.map(a=>"<tr><td>"+esc(a.planetA)+"</td><td>"+esc(a.symbol+" "+a.name)+"</td><td>"+esc(a.planetB)+"</td><td>"+a.separation.toFixed(2)+"°</td><td>"+a.orb.toFixed(2)+"°</td></tr>").join("");
+      const overlayRows=items=>items.map(x=>"<tr><td>"+esc(x.planet)+"</td><td>"+(x.house??"—")+"</td><td>"+esc(zodiacPosition(x.longitude).formatted)+"</td></tr>").join("");
+      const unknownNote=(birthTimeUnknown?"Время первой карты неизвестно: планетные долготы рассчитаны на условный полдень; дома первой карты не показаны. ":"")+(unknownTimeB?"Время второй карты неизвестно: планетные долготы рассчитаны на условный полдень; дома второй карты не показаны. ":"");
+      out.innerHTML="<h2>Синастрия · "+esc(document.getElementById("person").value)+" и "+esc(document.getElementById("personB").value)+"</h2><p class=\"hint\">Первая карта: "+result.instant+". Вторая карта: "+chartB.instant+".</p>"+(unknownNote?"<div class=\"notice\">"+esc(unknownNote)+" Положение Луны и быстрых объектов может отличаться в течение суток; интерпретируйте их осторожно. Межпланетные аспекты остаются ориентировочными.</div>":"")+"<h3>Двойной круг синастрии</h3><p class='hint'>Золотые маркеры — первая карта; бордовые — вторая. Линии соединяют межкарточные аспекты.</p><div style='max-width:560px;margin:0 auto;overflow:hidden'>"+synastryWheel+"</div><h3>Межпланетные аспекты</h3><div style=\"overflow:auto\"><table style=\"width:100%;font-size:13px\"><thead><tr><th>Планета A</th><th>Аспект</th><th>Планета B</th><th>Угол</th><th>Орбис</th></tr></thead><tbody>"+interRows+"</tbody></table></div><h3>Планеты A в домах B</h3><div style=\"overflow:auto\"><table style=\"width:100%;font-size:13px\"><thead><tr><th>Планета A</th><th>Дом B</th><th>Положение</th></tr></thead><tbody>"+overlayRows(syn.aInB)+"</tbody></table></div><h3>Планеты B в домах A</h3><div style=\"overflow:auto\"><table style=\"width:100%;font-size:13px\"><thead><tr><th>Планета B</th><th>Дом A</th><th>Положение</th></tr></thead><tbody>"+overlayRows(syn.bInA)+"</tbody></table></div><div class=\"notice\">Синастрия показывает символические астрологические связи, а не измеряет качество отношений и не заменяет общение. "+syn.limitations.join(" ")+"</div>";
+      out.insertAdjacentHTML("beforeend",synPlacementHtml+"<h3>Подробное толкование межкарточных аспектов</h3>"+(synAspectHtml||"<p>Нет аспектов в пределах орбисов.</p>")+"<h3>Планеты в домах партнёра</h3>"+synOverlayHtml+"<h3>Сводка связей</h3><p>"+esc(synReading.summary.join(" "))+"</p><p>"+esc(synReading.note)+"</p>");
+      out.insertAdjacentHTML("afterbegin",reportExportToolbar+calculationMetadataMarkup([result,chartB],housesB?houses?.houseSystemName+" / "+housesB.houseSystemName:"Дома отключены для неизвестного времени рождения"));
+      return;
+    }
+    if(mode==="transits"){
+      const value=document.getElementById("transitDateTime").value;
+      if(!value) throw new Error("Выберите дату и время транзита.");
+      const parts=value.split("T");
+      const transitZone=document.getElementById("transitOffset").value.trim();
+      const transitInstant=localBirthInstant(parts[0],parts[1],transitZone);
+      const transit=calculateTransits({natalPositions:result.positions,transitInstant,cusps:houses.cusps});
+      const transitWheel=renderWheel({positions:Object.fromEntries(Object.entries(transit.positions).map(([n,p])=>[n,p.longitude])),secondaryPositions:Object.fromEntries(Object.entries(result.positions).map(([n,p])=>[n,p.longitude])),secondaryAspects:transit.aspects.map(a=>({a:a.transitPlanet,b:a.natalPlanet,name:a.name,exactAngle:a.exactAngle,orb:a.orb})),cusps:houses.cusps,title:"Транзиты поверх натальной карты"});
+      const transitSensitive=calculateSensitivePoints({instant,latitude,longitude,ascendant:houses.ascendant,sunLongitude:result.positions["Солнце"].longitude,moonLongitude:result.positions["Луна"].longitude});
+      const transitReading=interpretTransitDetails({...transit,natalPositions:result.positions,cusps:houses.cusps,ascendant:houses.ascendant,sect:transitSensitive.sect});
+      const natalDetailed=interpretDetailedPlacements({positions:result.positions,cusps:houses.cusps});
+      const transitDetailHtml=transitReading.placements.map(p=>"<article><strong>"+esc(p.planet)+" · "+esc(p.formatted)+" · "+(p.house?p.house+"-й дом":"дом не определён")+"</strong><p>"+esc(p.text)+"</p></article>").join("");
+      const transitAspectHtml=transitReading.aspects.map(a=>"<article><strong>"+esc(a.heading)+"</strong><p>"+esc(a.text)+"</p></article>").join("");
+      out.__wheelContext={placements:[...transitReading.placements.map(p=>({...p,ring:"primary"})),...natalDetailed.map(p=>({...p,ring:"secondary"}))],aspects:transitReading.aspects.map(a=>({a:a.transitPlanet,b:a.natalPlanet,name:a.name,text:a.text}))};
+      const transitRows=Object.entries(transit.positions).map(([name,item])=>"<tr><td>"+esc(name)+"</td><td>"+esc(zodiacPosition(item.longitude).formatted)+"</td><td>"+(item.house??"—")+"</td><td>"+(item.retrograde?"Ретроградное":"Прямое")+"</td></tr>").join("");
+      const transitAspectRows=transit.aspects.map(a=>"<tr><td>"+esc(a.transitPlanet)+"</td><td>"+esc(a.symbol+" "+a.name)+"</td><td>"+esc(a.natalPlanet)+"</td><td>"+a.orb.toFixed(2)+"°</td><td>"+esc(a.motion)+"</td></tr>").join("");
+      const calendarStart=document.getElementById("transitCalendarStart").value,calendarEnd=document.getElementById("transitCalendarEnd").value;
+      let calendarInterpretationsHtml="";
+      let calendarMarkup="<p class=\"hint\">Для календаря укажите начало и конец периода.</p>";
+      if(calendarStart&&calendarEnd){
+        const startUtc=localBirthInstant(calendarStart,"00:00",transitZone),endUtc=localBirthInstant(calendarEnd,"23:59",transitZone);
+        const calendar=calculateTransitCalendar({natalPositions:result.positions,startInstant:startUtc,endInstant:endUtc,stepDays:Number(document.getElementById("transitCalendarStep").value)});
+        calendarInterpretationsHtml=calendar.events.map(e=>{const [reading]=interpretDetailedAspects([{a:e.transitPlanet,b:e.natalPlanet,name:e.name,orb:0,exactAngle:e.exactAngle}], "Точный транзитный контакт");return "<article><strong>"+esc(e.instant.slice(0,10))+" · "+esc(reading.heading)+"</strong><p>"+esc(reading.text)+"</p></article>";}).join("");
+        const eventRows=calendar.events.map(e=>"<tr><td>"+esc(e.instant.replace("T"," ").replace("Z"," UTC"))+"</td><td>"+esc(e.transitPlanet)+"</td><td>"+esc(e.symbol+" "+e.name)+"</td><td>"+esc(e.natalPlanet)+"</td><td>"+esc(e.motion)+"</td></tr>").join("");
+        calendarMarkup="<h3>Календарь точных аспектов · "+calendar.events.length+" событий</h3><div style=\"overflow:auto\"><table style=\"width:100%;font-size:13px\"><thead><tr><th>Точный момент UTC</th><th>Транзитная</th><th>Аспект</th><th>Натальная</th><th>Движение</th></tr></thead><tbody>"+(eventRows||"<tr><td colspan=\"5\">Точных пересечений в выбранном интервале не найдено.</td></tr>")+ "</tbody></table></div><p class=\"hint\">"+esc(calendar.method)+" "+calendar.limitations.map(esc).join(" ")+"</p>";
+      }
+      out.innerHTML="<h2>Транзиты к натальной карте</h2><p class=\"hint\">Натал: "+result.instant+". Выбранный момент UTC: "+transit.instant+".</p><h3>Графическое наложение: транзит и натал</h3><p class='hint'>Золотые маркеры — транзитные положения; бордовые — натальные. Линии показывают межкарточные аспекты.</p><div style='max-width:560px;margin:0 auto;overflow:hidden'>"+transitWheel+"</div><h3>Транзитные положения</h3><div style=\"overflow:auto\"><table style=\"width:100%;font-size:13px\"><thead><tr><th>Планета</th><th>Знак и градус</th><th>Дом натала</th><th>Движение</th></tr></thead><tbody>"+transitRows+"</tbody></table></div><h3>Аспекты транзитных планет к натальным</h3><div style=\"overflow:auto\"><table style=\"width:100%;font-size:13px\"><thead><tr><th>Транзит</th><th>Аспект</th><th>Натал</th><th>Орбис</th><th>Динамика</th></tr></thead><tbody>"+transitAspectRows+"</tbody></table></div>"+calendarMarkup+"<div class=\"notice\">"+transit.limitations.join(" ")+"</div>";
+      out.insertAdjacentHTML("beforeend","<h3>Подробное толкование транзитных положений</h3>"+transitDetailHtml+"<h3>Подробное толкование транзитных аспектов</h3>"+(transitAspectHtml||"<p>В выбранный момент нет аспектов в пределах орбисов.</p>")+"<h3>Интерпретации точных контактов календаря</h3>"+(calendarInterpretationsHtml||"<p>Календарь точных контактов не выбран или событий нет.</p>")+"<p>"+esc(transitReading.note)+"</p>");
+      out.insertAdjacentHTML("afterbegin",reportExportToolbar+calculationMetadataMarkup());
+      return;
+    }
+
+    const sensitive=calculateSensitivePoints({
+      instant,latitude,longitude,ascendant:houses.ascendant,
+      sunLongitude:result.positions["Солнце"].longitude,
+      moonLongitude:result.positions["Луна"].longitude
+    });
+    const sensitiveRows=[["Vertex",sensitive.vertex],["Парс Фортуны",sensitive.partOfFortune]]
+      .map(([name,value])=>"<tr><td>"+name+"</td><td>"+value.toFixed(5)+"°</td><td>"+esc(zodiacPosition(value).formatted)+"</td></tr>").join("");
+    const sensitiveInterpretations=interpretSensitivePoints({
+      vertex:sensitive.vertex,partOfFortune:sensitive.partOfFortune,cusps:houses.cusps,sect:sensitive.sect
+    }).map(item=>"<article style=\"padding:12px 0;border-bottom:1px solid var(--line)\"><h4 style=\"margin:0 0 5px;color:var(--gold2)\">"+esc(item.point)+" · "+esc(item.sign)+" · "+(item.house?item.house+"-й дом":"дом не определён")+"</h4><p style=\"margin:0\">"+esc(item.text)+"</p></article>").join("");
+    const rows=Object.entries(result.positions).map(([name,item])=>{const pos=zodiacPosition(item.longitude);const house=houseOfProgression(item.longitude,houses.cusps);const motion=Number.isFinite(item.speed)?(item.retrograde?"Ретроградное":"Прямое"):"Не определено";return "<tr><td>"+esc(name)+(item.method? " <small>("+esc(item.method)+")</small>":"")+"</td><td>"+esc(pos.formatted)+"</td><td>"+item.longitude.toFixed(6)+"°</td><td>"+(Number.isFinite(item.latitude)?item.latitude.toFixed(5)+"°":"—")+"</td><td>"+(Number.isFinite(item.speed)?item.speed.toFixed(6)+"°/сутки":"—")+"</td><td>"+motion+"</td><td>"+(house??"—")+"</td></tr>";}).join("");
+    const angleRows=[["Ascendant",houses.ascendant],["Descendant",houses.descendant],["MC",houses.midheaven],["IC",houses.imumCoeli]].map(([name,value])=>"<tr><td>"+name+"</td><td>"+value.toFixed(5)+"°</td><td>"+esc(zodiacPosition(value).formatted)+"</td></tr>").join("")+sensitiveRows;
+    const cuspRows=houses.cusps.map((value,i)=>"<tr><td>"+(i+1)+"</td><td>"+value.toFixed(5)+"°</td><td>"+esc(zodiacPosition(value).formatted)+"</td></tr>").join("");
+    const angleInterpretationHtml=interpretDetailedAngles({ascendant:houses.ascendant,descendant:houses.descendant,midheaven:houses.midheaven,imumCoeli:houses.imumCoeli}).map(a=>"<article><strong>"+esc(a.angle)+" · "+esc(a.formatted)+"</strong><p>"+esc(a.text)+"</p></article>").join("");
+    const cuspInterpretationHtml=interpretHouseCusps(houses.cusps).map(h=>"<article><strong>"+h.house+"-й дом · "+esc(h.formatted)+"</strong><p>"+esc(h.text)+"</p></article>").join("");
+    const dignityHtml=interpretTraditionalDignities({positions:result.positions,sect:sensitive.sect}).map(d=>"<article><strong>"+esc(d.planet)+" · "+esc(d.sign)+" · "+esc(d.state)+"</strong><p>"+esc(d.text)+"</p></article>").join("");
+    const chartRuler=interpretChartRuler({ascendant:houses.ascendant,positions:result.positions,cusps:houses.cusps});
+    const dispositorData=interpretDispositorChains({positions:result.positions});
+    const receptionData=interpretTraditionalReceptions({positions:result.positions,sect:sensitive.sect});
+    const receptionHtml="<h3>Рецепции по традиционным достоинствам</h3>"+(receptionData.receptions.length?receptionData.receptions.map(item=>"<article><strong>"+esc(item.host)+" принимает "+esc(item.guest)+" · "+esc(item.dignities.join(", "))+"</strong><p>"+esc(item.text)+"</p></article>").join(""):"<p class='hint'>Рецепции по имеющимся положениям семи традиционных планет не обнаружены.</p>")+"<h4>Взаимные рецепции</h4>"+(receptionData.mutual.length?receptionData.mutual.map(item=>"<article><strong>"+esc(item.a)+" ↔ "+esc(item.b)+"</strong><p>"+esc(item.text)+"</p></article>").join(""):"<p class='hint'>Взаимные рецепции по достоинствам не обнаружены.</p>")+"<p class='hint'>"+esc(receptionData.note)+"</p>";
+    const dispositorHtml="<h3>Диспозиторы и цепочки управления</h3>"+dispositorData.chains.map(chain=>"<article><strong>"+esc(chain.origin)+"</strong><p>"+esc(chain.path.map(step=>step.planet+" в "+step.sign+" → "+step.ruler).join(" · "))+"</p><p>"+esc(chain.text)+"</p></article>").join("")+"<h3>Взаимные рецепции по обители</h3>"+(dispositorData.receptions.length?dispositorData.receptions.map(item=>"<article><strong>"+esc(item.a)+" ↔ "+esc(item.b)+"</strong><p>"+esc(item.text)+"</p></article>").join(""):"<p class='hint'>Взаимных рецепций по обители среди рассчитанных семи традиционных планет не обнаружено.</p>")+"<p class='hint'>"+esc(dispositorData.note)+"</p>";
+    const rulerHtml=chartRuler?"<article><strong>Управитель карты · "+esc(chartRuler.ruler)+"</strong><p>"+esc(chartRuler.text)+"</p></article>":"";
+    const houseRulerHtml=interpretHouseRulers({cusps:houses.cusps,positions:result.positions}).map(r=>"<article><strong>"+r.house+"-й дом · "+esc(r.formatted)+" · управитель "+esc(r.ruler)+"</strong><p>"+esc(r.text)+"</p></article>").join("");
+    const systemLabel=houses.houseSystem==="equal"?"Равнодомная от Asc":houses.houseSystem==="placidus"?"Плацидус":"Целые знаки";
+    const chartPoints=Object.fromEntries(Object.entries(result.positions).map(([name,item])=>[name,item.longitude]));
+    chartPoints["Ascendant"]=houses.ascendant; chartPoints["MC"]=houses.midheaven; chartPoints["Vertex"]=sensitive.vertex; chartPoints["Парс Фортуны"]=sensitive.partOfFortune;
+    const aspects=findAspects(chartPoints);
+    const aspectRows=aspects.map(a=>"<tr><td>"+esc(a.a)+"</td><td>"+esc(a.symbol+" "+a.name)+"</td><td>"+esc(a.b)+"</td><td>"+a.separation.toFixed(4)+"°</td><td>"+a.orb.toFixed(4)+"°</td><td>"+(a.motion==="Сходящийся"?"Сходящийся":a.motion==="Расходящийся"?"Расходящийся":"Не определено")+"</td><td>"+(Number.isFinite(a.orbChangeDegPerDay)?a.orbChangeDegPerDay.toFixed(5)+"°/сутки":"—")+"</td></tr>").join("");
+    const chartTitle=mode==="moment"?"Карта выбранного момента":"Натальная карта";
+    const wheel=renderWheel({positions:chartPoints,cusps:houses.cusps,aspects,title:chartTitle});
+    const interpretation=interpretNatalChart({positions:result.positions,cusps:houses.cusps,aspects});
+    const detailedNatal=interpretDetailedPlacements({positions:result.positions,cusps:houses.cusps});
+    const detailedNatalAspects=interpretDetailedAspects(aspects,"Натальный аспект",{positions:result.positions,cusps:houses.cusps,ascendant:houses.ascendant,sect:sensitive.sect});
+    const aspectConfigurations=interpretAspectConfigurationContext({aspects,positions:result.positions,cusps:houses.cusps,ascendant:houses.ascendant,sect:sensitive.sect});
+    const aspectConfigurationHtml=aspectConfigurations.map(p=>"<article><strong>"+esc(p.type)+" · "+esc(p.planets.join(" — "))+"</strong><p>"+esc(p.text)+"</p></article>").join("");
+    out.__wheelContext={placements:detailedNatal,aspects:detailedNatalAspects};
+    const placementInterpretations=detailedNatal.map(item=>"<article style=\"padding:12px 0;border-bottom:1px solid var(--line)\"><h4 style=\"margin:0 0 5px;color:var(--gold2)\">"+esc(item.planet)+" · "+esc(item.formatted)+" · "+(item.house?item.house+"-й дом":"дом не определён")+"</h4><p style=\"margin:0\">"+esc(item.text)+"</p></article>").join("");
+    const aspectInterpretations=detailedNatalAspects.map(item=>"<article style=\"padding:10px 0;border-bottom:1px solid var(--line)\"><strong>"+esc(item.heading)+"</strong><p style=\"margin:4px 0 0\">"+esc(item.text)+"</p></article>").join("");
+    const patternTable=(label,values)=>"<div class='mini'><b>"+label+"</b><span>"+Object.entries(values).map(([name,count])=>esc(name)+": "+count).join(" · ")+"</span></div>";
+    const synthesis=synthesizeNatalChart({positions:result.positions,cusps:houses.cusps,aspects});
+    const traditionalSynthesis=synthesizeTraditionalChart({ascendant:houses.ascendant,positions:result.positions,cusps:houses.cusps,aspects,sect:sensitive.sect});
+    const synthesisHtml="<h3>Сводный разбор карты</h3>"+synthesis.sections.map(section=>"<article class='mini'><b>"+esc(section.title)+"</b><span>"+esc(section.text)+"</span></article>").join("")+"<h3>Связный традиционный синтез</h3>"+traditionalSynthesis.sections.map(section=>"<article class='mini'><b>"+esc(section.title)+"</b><span>"+esc(section.text)+"</span></article>").join("")+"<p class='hint'>"+esc(traditionalSynthesis.note)+"</p><p class='hint'>"+esc(synthesis.note)+"</p>";
+    const patternSummary="<h3>Общий рисунок карты · распределение</h3><div class='cards'>"+patternTable("Стихии",interpretation.patterns.elements)+patternTable("Качества",interpretation.patterns.modalities)+"<div class='mini'><b>Планеты по домам</b><span>"+(interpretation.patterns.emphasizedHouses.length?interpretation.patterns.emphasizedHouses.map(n=>n+"-й дом").join(", "):"нет определённых домов")+"</span></div></div><p class='hint'>"+esc(interpretation.patterns.note)+" Учтено планет: "+interpretation.patterns.count+".</p>"+synthesisHtml;
+    pendingArchiveRecord={id:crypto.randomUUID(),name:document.getElementById("person").value.trim()||(mode==="moment"?"Карта момента":"Натальная карта"),instant:result.instant,birthDate:document.getElementById("birthDate").value,birthTime:document.getElementById("birthTime").value,birthPlace:document.getElementById("birthPlace").value,timezone:timezoneInput,latitude,longitude,houseSystem:houses.houseSystem,calculationMetadata:{engine:result.source,engineVersion:result.engineVersion,ephemeris:result.ephemeris,builtInCoverage:result.builtInCoverage,coordinateFrame:"Геоцентрические видимые эклиптические координаты даты",zodiac:"Тропический",houseSystem:houses.houseSystemName,extendedFiles:"Расширенные .se3 не загружаются автоматически"},positions:result.positions,angles:{Asc:houses.ascendant,Desc:houses.descendant,MC:houses.midheaven,IC:houses.imumCoeli,Vertex:sensitive.vertex,PartOfFortune:sensitive.partOfFortune},cusps:houses.cusps,aspects};
+    const saveButton="<button class='primary' type='button' data-save-chart='1'>Сохранить карту в архив</button>";
+    out.innerHTML=saveButton+"<div class='export-tools' aria-label='Экспорт натальной карты'><button type='button' data-export-chart='print'>Печать / сохранить PDF</button><button type='button' data-export-chart='svg'>Скачать круг SVG</button><button type='button' data-export-chart='png'>Скачать круг PNG</button></div><h2>"+chartTitle+" · базовые положения</h2><p>Момент UTC: <strong>"+result.instant+"</strong></p><p class=\"hint\">Планетный источник: "+esc(result.source)+" · версия: "+esc(result.engineVersion)+" · данные: "+esc(result.ephemeris)+" · встроенное покрытие: "+esc(result.builtInCoverage)+". Координаты: "+latitude.toFixed(4)+"°, "+longitude.toFixed(4)+"° · часовой пояс: "+esc(timezoneInput)+" · координатная система: геоцентрическая видимая эклиптика даты · зодиак: тропический · дома: "+esc(houses.houseSystemName)+". Расширенные файлы .se3 автоматически не загружаются. Для IANA-зоны применены исторические правила базы часовых поясов; явное UTC-смещение остаётся ответственностью пользователя.</p><h3>Планеты, лунные точки и астероиды</h3><div style=\"overflow:auto\"><table style=\"width:100%;font-size:13px\"><thead><tr><th>Объект</th><th>Знак · градусы</th><th>Долгота</th><th>Широта</th><th>Скорость</th><th>Движение</th><th>Дом</th></tr></thead><tbody>"+rows+"</tbody></table></div><h3>Круг карты</h3><div style=\"max-width:560px;margin:0 auto;overflow:hidden\">"+wheel+"</div><h3>Углы карты</h3><div style=\"overflow:auto\"><table style=\"width:100%;font-size:13px\"><thead><tr><th>Точка</th><th>Долгота</th><th>Знак и градус</th></tr></thead><tbody>"+angleRows+"</tbody></table></div><h3>Куспиды домов · "+systemLabel+"</h3><div style=\"overflow:auto\"><table style=\"width:100%;font-size:13px\"><thead><tr><th>Дом</th><th>Долгота</th><th>Знак и градус</th></tr></thead><tbody>"+cuspRows+"</tbody></table></div><h3>Аспекты · базовый набор</h3><div style=\"overflow:auto\"><table style=\"width:100%;font-size:13px\"><thead><tr><th>Объект 1</th><th>Аспект</th><th>Объект 2</th><th>Угол</th><th>Орбис</th><th>Динамика</th><th>Изменение орбиса</th></tr></thead><tbody>"+aspectRows+"</tbody></table></div><h3>Чувствительные точки</h3><p>Солнечная высота: "+sensitive.solarAltitude.toFixed(2)+"°. Сектор карты: "+(sensitive.sect==="day"?"дневной":sensitive.sect==="night"?"ночной":"Солнце на горизонте")+". "+esc(sensitive.method)+".</p>"+sensitiveInterpretations+""+patternSummary+"<h3>Подробная символическая интерпретация положений</h3><p class=\"hint\">Каждый текст сформирован по вычисленному положению планеты, знаку и дому. Это отдельные факторы карты; окончательный синтез должен учитывать их взаимосвязь.</p>"+placementInterpretations+"<h3>Смысл аспектных связей</h3>"+aspectInterpretations+"<p class=\"hint\">"+esc(interpretation.note)+"</p><div class=\"notice\"><strong>Ограничения:</strong> Swiss Ephemeris 3.02.00 рассчитывает планетные положения, скорости, лунные узлы и апогеи; UTC преобразуется в UT1 и TT штатной функцией движка. Углы, Vertex и поддерживаемые системы домов также рассчитываются Swiss Ephemeris. Встроенные эфемериды покрывают 1200–2400 годы; для дат за пределами этого диапазона требуются соответствующие официальные файлы .se3, которые пока не загружаются автоматически. В интерфейсе включены равнодомная система, целые знаки и Плацидус; Кох и Региомонтан пока не доступны как пользовательские варианты. Хирон, Фол, Церера, Паллада, Юнона и Веста рассчитываются как дополнительные объекты. Средний и истинный узлы, средний и осциллирующий апогей показываются раздельно. Селена h56 остаётся гипотетической точкой по опубликованным орбитальным элементам, а не физическим небесным телом.</div>";
+    out.insertAdjacentHTML("afterbegin",calculationMetadataMarkup());
+    out.insertAdjacentHTML("beforeend","<h3>Подробная интерпретация углов карты</h3>"+angleInterpretationHtml+"<h3>Подробная интерпретация куспидов двенадцати домов</h3>"+cuspInterpretationHtml+"<h3>Управитель Ascendant</h3>"+rulerHtml+"<h3>Традиционные достоинства семи планет</h3>"+dignityHtml+dispositorHtml+receptionHtml+"<h3>Управители всех двенадцати домов и цепочки диспозиторов</h3>"+houseRulerHtml+"<h3>Фигуры аспектов</h3>"+(aspectConfigurationHtml||"<p>В переданном наборе аспектов поддерживаемые конфигурации не обнаружены.</p>"));
+  }catch(error){const message=String(error.message||error).replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));const stack=String(error.stack||"").replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));out.innerHTML=`<h2>Не удалось выполнить расчёт</h2><p>${message}</p><details><summary>Технические сведения</summary><pre>${stack}</pre></details>`;}
+});
+if("serviceWorker" in navigator && location.protocol.startsWith("http")) window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
+document.documentElement.dataset.appReady = "true";
+</script></body></html>

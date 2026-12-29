@@ -1,0 +1,250 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { calculatePtolemyNatalDirectionPairs, calculatePtolemyNatalAspectDirections } from "../src/placidian-chart-adapter.js";
+
+const cusps = Array.from({ length: 12 }, (_, i) => i * 30);
+const positions = {
+  "Солнце": { longitude: 10, latitude: 0 },
+  "Луна": { longitude: 100, latitude: 2 },
+  "Марс": { longitude: 190, latitude: -1 },
+  "Венера": { longitude: 280, latitude: 3 }
+};
+const base = {
+  natalInstant: "2000-01-01T12:00:00Z",
+  positions,
+  cusps,
+  houseSystem: "placidus",
+  geographicLatitude: 40,
+  midheaven: 270
+};
+
+test("adapts a Placidus natal chart into all four significator quadrants", () => {
+  const result = calculatePtolemyNatalDirectionPairs(base);
+  assert.equal(result.houseSystem, "Placidus");
+  assert.equal(result.includedObjects.length, 4);
+  assert.equal(result.count, 12);
+  assert.deepEqual(result.excludedObjects, []);
+  assert.ok(result.directions.some(item => item.significator === "Солнце" && item.quadrant === 1));
+  assert.ok(result.directions.some(item => item.significator === "Луна" && item.quadrant === 2));
+  assert.ok(result.directions.some(item => item.significator === "Марс" && item.quadrant === 3));
+  assert.ok(result.directions.some(item => item.significator === "Венера" && item.quadrant === 4));
+  assert.ok(result.limitations.some(item => item.includes("No key-based age/date conversion")));
+});
+
+test("requires Placidus rather than deriving quadrants from Whole Sign or equal houses", () => {
+  assert.throws(() => calculatePtolemyNatalDirectionPairs({
+    ...base, houseSystem: "whole-sign"
+  }), /Placidus/);
+  assert.throws(() => calculatePtolemyNatalDirectionPairs({
+    ...base, houseSystem: "equal"
+  }), /Placidus/);
+});
+
+test("ecliptic latitude mode excludes objects without actual latitude", () => {
+  const result = calculatePtolemyNatalDirectionPairs({
+    ...base,
+    positions: {
+      "Солнце": { longitude: 10, latitude: 0 },
+      "Луна": { longitude: 100 }
+    },
+    latitudeMode: "ecliptic"
+  });
+  assert.deepEqual(result.includedObjects, ["Солнце"]);
+  assert.deepEqual(result.excludedObjects, [{
+    name: "Луна", reason: "missing-ecliptic-latitude"
+  }]);
+});
+
+test("rejects unordered/duplicate cusps and a mismatched MC", () => {
+  assert.throws(() => calculatePtolemyNatalDirectionPairs({
+    ...base, cusps: [0, 30, 60, 90, 120, 150, 180, 210, 240, 270, 270, 330]
+  }), /уникальными/);
+  assert.throws(() => calculatePtolemyNatalDirectionPairs({
+    ...base, midheaven: 250
+  }), /10-м куспидом/);
+});
+
+test("rejects malformed cusps and missing chart geometry", () => {
+  assert.throws(() => calculatePtolemyNatalDirectionPairs({
+    ...base, cusps: [0, 30, 60]
+  }), /12 корректных куспидов/);
+  assert.throws(() => calculatePtolemyNatalDirectionPairs({
+    ...base, geographicLatitude: 90
+  }), /широта/);
+  assert.throws(() => calculatePtolemyNatalDirectionPairs({
+    ...base, midheaven: 360
+  }), /MC/);
+});
+
+
+test("passes direct, classical converse and both direction modes through the chart adapter", () => {
+  const direct = calculatePtolemyNatalDirectionPairs({ ...base, directionMode: "direct" });
+  const converse = calculatePtolemyNatalDirectionPairs({ ...base, directionMode: "converse" });
+  const both = calculatePtolemyNatalDirectionPairs({ ...base, directionMode: "both" });
+  assert.equal(direct.directionMode, "direct");
+  assert.equal(converse.directionMode, "converse");
+  assert.equal(both.directionMode, "both");
+  assert.equal(direct.count, 12);
+  assert.equal(converse.count, 12);
+  assert.equal(both.count, 24);
+  assert.ok(direct.directions.every(item => item.direction === "direct" && item.isConverse === false));
+  assert.ok(converse.directions.every(item => item.direction === "converse" && item.isConverse === true));
+  assert.equal(both.directions.filter(item => item.isConverse).length, 12);
+});
+
+
+import { calculatePtolemyNatalAspectPromissorGeometry } from "../src/placidian-chart-adapter.js";
+
+test("builds natal aspect-ray horizon diagnostics without pretending to calculate direction arcs", () => {
+  const result = calculatePtolemyNatalAspectPromissorGeometry(base);
+  assert.equal(result.method, "Zodiacal aspect-ray horizon and semi-arc diagnostics");
+  assert.equal(result.count, 32);
+  assert.equal(result.candidates.length, 32);
+  assert.ok(result.candidates.some(item =>
+    item.sourcePromissor === "Солнце" && item.aspect === "sextile" && item.side === "minus"
+  ));
+  assert.ok(result.candidates.every(item =>
+    ["ok", "horizon-boundary", "unsupported-circumpolar-promissor"].includes(item.status)
+  ));
+  assert.ok(result.candidates.every(item => !("directionalArc" in item)));
+  assert.ok(result.limitations.some(item => item.includes("не рассчитанные первичные дирекции")));
+});
+
+test("aspect-ray geometry rejects non-Placidus houses and missing ecliptic latitude", () => {
+  assert.throws(() => calculatePtolemyNatalAspectPromissorGeometry({
+    ...base, houseSystem: "whole-sign"
+  }), /Placidus/);
+  const excluded = calculatePtolemyNatalAspectPromissorGeometry({
+    ...base,
+    latitudeMode: "ecliptic",
+    positions: { "Луна": { longitude: 100 } }
+  });
+  assert.deepEqual(excluded.excludedObjects, [{
+    name: "Луна", reason: "missing-ecliptic-latitude"
+  }]);
+  assert.equal(excluded.count, 0);
+});
+
+test("enumerates direct zodiacal aspect directions from natal significators", () => {
+  const result = calculatePtolemyNatalAspectDirections(base);
+  assert.equal(result.method, "Ptolemy / Placidus-classic zodiacal aspect directions");
+  assert.equal(result.directionMode, "direct");
+  assert.equal(result.includedObjects.length, 4);
+  assert.equal(result.skippedCount, 4);
+  assert.equal(result.count + result.unsupportedCount, 96);
+  assert.ok(result.directions.every(item => item.direction === "direct"));
+  assert.ok(result.directions.every(item => item.promissor !== item.significator));
+  assert.ok(result.directions.every(item =>
+    ["conjunction", "sextile", "square", "trine", "opposition"].includes(item.aspect)
+  ));
+  assert.ok(result.directions.every(item => item.semiArcPoint === "promissor"));
+  assert.ok(result.directions.every(item =>
+    Math.abs(item.nocturnalSemiArc - (90 - item.promissorAscensionalDifference)) < 1e-10
+  ));
+  assert.ok(result.directions.every(item =>
+    Math.abs(item.semiArc - (item.aspectRayAltitude > 0
+      ? item.diurnalSemiArc : item.nocturnalSemiArc)) < 1e-10
+  ));
+  assert.ok(result.directions.every(item => {
+    if (item.aspectRayAltitude > 0) {
+      return item.quadrant === (item.aspectRayMeridianDelta < 0 ? 3 : 4);
+    }
+    return item.quadrant === (item.aspectRayMeridianDelta > 0 ? 1 : 2);
+  }));
+});
+
+test("supports classical converse and both aspect direction modes", () => {
+  const converse = calculatePtolemyNatalAspectDirections({ ...base, directionMode: "converse" });
+  const both = calculatePtolemyNatalAspectDirections({ ...base, directionMode: "both" });
+  assert.equal(converse.directionMode, "converse");
+  assert.equal(both.directionMode, "both");
+  assert.equal(converse.count + converse.unsupportedCount, 96);
+  assert.equal(both.count + both.unsupportedCount, 192);
+  assert.ok(converse.directions.every(item => item.direction === "converse"));
+  assert.ok(both.directions.some(item => item.direction === "direct"));
+  assert.ok(both.directions.some(item => item.direction === "converse"));
+});
+
+
+test("optionally includes all twelve Placidus cusps and four angles as zodiacal points", () => {
+  const result = calculatePtolemyNatalDirectionPairs({
+    ...base,
+    includeHouseCusps: true
+  });
+  assert.equal(result.includedObjects.length, 4);
+  assert.equal(result.includedHouseCusps.length, 12);
+  assert.deepEqual(result.includedHouseCusps, [
+    "Куспид 1 · ASC", "Куспид 2", "Куспид 3", "Куспид 4 · IC",
+    "Куспид 5", "Куспид 6", "Куспид 7 · DSC", "Куспид 8",
+    "Куспид 9", "Куспид 10 · MC", "Куспид 11", "Куспид 12"
+  ]);
+  assert.equal(result.count, 240);
+  assert.ok(result.directions.some(item =>
+    item.significator === "Куспид 1 · ASC" && item.quadrant === 1
+  ));
+  assert.ok(result.directions.some(item =>
+    item.significator === "Куспид 4 · IC" && item.quadrant === 2
+  ));
+  assert.ok(result.directions.some(item =>
+    item.significator === "Куспид 7 · DSC" && item.quadrant === 3
+  ));
+  assert.ok(result.directions.some(item =>
+    item.significator === "Куспид 10 · MC" && item.quadrant === 4
+  ));
+  assert.ok(result.limitations.some(item => item.includes("following-house quadrant convention")));
+});
+
+test("cusp inclusion is opt-in and rejects non-boolean values", () => {
+  const baseResult = calculatePtolemyNatalDirectionPairs(base);
+  assert.equal(baseResult.includedHouseCusps.length, 0);
+  assert.throws(() => calculatePtolemyNatalDirectionPairs({
+    ...base, includeHouseCusps: "yes"
+  }), /логическим значением/);
+});
+
+
+test("rejects unknown regional convention at the public aspect-direction adapter boundary", () => {
+  assert.throws(() => calculatePtolemyNatalAspectDirections({
+    ...base, regionMode: "guess"
+  }), /конвенция региона/);
+});
+
+import { placidianRayQuadrant } from "../src/placidian-chart-adapter.js";
+
+test("classifies all four local-sphere quadrants from independent equatorial fixtures", () => {
+  const fixtures = [
+    { rightAscension: 30, expectedQuadrant: 4, expectedAltitudeSign: 1 },
+    { rightAscension: 330, expectedQuadrant: 3, expectedAltitudeSign: 1 },
+    { rightAscension: 150, expectedQuadrant: 1, expectedAltitudeSign: -1 },
+    { rightAscension: 210, expectedQuadrant: 2, expectedAltitudeSign: -1 }
+  ];
+  for (const fixture of fixtures) {
+    const result = placidianRayQuadrant({
+      rightAscension: fixture.rightAscension,
+      declination: 0,
+      geographicLatitude: 40,
+      rightAscensionMC: 0
+    });
+    assert.equal(result.status, "ok");
+    assert.equal(result.quadrant, fixture.expectedQuadrant);
+    assert.equal(Math.sign(result.altitude), fixture.expectedAltitudeSign);
+  }
+});
+
+test("normalizes RA across zero and leaves horizon/meridian boundaries unclassified", () => {
+  const wrapped = placidianRayQuadrant({
+    rightAscension: 350, declination: 0, geographicLatitude: 40, rightAscensionMC: 10
+  });
+  assert.equal(wrapped.quadrant, 3);
+  assert.equal(wrapped.meridianDelta, -20);
+  const horizon = placidianRayQuadrant({
+    rightAscension: 90, declination: 0, geographicLatitude: 0, rightAscensionMC: 0
+  });
+  assert.equal(horizon.status, "boundary");
+  assert.equal(horizon.quadrant, null);
+  const meridian = placidianRayQuadrant({
+    rightAscension: 0, declination: 0, geographicLatitude: 40, rightAscensionMC: 0
+  });
+  assert.equal(meridian.status, "boundary");
+  assert.equal(meridian.quadrant, null);
+});

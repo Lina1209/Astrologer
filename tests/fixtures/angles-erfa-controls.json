@@ -1,0 +1,549 @@
+{
+  "source": "https://github.com/zodiacs-org/engine/blob/cabe0e15cc2650e47d46419ff72ec180a14979e5/conformance/vectors/0.2.0/L2-houses-angles.json",
+  "sourceCommit": "cabe0e15cc2650e47d46419ff72ec180a14979e5",
+  "sourceLicense": "CC0-1.0 (conformance/ directory)",
+  "arbiter": "ERFA 2.0.1; GAST gst06a, true obliquity obl06 + nut06a; spherical angle geometry",
+  "controls": [
+    {
+      "id": "L2-ASC-0001",
+      "jdUt1": 2379925.241151,
+      "jdTt": 2379925.241297913,
+      "latitude": -45,
+      "longitude": 136.6757,
+      "ascendant": 219.8370182909,
+      "midheaven": 110.4556202628
+    },
+    {
+      "id": "L2-ASC-0002",
+      "jdUt1": 2382217.711273,
+      "jdTt": 2382217.711417804,
+      "latitude": -64,
+      "longitude": 109.5924,
+      "ascendant": 47.3926620645,
+      "midheaven": 353.3056505791
+    },
+    {
+      "id": "L2-ASC-0003",
+      "jdUt1": 2384990.265613,
+      "jdTt": 2384990.26575592,
+      "latitude": -45,
+      "longitude": 158.6452,
+      "ascendant": 190.0233253073,
+      "midheaven": 94.7956462188
+    },
+    {
+      "id": "L2-ASC-0004",
+      "jdUt1": 2388580.037852,
+      "jdTt": 2388580.037953591,
+      "latitude": 45,
+      "longitude": 116.7231,
+      "ascendant": 359.1636618042,
+      "midheaven": 269.6016263585
+    },
+    {
+      "id": "L2-ASC-0005",
+      "jdUt1": 2389898.713746,
+      "jdTt": 2389898.713828815,
+      "latitude": -60,
+      "longitude": -36.498,
+      "ascendant": 328.7237191799,
+      "midheaven": 221.8525924386
+    },
+    {
+      "id": "L2-ASC-0006",
+      "jdUt1": 2392787.826837,
+      "jdTt": 2392787.826899913,
+      "latitude": -30,
+      "longitude": 70.2645,
+      "ascendant": 55.3377822589,
+      "midheaven": 332.5640842631
+    },
+    {
+      "id": "L2-ASC-0007",
+      "jdUt1": 2396152.285438,
+      "jdTt": 2396152.285517293,
+      "latitude": 0,
+      "longitude": -121.9596,
+      "ascendant": 111.8176532748,
+      "midheaven": 25.4404964469
+    },
+    {
+      "id": "L2-ASC-0008",
+      "jdUt1": 2397251.313744,
+      "jdTt": 2397251.313827813,
+      "latitude": -15,
+      "longitude": 89.3382,
+      "ascendant": 338.9299110896,
+      "midheaven": 249.958623475
+    },
+    {
+      "id": "L2-ASC-0009",
+      "jdUt1": 2401121.594597,
+      "jdTt": 2401121.59468844,
+      "latitude": 64,
+      "longitude": 104.953,
+      "ascendant": 253.3917271852,
+      "midheaven": 222.2231536381
+    },
+    {
+      "id": "L2-ASC-0010",
+      "jdUt1": 2404302.025294,
+      "jdTt": 2404302.025297531,
+      "latitude": -64,
+      "longitude": -11.7773,
+      "ascendant": 294.0831708553,
+      "midheaven": 150.8173960155
+    },
+    {
+      "id": "L2-ASC-0011",
+      "jdUt1": 2407685.643098,
+      "jdTt": 2407685.643040234,
+      "latitude": 15,
+      "longitude": 0.9004,
+      "ascendant": 211.8900273153,
+      "midheaven": 120.8046882762
+    },
+    {
+      "id": "L2-ASC-0012",
+      "jdUt1": 2409832.446543,
+      "jdTt": 2409832.446476834,
+      "latitude": 0,
+      "longitude": -96.5225,
+      "ascendant": 0.89927435,
+      "midheaven": 270.756861401
+    },
+    {
+      "id": "L2-ASC-0013",
+      "jdUt1": 2412296.858629,
+      "jdTt": 2412296.858555925,
+      "latitude": -45,
+      "longitude": -177.2507,
+      "ascendant": 342.9113168377,
+      "midheaven": 249.18154291
+    },
+    {
+      "id": "L2-ASC-0014",
+      "jdUt1": 2413838.039291,
+      "jdTt": 2413838.039225615,
+      "latitude": -66,
+      "longitude": -45.5221,
+      "ascendant": 303.3597947938,
+      "midheaven": 161.9115662513
+    },
+    {
+      "id": "L2-ASC-0015",
+      "jdUt1": 2416052.611841,
+      "jdTt": 2416052.611853523,
+      "latitude": -66,
+      "longitude": 81.4076,
+      "ascendant": 301.2604878047,
+      "midheaven": 157.4584325914
+    },
+    {
+      "id": "L2-ASC-0016",
+      "jdUt1": 2419222.368114,
+      "jdTt": 2419222.368258179,
+      "latitude": 64,
+      "longitude": 175.3883,
+      "ascendant": 156.8624766432,
+      "midheaven": 52.0687415171
+    },
+    {
+      "id": "L2-ASC-0017",
+      "jdUt1": 2422202.104215,
+      "jdTt": 2422202.104459122,
+      "latitude": 45,
+      "longitude": 168.1892,
+      "ascendant": 115.1774894617,
+      "midheaven": 4.8199246719
+    },
+    {
+      "id": "L2-ASC-0018",
+      "jdUt1": 2424628.538994,
+      "jdTt": 2424628.53927209,
+      "latitude": -60,
+      "longitude": 25.0822,
+      "ascendant": 347.2180602972,
+      "midheaven": 251.009212748
+    },
+    {
+      "id": "L2-ASC-0019",
+      "jdUt1": 2428237.03497,
+      "jdTt": 2428237.035245657,
+      "latitude": -15,
+      "longitude": -149.1525,
+      "ascendant": 303.5606165724,
+      "midheaven": 212.6695317124
+    },
+    {
+      "id": "L2-ASC-0020",
+      "jdUt1": 2431240.067625,
+      "jdTt": 2431240.067932771,
+      "latitude": 45,
+      "longitude": 147.5215,
+      "ascendant": 306.7811876308,
+      "midheaven": 240.9618035373
+    },
+    {
+      "id": "L2-ASC-0021",
+      "jdUt1": 2433538.444715,
+      "jdTt": 2433538.445054738,
+      "latitude": -64,
+      "longitude": -67.6656,
+      "ascendant": 356.9880576973,
+      "midheaven": 265.2079607295
+    },
+    {
+      "id": "L2-ASC-0022",
+      "jdUt1": 2434662.61183,
+      "jdTt": 2434662.612183795,
+      "latitude": 64,
+      "longitude": -137.8448,
+      "ascendant": 70.4074880664,
+      "midheaven": 281.7709156749
+    },
+    {
+      "id": "L2-ASC-0023",
+      "jdUt1": 2439272.739707,
+      "jdTt": 2439272.740133807,
+      "latitude": 0,
+      "longitude": 31.9063,
+      "ascendant": 92.3275828173,
+      "midheaven": 2.7647096286
+    },
+    {
+      "id": "L2-ASC-0024",
+      "jdUt1": 2442193.128914,
+      "jdTt": 2442193.1294338,
+      "latitude": 66,
+      "longitude": -153.263,
+      "ascendant": 109.5853928506,
+      "midheaven": 313.4967981322
+    },
+    {
+      "id": "L2-ASC-0025",
+      "jdUt1": 2444421.120997,
+      "jdTt": 2444421.121586994,
+      "latitude": -52,
+      "longitude": -81.0851,
+      "ascendant": 121.6154065241,
+      "midheaven": 63.3287099783
+    },
+    {
+      "id": "L2-ASC-0026",
+      "jdUt1": 2446559.360969,
+      "jdTt": 2446559.361606298,
+      "latitude": 30,
+      "longitude": 153.9949,
+      "ascendant": 75.5060822153,
+      "midheaven": 328.1512016021
+    },
+    {
+      "id": "L2-ASC-0027",
+      "jdUt1": 2449595.186574,
+      "jdTt": 2449595.187274094,
+      "latitude": 30,
+      "longitude": -159.9699,
+      "ascendant": 159.0032175006,
+      "midheaven": 67.6224512261
+    },
+    {
+      "id": "L2-ASC-0028",
+      "jdUt1": 2451496.314166,
+      "jdTt": 2451496.314904066,
+      "latitude": -45,
+      "longitude": -20.3673,
+      "ascendant": 41.7096547942,
+      "midheaven": 322.8576019596
+    },
+    {
+      "id": "L2-ASC-0029",
+      "jdUt1": 2455210.861899,
+      "jdTt": 2455210.86266382,
+      "latitude": 66,
+      "longitude": 56.6769,
+      "ascendant": 101.5528687407,
+      "midheaven": 298.5537437204
+    },
+    {
+      "id": "L2-ASC-0030",
+      "jdUt1": 2456023.882139,
+      "jdTt": 2456023.882911009,
+      "latitude": 52,
+      "longitude": 101.0559,
+      "ascendant": 168.5742369761,
+      "midheaven": 74.9711397276
+    },
+    {
+      "id": "L2-ASC-0031",
+      "jdUt1": 2460665.108611,
+      "jdTt": 2460665.109411182,
+      "latitude": 15,
+      "longitude": 14.1858,
+      "ascendant": 60.7982568789,
+      "midheaven": 320.5593993739
+    },
+    {
+      "id": "L2-ASC-0032",
+      "jdUt1": 2461107.153789,
+      "jdTt": 2461107.154589009,
+      "latitude": -66,
+      "longitude": 22.3024,
+      "ascendant": 80.5318364021,
+      "midheaven": 64.9830490892
+    },
+    {
+      "id": "L2-ASC-0033",
+      "jdUt1": 2461151.212575,
+      "jdTt": 2461151.213375288,
+      "latitude": 64,
+      "longitude": -54.5667,
+      "ascendant": 157.4865834243,
+      "midheaven": 53.1543052658
+    },
+    {
+      "id": "L2-ASC-0034",
+      "jdUt1": 2461735.302513,
+      "jdTt": 2461735.303395639,
+      "latitude": 52,
+      "longitude": 140.2718,
+      "ascendant": 210.4999146145,
+      "midheaven": 131.228863975
+    },
+    {
+      "id": "L2-ASC-0035",
+      "jdUt1": 2462066.812344,
+      "jdTt": 2462066.813233353,
+      "latitude": 15,
+      "longitude": -95.1847,
+      "ascendant": 140.1635030915,
+      "midheaven": 50.9524220281
+    },
+    {
+      "id": "L2-ASC-0036",
+      "jdUt1": 2462263.285379,
+      "jdTt": 2462263.286272382,
+      "latitude": -66,
+      "longitude": 91.767,
+      "ascendant": 343.181590379,
+      "midheaven": 241.5323783364
+    },
+    {
+      "id": "L2-ASC-0037",
+      "jdUt1": 2462701.927198,
+      "jdTt": 2462701.928100514,
+      "latitude": -64,
+      "longitude": -49.3674,
+      "ascendant": 74.6339915617,
+      "midheaven": 44.1438499601
+    },
+    {
+      "id": "L2-ASC-0038",
+      "jdUt1": 2463895.142086,
+      "jdTt": 2463895.143014297,
+      "latitude": -30,
+      "longitude": 74.4133,
+      "ascendant": 59.0391998437,
+      "midheaven": 337.2018252276
+    },
+    {
+      "id": "L2-ASC-0039",
+      "jdUt1": 2467263.375601,
+      "jdTt": 2467263.376609529,
+      "latitude": 60,
+      "longitude": -86.0079,
+      "ascendant": 113.3769007744,
+      "midheaven": 340.9747972798
+    },
+    {
+      "id": "L2-ASC-0040",
+      "jdUt1": 2468811.02433,
+      "jdTt": 2468811.025379084,
+      "latitude": 66,
+      "longitude": 164.3117,
+      "ascendant": 234.1872539391,
+      "midheaven": 192.7691266166
+    },
+    {
+      "id": "L2-ASC-0041",
+      "jdUt1": 2472823.9642,
+      "jdTt": 2472823.965473475,
+      "latitude": 60,
+      "longitude": 122.2748,
+      "ascendant": 200.7252711826,
+      "midheaven": 121.1721428258
+    },
+    {
+      "id": "L2-ASC-0042",
+      "jdUt1": 2474635.589659,
+      "jdTt": 2474635.591053236,
+      "latitude": -60,
+      "longitude": -5.0832,
+      "ascendant": 321.0277332794,
+      "midheaven": 208.871482958
+    },
+    {
+      "id": "L2-ASC-0043",
+      "jdUt1": 2478412.526968,
+      "jdTt": 2478412.528619862,
+      "latitude": 30,
+      "longitude": 61.8589,
+      "ascendant": 114.897936588,
+      "midheaven": 15.1295204899
+    },
+    {
+      "id": "L2-ASC-0044",
+      "jdUt1": 2480066.320494,
+      "jdTt": 2480066.322261161,
+      "latitude": 30,
+      "longitude": -29.009,
+      "ascendant": 135.9028857832,
+      "midheaven": 41.218069131
+    },
+    {
+      "id": "L2-ASC-0045",
+      "jdUt1": 2483664.50755,
+      "jdTt": 2483664.509573266,
+      "latitude": -52,
+      "longitude": -103.5386,
+      "ascendant": 47.5057609578,
+      "midheaven": 336.3957823072
+    },
+    {
+      "id": "L2-ASC-0046",
+      "jdUt1": 2484991.31031,
+      "jdTt": 2484991.312429517,
+      "latitude": -52,
+      "longitude": -12.9519,
+      "ascendant": 328.9210580348,
+      "midheaven": 227.9455466316
+    },
+    {
+      "id": "L2-ASC-0047",
+      "jdUt1": 2489460.457108,
+      "jdTt": 2489460.459558915,
+      "latitude": -15,
+      "longitude": 47.09,
+      "ascendant": 147.8867617788,
+      "midheaven": 65.3070529237
+    },
+    {
+      "id": "L2-ASC-0048",
+      "jdUt1": 2491620.777192,
+      "jdTt": 2491620.779807085,
+      "latitude": 52,
+      "longitude": -62.5923,
+      "ascendant": 143.891855948,
+      "midheaven": 40.6574918258
+    },
+    {
+      "id": "L2-ASC-0049",
+      "jdUt1": 2493561.513426,
+      "jdTt": 2493561.516190778,
+      "latitude": 66,
+      "longitude": -119.5928,
+      "ascendant": 131.3358992725,
+      "midheaven": 359.0888750218
+    },
+    {
+      "id": "L2-ASC-0050",
+      "jdUt1": 2496428.759523,
+      "jdTt": 2496428.762512761,
+      "latitude": 52,
+      "longitude": -35.4043,
+      "ascendant": 199.6261979928,
+      "midheaven": 116.053628309
+    },
+    {
+      "id": "L2-ASC-0051",
+      "jdUt1": 2498250.428159,
+      "jdTt": 2498250.431294072,
+      "latitude": 60,
+      "longitude": -126.9692,
+      "ascendant": 330.2234428606,
+      "midheaven": 263.3052800007
+    },
+    {
+      "id": "L2-ASC-0052",
+      "jdUt1": 2502011.796441,
+      "jdTt": 2502011.799881941,
+      "latitude": 45,
+      "longitude": -74.0292,
+      "ascendant": 261.1187282501,
+      "midheaven": 196.9433075204
+    },
+    {
+      "id": "L2-ASC-0053",
+      "jdUt1": 2503539.444614,
+      "jdTt": 2503539.448181411,
+      "latitude": -15,
+      "longitude": 128.1962,
+      "ascendant": 63.1155863814,
+      "midheaven": 335.0799405362
+    },
+    {
+      "id": "L2-ASC-0054",
+      "jdUt1": 2506113.249273,
+      "jdTt": 2506113.253056419,
+      "latitude": 15,
+      "longitude": -171.6241,
+      "ascendant": 80.983455543,
+      "midheaven": 342.2412534731
+    },
+    {
+      "id": "L2-ASC-0055",
+      "jdUt1": 2510008.472482,
+      "jdTt": 2510008.476533736,
+      "latitude": 60,
+      "longitude": -112.7542,
+      "ascendant": 125.8936193672,
+      "midheaven": 2.3681375687
+    },
+    {
+      "id": "L2-ASC-0056",
+      "jdUt1": 2513602.434995,
+      "jdTt": 2513602.439298193,
+      "latitude": -30,
+      "longitude": -165.1791,
+      "ascendant": 332.7955264067,
+      "midheaven": 240.7682649849
+    },
+    {
+      "id": "L2-ASC-0057",
+      "jdUt1": 2514608.856893,
+      "jdTt": 2514608.861267894,
+      "latitude": -60,
+      "longitude": -139.4126,
+      "ascendant": 35.9818503174,
+      "midheaven": 326.0088502137
+    },
+    {
+      "id": "L2-ASC-0058",
+      "jdUt1": 2518195.754282,
+      "jdTt": 2518195.758917012,
+      "latitude": -30,
+      "longitude": 36.284,
+      "ascendant": 117.8333812862,
+      "midheaven": 44.8869964461
+    },
+    {
+      "id": "L2-ASC-0059",
+      "jdUt1": 2520649.20829,
+      "jdTt": 2520649.213107049,
+      "latitude": 0,
+      "longitude": 51.9692,
+      "ascendant": 211.96070666,
+      "midheaven": 117.7166203649
+    },
+    {
+      "id": "L2-ASC-0060",
+      "jdUt1": 2522142.20719,
+      "jdTt": 2522142.212119459,
+      "latitude": -52,
+      "longitude": 6.7438,
+      "ascendant": 215.9260128599,
+      "midheaven": 104.5063038083
+    }
+  ],
+  "toleranceArcsec": 3
+}

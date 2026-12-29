@@ -1,0 +1,55 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {
+  calculateSwissGeocentricPositionsSync,
+  calculateSwissHousesSync,
+  swissEphemeris
+} from "../src/swiss-ephemeris.js";
+
+// Published example from the official Swiss Ephemeris 3 Dart binding.
+// Important: julday(2000-01-01 12:00) is used as the example's UT Julian day.
+// It is not interchangeable with converting a UTC civil instant to UT1.
+test("Swiss Ephemeris 3 reproduces the published J2000 Sun and Placidus controls", () => {
+  assert.equal(swissEphemeris.version(), "3.02.00");
+  const publishedJdUt = swissEphemeris.julday(2000, 1, 1, 12.0);
+  const sun = swissEphemeris.calc_ut(
+    publishedJdUt,
+    swissEphemeris.SE_SUN,
+    swissEphemeris.SEFLG_SWIEPH | swissEphemeris.SEFLG_SPEED
+  );
+  assert.ok(Math.abs(sun.xx[0] - 280.3689185) < 0.00002,
+    "Sun longitude differs from published Swiss Ephemeris 3 control: " + sun.xx[0]);
+  assert.ok(Math.abs(sun.xx[1]) < 0.0003,
+    "Sun latitude differs from published near-zero control: " + sun.xx[1]);
+
+  // The source example specifies Zurich-area coordinates as 47.38 N, 8.55 E.
+  const publishedHouses = swissEphemeris.houses_ex2(
+    publishedJdUt, 0, 47.38, 8.55, "P"
+  );
+  assert.notEqual(publishedHouses.retflag, swissEphemeris.ERR,
+    publishedHouses.serr || "Published Placidus control must calculate.");
+  const publishedAscendant = publishedHouses.ascmc[swissEphemeris.SE_ASC];
+  assert.ok(Math.abs(publishedAscendant - 36.8082245) < 1e-7,
+    "Direct Swiss Ephemeris Placidus result differs from published control: " + publishedAscendant);
+  assert.equal(publishedHouses.cusps.length >= 13, true);
+});
+
+// The public adapter accepts a UTC instant and correctly converts it to UT1
+// before calling the house function. Compare it with a direct call at that
+// exact UT1 Julian day; do not compare it to a nominal-UT example as if UTC=UT1.
+test("UTC house adapter uses its converted UT1 epoch and Swiss house argument order", () => {
+  const instant = "2000-01-01T12:00:00Z";
+  const houses = calculateSwissHousesSync(instant, 47.38, 8.55, "P");
+  const direct = swissEphemeris.houses_ex2(
+    houses.julianDayUT, 0, 47.38, 8.55, "P"
+  );
+  assert.notEqual(direct.retflag, swissEphemeris.ERR, direct.serr);
+  const directAscendant = direct.ascmc[swissEphemeris.SE_ASC];
+  const difference = Math.abs(houses.angles.ascendant - directAscendant);
+  assert.ok(difference < 1e-10,
+    "Adapter ASC differs from direct Swiss call at the same UT1 epoch: " + difference);
+  assert.equal(houses.cusps.length, 12);
+  assert.ok(houses.cusps.every(Number.isFinite));
+  assert.ok(Number.isFinite(houses.julianDayTT));
+  assert.ok(Number.isFinite(houses.julianDayUT));
+});

@@ -1,0 +1,121 @@
+# Ptolemy / Placidus-classic primary-direction research modules
+
+## Pair kernel
+
+`src/placidian-primary-directions.js` implements the proportional semi-arc construction for one supplied promissor/significator pair. It calculates ascensional differences for both points, uses the **moving promissor's** diurnal/nocturnal semi-arc as the proportional denominator (DSA = 90° + AD; NSA = 90° − AD), and calculates SRC/SOR, proportional part and directional arc. The fixed significator supplies the meridian distance and its quadrant selects the day/night side. It exposes two regional conventions explicitly and returns unsupported statuses for circumpolar or inconsistent geometry.
+
+## Chart-wide pair enumeration
+
+`src/placidian-primary-directions-set.js` enumerates supplied promissor/significator pairs, skips same-name self-pairs, validates coordinates and requires an explicit quadrant for each significator. It does not infer houses or coordinates.
+
+`src/placidian-chart-adapter.js` adapts a calculated natal chart:
+- requires the selected house system to be Placidus;
+- validates that all 12 cusps are unique and ordered and that MC matches the 10th cusp, then derives each point's house from the supplied cusps;
+- maps houses 1–3, 4–6, 7–9 and 10–12 to the four quadrants;
+- converts ecliptic coordinates to equatorial RA/declination using Swiss Ephemeris true obliquity;
+- offers a zodiacal projection (beta = 0) and an actual-ecliptic-latitude projection;
+- reports excluded objects instead of silently assuming missing latitude;
+- exposes the regional formula convention in the UI, keeping the quadrant-table and oblique-descension variants explicitly selectable.
+
+This is a research adapter, not a complete or professionally validated primary-direction engine. The quadrant mapping depends on the supplied Placidus cusp sequence and the current house assignment convention; validate it against independent worked charts before treating it as a production result.
+
+## Not implemented by these modules
+
+- dexter/sinister naming and the alternative historical aspect-projection conventions;
+- a separate mundane/under-the-pole algorithm for ASC/DSC/MC/IC; angle/cusp zodiacal points are an optional extension of the pair engine;
+- duplicate-event resolution across the full chart;
+- key-based age/date conversion for the Ptolemy and Naibod zodiacal OA/OD subset is implemented separately in `src/horizon-angle-directions.js`; it is not part of this proportional semi-arc pair kernel;
+- Placidus Under the Pole;
+- full Placidian Mundo position-circle construction;
+- Regiomontanus directions.
+
+Do not label solar arc or secondary progressions as primary directions. Do not mix the zodiacal semi-arc construction with Mundo or Under-the-Pole methods.
+
+## Formula convention and independent control
+
+For the Ptolemy / Placidus-classic worksheet implementation, the kernel uses the astronomical complementary semi-arcs: DSA = 90° + AD and NSA = 90° − AD. The pair sums to 180°; 180° − AD is not a semi-arc. Page 13 of the same PDF contains an explicit horizon-side example, but it belongs to the separate Placidian Mundo section (pp. 11–13), not the Ptolemy zodiacal method. It must not be cited as a worked validation of this zodiacal kernel. For Ptolemy, the selection follows the fixed significator's above/below-horizon position as described on p. 4; when the fixed significator is an aspect point, its own calculated position is used to classify that point.
+
+The nocturnal semi-arc is the complementary half-arc, NSA = 90° − AD. A value of 180° − AD is not a semi-arc; it exceeds the 180° day/night cycle for many declinations and was removed from the implementation. Numerical parity still requires reproducing an independently specified worked example and a GERMES 2.43 control chart.
+
+## Validation status
+
+Unit tests cover pair enumeration, input validation, quadrant assignment and explicit unsupported cases. They are software regression tests, not independent numerical controls. The adapter has not been validated against a published complete-chart result, native Swiss Ephemeris C output, or a supplied GERMES 2.43 export. It must remain clearly marked as research until those controls pass.
+
+## References
+
+- Regulus Astrology, Technical Notes on Primary Directions (2009/2011), mathematical outline for Ptolemy directions, Placidus-under-the-pole section, and Placidian Mundo worked examples: https://regulus-astrology.com/pdf/PD%20-%20Technical%20Notes%20on%20Primary%20Directions.pdf
+- Astro Gold, Primary Directions Options: distinctions between semi-arc, Regiomontanus, Placidus-under-the-pole and zodiacal/mundo methods: https://www.astrogold.io/AG-MacOS-Help/primary_directions_options.html
+
+## Zodiacal aspect-ray coordinate builder
+
+`src/primary-direction-aspect-promissors.js` now constructs the two ecliptic ray coordinates for non-axial aspects (currently the default major set is conjunction, sextile, square, trine and opposition). Conjunction and opposition are emitted once; the other aspects produce both the minus and plus ecliptic positions. The output contains ecliptic longitude/latitude and equatorial RA/declination using the supplied true obliquity.
+
+The latitude policy is explicit: `zero` projects the aspect ray onto the ecliptic; `promissor` retains the natal promissor's ecliptic latitude. The neutral `minus` / `plus` labels are intentional: dexter/sinister naming is not assigned until the chosen historical convention is fixed.
+
+This is a coordinate-construction building block. The chart adapter now uses these coordinates in the aspect-direction kernel described below; this builder itself does not resolve event dates.
+
+### Aspect-ray horizon and semi-arc selection
+
+The aspect-ray module exposes `placidianAspectRaySemiArc`. It determines the aspect point's actual altitude from equatorial coordinates, geographic latitude and RAMC. The aspect point's side of the horizon selects the moving promissor's diurnal versus nocturnal semi-arc, while the moving promissor's declination supplies its ascensional difference. This avoids the unsafe shortcut of selecting the semi-arc only from the natal house of the receiving planet: an aspect ray can be on the opposite side of the horizon from that planet.
+
+Horizon-boundary and circumpolar cases return explicit unsupported statuses instead of guessed values. This geometry is now used by `calculatePtolemyNatalAspectDirections`, which feeds the aspect target and its actual quadrant into the proportional SRC/SOR kernel.
+
+This behavior is an application of the Ptolemy proportional rule on p. 4: the ratio uses LMD/NSA when the fixed significator is below the horizon and UMD/DSA when it is above. For aspect directions, the fixed significator is the calculated aspect point, so its actual horizon position—not the natal house of the receiving planet—determines which branch applies. The often-cited p. 13 horizon example is in the distinct Placidian Mundo section and is not used here as evidence for Ptolemy. See:
+- https://regulus-astrology.com/pdf/PD%20-%20Technical%20Notes%20on%20Primary%20Directions.pdf
+- https://www.astrogold.io/AG-MacOS-Help/primary_directions_options.html
+
+
+## Direct and classical converse pair modes
+
+`calculatePtolemyDirectionSet` accepts `directionMode`:
+- `direct` (default): the supplied significator remains fixed and the promissor is the moving point;
+- `converse`: classical converse exchanges those roles, so the original promissor becomes fixed and its own chart quadrant is required;
+- `both`: returns both rows for every non-self pair.
+
+This follows the classical distinction described by Martin Gansten: direct carries the promissor to the significator, while classical converse carries the significator to the promissor under the same primary motion. Some modern programs instead define converse as moving the promissor backwards; that is a different convention and is not silently mixed into this implementation. See https://astrology.martingansten.com/wp-content/uploads/2020/08/PrimaryDirectionsChapter.pdf and https://docs.rhythmseven.com/aquila/direction-profection-studies/primary-direction-settings.
+
+The chart adapter and Placidus directions UI now expose `direct`, `converse` and `both`; the default remains `direct`. The UI labels converse as classical role exchange, not as the modern convention of moving the promissor backwards. These are software-supported research options, not verified numerical parity claims against GERMES 2.43.
+
+
+## Natal chart aspect-ray diagnostics
+
+`calculatePtolemyNatalAspectPromissorGeometry` in `src/placidian-chart-adapter.js` now connects each included natal point to its major zodiacal aspect-ray coordinates and runs the horizon/semi-arc diagnostic for each ray. The Placidus directions report displays the ray longitude, actual altitude, selected diurnal/nocturnal semi-arc and explicit unsupported cases. The ecliptic-latitude option is respected; the zodiacal projection uses zero latitude.
+
+This diagnostic is retained as a reusable geometry API and regression surface. The chart-wide aspect-direction calculation is performed separately by `calculatePtolemyNatalAspectDirections`; neither API converts arcs into dates.
+
+
+## Zodiacal aspect primary directions
+
+`calculatePtolemyNatalAspectDirections` now enumerates directions from each natal body to the major zodiacal aspect points of every other natal body. In direct mode, the natal body is the moving promissor and the aspect point of the other body is the fixed significator. In classical converse mode, the fixed and moving roles are exchanged. The `both` mode emits both sets. The UI uses the existing direct/converse selector for this calculation as well.
+
+The aspect ray's actual local position determines the fixed point's quadrant in direct mode. The ray's side of the horizon selects the moving planet's day/night semi-arc; the moving planet's own declination supplies AD. The pair kernel therefore uses the moving promissor's semi-arc as the proportional denominator, with complementary DSA = 90° + AD and NSA = 90° − AD. This applies the Ptolemy rule on p. 4 to the actual aspect point treated as the fixed significator. The separate p. 13 example is Placidian Mundo and is not treated as a Ptolemy control. The code deliberately does not infer dexter/sinister from the neutral `minus`/`plus` coordinate label.
+
+This is a first software implementation of zodiacal aspect directions, not a claim of numerical parity. The semi-arc definitions are constrained by the astronomical identity DSA + NSA = 180°. Independent numerical validation against the original workbook and GERMES 2.43 is still pending. The calculation also still lacks angle/cusp significators, additional aspect families, event de-duplication and time-key conversion.
+
+
+## Optional house-cusp and angle points
+
+`calculatePtolemyNatalDirectionPairs` accepts `includeHouseCusps: true`. It adds all 12 supplied Placidus cusp longitudes as zodiacal points to both the significator and promissor sets. The four angular cusps are labeled ASC (1), IC (4), DSC (7) and MC (10); intermediate cusps retain their house numbers. For a cusp exactly on a quadrant boundary, the adapter applies an explicit following-house convention: cusp 1 → quadrant I, 4 → II, 7 → III, 10 → IV. The option is off by default to preserve the existing planet-only pair count.
+
+This is a zodiacal cusp-point extension of the same Ptolemy pair kernel. It is **not** a complete mundane direction of the angles and does not replace the separate MC/IC meridian calculation. The ASC/DSC horizon-angle and all intermediate cusp results still require independent comparison against a published cusp/angle workbook and GERMES 2.43 before professional validation. The UI exposes the option as a checkbox; it is not silently enabled.
+
+
+## Separate zodiacal directions to ASC and DSC (OA/OD)
+
+`src/horizon-angle-directions.js` implements the distinct horizon-angle method for zodiacal promissors:
+- to ASC: `OA_P = RA_P − AD_P`, `OA_ASC = RAMC + 90°`, arc = `OA_P − OA_ASC`;
+- to DSC: `OD_P = RA_P + AD_P`, `OD_DSC = RAMC − 90°`, arc = `OD_P − OD_DSC`;
+- `AD = asin(tan(latitude) × tan(declination))`, retaining signed declination and geographic latitude;
+- equatorial coordinates are normalized to [0°, 360°); the signed arc is the shortest directed difference in [−180°, +180°), preserving positive/direct and negative/converse motion; the age uses the absolute arc and selected key.
+
+The implementation is deliberately separate from both the MC/IC meridian subset and the Ptolemy proportional semi-arc pair engine. It supports zodiacal projection (zero ecliptic latitude) and actual ecliptic latitude, reports circumpolar/tangent points as excluded rather than inventing an OA/OD, and explicitly handles 0°/360° wraparound. High-latitude cases are accepted only while the ascensional-difference geometry remains real and non-tangent.
+
+Formula-level regression tests reproduce the published Prince Charles example: Pluto to ASC (15.70°) and Jupiter to DSC (−45.54°), within rounding tolerance. Reference: *Primary Directions*, Chapter II, formulas II-1 and II-2 and the zodiacal examples, pp. 22 and 26: https://www.krizna.in/001-Epics/Primary-Directions-Astrology-English/001-Primary-Directions-Astrology-English.pdf
+
+This is a first zodiacal OA/OD implementation, not a complete primary-direction system. It does not yet include ASC/DSC as promissors, aspect projections to these angles, mundane/under-the-pole variants, or independent numerical parity against GERMES 2.43.
+
+The directions report now displays these ASC/DSC OA/OD results in a dedicated table beside the separate MC/IC meridian results. The table shows signed arc, motion, AD, selected age key and date; it does not imply that ASC/DSC are available as promissors.
+
+### Age and calendar-date conversion for OA/OD
+
+The OA/OD module converts the absolute signed arc to a conventional age using 1.000000°/year for the Ptolemy key or 0.98564736°/year for the Naibod key. It then adds that age as a fraction of a 365.2422-day tropical year to the UTC birth instant. The returned ISO date is therefore a **symbolic key-date estimate**, not an ephemeris event, a guaranteed life event, or a date independently validated against GERMES 2.43. The key choice and calendar conversion must be shown with the result. Calendar arithmetic is performed in UTC; it does not apply a location-specific civil timezone or DST a second time. Independent GERMES comparison remains pending.
