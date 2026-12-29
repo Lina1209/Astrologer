@@ -159,9 +159,9 @@ test("enumerates direct zodiacal aspect directions from natal significators", ()
   assert.ok(result.directions.every(item =>
     ["conjunction", "sextile", "square", "trine", "opposition"].includes(item.aspect)
   ));
-  assert.ok(result.directions.every(item => item.semiArcPoint === "promissor"));
+  assert.ok(result.directions.every(item => item.semiArcPoint === "significator"));
   assert.ok(result.directions.every(item =>
-    Math.abs(item.nocturnalSemiArc - (90 - item.promissorAscensionalDifference)) < 1e-10
+    Math.abs(item.nocturnalSemiArc - (90 - item.significatorAscensionalDifference)) < 1e-10
   ));
   assert.ok(result.directions.every(item =>
     Math.abs(item.semiArc - (item.aspectRayAltitude > 0
@@ -188,10 +188,10 @@ test("supports classical converse and both aspect direction modes", () => {
   // the semi-arc). Do not select the branch from the ray's own horizon side.
   assert.ok(converse.directions.every(item => {
     const expectedSemiArc = item.quadrant === 1 || item.quadrant === 2
-      ? 90 - item.promissorAscensionalDifference
-      : 90 + item.promissorAscensionalDifference;
+      ? 90 - item.significatorAscensionalDifference
+      : 90 + item.significatorAscensionalDifference;
     return Math.abs(item.semiArc - expectedSemiArc) < 1e-10 &&
-      item.semiArcPoint === "promissor" &&
+      item.semiArcPoint === "significator" &&
       item.semiArcSelectionBasis === "fixed-significator-quadrant" &&
       item.selectedSemiArc === (item.quadrant === 1 || item.quadrant === 2 ? "nocturnal" : "diurnal") &&
       item.fixedSignificatorSide === (item.quadrant === 1 || item.quadrant === 2 ? "below-horizon" : "above-horizon");
@@ -330,15 +330,15 @@ test("non-zero declination control checks AD, SRC/SOR and proportional direct/co
   assert.ok(Math.abs(direct.significatorAscensionalDifference - 5.842971867) < 1e-8);
   assert.ok(Math.abs(direct.promissorAscensionalDifference - 2.895333788) < 1e-8);
   assert.ok(Math.abs(direct.meridianDistance - 30) < 1e-10);
-  assert.ok(Math.abs(direct.semiArc - 92.895333788) < 1e-8);
+  assert.ok(Math.abs(direct.semiArc - 95.842971867) < 1e-8);
   assert.ok(Math.abs(direct.diurnalSemiArc - (90 + direct.promissorAscensionalDifference)) < 1e-10);
   assert.ok(Math.abs(direct.nocturnalSemiArc - (90 - direct.promissorAscensionalDifference)) < 1e-10);
   assert.ok(Math.abs(direct.diurnalSemiArc + direct.nocturnalSemiArc - 180) < 1e-10);
   assert.ok(Math.abs(direct.nocturnalSemiArc - (180 - direct.promissorAscensionalDifference)) > 1);
   assert.ok(Math.abs(direct.src - 20) < 1e-10);
   assert.ok(Math.abs(direct.sor - 17.052361921) < 1e-8);
-  assert.ok(Math.abs(direct.proportionalPart - 0.951922328) < 1e-8);
-  assert.ok(Math.abs(direct.directionalArc - 20.951922328) < 1e-8);
+  assert.ok(Math.abs(direct.proportionalPart - 0.922646081) < 1e-8);
+  assert.ok(Math.abs(direct.directionalArc - 20.922646081) < 1e-8);
 
   const converse = calculatePtolemySemiArcDirection({
     significator: { name: "Original moving", rightAscension: 80, declination: 5 },
@@ -349,13 +349,40 @@ test("non-zero declination control checks AD, SRC/SOR and proportional direct/co
   });
   assert.equal(converse.status, "ok");
   assert.ok(Math.abs(converse.meridianDistance - 50) < 1e-10);
-  assert.ok(Math.abs(converse.semiArc - 95.842971867) < 1e-8);
+  assert.ok(Math.abs(converse.semiArc - 92.895333788) < 1e-8);
   assert.ok(Math.abs(converse.src - 340) < 1e-10);
   assert.ok(Math.abs(converse.sor - 342.947638079) < 1e-8);
-  assert.ok(Math.abs(converse.proportionalPart - 1.537743468) < 1e-8);
-  assert.ok(Math.abs(converse.directionalArc - 338.462256532) < 1e-8);
+  assert.ok(Math.abs(converse.proportionalPart - 1.586537213) < 1e-8);
+  assert.ok(Math.abs(converse.directionalArc - 338.413462787) < 1e-8);
 });
 
+
+test("reproduces Kolev's published Robert Zoller Ptolemy semi-arc control", () => {
+  // Published intermediate values in Kolev (2003), pp. 8–9:
+  // fixed Sun: RA 307.1138, AD -17.4412, DSA 72.5588, UMD 47.169;
+  // moving Jupiter trine: RA 354.6761, AD -1.99861, DSA 88.00138;
+  // expected proportional part 10.0389 and directional-arc magnitude 37.523.
+  const latitude = 40 + 54 / 60 + 45 / 3600;
+  const fixedDeclination = -19.078542098;
+  const movingDeclination = -2.304530402;
+  const result = calculatePtolemySemiArcDirection({
+    significator: { name: "Sun", rightAscension: 307.1138, declination: fixedDeclination },
+    promissor: { name: "Jupiter trine", rightAscension: 354.6761, declination: movingDeclination },
+    geographicLatitude: latitude,
+    rightAscensionMC: 259.94481,
+    quadrant: 4
+  });
+  assert.equal(result.status, "ok");
+  assert.ok(Math.abs(result.significatorAscensionalDifference - (-17.4412)) < 1e-6);
+  assert.ok(Math.abs(result.promissorAscensionalDifference - (-1.99861)) < 1e-6);
+  assert.ok(Math.abs(result.semiArc - 72.5588) < 1e-6);
+  assert.equal(result.semiArcPoint, "significator");
+  assert.ok(Math.abs(result.meridianDistance - 47.169) < 1e-3);
+  assert.ok(Math.abs(result.srcSorDifference - 15.44258) < 1e-4);
+  assert.ok(Math.abs(result.proportionalRatio - (47.169 / 72.5588)) < 1e-5);
+  assert.ok(Math.abs(result.proportionalPart - 10.0389) < 1e-3);
+  assert.ok(Math.abs(Math.min(result.directionalArc, 360 - result.directionalArc) - 37.523) < 1e-3);
+});
 
 test("aspect directions optionally include all Placidus cusps as ray sources and targets", () => {
   const result = calculatePtolemyNatalAspectDirections({
