@@ -100,3 +100,23 @@ test("requires explicit convention and refuses to encode classical converse as a
     ...base, signedArc: 20, directionConvention: "modern-converse"
   }), /Для modern-converse нужна неположительная дуга/);
 });
+
+test("rejects impossible calendar dates, invalid clock values and out-of-range UTC offsets", () => {
+  for (const natalInstant of [
+    "2025-02-29T12:00:00Z",
+    "2024-04-31T12:00:00Z",
+    "2024-01-01T24:00:00Z",
+    "2024-01-01T12:60:00Z",
+    "2024-01-01T12:00:00+14:01",
+    "2024-01-01T12:00:00+15:00"
+  ]) {
+    assert.throws(() => convertPrimaryDirectionArcToKeyDate({
+      natalInstant, signedArc: 1, directionConvention: "direct"
+    }));
+  }
+  assert.doesNotThrow(() => convertPrimaryDirectionArcToKeyDate({
+    natalInstant: "2024-02-29T12:00:00+14:00",
+    signedArc: 1,
+    directionConvention: "direct"
+  }));
+});
