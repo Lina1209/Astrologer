@@ -217,6 +217,23 @@ test("production browser loads Swiss Ephemeris WASM and builds a natal chart", a
   const transitOutput = await result.textContent();
   expect(transitOutput, "Transit calculation output (including the application error detail)").toContain("Транзиты");
   await expect(result).toContainText("Паспорт расчёта");
+  // Transit and natal markers share one biwheel but must open distinct,
+  // ring-specific interpretations from the transit calculation context.
+  const transitWheel = result.locator('svg[data-wheel-chart="Транзиты поверх натальной карты"]');
+  const transitSun = transitWheel.locator('[data-wheel-planet="Солнце"][data-wheel-ring="primary"]');
+  const natalSunInTransit = transitWheel.locator('[data-wheel-planet="Солнце"][data-wheel-ring="secondary"]');
+  await expect(transitWheel).toHaveCount(1);
+  await expect(transitSun).toHaveCount(1);
+  await expect(natalSunInTransit).toHaveCount(1);
+  await transitSun.dispatchEvent("click");
+  await expect(result.locator(".wheel-inspector").last()).toContainText("Солнце");
+  await expect(result.locator(".wheel-inspector").last().locator("p")).toHaveCount(1);
+  const transitSunReading = await result.locator(".wheel-inspector").last().locator("p").textContent();
+  await natalSunInTransit.dispatchEvent("click");
+  await expect(result.locator(".wheel-inspector").last()).toContainText("Солнце · второй круг");
+  await expect(result.locator(".wheel-inspector").last().locator("p")).toHaveCount(1);
+  const natalSunReading = await result.locator(".wheel-inspector").last().locator("p").textContent();
+  expect(natalSunReading).not.toBe(transitSunReading);
 
   await page.locator('[data-mode="progressions"]').click();
   await page.locator("#progressedDateTime").fill("2000-02-01T12:00");
