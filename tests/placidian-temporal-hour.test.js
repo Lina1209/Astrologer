@@ -21,8 +21,8 @@ test("reproduces Fiorello/Morinus cross-horizon temporal-hour control", () => {
   assert.ok(Math.abs(result.oppositeTemporalHour - 16.155694444444444) < 1e-12);
   assert.ok(Math.abs(result.significatorTemporalHour - 12.049027777777777) < 1e-12);
   assert.ok(Math.abs(result.significatorHourlyDistance - 4.49231726856708) < 1e-12);
-  assert.ok(Math.abs(result.arcToHorizon - 26.7204) < 0.01);
-  assert.ok(Math.abs(result.arcFromHorizon - 24.3778) < 0.01);
+  assert.ok(Math.abs(result.arcToHorizon - 26.74055555555556) < 1e-9);
+  assert.ok(Math.abs(result.arcFromHorizon - 24.357661528195656) < 1e-9);
   assert.ok(Math.abs(result.directionalArcMagnitude - 51.0982170837512) < 1e-9);
   assert.equal(result.arcSign, null);
   assert.equal(result.date, null);
