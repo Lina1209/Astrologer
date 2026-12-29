@@ -332,9 +332,9 @@ test("non-zero declination control checks AD, SRC/SOR and proportional direct/co
   assert.ok(Math.abs(direct.meridianDistance - 30) < 1e-10);
   assert.ok(Math.abs(direct.semiArc - 95.842971867) < 1e-8);
   assert.ok(Math.abs(direct.diurnalSemiArc - (90 + direct.promissorAscensionalDifference)) < 1e-10);
-  assert.ok(Math.abs(direct.nocturnalSemiArc - (90 - direct.promissorAscensionalDifference)) < 1e-10);
+  assert.ok(Math.abs(direct.nocturnalSemiArc - (90 - direct.significatorAscensionalDifference)) < 1e-10);
   assert.ok(Math.abs(direct.diurnalSemiArc + direct.nocturnalSemiArc - 180) < 1e-10);
-  assert.ok(Math.abs(direct.nocturnalSemiArc - (180 - direct.promissorAscensionalDifference)) > 1);
+  assert.ok(Math.abs(direct.nocturnalSemiArc - (180 - direct.significatorAscensionalDifference)) > 1);
   assert.ok(Math.abs(direct.src - 20) < 1e-10);
   assert.ok(Math.abs(direct.sor - 17.052361921) < 1e-8);
   assert.ok(Math.abs(direct.proportionalPart - 0.922646081) < 1e-8);
