@@ -57,6 +57,19 @@ test("aspect engine handles wrap-around and reports exact orb",()=>{
   assert.ok(conjunction);
   assert.equal(conjunction.orb,2);
 });
+test("synastry wheel renders a separate second-house cusp ring",()=>{
+  const svg=renderWheel({
+    positions:{Солнце:10},
+    secondaryPositions:{Луна:130},
+    cusps:Array.from({length:12},(_,i)=>i*30),
+    secondaryCusps:Array.from({length:12},(_,i)=>i*30+15),
+    title:"Синастрия"
+  });
+  assert.match(svg,/class="house"/);
+  assert.match(svg,/class="secondary-house"/);
+  assert.match(svg,/stroke-dasharray:3 2/);
+});
+
 test("wheel renderer draws house cusps and aspect lines",()=>{
   const svg=renderWheel({
     positions:{Солнце:0,Луна:120},
