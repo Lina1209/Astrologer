@@ -80,3 +80,43 @@ test("all Swiss Ephemeris planetary and built-in minor-body vectors include fini
     assert.match(point.method, /SEFLG_SPEED/, name + " method must identify speed calculation");
   }
 });
+
+
+// Independent printed Astronomical Almanac 2016 examples reproduced in the
+// official Swiss Ephemeris 3.02.00 manual, Appendix D. These use TT epochs;
+// the supplied UT Julian days include the manual's Delta-T conversion.
+// Compare equatorial apparent coordinates, not ecliptic longitudes.
+test("reproduces published Astronomical Almanac Mars and Venus controls", () => {
+  const flags = swissEphemeris.SEFLG_SWIEPH |
+    swissEphemeris.SEFLG_SPEED |
+    swissEphemeris.SEFLG_EQUATORIAL;
+  const cases = [
+    {
+      name: "Mars 2016-10-25 00:00 TT",
+      jdUT: 2457686.499207094,
+      raDeg: 290.852035,
+      decDeg: -24.12472916666667
+    },
+    {
+      name: "Venus 2016-04-17 12:01:08 TT",
+      jdUT: 2457495.999997064,
+      raDeg: 13.97454625,
+      decDeg: 4.39037013888889
+    }
+  ];
+  for (const control of cases) {
+    const result = swissEphemeris.calc_ut(
+      control.jdUT,
+      control.name.startsWith("Mars")
+        ? swissEphemeris.SE_MARS
+        : swissEphemeris.SE_VENUS,
+      flags
+    );
+    assert.notEqual(result.retflag, swissEphemeris.ERR, control.name + ": " + result.serr);
+    assert.ok(Math.abs(result.xx[0] - control.raDeg) < 0.0000006,
+      control.name + " RA differs from Astronomical Almanac: " + result.xx[0]);
+    assert.ok(Math.abs(result.xx[1] - control.decDeg) < 0.0000006,
+      control.name + " declination differs from Astronomical Almanac: " + result.xx[1]);
+    assert.ok(Number.isFinite(result.xx[3]), control.name + " RA speed must be finite");
+  }
+});
