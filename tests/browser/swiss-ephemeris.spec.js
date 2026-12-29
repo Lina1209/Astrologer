@@ -204,6 +204,14 @@ test("production browser loads Swiss Ephemeris WASM and builds a natal chart", a
   await page.locator("#chartForm button[type='submit']").click();
   await expect(result.locator("h2").first()).toContainText("Соляр, лунар");
   await expect(result).toContainText("Паспорт расчёта");
+  await result.locator('svg[data-wheel-chart="Соляр"] [data-wheel-planet="Vertex"]').click();
+  await expect(result.locator(".wheel-inspector")).toContainText("Вертекс");
+  await expect(result.locator(".wheel-inspector")).toContainText("важными встречами");
+  await result.locator('svg[data-wheel-chart="Лунар"] [data-wheel-planet="MC"]').click();
+  await expect(result.locator(".wheel-inspector")).toContainText("MC");
+  await expect(result.locator(".wheel-inspector")).toContainText("Вопрос для самостоятельного исследования");
+  await result.locator('svg[data-wheel-chart="Солнечная дуга"] [data-wheel-planet="Ascendant"]').click();
+  await expect(result.locator(".wheel-inspector")).toContainText("Ascendant");
 
   await page.locator('[data-mode="moment"]').click();
   await page.locator("#chartForm button[type='submit']").click();
