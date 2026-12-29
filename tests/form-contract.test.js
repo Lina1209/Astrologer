@@ -76,6 +76,14 @@ test("opening an archived calculation restores its saved snapshot without silent
 });
 
 
+test("dynamic archive records store the actual calculated positions for each mode", () => {
+  assert.match(html, /name:"Вторичные прогрессии[^;]+instant:progression\.progressedInstant,positions:progression\.positions/);
+  assert.match(html, /name:"Транзиты[^;]+instant:transit\.instant,positions:transit\.positions/);
+  assert.match(html, /name:"Синастрия[^;]+positions:Object\.fromEntries\(\[\.\.\.Object\.entries\(result\.positions\)[\s\S]{0,220}Object\.entries\(chartB\.positions\)/);
+  assert.match(html, /name:"Соляр, лунар и солнечная дуга[^;]+instant:solar\.instant,positions:solar\.positions/);
+  assert.match(html, /name:"Первичные дирекции[^;]+positions:result\.positions,angles:\{Asc:houses\.ascendant,MC:houses\.midheaven\}/);
+});
+
 test("welcome notice accurately distinguishes available Placidus houses from unvalidated full primary directions", () => {
   assert.match(html, /Placidus также можно выбрать для расчёта домов на поддерживаемых широтах/);
   assert.match(html, /численная сверка с GERMES ещё не завершена/);
