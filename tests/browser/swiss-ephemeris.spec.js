@@ -192,7 +192,7 @@ test("production browser loads Swiss Ephemeris WASM and builds a natal chart", a
   await expect(result.locator(".wheel-inspector")).toContainText("Парс Фортуны");
   await expect(result.locator(".wheel-inspector")).toContainText("не обещание богатства");
   await expect(result.locator('svg[data-wheel-chart="Круг вторичных прогрессий"] .secondary-dot').first()).toBeVisible();
-  await result.locator('svg[data-wheel-chart="Круг вторичных прогрессий"] [data-wheel-planet="Солнце"][data-wheel-ring="secondary"]').click();
+  await result.locator('svg[data-wheel-chart="Круг вторичных прогрессий"] [data-wheel-planet="Солнце"][data-wheel-ring="secondary"] circle.secondary-dot').click();
   await expect(result.locator(".wheel-inspector")).toContainText("Солнце · второй круг");
 
   await page.locator('[data-mode="directions"]').click();
