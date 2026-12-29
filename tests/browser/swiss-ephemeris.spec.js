@@ -219,6 +219,15 @@ test("production browser loads Swiss Ephemeris WASM and builds a natal chart", a
   await expect(result).toContainText("Паспорт расчёта");
   // Transit and natal markers share one biwheel but must open distinct,
   // ring-specific interpretations from the transit calculation context.
+  const transitMomentWheel = result.locator('svg[data-wheel-chart="Отдельная карта момента транзита"]');
+  await expect(transitMomentWheel).toHaveCount(1);
+  for (const [marker,expected] of [["Ascendant","Ascendant"],["MC","MC"],["Vertex","Vertex"],["Парс Фортуны","Парс Фортуны"]]) {
+    const point = transitMomentWheel.locator('[data-wheel-planet="'+marker+'"]');
+    await expect(point).toHaveCount(1);
+    await point.dispatchEvent("click");
+    await expect(result.locator(".wheel-inspector").last()).toContainText(expected);
+    await expect(result.locator(".wheel-inspector").last().locator("p")).toHaveCount(1);
+  }
   const transitWheel = result.locator('svg[data-wheel-chart="Транзиты поверх натальной карты"]');
   const transitSun = transitWheel.locator('[data-wheel-planet="Солнце"][data-wheel-ring="primary"]');
   const natalSunInTransit = transitWheel.locator('[data-wheel-planet="Солнце"][data-wheel-ring="secondary"]');
