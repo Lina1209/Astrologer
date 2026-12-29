@@ -189,6 +189,10 @@ test("production browser loads Swiss Ephemeris WASM and builds a natal chart", a
   await page.locator("#chartForm button[type='submit']").click();
   await expect(result.locator("h2").first()).toContainText("Вторичные прогрессии");
   await expect(result).toContainText("Паспорт расчёта");
+  await expect(result.locator('svg[data-wheel-chart="Круг вторичных прогрессий"] [data-wheel-planet="Ascendant"]')).toBeVisible();
+  await expect(result.locator('svg[data-wheel-chart="Круг вторичных прогрессий"] [data-wheel-planet="Descendant"]')).toBeVisible();
+  await expect(result.locator('svg[data-wheel-chart="Круг вторичных прогрессий"] [data-wheel-planet="MC"]')).toBeVisible();
+  await expect(result.locator('svg[data-wheel-chart="Круг вторичных прогрессий"] [data-wheel-planet="IC"]')).toBeVisible();
   await result.locator('svg[data-wheel-chart="Круг вторичных прогрессий"] [data-wheel-planet="Vertex"]').click();
   await expect(result.locator(".wheel-inspector")).toContainText("Vertex");
   await expect(result.locator(".wheel-inspector")).toContainText("важными встречами");
