@@ -180,7 +180,7 @@ export function calculateHorizonAnglePrimaryDirections({
   directions.sort((a, b) => a.ageYears - b.ageYears);
   return Object.freeze({
     natalInstant: birth.toISOString(),
-    source: "Swiss Ephemeris true obliquity + zodiacal OA/OD geometry",
+    source: "Swiss Ephemeris true obliquity + zodiacal OA/OD geometry with optional angle promissors",
     engineVersion: "Swiss Ephemeris 3.02.00 via swe3wasm",
     obliquity: Number(obliquity.toFixed(8)),
     geographicLatitude,
