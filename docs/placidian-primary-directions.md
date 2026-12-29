@@ -147,3 +147,10 @@ These tests establish software enumeration and role wiring only. They do not val
 The Placidus pair and aspect-direction tables now display an additional signed arc, key age and symbolic date using the key selected in the directions panel. Because the underlying pair kernel currently returns a normalized [0°, 360°) value, the UI converts it to the shortest signed representation [−180°, +180°) before date conversion. **This is a provisional display convention, not a validated historical rule for every Ptolemy / Placidus-classic direction.** A long arc, alternative converse convention, or tradition-specific arc selection may produce a different age/date. The full arc remains visible on the polar chart; the report labels the converted date as symbolic and explicitly requires comparison against a worked method table and GERMES 2.43.
 
 Tests cover both keys, direct/converse signs, wraparound, UTC offset normalization, and invalid inputs. Passing these tests validates the conversion code only; it does not establish the correct signed arc convention or event-date accuracy.
+
+
+## Local-sphere quadrant regression controls
+
+The exported `placidianRayQuadrant` helper is tested independently of ecliptic house assignment. At geographic latitude 0° and declination 0°, the spherical horizon equation gives altitude = asin(cos(RA − RAMC)); the four non-boundary test points therefore have exact altitudes −30°, −30°, +30° and +30° and classify to quadrants I, II, III and IV respectively. A separate non-zero latitude/declination test compares the returned altitude directly with the spherical altitude equation. Horizon crossings and both meridian branches must return an explicit boundary status, and RA values crossing 0°/360° must retain the correct signed meridian offset.
+
+These controls validate the local-sphere classification helper only. They do not prove that the separate ecliptic-cusp-to-quadrant assignment, the historical Ptolemy converse convention, or the complete primary-direction engine matches GERMES 2.43.
