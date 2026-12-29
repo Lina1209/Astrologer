@@ -494,14 +494,17 @@ export function interpretPlacidianDirectionPairs(directions = []) {
   const fixed=d.fixedPointName||d.significator;
   const moving=d.movingPointName||d.promissor;
   const motion=d.direction==="converse"?"классическая обратная: фиксированная и движущаяся точки поменяны ролями":"прямая";
+  const shown=value=>Number.isFinite(value)?fmt(value):"не рассчитано";
+  const side=d.fixedSignificatorSide==="below-horizon"?"под горизонтом":d.fixedSignificatorSide==="above-horizon"?"над горизонтом":"сторона горизонта не указана";
+  const semiArcName=d.selectedSemiArc==="nocturnal"?"ночная":d.selectedSemiArc==="diurnal"?"дневная":"не определена";
   const aspect=d.aspect
-   ? " Аспектная цель построена от "+d.significator+": "+d.aspect+" "+d.aspectSide+" ("+fmt(d.aspectAngle)+"°), долгота луча "+fmt(d.aspectRayLongitude)+"°, высота луча "+fmt(d.aspectRayAltitude)+"°."
+   ? " Аспектная цель построена от "+(d.aspectSourceName||d.promissor)+": "+d.aspect+" "+(d.aspectSide||"сторона не указана")+" ("+shown(d.aspectAngle)+"°), долгота луча "+shown(d.aspectRayLongitude)+"°, высота луча "+shown(d.aspectRayAltitude)+"°."
    : "";
   const text="Исходная пара "+d.promissor+" / "+d.significator+". Фактическая геометрия: движется "+moving+", фиксирован "+fixed+"; режим — "+motion+"."+aspect+
-   " Квадрант фиксированной точки — "+d.quadrant+"; она находится "+(d.fixedSignificatorSide==="below-horizon"?"под горизонтом":"над горизонтом")+". Координаты фиксированной точки: RA "+fmt(d.fixedRightAscension)+"°, склонение "+fmt(d.fixedDeclination)+"°; движущейся точки: RA "+fmt(d.movingRightAscension)+"°, склонение "+fmt(d.movingDeclination)+"°."+ 
-   " AD движущегося промиссора — "+fmt(d.promissorAscensionalDifference)+"°, AD фиксированного сигнификатора — "+fmt(d.significatorAscensionalDifference)+"°. Выбрана "+(d.selectedSemiArc==="nocturnal"?"ночная":"дневная")+" полу́дуга движущейся точки "+fmt(d.semiArc)+"° (DSA "+fmt(d.diurnalSemiArc)+"°, NSA "+fmt(d.nocturnalSemiArc)+"°); меридианное расстояние фиксированной точки — "+fmt(d.meridianDistance)+"°, отношение — "+fmt(d.proportionalRatio)+"."+ 
-   " SRC = "+fmt(d.src)+"°, SOR = "+fmt(d.sor)+"°, разность = "+fmt(d.srcSorDifference)+"°, пропорциональная часть = "+fmt(d.proportionalPart)+"°; итоговая геометрическая дуга = "+fmt(d.directionalArc)+"°."+ 
+   " Квадрант фиксированной точки — "+(Number.isInteger(d.quadrant)?d.quadrant:"не определён")+"; она находится "+side+". Координаты фиксированной точки: RA "+shown(d.fixedRightAscension)+"°, склонение "+shown(d.fixedDeclination)+"°; движущейся точки: RA "+shown(d.movingRightAscension)+"°, склонение "+shown(d.movingDeclination)+"°."+
+   " AD движущегося промиссора — "+shown(d.promissorAscensionalDifference??d.ascensionalDifference)+"°, AD фиксированного сигнификатора — "+shown(d.significatorAscensionalDifference)+"°. Выбрана "+semiArcName+" полу́дуга движущейся точки "+shown(d.semiArc)+"° (DSA "+shown(d.diurnalSemiArc)+"°, NSA "+shown(d.nocturnalSemiArc)+"°); меридианное расстояние фиксированной точки — "+shown(d.meridianDistance)+"°, отношение — "+shown(d.proportionalRatio)+"."+
+   " SRC = "+shown(d.src)+"°, SOR = "+shown(d.sor)+"°, разность = "+shown(d.srcSorDifference)+"°, пропорциональная часть = "+shown(d.proportionalPart)+"°; итоговая геометрическая дуга = "+shown(d.directionalArc??d.arc)+"°."+
    " Это адресное описание именно рассчитанной пары и её фактических координат, а не готовое предсказание. Метод остаётся исследовательским: численная эквивалентность GERMES 2.43 и универсальная конвенция датировки не подтверждены.";
-  return Object.freeze({...d,heading:moving+" → "+fixed+(d.aspect?" · "+d.aspect+" "+d.aspectSide:"")+" · "+motion,text});
+  return Object.freeze({...d,heading:moving+" → "+fixed+(d.aspect?" · "+d.aspect+" "+(d.aspectSide||""): "")+" · "+motion,text});
  }));
 }
