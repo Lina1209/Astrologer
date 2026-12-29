@@ -483,3 +483,28 @@ export function interpretAspectConfigurationContext({aspects=[],positions={},cus
   return Object.freeze({...pattern,apex,base:Object.freeze(base),rulerInvolved,planetDetails:Object.freeze(details),context,text:pattern.text+" "+context});
  }));
 }
+
+
+/**
+ * Pair-specific reading for the limited Ptolemy / Placidus-classic research
+ * outputs. Every sentence is assembled from the exact row's calculated data.
+ */
+export function interpretPlacidianDirectionPairs(directions = []) {
+ return Object.freeze(directions.map(d => {
+  const motion=d.direction==="converse"?"классическая обратная (фиксированная и движущаяся точки поменяны ролями)":"прямая";
+  const aspect=d.aspect
+   ? " Аспектная цель: "+d.aspect+" "+d.aspectSide+" ("+fmt(d.aspectAngle)+"°), координата луча "+fmt(d.aspectRayLongitude)+"°; высота луча "+fmt(d.aspectRayAltitude)+"°."
+   : "";
+  const altitudeBasis=d.aspect
+   ? " Для прямого направления квадрант фиксированной аспектной цели определён по её фактической высоте; для converse фиксированной становится натальная точка."
+   : "";
+  const text="Пара "+d.promissor+" → "+d.significator+". Режим: "+motion+"; фиксированный сигнификатор — "+d.significator+", движущийся промиссор — "+d.promissor+"."+aspect+
+   " Квадрант фиксированной точки: "+d.quadrant+"; сторона горизонта: "+(d.fixedSignificatorSide==="below-horizon"?"под горизонтом":"над горизонтом")+
+   ". Прямое восхождение сигнификатора — "+fmt(d.rightAscensionSignificator??d.significatorRightAscension??NaN)+"°; прямое восхождение промиссора — "+fmt(d.rightAscensionPromissor??d.promissorRightAscension??NaN)+"°."+
+   " Склонение промиссора — "+fmt(d.promissorDeclination??d.declinationPromissor??NaN)+"°; его AD — "+fmt(d.promissorAscensionalDifference)+"°; AD сигнификатора — "+fmt(d.significatorAscensionalDifference)+"°."+
+   " Выбрана "+(d.selectedSemiArc==="nocturnal"?"ночная":"дневная")+" полу́дуга промиссора "+fmt(d.semiArc)+"° (DSA "+fmt(d.diurnalSemiArc)+"°, NSA "+fmt(d.nocturnalSemiArc)+"°); расстояние сигнификатора до соответствующего меридиана — "+fmt(d.meridianDistance)+"°, отношение — "+fmt(d.proportionalRatio)+"."+
+   " SRC = "+fmt(d.src)+"°, SOR = "+fmt(d.sor)+"°, разность = "+fmt(d.srcSorDifference)+"°, пропорциональная часть = "+fmt(d.proportionalPart)+"°; итоговая геометрическая дуга = "+fmt(d.directionalArc)+"°."+altitudeBasis+
+   " Это адресное описание именно рассчитанной пары, а не готовое предсказание. Вывод остаётся исследовательским: численная эквивалентность GERMES 2.43 и универсальная конвенция датировки не подтверждены.";
+  return Object.freeze({...d,heading:d.promissor+" → "+d.significator+(d.aspect?" · "+d.aspect+" "+d.aspectSide:"")+" · "+motion,text});
+ }));
+}
