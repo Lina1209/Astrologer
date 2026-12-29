@@ -34,8 +34,8 @@ test("production browser loads Swiss Ephemeris WASM and builds a natal chart", a
     mimeType: "application/json",
     buffer: Buffer.from(JSON.stringify(syntheticReferenceFixture))
   });
-  await expect(page.locator("#germesReferenceStatus")).toContainText("Эталон принят: GERMES 2.43");
-  await expect(page.locator("#germesReferenceDetails")).toContainText("SYNTHETIC_TEST_FIXTURE_NOT_A_GERMES_EXPORT");
+  await expect(page.locator("#germesReferenceStatus")).toContainText("Файл принят по формату (заявлен как GERMES 2.43)");
+  await expect(page.locator("#germesReferenceStatus")).toContainText("SYNTHETIC_TEST_FIXTURE_NOT_A_GERMES_EXPORT");
   await expect(page.locator("#germesReferenceDetails")).toContainText("SYNTHETIC TEST DATA ONLY");
   await expect(page.locator("#germesReferenceDetails")).toContainText("Sun");
   await expect(page.locator("#germesReferenceDetails")).toContainText("294.50000000");
