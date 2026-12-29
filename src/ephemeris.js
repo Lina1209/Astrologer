@@ -194,6 +194,7 @@ export function calculateGeocentricPositions(input) {
     ...meanApogee,
     longitude: (meanApogee.longitude + 180) % 360,
     latitude: -meanApogee.latitude,
+    latitudeSpeed: -meanApogee.latitudeSpeed,
     method: "Точка, противоположная среднему лунному апогею Swiss Ephemeris 3.02.00"
   });
 
