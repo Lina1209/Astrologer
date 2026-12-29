@@ -167,12 +167,19 @@ test("does not duplicate coincident meridian directions and respects the maximum
 
 
 test("meridian arc builder collapses the 0 and 180 degree direct/converse boundaries", () => {
-  assert.deepEqual(buildMeridianArcOptions(0, true), [{ motion: "Совпадение", arc: 0 }]);
-  assert.deepEqual(buildMeridianArcOptions(180, true), [{ motion: "Прямая/обратная", arc: 180 }]);
+  assert.deepEqual(buildMeridianArcOptions(0, true), [{
+    motion: "Совпадение", arc: 0, arcBoundary: "conjunction", arcSignAmbiguous: false
+  }]);
+  assert.deepEqual(buildMeridianArcOptions(180, true), [{
+    motion: "Прямая/обратная", arc: 180, arcBoundary: "half-circle", arcSignAmbiguous: true
+  }]);
   assert.deepEqual(buildMeridianArcOptions(90, true), [
-    { motion: "Прямая", arc: 90 }, { motion: "Обратная", arc: 270 }
+    { motion: "Прямая", arc: 90, arcBoundary: null, arcSignAmbiguous: false },
+    { motion: "Обратная", arc: 270, arcBoundary: null, arcSignAmbiguous: false }
   ]);
-  assert.deepEqual(buildMeridianArcOptions(90, false), [{ motion: "Прямая", arc: 90 }]);
+  assert.deepEqual(buildMeridianArcOptions(90, false), [{
+    motion: "Прямая", arc: 90, arcBoundary: null, arcSignAmbiguous: false
+  }]);
   assert.throws(() => buildMeridianArcOptions(360), /диапазоне/);
 });
 
