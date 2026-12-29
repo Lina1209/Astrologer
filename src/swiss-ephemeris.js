@@ -121,8 +121,8 @@ function calculatePoint(engine, jdUT, body, name) {
     );
   }
   const [longitude, latitude, distance, speed, latitudeSpeed, distanceSpeed] = result.xx;
-  if (![longitude, latitude, distance, speed].every(Number.isFinite)) {
-    throw new Error("Swiss Ephemeris вернул некорректные координаты для «" + name + "».");
+  if (![longitude, latitude, distance, speed, latitudeSpeed, distanceSpeed].every(Number.isFinite)) {
+    throw new Error("Swiss Ephemeris вернул неполные координаты или скорости для «" + name + "».");
   }
   return Object.freeze({
     longitude: ((longitude % 360) + 360) % 360,
@@ -214,7 +214,8 @@ export function calculateSwissHousesSync(input, latitude, longitude, houseSystem
   const ascendant = angles[engine.SE_ASC];
   const midheaven = angles[engine.SE_MC];
   const vertex = angles[engine.SE_VERTEX];
-  if (![ascendant, midheaven].every(Number.isFinite)) {
+  const ramc = angles[engine.SE_ARMC];
+  if (![ascendant, midheaven, ramc].every(Number.isFinite)) {
     throw new Error("Swiss Ephemeris вернул некорректные углы карты.");
   }
   return Object.freeze({
@@ -230,7 +231,7 @@ export function calculateSwissHousesSync(input, latitude, longitude, houseSystem
     angles: Object.freeze({
       ascendant,
       midheaven,
-      ramc: angles[engine.SE_ARMC],
+      ramc,
       descendant: (ascendant + 180) % 360,
       imumCoeli: (midheaven + 180) % 360,
       vertex: Number.isFinite(vertex) ? vertex : null
