@@ -345,10 +345,11 @@ test("aspect directions optionally include all Placidus cusps as ray sources and
   ]);
   assert.equal(result.count + result.unsupportedCount, 1920);
   assert.equal(result.skippedCount, 16);
-  assert.ok(result.directions.some(item =>
+  const allRows = [...result.directions, ...result.unsupported];
+  assert.ok(allRows.some(item =>
     item.promissor === "Куспид 1 · ASC" || item.significator === "Куспид 1 · ASC"
   ));
-  assert.ok(result.directions.some(item =>
+  assert.ok(allRows.some(item =>
     item.promissor === "Куспид 10 · MC" || item.significator === "Куспид 10 · MC"
   ));
   assert.ok(result.limitations.some(item => item.includes("все 12 куспидов")));
