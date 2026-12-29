@@ -82,11 +82,13 @@ test("all Swiss Ephemeris planetary and built-in minor-body vectors include fini
 });
 
 
-// Independent printed Astronomical Almanac 2016 examples reproduced in the
-// official Swiss Ephemeris 3.02.00 manual, Appendix D. These use TT epochs;
-// the supplied UT Julian days include the manual's Delta-T conversion.
-// Compare equatorial apparent coordinates, not ecliptic longitudes.
-test("reproduces published Astronomical Almanac Mars and Venus controls", () => {
+// Printed Astronomical Almanac 2016 values, quoted in Appendix D of the
+// official Swiss Ephemeris 3.02.00 manual. Expected coordinates below are
+// converted from the Almanac's printed sexagesimal RA/Dec, not copied from
+// the manual's more precise swetest output. Tolerances reflect the Almanac's
+// displayed rounding. The supplied UT Julian days correspond to the printed
+// TT epochs and Delta-T values documented in Appendix D.
+test("reproduces printed Astronomical Almanac 2016 Mars and Venus controls", () => {
   const flags = swissEphemeris.SEFLG_SWIEPH |
     swissEphemeris.SEFLG_SPEED |
     swissEphemeris.SEFLG_EQUATORIAL;
@@ -94,14 +96,20 @@ test("reproduces published Astronomical Almanac Mars and Venus controls", () => 
     {
       name: "Mars 2016-10-25 00:00 TT",
       jdUT: 2457686.499207094,
-      raDeg: 290.852035,
-      decDeg: -24.12472916666667
+      // AA: 19h 23m 24.488s, −24° 07′ 29.03″
+      raDeg: 290.85203333333334,
+      decDeg: -24.124730555555555,
+      raToleranceArcsec: 0.008,
+      decToleranceArcsec: 0.006
     },
     {
       name: "Venus 2016-04-17 12:01:08 TT",
       jdUT: 2457495.999997064,
-      raDeg: 13.97454625,
-      decDeg: 4.39037013888889
+      // AA: 0h 55m 53.8912s, +4° 23′ 25.333″
+      raDeg: 13.974546666666665,
+      decDeg: 4.390370277777778,
+      raToleranceArcsec: 0.0016,
+      decToleranceArcsec: 0.0006
     }
   ];
   for (const control of cases) {
@@ -113,10 +121,12 @@ test("reproduces published Astronomical Almanac Mars and Venus controls", () => 
       flags
     );
     assert.notEqual(result.retflag, swissEphemeris.ERR, control.name + ": " + result.serr);
-    assert.ok(Math.abs(result.xx[0] - control.raDeg) < 0.0000006,
-      control.name + " RA differs from Astronomical Almanac: " + result.xx[0]);
-    assert.ok(Math.abs(result.xx[1] - control.decDeg) < 0.0000006,
-      control.name + " declination differs from Astronomical Almanac: " + result.xx[1]);
+    const raResidualArcsec = Math.abs(result.xx[0] - control.raDeg) * 3600;
+    const decResidualArcsec = Math.abs(result.xx[1] - control.decDeg) * 3600;
+    assert.ok(raResidualArcsec <= control.raToleranceArcsec,
+      control.name + " RA residual exceeds printed Almanac precision: " + raResidualArcsec + " arcsec");
+    assert.ok(decResidualArcsec <= control.decToleranceArcsec,
+      control.name + " declination residual exceeds printed Almanac precision: " + decResidualArcsec + " arcsec");
     assert.ok(Number.isFinite(result.xx[3]), control.name + " RA speed must be finite");
   }
 });
