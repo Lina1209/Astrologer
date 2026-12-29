@@ -82,10 +82,17 @@ export function buildMeridianArcOptions(directArc, includeConverse = true) {
   const semicircle = Math.abs(directArc - 180) < 1e-10;
   const arcs = [{
     motion: coincident ? "Совпадение" : semicircle ? "Прямая/обратная" : "Прямая",
-    arc: coincident ? 0 : semicircle ? 180 : directArc
+    arc: coincident ? 0 : semicircle ? 180 : directArc,
+    arcBoundary: coincident ? "conjunction" : semicircle ? "half-circle" : null,
+    arcSignAmbiguous: semicircle
   }];
   if (includeConverse && !coincident && !semicircle) {
-    arcs.push({ motion: "Обратная", arc: 360 - directArc });
+    arcs.push({
+      motion: "Обратная",
+      arc: 360 - directArc,
+      arcBoundary: null,
+      arcSignAmbiguous: false
+    });
   }
   return Object.freeze(arcs.map(item => Object.freeze(item)));
 }
