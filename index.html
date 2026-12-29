@@ -760,7 +760,7 @@ document.getElementById("chartForm").addEventListener("submit",async e=>{
       const directionResult=calculateMeridianPrimaryDirections({
         natalInstant:instant,
         natalPositions:result.positions,
-        natalAngles:{mc:houses.midheaven},
+        natalAngles:{mc:houses.midheaven,asc:houses.ascendant},
         key:document.getElementById("directionKey").value,
         maxYears:Number(document.getElementById("directionMaxYears").value),
         includeConverse:true,
