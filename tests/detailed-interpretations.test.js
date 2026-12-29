@@ -343,3 +343,14 @@ test("OA/OD readings explicitly preserve the ambiguous 180-degree boundary",()=>
  assert.match(item.text,/знак направления неоднозначен/);
  assert.match(item.text,/Десцендент/);
 });
+
+test("OA/OD reading identifies a chart angle when it is the promissor",()=>{
+ const [item]=interpretHorizonAngleDirections([{
+  promissor:"MC",promissorSource:"angle",significator:"ASC",coordinate:"OA",
+  rightAscension:180,declination:0,ascensionalDifference:0,
+  obliqueCoordinate:180,natalAngleCoordinate:270,arc:-90,motion:"Обратная",
+  arcBoundary:null,arcSignAmbiguous:false,ageYears:90,
+  date:"2090-01-01T00:00:00.000Z",key:"Ptolemy"
+ }]);
+ assert.match(item.text,/MC \(натальный угол/);
+});
