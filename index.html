@@ -757,6 +757,11 @@ document.getElementById("chartForm").addEventListener("submit",async e=>{
         sunLongitude:progression.positions["Солнце"].longitude,
         moonLongitude:progression.positions["Луна"].longitude
       }):null;
+      pendingArchiveRecord={...pendingArchiveRecord,
+        latitude:latitudeText?Number(latitudeText):null,longitude:longitudeText?Number(longitudeText):null,
+        houseSystem:progressedHouses?.houseSystem||pendingArchiveRecord.houseSystem,
+        angles:progressedHouses?{Asc:progressedHouses.ascendant,Desc:progressedHouses.descendant,MC:progressedHouses.midheaven,IC:progressedHouses.imumCoeli,...(progressedSensitive?{Vertex:progressedSensitive.vertex,PartOfFortune:progressedSensitive.partOfFortune}:{})}:{},
+        cusps,aspects:findAspects(progression.positions)};
       const progressedSensitiveRows=progressedSensitive?[[ "Vertex",progressedSensitive.vertex ],[ "Парс Фортуны",progressedSensitive.partOfFortune ]]
         .map(([name,value])=>"<tr><td>"+name+"</td><td>"+value.toFixed(5)+"°</td><td>"+esc(zodiacPosition(value).formatted)+"</td></tr>").join(""):"";
       const progressedSensitiveInterpretations=progressedSensitive?interpretSensitivePoints({
@@ -946,6 +951,10 @@ document.getElementById("chartForm").addEventListener("submit",async e=>{
       const lunarHouses=calculateAnglesAndHouses({instant:lunar.instant,latitude:returnLatitude,longitude:returnLongitude,houseSystem:returnHouseSystem});
       const solarAspects=findAspects(solar.positions),lunarAspects=findAspects(lunar.positions);
       const solarSensitive=calculateSensitivePoints({instant:solar.instant,latitude:returnLatitude,longitude:returnLongitude,ascendant:solarHouses.ascendant,sunLongitude:solar.positions["Солнце"].longitude,moonLongitude:solar.positions["Луна"].longitude});
+      pendingArchiveRecord={...pendingArchiveRecord,name:"Соляр, лунар и солнечная дуга · "+year,instant:solar.instant,
+        latitude:returnLatitude,longitude:returnLongitude,houseSystem:solarHouses.houseSystem,
+        positions:solar.positions,angles:{Asc:solarHouses.ascendant,Desc:solarHouses.descendant,MC:solarHouses.midheaven,IC:solarHouses.imumCoeli,Vertex:solarSensitive.vertex,PartOfFortune:solarSensitive.partOfFortune},
+        cusps:solarHouses.cusps,aspects:solarAspects};
       const lunarSensitive=calculateSensitivePoints({instant:lunar.instant,latitude:returnLatitude,longitude:returnLongitude,ascendant:lunarHouses.ascendant,sunLongitude:lunar.positions["Солнце"].longitude,moonLongitude:lunar.positions["Луна"].longitude});
       const solarWheelPoints={...Object.fromEntries(Object.entries(solar.positions).map(([n,p])=>[n,p.longitude])),Ascendant:solarHouses.ascendant,Descendant:solarHouses.descendant,MC:solarHouses.midheaven,IC:solarHouses.imumCoeli,Vertex:solarSensitive.vertex,"Парс Фортуны":solarSensitive.partOfFortune};
       const lunarWheelPoints={...Object.fromEntries(Object.entries(lunar.positions).map(([n,p])=>[n,p.longitude])),Ascendant:lunarHouses.ascendant,Descendant:lunarHouses.descendant,MC:lunarHouses.midheaven,IC:lunarHouses.imumCoeli,Vertex:lunarSensitive.vertex,"Парс Фортуны":lunarSensitive.partOfFortune};
