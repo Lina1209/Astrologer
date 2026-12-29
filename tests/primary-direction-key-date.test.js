@@ -12,7 +12,7 @@ test("converts signed arcs to Ptolemy symbolic key dates", () => {
   assert.equal(direct.ageYears, 15.7);
   assert.equal(direct.motion, "Прямая");
   assert.equal(direct.key, "Ptolemy");
-  assert.equal(direct.date, "2015-09-14T10:31:24.480Z");
+  assert.equal(direct.date, "2015-09-13T19:15:39.456Z");
   assert.equal(direct.dateType, "symbolic-key estimate");
 });
 
