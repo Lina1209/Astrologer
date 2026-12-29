@@ -329,3 +329,35 @@ test("non-zero declination control checks AD, SRC/SOR and proportional direct/co
   assert.ok(Math.abs(converse.proportionalPart - 1.537743468) < 1e-8);
   assert.ok(Math.abs(converse.directionalArc - 338.462256532) < 1e-8);
 });
+
+
+test("aspect directions optionally include all Placidus cusps as ray sources and targets", () => {
+  const result = calculatePtolemyNatalAspectDirections({
+    ...base,
+    includeHouseCusps: true
+  });
+  assert.equal(result.includedObjects.length, 4);
+  assert.equal(result.includedHouseCusps.length, 12);
+  assert.deepEqual(result.includedHouseCusps, [
+    "Куспид 1 · ASC", "Куспид 2", "Куспид 3", "Куспид 4 · IC",
+    "Куспид 5", "Куспид 6", "Куспид 7 · DSC", "Куспид 8",
+    "Куспид 9", "Куспид 10 · MC", "Куспид 11", "Куспид 12"
+  ]);
+  assert.equal(result.count + result.unsupportedCount, 1920);
+  assert.equal(result.skippedCount, 16);
+  assert.ok(result.directions.some(item =>
+    item.promissor === "Куспид 1 · ASC" || item.significator === "Куспид 1 · ASC"
+  ));
+  assert.ok(result.directions.some(item =>
+    item.promissor === "Куспид 10 · MC" || item.significator === "Куспид 10 · MC"
+  ));
+  assert.ok(result.limitations.some(item => item.includes("все 12 куспидов")));
+});
+
+test("aspect direction cusp inclusion is opt-in and validates its flag", () => {
+  const result = calculatePtolemyNatalAspectDirections(base);
+  assert.deepEqual(result.includedHouseCusps, []);
+  assert.throws(() => calculatePtolemyNatalAspectDirections({
+    ...base, includeHouseCusps: "yes"
+  }), /логическим значением/);
+});
