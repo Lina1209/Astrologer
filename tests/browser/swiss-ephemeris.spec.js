@@ -194,6 +194,21 @@ test("production browser loads Swiss Ephemeris WASM and builds a natal chart", a
   await secondHouseCusp.dispatchEvent("click");
   await expect(result.locator(".wheel-inspector").last()).toContainText("Куспид 1-го дома · вторая карта");
   await expect(result.locator(".wheel-inspector").last()).not.toContainText("Долгота куспида не найдена");
+  // Planet markers in both synastry rings must resolve against their own
+  // chart context, not reuse the interpretation from the other person.
+  const firstSynastrySun = result.locator('svg[data-wheel-chart="Синастрия · две натальные карты"] [data-wheel-planet="Солнце"][data-wheel-ring="primary"]');
+  const secondSynastrySun = result.locator('svg[data-wheel-chart="Синастрия · две натальные карты"] [data-wheel-planet="Солнце"][data-wheel-ring="secondary"]');
+  await expect(firstSynastrySun).toHaveCount(1);
+  await expect(secondSynastrySun).toHaveCount(1);
+  await firstSynastrySun.click();
+  await expect(result.locator(".wheel-inspector").last()).toContainText("Солнце");
+  await expect(result.locator(".wheel-inspector").last().locator("p")).toHaveCount(1);
+  const firstSunReading = await result.locator(".wheel-inspector").last().locator("p").textContent();
+  await secondSynastrySun.click();
+  await expect(result.locator(".wheel-inspector").last()).toContainText("Солнце · второй круг");
+  await expect(result.locator(".wheel-inspector").last().locator("p")).toHaveCount(1);
+  const secondSunReading = await result.locator(".wheel-inspector").last().locator("p").textContent();
+  expect(secondSunReading).not.toBe(firstSunReading);
 
   await page.locator('[data-mode="transits"]').click();
   await page.locator("#transitDateTime").fill("2000-02-01T12:00");
