@@ -161,6 +161,16 @@ test("supports classical converse and both aspect direction modes", () => {
   assert.equal(converse.count + converse.unsupportedCount, 96);
   assert.equal(both.count + both.unsupportedCount, 192);
   assert.ok(converse.directions.every(item => item.direction === "converse"));
+  // In classical converse the natal point is fixed (its quadrant selects
+  // DSA/NSA), while the aspect ray is the moving promissor (its AD sets
+  // the semi-arc). Do not select the branch from the ray's own horizon side.
+  assert.ok(converse.directions.every(item => {
+    const expectedSemiArc = item.quadrant === 1 || item.quadrant === 2
+      ? 90 - item.promissorAscensionalDifference
+      : 90 + item.promissorAscensionalDifference;
+    return Math.abs(item.semiArc - expectedSemiArc) < 1e-10 &&
+      item.semiArcPoint === "promissor";
+  }));
   assert.ok(both.directions.some(item => item.direction === "direct"));
   assert.ok(both.directions.some(item => item.direction === "converse"));
 });
