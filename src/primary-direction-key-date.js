@@ -1,9 +1,10 @@
 /**
- * Explicit symbolic-key conversion for a signed primary-direction arc.
+ * Explicit symbolic-key conversion for a method-approved signed primary arc.
  *
- * The caller must supply a signed arc under its chosen tradition's
- * convention. This helper does not infer direction, resolve duplicate
- * events, or establish equivalence with a commercial astrology program.
+ * Direct motion and modern reverse-motion converse are distinct from the
+ * historical/classical converse, which exchanges promissor/significator roles
+ * while retaining the ordinary east-to-west primary motion. This helper
+ * therefore refuses to encode classical converse as a negative arc.
  */
 const DAY_MS = 86400000;
 const TROPICAL_YEAR_DAYS = 365.2422;
@@ -14,7 +15,7 @@ const KEYS = Object.freeze({
 
 function parseZonedInstant(value) {
   if (typeof value !== "string" ||
-      !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,9})?(?:Z|[+-]\d{2}:\d{2})$/.test(value)) {
+      !/^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,9})?(?:Z|[+-]\\d{2}:\\d{2})$/.test(value)) {
     throw new TypeError("Нужен ISO-момент рождения с часовым поясом.");
   }
   const date = new Date(value);
@@ -22,29 +23,37 @@ function parseZonedInstant(value) {
   return date;
 }
 
-/** Map a normalized [0, 360) arc to its shortest signed representation. */
-export function shortestSignedPrimaryArc(arc) {
-  if (!Number.isFinite(arc) || arc < 0 || arc >= 360) {
-    throw new RangeError("Нормализованная дуга должна находиться в диапазоне [0°, 360°).");
-  }
-  return ((arc + 540) % 360) - 180;
-}
-
-/** Convert a tradition-signed arc to an explicitly labeled symbolic key date. */
+/** Convert an explicitly classified signed arc to a symbolic key date. */
 export function convertPrimaryDirectionArcToKeyDate({
-  natalInstant, signedArc, key = "ptolemy"
+  natalInstant, signedArc, key = "ptolemy", directionConvention
 } = {}) {
   const birth = parseZonedInstant(natalInstant);
+  if (!["direct", "modern-converse"].includes(directionConvention)) {
+    throw new RangeError(
+      "Укажите direct или modern-converse. Классическая converse требует перестановки ролей в самом расчёте и не кодируется отрицательной дугой."
+    );
+  }
   if (!Number.isFinite(signedArc) || signedArc < -180 || signedArc > 180) {
     throw new RangeError("Знаковая дуга должна находиться в диапазоне от −180° до +180°.");
+  }
+  if (directionConvention === "direct" && signedArc < 0) {
+    throw new RangeError("Для direct нужна неотрицательная дуга.");
+  }
+  if (directionConvention === "modern-converse" && signedArc > 0) {
+    throw new RangeError("Для modern-converse нужна неположительная дуга.");
   }
   if (!KEYS[key]) throw new RangeError("Поддерживаемые ключи: Ptolemy и Naibod.");
   const coincident = Math.abs(signedArc) < 1e-10;
   const halfCircle = Math.abs(Math.abs(signedArc) - 180) < 1e-10;
   const ageYears = Math.abs(signedArc) / KEYS[key].degreesPerYear;
+  const motion = coincident ? "Совпадение"
+    : halfCircle ? "Прямая/обратная (граница 180°)"
+    : directionConvention === "direct" ? "Прямая"
+    : "Обратная (современная конвенция)";
   return Object.freeze({
     signedArc: Number(signedArc.toFixed(8)),
-    motion: coincident ? "Совпадение" : halfCircle ? "Прямая/обратная" : signedArc > 0 ? "Прямая" : "Обратная",
+    directionConvention,
+    motion,
     arcBoundary: coincident ? "conjunction" : halfCircle ? "half-circle" : null,
     arcSignAmbiguous: halfCircle,
     key: KEYS[key].label,
