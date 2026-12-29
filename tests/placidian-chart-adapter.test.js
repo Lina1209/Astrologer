@@ -208,3 +208,43 @@ test("rejects unknown regional convention at the public aspect-direction adapter
     ...base, regionMode: "guess"
   }), /конвенция региона/);
 });
+
+import { placidianRayQuadrant } from "../src/placidian-chart-adapter.js";
+
+test("classifies all four local-sphere quadrants from independent equatorial fixtures", () => {
+  const fixtures = [
+    { rightAscension: 30, expectedQuadrant: 4, expectedAltitudeSign: 1 },
+    { rightAscension: 330, expectedQuadrant: 3, expectedAltitudeSign: 1 },
+    { rightAscension: 150, expectedQuadrant: 1, expectedAltitudeSign: -1 },
+    { rightAscension: 210, expectedQuadrant: 2, expectedAltitudeSign: -1 }
+  ];
+  for (const fixture of fixtures) {
+    const result = placidianRayQuadrant({
+      rightAscension: fixture.rightAscension,
+      declination: 0,
+      geographicLatitude: 40,
+      rightAscensionMC: 0
+    });
+    assert.equal(result.status, "ok");
+    assert.equal(result.quadrant, fixture.expectedQuadrant);
+    assert.equal(Math.sign(result.altitude), fixture.expectedAltitudeSign);
+  }
+});
+
+test("normalizes RA across zero and leaves horizon/meridian boundaries unclassified", () => {
+  const wrapped = placidianRayQuadrant({
+    rightAscension: 350, declination: 0, geographicLatitude: 40, rightAscensionMC: 10
+  });
+  assert.equal(wrapped.quadrant, 3);
+  assert.equal(wrapped.meridianDelta, -20);
+  const horizon = placidianRayQuadrant({
+    rightAscension: 90, declination: 0, geographicLatitude: 0, rightAscensionMC: 0
+  });
+  assert.equal(horizon.status, "boundary");
+  assert.equal(horizon.quadrant, null);
+  const meridian = placidianRayQuadrant({
+    rightAscension: 0, declination: 0, geographicLatitude: 40, rightAscensionMC: 0
+  });
+  assert.equal(meridian.status, "boundary");
+  assert.equal(meridian.quadrant, null);
+});
