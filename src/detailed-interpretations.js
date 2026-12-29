@@ -498,7 +498,7 @@ export function interpretPlacidianDirectionPairs(directions = []) {
   const side=d.fixedSignificatorSide==="below-horizon"?"под горизонтом":d.fixedSignificatorSide==="above-horizon"?"над горизонтом":"сторона горизонта не указана";
   const semiArcName=d.selectedSemiArc==="nocturnal"?"ночная":d.selectedSemiArc==="diurnal"?"дневная":"не определена";
   const aspect=d.aspect
-   ? " Аспектная цель построена от "+(d.aspectSourceName||d.promissor)+": "+d.aspect+" "+(d.aspectSide||"сторона не указана")+" ("+shown(d.aspectAngle)+"°), долгота луча "+shown(d.aspectRayLongitude)+"°, высота луча "+shown(d.aspectRayAltitude)+"°."
+   ? " Аспектная цель построена от "+(d.aspectSourceName||d.significator)+": "+d.aspect+" "+(d.aspectSide||"сторона не указана")+" ("+shown(d.aspectAngle)+"°), долгота луча "+shown(d.aspectRayLongitude)+"°, высота луча "+shown(d.aspectRayAltitude)+"°."
    : "";
   const text="Исходная пара "+d.promissor+" / "+d.significator+". Фактическая геометрия: движется "+moving+", фиксирован "+fixed+"; режим — "+motion+"."+aspect+
    " Квадрант фиксированной точки — "+(Number.isInteger(d.quadrant)?d.quadrant:"не определён")+"; она находится "+side+". Координаты фиксированной точки: RA "+shown(d.fixedRightAscension)+"°, склонение "+shown(d.fixedDeclination)+"°; движущейся точки: RA "+shown(d.movingRightAscension)+"°, склонение "+shown(d.movingDeclination)+"°."+
