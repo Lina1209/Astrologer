@@ -294,3 +294,38 @@ test("hand-calculated zero-declination direct/converse control", () => {
   assert.equal(converse.sor, 340);
   assert.equal(converse.directionalArc, 340);
 });
+
+
+test("non-zero declination control checks AD, SRC/SOR and proportional direct/converse arcs", () => {
+  const direct = calculatePtolemySemiArcDirection({
+    significator: { name: "Fixed", rightAscension: 100, declination: 10 },
+    promissor: { name: "Moving", rightAscension: 80, declination: 5 },
+    geographicLatitude: 30,
+    rightAscensionMC: 130,
+    quadrant: 3
+  });
+  assert.equal(direct.status, "ok");
+  assert.ok(Math.abs(direct.significatorAscensionalDifference - 5.842971867) < 1e-8);
+  assert.ok(Math.abs(direct.promissorAscensionalDifference - 2.895333788) < 1e-8);
+  assert.ok(Math.abs(direct.meridianDistance - 30) < 1e-10);
+  assert.ok(Math.abs(direct.semiArc - 92.895333788) < 1e-8);
+  assert.ok(Math.abs(direct.src - 20) < 1e-10);
+  assert.ok(Math.abs(direct.sor - 17.052361921) < 1e-8);
+  assert.ok(Math.abs(direct.proportionalPart - 0.951922328) < 1e-8);
+  assert.ok(Math.abs(direct.directionalArc - 20.951922328) < 1e-8);
+
+  const converse = calculatePtolemySemiArcDirection({
+    significator: { name: "Original moving", rightAscension: 80, declination: 5 },
+    promissor: { name: "Original fixed", rightAscension: 100, declination: 10 },
+    geographicLatitude: 30,
+    rightAscensionMC: 130,
+    quadrant: 3
+  });
+  assert.equal(converse.status, "ok");
+  assert.ok(Math.abs(converse.meridianDistance - 50) < 1e-10);
+  assert.ok(Math.abs(converse.semiArc - 95.842971867) < 1e-8);
+  assert.ok(Math.abs(converse.src - 340) < 1e-10);
+  assert.ok(Math.abs(converse.sor - 342.947638079) < 1e-8);
+  assert.ok(Math.abs(converse.proportionalPart - 1.537743468) < 1e-8);
+  assert.ok(Math.abs(converse.directionalArc - 338.462256532) < 1e-8);
+});
