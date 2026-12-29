@@ -261,3 +261,36 @@ test("normalizes RA across zero and leaves horizon/meridian boundaries unclassif
   assert.equal(meridian.status, "boundary");
   assert.equal(meridian.quadrant, null);
 });
+
+
+import { calculatePtolemySemiArcDirection } from "../src/placidian-primary-directions.js";
+
+test("hand-calculated zero-declination direct/converse control", () => {
+  const direct = calculatePtolemySemiArcDirection({
+    significator: { name: "Fixed", rightAscension: 100, declination: 0 },
+    promissor: { name: "Moving", rightAscension: 80, declination: 0 },
+    geographicLatitude: 0,
+    rightAscensionMC: 130,
+    quadrant: 3
+  });
+  assert.equal(direct.status, "ok");
+  assert.equal(direct.meridianDistance, 30);
+  assert.equal(direct.semiArc, 90);
+  assert.equal(direct.src, 20);
+  assert.equal(direct.sor, 20);
+  assert.equal(direct.directionalArc, 20);
+
+  const converse = calculatePtolemySemiArcDirection({
+    significator: { name: "Original moving", rightAscension: 80, declination: 0 },
+    promissor: { name: "Original fixed", rightAscension: 100, declination: 0 },
+    geographicLatitude: 0,
+    rightAscensionMC: 130,
+    quadrant: 3
+  });
+  assert.equal(converse.status, "ok");
+  assert.equal(converse.meridianDistance, 50);
+  assert.equal(converse.semiArc, 90);
+  assert.equal(converse.src, 340);
+  assert.equal(converse.sor, 340);
+  assert.equal(converse.directionalArc, 340);
+});
