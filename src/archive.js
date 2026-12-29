@@ -46,7 +46,7 @@ function validateSnapshot(value) {
   const charts = value.charts.map((chart,index) => {
     if (!chart || typeof chart !== "object" || Array.isArray(chart) ||
         typeof chart.title !== "string" || !chart.title.trim() || chart.title.length > 240 ||
-        typeof chart.svg !== "string" || !/^<svg[\\s>]/i.test(chart.svg) || chart.svg.length > 500_000) {
+        typeof chart.svg !== "string" || !/^<svg(?:\s|>)/i.test(chart.svg) || chart.svg.length > 500_000) {
       throw new TypeError("Некорректная карта в снимке архива (№" + (index+1) + ").");
     }
     total += chart.svg.length + chart.title.length;
