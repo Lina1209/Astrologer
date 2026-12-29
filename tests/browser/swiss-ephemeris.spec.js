@@ -163,6 +163,8 @@ test("production browser loads Swiss Ephemeris WASM and builds a natal chart", a
   await page.locator("#birthDateB").fill("1998-06-20");
   await page.locator("#birthTimeB").fill("08:30");
   await page.locator("#birthPlaceB").fill("Семей, Казахстан");
+  // Exact time is supplied, so provide the second chart coordinates as well;
+  // without them the application correctly omits that chart's house cusps.
   await page.locator("#latitudeB").fill("50.41");
   await page.locator("#longitudeB").fill("80.23");
   await page.locator("#timezoneB").fill("Asia/Almaty");
