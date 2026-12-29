@@ -31,6 +31,27 @@ test("adapts a Placidus natal chart into all four significator quadrants", () =>
   assert.ok(result.limitations.some(item => item.includes("No key-based age/date conversion")));
 });
 
+test("returns the actual fixed and moving coordinates for direct and classical-converse pairs", () => {
+  const direct = calculatePtolemyNatalDirectionPairs({ ...base, directionMode: "direct" });
+  const converse = calculatePtolemyNatalDirectionPairs({ ...base, directionMode: "converse" });
+  const directPair = direct.directions.find(item =>
+    item.promissor === "Марс" && item.significator === "Солнце" && item.status === "ok"
+  );
+  const conversePair = converse.directions.find(item =>
+    item.promissor === "Марс" && item.significator === "Солнце" && item.status === "ok"
+  );
+  assert.ok(directPair);
+  assert.ok(conversePair);
+  assert.equal(directPair.fixedPointName, "Солнце");
+  assert.equal(directPair.movingPointName, "Марс");
+  assert.equal(conversePair.fixedPointName, "Марс");
+  assert.equal(conversePair.movingPointName, "Солнце");
+  assert.ok(Number.isFinite(directPair.fixedRightAscension));
+  assert.ok(Number.isFinite(directPair.movingRightAscension));
+  assert.ok(Number.isFinite(conversePair.fixedDeclination));
+  assert.ok(Number.isFinite(conversePair.movingDeclination));
+});
+
 test("requires Placidus rather than deriving quadrants from Whole Sign or equal houses", () => {
   assert.throws(() => calculatePtolemyNatalDirectionPairs({
     ...base, houseSystem: "whole-sign"
