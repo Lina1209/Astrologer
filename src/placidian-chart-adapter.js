@@ -12,6 +12,38 @@ import { calculatePtolemyDirectionSet } from "./placidian-primary-directions-set
 import { calculatePtolemySemiArcDirection } from "./placidian-primary-directions.js";
 import { buildZodiacalAspectPromissors, placidianAspectRaySemiArc } from "./primary-direction-aspect-promissors.js";
 
+
+const DEG = Math.PI / 180;
+
+/**
+ * Classify an equatorial point in the local-sphere quadrants.
+ * RA offset is RA(point) - RAMC; altitude is computed independently from
+ * the spherical horizon equation, rather than inferred from ecliptic houses.
+ */
+export function placidianRayQuadrant({
+  rightAscension, declination, geographicLatitude, rightAscensionMC
+} = {}) {
+  if (![rightAscension, declination, geographicLatitude, rightAscensionMC].every(Number.isFinite) ||
+      declination < -90 || declination > 90 ||
+      geographicLatitude <= -90 || geographicLatitude >= 90) {
+    throw new RangeError("Для квадранта нужны корректные экваториальные координаты и географическая широта.");
+  }
+  const delta = ((rightAscension - rightAscensionMC + 540) % 360) - 180;
+  const phi = geographicLatitude * DEG;
+  const dec = declination * DEG;
+  const sinAltitude = Math.sin(phi) * Math.sin(dec) +
+    Math.cos(phi) * Math.cos(dec) * Math.cos(delta * DEG);
+  const altitude = Math.asin(Math.max(-1, Math.min(1, sinAltitude))) / DEG;
+  if (Math.abs(altitude) < 1e-8 ||
+      Math.abs(delta) < 1e-8 || Math.abs(Math.abs(delta) - 180) < 1e-8) {
+    return Object.freeze({ quadrant: null, altitude, meridianDelta: delta, status: "boundary" });
+  }
+  const quadrant = altitude > 0
+    ? (delta < 0 ? 3 : 4)
+    : (delta > 0 ? 1 : 2);
+  return Object.freeze({ quadrant, altitude, meridianDelta: delta, status: "ok" });
+}
+
 function validateCusps(cusps, midheaven) {
   if (!Array.isArray(cusps) || cusps.length !== 12 ||
       cusps.some(value => !Number.isFinite(value) || value < 0 || value >= 360)) {
@@ -323,14 +355,7 @@ export function calculatePtolemyNatalAspectDirections({
   const directions = [];
   const skipped = [];
   const unsupported = [];
-  const signedAngle = value => ((value + 540) % 360) - 180;
-  const rayQuadrant = (ray, altitude) => {
-    const delta = signedAngle(ray.rightAscension - ramc);
-    if (Math.abs(altitude) < 1e-8 || Math.abs(delta) < 1e-8 ||
-        Math.abs(Math.abs(delta) - 180) < 1e-8) return null;
-    if (altitude > 0) return delta < 0 ? 3 : 4;
-    return delta > 0 ? 1 : 2;
-  };
+
   for (const natalSignificator of included) {
     const rays = buildZodiacalAspectPromissors({
       promissor: {
@@ -361,8 +386,14 @@ export function calculatePtolemyNatalAspectDirections({
         for (const mode of modes) {
           const fixedPoint = mode === "direct" ? ray : natalPromissor;
           const movingPoint = mode === "direct" ? natalPromissor : ray;
+          const rayGeometry = mode === "direct" ? placidianRayQuadrant({
+            rightAscension: ray.rightAscension,
+            declination: ray.declination,
+            geographicLatitude,
+            rightAscensionMC: ramc
+          }) : null;
           const quadrant = mode === "direct"
-            ? rayQuadrant(ray, geometry.altitude)
+            ? rayGeometry.quadrant
             : natalPromissor.quadrant;
           const common = {
             promissor: natalPromissor.name,
@@ -374,6 +405,7 @@ export function calculatePtolemyNatalAspectDirections({
             aspectRayLatitude: ray.eclipticLatitude,
             aspectRayAltitude: geometry.altitude,
             aspectRayMeridianDelta: geometry.rightAscensionOffsetFromMC,
+            quadrantGeometryStatus: rayGeometry?.status ?? "not-applicable",
             direction: mode,
             isConverse: mode === "converse"
           };
