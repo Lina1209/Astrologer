@@ -169,3 +169,10 @@ The MC/IC meridian arc builder now returns machine-readable boundary flags along
 ### Boundary semantics in symbolic key-date conversion
 
 The symbolic key-date helper now treats both signed representations of an exact 180° arc as direction-ambiguous ("Прямая/обратная"), with `arcBoundary: "half-circle"` and `arcSignAmbiguous: true`. It does not silently turn the conventional `-180°` representation into a converse direction. Exact 0° is separately marked as a conjunction. Meridian direction records preserve these boundary fields for downstream rendering and interpretation. The symbolic age remains an absolute magnitude and does not resolve the traditional direction convention.
+
+
+## Pair-addressed reading output
+
+The directions report now adds a separate reading for each supported ordinary pair and each supported zodiacal aspect-direction pair shown in the result table. The reading is generated from the row returned by the calculation kernel, not from a generic planet-only template. It names the actual fixed and moving points (including the classical-converse role exchange), prints their equatorial coordinates, the fixed point's quadrant and horizon side, the moving point's AD and selected semi-arc, the fixed point's meridian distance, SRC/SOR, proportional ratio, proportional part and final geometric arc. Aspect rows additionally identify the exact aspect side and the calculated aspect-ray longitude and altitude.
+
+The pair table and its reading list are limited to the first 100 supported rows in the interface to keep the report usable; the total count remains visible. Unsupported rows remain in their own diagnostic table and are not given invented numerical interpretations. This improves traceability from calculation to interpretation, but it does not establish numerical parity with GERMES 2.43 or validate the provisional symbolic key-date convention.
