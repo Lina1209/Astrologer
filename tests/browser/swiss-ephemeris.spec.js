@@ -20,21 +20,21 @@ test("production browser loads Swiss Ephemeris WASM and builds a natal chart", a
   await page.waitForLoadState("load", { timeout: 10_000 });
   await expect.poll(() => page.locator("html").getAttribute("data-app-ready"), { timeout: 10_000 }).toBe("true");
   await expect(page.getByRole("heading", { name: "Эталон GERMES 2.43" })).toBeVisible();
-  const germesSample = {
+  // Synthetic UI-only fixture. These values are NOT a real GERMES export and must never count as an accuracy benchmark.\n  const syntheticReferenceFixture = {
     schemaVersion: 1,
-    reference: { software: "GERMES", version: "2.43", sourceFile: "chart-export.csv (manually transcribed)", capturedAt: "2026-12-28T12:00:00Z", notes: "Browser integration fixture" },
+    reference: { software: "GERMES", version: "2.43", sourceFile: "SYNTHETIC_TEST_FIXTURE_NOT_A_GERMES_EXPORT.json", capturedAt: "2026-12-29T00:00:00Z", notes: "SYNTHETIC TEST DATA ONLY. Not measured in GERMES 2.43. Used only to test the importer UI; must never be used as an accuracy benchmark." },
     settings: { dateLocal: "2000-01-15", timeLocal: "12:00:00", timeZone: "Asia/Almaty", utcOffset: "+06:00", daylightSaving: false, latitudeDeg: 50.41, longitudeDeg: 80.23, zodiac: "tropical", ayanamsha: "none", center: "geocentric", houseSystem: "P", nodeType: "mean", apogeeType: "mean", deltaTSource: "Swiss Ephemeris" },
     epochs: { jdUT: null, jdTT: null },
     positions: { Sun: { longitudeDeg: 294.5, latitudeDeg: 0, longitudeSpeedDegPerDay: 1.018 } },
     angles: { ascendantDeg: 36.8, midheavenDeg: 276.1, vertexDeg: null, armcDeg: null, houseCuspsDeg: [] }
   };
   await page.locator("#germesReferenceFile").setInputFiles({
-    name: "germes-reference.json",
+    name: "synthetic-test-fixture-not-a-germes-export.json",
     mimeType: "application/json",
-    buffer: Buffer.from(JSON.stringify(germesSample))
+    buffer: Buffer.from(JSON.stringify(syntheticReferenceFixture))
   });
   await expect(page.locator("#germesReferenceStatus")).toContainText("Эталон принят: GERMES 2.43");
-  await expect(page.locator("#germesReferenceDetails")).toContainText("Sun");
+  await expect(page.locator("#germesReferenceDetails")).toContainText("SYNTHETIC_TEST_FIXTURE_NOT_A_GERMES_EXPORT");\n  await expect(page.locator("#germesReferenceDetails")).toContainText("SYNTHETIC TEST DATA ONLY");\n  await expect(page.locator("#germesReferenceDetails")).toContainText("Sun");
   await expect(page.locator("#germesReferenceDetails")).toContainText("294.50000000");
   await page.locator("#germesTabularFile").setInputFiles({
     name: "germes-export.csv",
