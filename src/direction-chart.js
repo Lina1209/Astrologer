@@ -21,11 +21,9 @@ export function renderDirectionalArcChart(items, {
     const angle = (degrees - 90) * Math.PI / 180;
     return [center + radius * Math.cos(angle), center + radius * Math.sin(angle)];
   };
-  const rings = [90, 180, 270, 360].map(degree => {
-    const r = radius * degree / 360;
-    return '<circle cx="'+center+'" cy="'+center+'" r="'+r+'" fill="none" stroke="currentColor" stroke-opacity=".18"/>' +
-      '<text x="'+center+'" y="'+(center-r-5)+'" text-anchor="middle" font-size="10" fill="currentColor">'+degree+'°</text>';
-  }).join("");
+  // The arc is encoded as an angular bearing; concentric degree rings would
+  // incorrectly imply that arc magnitude is also a radial distance.
+  const scale = '<circle cx="'+center+'" cy="'+center+'" r="'+radius+'" fill="none" stroke="currentColor" stroke-opacity=".35"/>';
   const axes = [0,90,180,270].map(degree => {
     const [x,y] = point(degree);
     return '<line x1="'+center+'" y1="'+center+'" x2="'+x+'" y2="'+y+'" stroke="currentColor" stroke-opacity=".3"/>' +
@@ -70,9 +68,9 @@ export function renderDirectionalArcChart(items, {
       '<p>'+escapeSvg(explanation)+'</p></li>';
   }).join("");
   return '<section class="direction-arc-chart"><h4>'+escapeSvg(title)+'</h4>' +
-    '<p class="hint">Полярная диаграмма рассчитанных направленных дуг. Положение луча показывает направление дуги по кругу; подпись сохраняет исходный знак (в том числе обратное направление), это не эклиптическая долгота.</p>' +
+    '<p class="hint">Полярная диаграмма рассчитанных направленных дуг. Угол луча показывает величину направленной дуги по кругу; радиус условный и не кодирует величину. Подпись сохраняет исходный знак (в том числе обратное направление); это не эклиптическая долгота.</p>' +
     '<div style="max-width:560px;margin:0 auto"><svg viewBox="0 0 '+size+' '+size+'" role="img" aria-label="'+escapeSvg(title)+'" style="width:100%;height:auto;color:var(--text)">' +
-    rings+axes+rays+'<circle cx="'+center+'" cy="'+center+'" r="3" fill="currentColor"/></svg></div>' +
+    scale+axes+rays+'<circle cx="'+center+'" cy="'+center+'" r="3" fill="currentColor"/></svg></div>' +
     '<ol>'+legend+'</ol>' +
     (valid.length>shown.length?'<p class="hint">Показаны '+shown.length+' из '+valid.length+' рассчитанных дуг.</p>':"")+
     (valid.length===0?'<p class="notice">Нет поддержанных числовых дуг для построения карты.</p>':"")+
