@@ -45,7 +45,7 @@ test("normalizes offset instants to UTC and rejects invalid input", () => {
   }), /часовым поясом/);
   assert.throws(() => convertPrimaryDirectionArcToKeyDate({
     natalInstant: "2000-01-01T12:00:00Z", signedArc: 181
-  }), /знаковая дуга/);
+  }), /Знаковая дуга/);
   assert.throws(() => convertPrimaryDirectionArcToKeyDate({
     natalInstant: "2000-01-01T12:00:00Z", signedArc: 1, key: "unknown"
   }), /ключи/);
