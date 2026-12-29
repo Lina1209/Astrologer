@@ -775,7 +775,7 @@ document.getElementById("chartForm").addEventListener("submit",async e=>{
       const horizonAngles=calculateHorizonAnglePrimaryDirections({
         natalInstant:instant.toISOString(),
         natalPositions:result.positions,
-        natalAngles:{mc:houses.midheaven},
+        natalAngles:{mc:houses.midheaven,asc:houses.ascendant},
         geographicLatitude:latitude,
         key:document.getElementById("directionKey").value,
         maxYears:Number(document.getElementById("directionMaxYears").value),
