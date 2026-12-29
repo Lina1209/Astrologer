@@ -401,5 +401,5 @@ test("aspect directions enumerate cusp points in both fixed and moving roles", (
       cuspName + " must occur as an aspect-ray source/significator");
   }
   assert.equal(result.count + result.unsupportedCount, 3840);
-  assert.equal(result.skippedCount, 32);
+  assert.equal(result.skippedCount, 16);
 });
