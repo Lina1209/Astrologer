@@ -234,6 +234,12 @@ test("production browser loads Swiss Ephemeris WASM and builds a natal chart", a
   await expect(result.locator(".wheel-inspector").last().locator("p")).toHaveCount(1);
   const natalSunReading = await result.locator(".wheel-inspector").last().locator("p").textContent();
   expect(natalSunReading).not.toBe(transitSunReading);
+  await expect(result.locator(".export-tools [data-export-chart='svg']")).toHaveCount(1);
+  await expect(result.locator(".export-tools [data-export-chart='png']")).toHaveCount(1);
+  const transitSvgDownload = page.waitForEvent("download");
+  await result.locator(".export-tools [data-export-chart='svg']").click();
+  const transitSvgFile = await transitSvgDownload;
+  expect(transitSvgFile.suggestedFilename()).toContain("транзиты-поверх-натальной-карты.svg");
 
   await page.locator('[data-mode="progressions"]').click();
   await page.locator("#progressedDateTime").fill("2000-02-01T12:00");
