@@ -119,3 +119,8 @@ The directions report now displays these ASC/DSC OA/OD results in a dedicated ta
 ### Age and calendar-date conversion for OA/OD
 
 The OA/OD module converts the absolute signed arc to a conventional age using 1.000000°/year for the Ptolemy key or 0.98564736°/year for the Naibod key. It then adds that age as a fraction of a 365.2422-day tropical year to the UTC birth instant. The returned ISO date is therefore a **symbolic key-date estimate**, not an ephemeris event, a guaranteed life event, or a date independently validated against GERMES 2.43. The key choice and calendar conversion must be shown with the result. Calendar arithmetic is performed in UTC; it does not apply a location-specific civil timezone or DST a second time. Independent GERMES comparison remains pending.
+
+
+### Tangent boundary in aspect-ray diagnostics
+
+The aspect-ray semi-arc diagnostic uses the same explicit distinction as the pair kernel: a product within 1e-12 of |tan(latitude) × tan(declination)| = 1 is reported as `unsupported-grazing-promissor`; a product strictly beyond that boundary is `unsupported-circumpolar-promissor`. Equatorial declinations outside [−90°, +90°] are rejected rather than passed through trigonometric functions. Neither boundary case returns a semi-arc.
