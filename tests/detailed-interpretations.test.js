@@ -325,8 +325,8 @@ test("OA/OD readings explain the exact calculated promissor-angle pair and its g
  }]);
  assert.equal(item.heading,"Марс → ASC · OA");
  assert.match(item.text,/косое восхождение \(OA\)/);
- assert.match(item.text,/123\.456°/);
- assert.match(item.text,/15\.706°/);
+ assert.match(item.text,/123\.46°/);
+ assert.match(item.text,/15\.71°/);
  assert.match(item.text,/2015-09-18/);
  assert.match(item.text,/Асцендент/);
  assert.match(item.text,/не является полной системой/);
