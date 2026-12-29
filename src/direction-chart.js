@@ -47,7 +47,16 @@ export function renderDirectionalArcChart(items, {
     const label = [item.promissor || item.movingPoint || "Промиссор",
       item.aspect ? item.aspect+" "+(item.aspectSide || "") : "",
       item.significator || item.target || ""].filter(Boolean).join(" → ");
-    return '<li><strong>'+(index+1)+'. '+escapeSvg(label)+'</strong> — '+value.toFixed(5)+'°</li>';
+    const details = [
+      item.motion ? "Движение: " + item.motion : "",
+      Number.isFinite(item.ageYears) ? "Возраст: " + item.ageYears.toFixed(3) + " лет" : "",
+      item.date ? "Дата: " + String(item.date).slice(0,10) : "",
+      Number.isInteger(item.quadrant) ? "Квадрант: " + item.quadrant : "",
+      item.selectedSemiArc ? "Полу́дуга: " + item.selectedSemiArc : "",
+      item.coordinate ? "Координата: " + item.coordinate : ""
+    ].filter(Boolean).join(" · ");
+    return '<li><strong>'+(index+1)+'. '+escapeSvg(label)+'</strong> — '+value.toFixed(5)+'°' +
+      (details ? '<p class="hint">'+escapeSvg(details)+'</p>' : '') + '</li>';
   }).join("");
   return '<section class="direction-arc-chart"><h4>'+escapeSvg(title)+'</h4>' +
     '<p class="hint">Полярная диаграмма рассчитанных направленных дуг. Положение луча показывает направление дуги по кругу; подпись сохраняет исходный знак (в том числе обратное направление), это не эклиптическая долгота.</p>' +
