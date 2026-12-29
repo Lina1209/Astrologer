@@ -21,6 +21,20 @@ export function signedHorizonArc(from, to) {
   if (![from, to].every(Number.isFinite)) throw new TypeError("Координаты дуги должны быть конечными числами.");
   return ((normalizeHorizonAngle(from - to) + 540) % 360) - 180;
 }
+/** Classify arc direction without assigning a false sign at 180°. */
+export function classifyHorizonArc(arc) {
+  if (!Number.isFinite(arc) || arc < -180 || arc > 180) {
+    throw new RangeError("Знаковая дуга должна находиться в диапазоне от −180° до +180°.");
+  }
+  const coincident = Math.abs(arc) < 1e-10;
+  const halfCircle = Math.abs(Math.abs(arc) - 180) < 1e-10;
+  return Object.freeze({
+    motion: coincident ? "Совпадение" : halfCircle ? "Прямая/обратная" : arc > 0 ? "Прямая" : "Обратная",
+    arcBoundary: coincident ? "conjunction" : halfCircle ? "half-circle" : null,
+    arcSignAmbiguous: halfCircle
+  });
+}
+
 const KEYS = Object.freeze({
   ptolemy: Object.freeze({ label: "Ptolemy", degreesPerYear: 1 }),
   naibod: Object.freeze({ label: "Naibod", degreesPerYear: 0.98564736 })
@@ -123,8 +137,7 @@ export function calculateHorizonAnglePrimaryDirections({
       { significator: "DSC", promissorCoordinate: od, targetCoordinate: odDsc, coordinate: "OD" }
     ]) {
       const arc = signedHorizonArc(target.promissorCoordinate, target.targetCoordinate);
-      const coincident = Math.abs(arc) < 1e-10;
-      const halfCircle = Math.abs(Math.abs(arc) - 180) < 1e-10;
+      const arcClassification = classifyHorizonArc(arc);
       const ageYears = Math.abs(arc) / KEYS[key].degreesPerYear;
       if (ageYears > maxYears) continue;
       directions.push(Object.freeze({
@@ -136,9 +149,7 @@ export function calculateHorizonAnglePrimaryDirections({
         obliqueCoordinate: normalizeHorizonAngle(target.promissorCoordinate),
         natalAngleCoordinate: normalizeHorizonAngle(target.targetCoordinate),
         arc: Number(arc.toFixed(8)),
-        motion: coincident ? "Совпадение" : halfCircle ? "Прямая/обратная" : arc > 0 ? "Прямая" : "Обратная",
-        arcBoundary: coincident ? "conjunction" : halfCircle ? "half-circle" : null,
-        arcSignAmbiguous: halfCircle,
+        ...arcClassification,
         ageYears: Number(ageYears.toFixed(6)),
         date: new Date(birth.getTime() + ageYears * TROPICAL_YEAR_DAYS * DAY_MS).toISOString(),
         key: KEYS[key].label,
