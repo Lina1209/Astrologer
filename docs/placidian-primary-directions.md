@@ -154,3 +154,8 @@ Tests cover both keys, direct/converse signs, wraparound, UTC offset normalizati
 The exported `placidianRayQuadrant` helper is tested independently of ecliptic house assignment. At geographic latitude 0° and declination 0°, the spherical horizon equation gives altitude = asin(cos(RA − RAMC)); the four non-boundary test points therefore have exact altitudes −30°, −30°, +30° and +30° and classify to quadrants I, II, III and IV respectively. A separate non-zero latitude/declination test compares the returned altitude directly with the spherical altitude equation. Horizon crossings and both meridian branches must return an explicit boundary status, and RA values crossing 0°/360° must retain the correct signed meridian offset.
 
 These controls validate the local-sphere classification helper only. They do not prove that the separate ecliptic-cusp-to-quadrant assignment, the historical Ptolemy converse convention, or the complete primary-direction engine matches GERMES 2.43.
+
+
+### Exact half-circle boundary in OA/OD angle directions
+
+The signed OA/OD helper necessarily maps an exact 180° separation to one numeric representative (−180°) because the two shortest directions are equally long. The calculation now detects this boundary explicitly: it keeps the 180° magnitude for age conversion, marks the sign as ambiguous, and labels the motion as direct/converse instead of incorrectly claiming a converse direction. Exact conjunctions are likewise labeled separately. These are boundary-labeling safeguards; they do not resolve tradition-specific event selection.
