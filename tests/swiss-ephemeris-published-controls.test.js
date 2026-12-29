@@ -73,5 +73,10 @@ test("all Swiss Ephemeris planetary and built-in minor-body vectors include fini
     for (const field of ["longitude", "latitude", "distance", "speed", "latitudeSpeed", "distanceSpeed"]) {
       assert.ok(Number.isFinite(point[field]), name + " has non-finite " + field);
     }
+    assert.ok(point.longitude >= 0 && point.longitude < 360, name + " longitude is not normalized");
+    assert.ok(point.latitude >= -90 && point.latitude <= 90, name + " latitude is outside [-90, 90]");
+    assert.ok(point.distance > 0, name + " distance must be positive");
+    assert.equal(point.retrograde, point.speed < 0, name + " retrograde state must follow longitudinal speed");
+    assert.match(point.method, /SEFLG_SPEED/, name + " method must identify speed calculation");
   }
 });
