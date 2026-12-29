@@ -1,5 +1,3 @@
-const TAU = Math.PI * 2;
-
 function escapeSvg(value) {
   return String(value ?? "").replace(/[&<>"']/g, char => ({
     "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
@@ -16,7 +14,7 @@ export function renderDirectionalArcChart(items, {
 } = {}) {
   if (!Array.isArray(items)) throw new TypeError("Для карты нужен массив рассчитанных направлений.");
   const valid = items.filter(item => Number.isFinite(item.directionalArc ?? item.arc) &&
-    (item.directionalArc ?? item.arc) >= 0 && (item.directionalArc ?? item.arc) < 360);
+    (item.directionalArc ?? item.arc) >= -180 && (item.directionalArc ?? item.arc) < 360);
   const shown = valid.slice(0, maxItems);
   const size = 520, center = size / 2, radius = 190;
   const point = degrees => {
@@ -35,7 +33,7 @@ export function renderDirectionalArcChart(items, {
   }).join("");
   const rays = shown.map((item,index) => {
     const value = item.directionalArc ?? item.arc;
-    const [x,y] = point(value);
+    const [x,y] = point(((value % 360) + 360) % 360);
     const label = [item.promissor || item.movingPoint || "Промиссор",
       item.aspect ? item.aspect+" "+(item.aspectSide || "") : "",
       item.significator || item.target || ""].filter(Boolean).join(" · ");
@@ -52,7 +50,7 @@ export function renderDirectionalArcChart(items, {
     return '<li><strong>'+(index+1)+'. '+escapeSvg(label)+'</strong> — '+value.toFixed(5)+'°</li>';
   }).join("");
   return '<section class="direction-arc-chart"><h4>'+escapeSvg(title)+'</h4>' +
-    '<p class="hint">Полярная диаграмма рассчитанных направленных дуг. Угол луча — значение дуги 0–360°, а не эклиптическая долгота.</p>' +
+    '<p class="hint">Полярная диаграмма рассчитанных направленных дуг. Положение луча показывает направление дуги по кругу; подпись сохраняет исходный знак (в том числе обратное направление), это не эклиптическая долгота.</p>' +
     '<div style="max-width:560px;margin:0 auto"><svg viewBox="0 0 '+size+' '+size+'" role="img" aria-label="'+escapeSvg(title)+'" style="width:100%;height:auto;color:var(--text)">' +
     rings+axes+rays+'<circle cx="'+center+'" cy="'+center+'" r="3" fill="currentColor"/></svg></div>' +
     '<ol>'+legend+'</ol>' +
