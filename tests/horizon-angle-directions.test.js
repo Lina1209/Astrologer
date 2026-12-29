@@ -179,3 +179,37 @@ test("labels exact horizon-angle conjunctions without inventing a motion", () =>
     assert.equal(item.ageYears, 0);
   }
 });
+
+test("integrated OA/OD arcs match independently recomputed equatorial geometry",()=>{
+  const input={
+    natalInstant:"2000-01-01T12:00:00Z",
+    natalPositions:{
+      "Солнце":{longitude:280},
+      "Луна":{longitude:45},
+      "Марс":{longitude:135}
+    },
+    natalAngles:{mc:180},
+    geographicLatitude:51.5,
+    key:"naibod",
+    maxYears:150
+  };
+  const result=calculateHorizonAnglePrimaryDirections(input);
+  const rad=Math.PI/180, eps=result.obliquity*rad;
+  const mcLambda=input.natalAngles.mc*rad;
+  const mcRa=((Math.atan2(Math.sin(mcLambda)*Math.cos(eps),Math.cos(mcLambda))/rad)%360+360)%360;
+  const oaAsc=(mcRa+90)%360;
+  const odDsc=(mcRa+270)%360;
+  const norm=x=>((x%360)+360)%360;
+  const signed=(from,to)=>((norm(from-to)+540)%360)-180;
+  assert.ok(result.directions.length>0);
+  for(const d of result.directions){
+    const ad=Math.asin(Math.tan(input.geographicLatitude*rad)*Math.tan(d.declination*rad))/rad;
+    const expectedCoordinate=d.coordinate==="OA"?norm(d.rightAscension-ad):norm(d.rightAscension+ad);
+    const expectedTarget=d.significator==="ASC"?oaAsc:odDsc;
+    const expectedArc=signed(expectedCoordinate,expectedTarget);
+    assert.ok(Math.abs(signed(d.obliqueCoordinate,expectedCoordinate))<1e-7);
+    assert.ok(Math.abs(signed(d.natalAngleCoordinate,expectedTarget))<1e-7);
+    assert.ok(Math.abs(d.arc-expectedArc)<1e-7);
+    assert.ok(Math.abs(d.ageYears-Math.abs(expectedArc)/0.98564736)<1e-5);
+  }
+});
