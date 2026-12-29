@@ -286,7 +286,7 @@ germesFileInput.addEventListener("change",async()=>{
     importedGermesReference=imported;
     compareGermesButton.disabled=!lastCalculatedReferenceChart;
     germesComparisonResult.classList.add("hidden");
-    germesStatus.textContent="Эталон принят: GERMES "+imported.provenance.version+" · "+imported.provenance.sourceFile+" · снят "+imported.provenance.capturedAt+".";
+    germesStatus.textContent="Файл принят по формату (заявлен как GERMES "+imported.provenance.version+"): "+imported.provenance.sourceFile+" · дата в метаданных "+imported.provenance.capturedAt+".";
     const summary=document.createElement("p");
     summary.className="hint";
     summary.textContent="Заполнено числовых значений: "+imported.populatedValues+"; отсутствует: "+imported.missingValues+". Значения сохранены без округления.";
@@ -309,8 +309,11 @@ germesFileInput.addEventListener("change",async()=>{
     table.append(thead,tbody);
     const note=document.createElement("p");
     note.className="notice";
-    note.textContent="Данные проверены по формату и происхождению, но ещё не сравнены с расчётом приложения. Для численного сравнения необходимы совпадающие дата, время, место, часовой пояс, зодиак, система домов и остальные настройки.";
-    germesDetails.append(summary,heading,table,note);
+    note.textContent="Проверены структура JSON и заполненность заявленных метаданных. Подлинность файла и происхождение чисел автоматически не подтверждаются. Для численного сравнения необходимы совпадающие дата, время, место, часовой пояс, зодиак, система домов и остальные настройки.";
+    const provenanceNote=document.createElement("p");
+    provenanceNote.className="hint";
+    provenanceNote.textContent=imported.document.reference.notes?"Примечание к источнику: "+imported.document.reference.notes:"Примечание к источнику не указано.";
+    germesDetails.append(summary,heading,table,note,provenanceNote);
     germesDetails.classList.remove("hidden");
   }catch(error){
     germesStatus.textContent=String(error.message||error);
