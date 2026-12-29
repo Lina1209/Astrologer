@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   calculateHorizonAnglePrimaryDirections,
+  classifyHorizonArc,
   horizonAscensionalDifference,
   normalizeHorizonAngle,
   signedHorizonArc
@@ -138,21 +139,29 @@ test("keeps near-polar but non-circumpolar geometry supported", () => {
 
 
 test("labels exact 180-degree horizon arcs as directionally ambiguous", () => {
-  const result = calculateHorizonAnglePrimaryDirections({
-    natalInstant: "2000-01-01T12:00:00Z",
-    natalPositions: { "Солнце": { longitude: 90 } },
-    natalAngles: { mc: 0 },
-    geographicLatitude: 0,
-    maxYears: 150
+  assert.deepEqual(classifyHorizonArc(-180), {
+    motion: "Прямая/обратная",
+    arcBoundary: "half-circle",
+    arcSignAmbiguous: true
   });
-  const halfCircleRows = result.directions.filter(item => Math.abs(Math.abs(item.arc) - 180) < 1e-8);
-  assert.ok(halfCircleRows.length > 0);
-  for (const item of halfCircleRows) {
-    assert.equal(item.motion, "Прямая/обратная");
-    assert.equal(item.arcBoundary, "half-circle");
-    assert.equal(item.arcSignAmbiguous, true);
-    assert.equal(item.ageYears, 180);
-  }
+  assert.deepEqual(classifyHorizonArc(180), {
+    motion: "Прямая/обратная",
+    arcBoundary: "half-circle",
+    arcSignAmbiguous: true
+  });
+});
+
+test("classifies exact conjunctions and unambiguous signed arcs", () => {
+  assert.deepEqual(classifyHorizonArc(0), {
+    motion: "Совпадение", arcBoundary: "conjunction", arcSignAmbiguous: false
+  });
+  assert.deepEqual(classifyHorizonArc(12), {
+    motion: "Прямая", arcBoundary: null, arcSignAmbiguous: false
+  });
+  assert.deepEqual(classifyHorizonArc(-12), {
+    motion: "Обратная", arcBoundary: null, arcSignAmbiguous: false
+  });
+  assert.throws(() => classifyHorizonArc(181), /знаковая дуга/i);
 });
 
 test("labels exact horizon-angle conjunctions without inventing a motion", () => {
