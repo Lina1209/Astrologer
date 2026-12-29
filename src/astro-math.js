@@ -94,6 +94,29 @@ export function renderWheel({positions={},secondaryPositions={},cusps=[],seconda
     return `<line x1="${p1.x}" y1="${p1.y}" x2="${p2.x}" y2="${p2.y}" class="${major?"major":"tick"}"/>`;
   }).join("");
   const planetEntries=Object.entries(primary).filter(([,v])=>Number.isFinite(v));
+  // Keep nearby points independently selectable without changing their
+  // calculated longitudes. Only members of a tight angular cluster are fanned.
+  const fanClusterRadii = (entries, baseRadius, threshold=4, step=8) => {
+    const sorted=entries.map(([name,longitude])=>({name,longitude:norm(longitude)})).sort((a,b)=>a.longitude-b.longitude);
+    if(sorted.length<2) return new Map();
+    const clusters=[];
+    for(const item of sorted){
+      const current=clusters[clusters.length-1];
+      if(!current || item.longitude-current[current.length-1].longitude>threshold) clusters.push([item]);
+      else current.push(item);
+    }
+    if(clusters.length>1 && clusters[0][0].longitude+360-clusters[clusters.length-1].at(-1).longitude<=threshold){
+      clusters[0]=[...clusters[clusters.length-1],...clusters[0]];
+      clusters.pop();
+    }
+    const radii=new Map();
+    for(const cluster of clusters){
+      if(cluster.length<2) continue;
+      cluster.forEach((item,index)=>radii.set(item.name,baseRadius+(index-(cluster.length-1)/2)*step));
+    }
+    return radii;
+  };
+  const primaryRadii=fanClusterRadii(planetEntries,planetR);
   const lines=aspects.map(a=>{
     const av=primary[a.a],bv=primary[a.b]; if(!Number.isFinite(av)||!Number.isFinite(bv))return "";
     const p=wheelPoint(av,112),q=wheelPoint(bv,112);
@@ -106,8 +129,11 @@ export function renderWheel({positions={},secondaryPositions={},cusps=[],seconda
     "Ascendant":"ASC","MC":"MC","Descendant":"DSC","IC":"IC","Vertex":"Vx","Парс Фортуны":"PF"
   }[name]||name.slice(0,2));
   const labels=planetEntries.map(([name,lon])=>{
-    const p=wheelPoint(lon,planetR);
-    return `<g class="wheel-planet" data-wheel-planet="${escapeXml(name)}" data-wheel-longitude="${lon}" data-wheel-ring="primary" tabindex="0" role="button" aria-label="${escapeXml(name+" "+zodiacPosition(lon).formatted)}"><title>${escapeXml(name)} — ${escapeXml(zodiacPosition(lon).formatted)}</title><circle cx="${p.x}" cy="${p.y}" r="12" class="planet-dot"/><text x="${p.x}" y="${p.y+4}" text-anchor="middle" class="planet-label">${escapeXml(glyphFor(name))}</text></g>`;
+    const displayRadius=primaryRadii.get(name)??planetR;
+    const p=wheelPoint(lon,displayRadius),actual=wheelPoint(lon,planetR);
+    const displaced=Math.abs(displayRadius-planetR)>0.5;
+    const leader=displaced?`<line x1="${actual.x}" y1="${actual.y}" x2="${p.x}" y2="${p.y}" class="primary-leader"/>`:"";
+    return `<g class="wheel-planet" data-wheel-planet="${escapeXml(name)}" data-wheel-longitude="${lon}" data-wheel-ring="primary" tabindex="0" role="button" aria-label="${escapeXml(name+" "+zodiacPosition(lon).formatted)}"><title>${escapeXml(name)} — ${escapeXml(zodiacPosition(lon).formatted)}</title>${leader}<circle cx="${p.x}" cy="${p.y}" r="8" class="planet-dot"/><text x="${p.x}" y="${p.y+4}" text-anchor="middle" class="planet-label">${escapeXml(glyphFor(name))}</text></g>`;
   }).join("");
   const secondaryEntries=Object.entries(secondary).filter(([,v])=>Number.isFinite(v));
   const secondaryLines=secondaryAspects.map(a=>{
@@ -134,5 +160,5 @@ export function renderWheel({positions={},secondaryPositions={},cusps=[],seconda
     const p=wheelPoint(lon,150),q=wheelPoint(lon,inner);
     return `<line x1="${p.x}" y1="${p.y}" x2="${q.x}" y2="${q.y}" class="secondary-house" data-wheel-house="${i+1}" data-wheel-house-ring="secondary" tabindex="0" role="button" aria-label="Куспид ${i+1}-го дома второй карты"/><text x="${(p.x+q.x)/2}" y="${(p.y+q.y)/2}" class="house-num secondary-house-num">${i+1}</text>`;
   }).join(""):"";
-  return `<svg viewBox="0 0 500 500" role="img" aria-label="${escapeXml(title)}" data-wheel-chart="${escapeXml(title)}"><style>.ring{fill:none;stroke:#b99b61;stroke-width:1}.tick{stroke:#9b895f;stroke-width:.55}.major{stroke:#e2c88d;stroke-width:1.5}.sign{fill:#e8d6ad;font:12px Georgia}.house{stroke:#8a9bb0;stroke-width:1}.secondary-house{stroke:#d77d7d;stroke-width:1;stroke-dasharray:3 2}.house-num{fill:#aab4c2;font:10px sans-serif;pointer-events:none}.planet-label{pointer-events:none}.secondary-house-num{fill:#e8a4a4}.harmonic{stroke:#65a9dc;stroke-width:1.4;opacity:.75}.tense{stroke:#d77d7d;stroke-width:1.4;opacity:.75}.planet-dot{fill:#18283c;stroke:#e1c68d}.secondary-dot{fill:#6d3545;stroke:#f0a6a6}.secondary-leader{stroke:#dca6a6;stroke-width:.7;opacity:.8;pointer-events:none}.planet-label{fill:#f5e8ca;font:10px sans-serif}.wheel-planet,.wheel-aspect{cursor:pointer}.wheel-planet:focus,.wheel-aspect:focus{outline:none;filter:drop-shadow(0 0 4px #f0d9a6)}.wheel-aspect{stroke-width:3;pointer-events:stroke}</style><circle cx="250" cy="250" r="220" class="ring"/><circle cx="250" cy="250" r="166" class="ring"/><circle cx="250" cy="250" r="112" class="ring"/><g class="wheel-orientation" data-wheel-rotation="${rotation}" transform="rotate(${rotation} 250 250)">${zodiacBand}${ticks}${signs}${houseLines}${secondaryHouseLines}${lines}${secondaryLines}${labels}${secondaryLabels}</g><text x="250" y="245" text-anchor="middle" fill="#d9bd82" font-family="Georgia" font-size="13">АСТРОЛОГ</text><text x="250" y="265" text-anchor="middle" fill="#9eacbc" font-size="9">КРУГ КАРТЫ</text></svg>`;
+  return `<svg viewBox="0 0 500 500" role="img" aria-label="${escapeXml(title)}" data-wheel-chart="${escapeXml(title)}"><style>.ring{fill:none;stroke:#b99b61;stroke-width:1}.tick{stroke:#9b895f;stroke-width:.55}.major{stroke:#e2c88d;stroke-width:1.5}.sign{fill:#e8d6ad;font:12px Georgia}.house{stroke:#8a9bb0;stroke-width:1}.secondary-house{stroke:#d77d7d;stroke-width:1;stroke-dasharray:3 2}.house-num{fill:#aab4c2;font:10px sans-serif;pointer-events:none}.planet-label{pointer-events:none}.secondary-house-num{fill:#e8a4a4}.harmonic{stroke:#65a9dc;stroke-width:1.4;opacity:.75}.tense{stroke:#d77d7d;stroke-width:1.4;opacity:.75}.planet-dot{fill:#18283c;stroke:#e1c68d}.secondary-dot{fill:#6d3545;stroke:#f0a6a6}.primary-leader{stroke:#d9bd82;stroke-width:.7;opacity:.8;pointer-events:none}.secondary-leader{stroke:#dca6a6;stroke-width:.7;opacity:.8;pointer-events:none}.planet-label{fill:#f5e8ca;font:10px sans-serif}.wheel-planet,.wheel-aspect{cursor:pointer}.wheel-planet:focus,.wheel-aspect:focus{outline:none;filter:drop-shadow(0 0 4px #f0d9a6)}.wheel-aspect{stroke-width:3;pointer-events:stroke}</style><circle cx="250" cy="250" r="220" class="ring"/><circle cx="250" cy="250" r="166" class="ring"/><circle cx="250" cy="250" r="112" class="ring"/><g class="wheel-orientation" data-wheel-rotation="${rotation}" transform="rotate(${rotation} 250 250)">${zodiacBand}${ticks}${signs}${houseLines}${secondaryHouseLines}${lines}${secondaryLines}${labels}${secondaryLabels}</g><text x="250" y="245" text-anchor="middle" fill="#d9bd82" font-family="Georgia" font-size="13">АСТРОЛОГ</text><text x="250" y="265" text-anchor="middle" fill="#9eacbc" font-size="9">КРУГ КАРТЫ</text></svg>`;
 }
