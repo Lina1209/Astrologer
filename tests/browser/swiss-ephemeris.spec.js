@@ -113,7 +113,7 @@ test("production browser loads Swiss Ephemeris WASM and builds a natal chart", a
 
   // Selectable chart points must open the explanation from this exact natal calculation.
   await result.locator('svg [data-wheel-planet="Vertex"]').click();
-  await expect(result.locator(".wheel-inspector")).toContainText("Вертекс");
+  await expect(result.locator(".wheel-inspector")).toContainText("Vertex");
   await expect(result.locator(".wheel-inspector")).toContainText("важными встречами");
   await result.locator('svg [data-wheel-planet="Парс Фортуны"]').click();
   await expect(result.locator(".wheel-inspector")).toContainText("Парс Фортуны");
@@ -186,7 +186,7 @@ test("production browser loads Swiss Ephemeris WASM and builds a natal chart", a
   await expect(result.locator("h2").first()).toContainText("Вторичные прогрессии");
   await expect(result).toContainText("Паспорт расчёта");
   await result.locator('svg[data-wheel-chart="Круг вторичных прогрессий"] [data-wheel-planet="Vertex"]').click();
-  await expect(result.locator(".wheel-inspector")).toContainText("Вертекс");
+  await expect(result.locator(".wheel-inspector")).toContainText("Vertex");
   await expect(result.locator(".wheel-inspector")).toContainText("важными встречами");
   await result.locator('svg[data-wheel-chart="Круг вторичных прогрессий"] [data-wheel-planet="Парс Фортуны"]').click();
   await expect(result.locator(".wheel-inspector")).toContainText("Парс Фортуны");
@@ -205,7 +205,7 @@ test("production browser loads Swiss Ephemeris WASM and builds a natal chart", a
   await expect(result.locator("h2").first()).toContainText("Соляр, лунар");
   await expect(result).toContainText("Паспорт расчёта");
   await result.locator('svg[data-wheel-chart="Соляр"] [data-wheel-planet="Vertex"]').click();
-  await expect(result.locator(".wheel-inspector")).toContainText("Вертекс");
+  await expect(result.locator(".wheel-inspector")).toContainText("Vertex");
   await expect(result.locator(".wheel-inspector")).toContainText("важными встречами");
   await result.locator('svg[data-wheel-chart="Лунар"] [data-wheel-planet="MC"]').click();
   await expect(result.locator(".wheel-inspector")).toContainText("MC");
