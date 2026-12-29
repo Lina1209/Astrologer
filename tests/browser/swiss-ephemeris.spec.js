@@ -111,6 +111,19 @@ test("production browser loads Swiss Ephemeris WASM and builds a natal chart", a
   await expect(result).toContainText("Паспорт расчёта");
   await expect(result).toContainText("Swiss Ephemeris DE441-derived built-in data");
 
+  // Selectable chart points must open the explanation from this exact natal calculation.
+  await result.locator('svg [data-wheel-planet="Vertex"]').click();
+  await expect(result.locator(".wheel-inspector")).toContainText("Вертекс");
+  await expect(result.locator(".wheel-inspector")).toContainText("пересечения первого вертикала");
+  await result.locator('svg [data-wheel-planet="Парс Фортуны"]').click();
+  await expect(result.locator(".wheel-inspector")).toContainText("Парс Фортуны");
+  await expect(result.locator(".wheel-inspector")).toContainText("арабская часть");
+  await result.locator('svg [data-wheel-house="1"]').click();
+  await expect(result.locator(".wheel-inspector")).toContainText("Куспид 1-го дома");
+  await result.locator('svg [data-wheel-planet="Ascendant"]').click();
+  await expect(result.locator(".wheel-inspector")).toContainText("Ascendant");
+  await expect(result.locator(".wheel-inspector")).toContainText("Вопрос для самостоятельного исследования");
+
   // The imported GERMES fixture deliberately lacks JD values and uses
   // different metadata, so the UI must show a diagnostic-only comparison.
   await expect(page.locator("#compareGermesButton")).toBeEnabled();
