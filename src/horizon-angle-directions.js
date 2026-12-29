@@ -85,7 +85,7 @@ export function horizonAscensionalDifference(declination, geographicLatitude) {
  */
 export function calculateHorizonAnglePrimaryDirections({
   natalInstant, natalPositions, natalAngles, geographicLatitude,
-  key = "ptolemy", maxYears = 100, latitudeMode = "zodiacal"
+  key = "ptolemy", maxYears = 100, latitudeMode = "zodiacal", includeAnglesAsPromissors = true
 } = {}) {
   const birth = validateInstant(natalInstant);
   if (!natalPositions || typeof natalPositions !== "object" || Array.isArray(natalPositions) ||
@@ -103,7 +103,7 @@ export function calculateHorizonAnglePrimaryDirections({
   if (!Number.isFinite(maxYears) || maxYears <= 0 || maxYears > 150) {
     throw new RangeError("Максимальный возраст должен быть больше 0 и не более 150 лет.");
   }
-  if (!["zodiacal", "ecliptic"].includes(latitudeMode)) {
+  if (typeof includeAnglesAsPromissors !== "boolean") {\n    throw new TypeError("Флаг includeAnglesAsPromissors должен быть логическим значением.");\n  }\n  if (!["zodiacal", "ecliptic"].includes(latitudeMode)) {
     throw new RangeError("Режим координат должен быть zodiacal или ecliptic.");
   }
 
@@ -114,7 +114,22 @@ export function calculateHorizonAnglePrimaryDirections({
   const directions = [];
   const excludedObjects = [];
 
-  for (const [promissor, item] of Object.entries(natalPositions)) {
+  const promissorEntries = Object.entries(natalPositions).map(([name, item]) => [name, item, "planet"]);
+  if (includeAnglesAsPromissors) {
+    const anglePoints = [
+      ["ASC", natalAngles.asc],
+      ["DSC", Number.isFinite(natalAngles.asc) ? normalizeHorizonAngle(natalAngles.asc + 180) : null],
+      ["MC", natalAngles.mc],
+      ["IC", normalizeHorizonAngle(natalAngles.mc + 180)]
+    ];
+    for (const [name, longitude] of anglePoints) {
+      if (Number.isFinite(longitude) && !Object.hasOwn(natalPositions, name)) {
+        promissorEntries.push([name, { longitude }, "angle"]);
+      }
+    }
+  }
+
+  for (const [promissor, item, promissorSource] of promissorEntries) {
     if (!item || !Number.isFinite(item.longitude) || item.longitude < 0 || item.longitude >= 360) {
       excludedObjects.push(Object.freeze({ name: promissor, reason: "invalid-ecliptic-longitude" }));
       continue;
@@ -174,7 +189,7 @@ export function calculateHorizonAnglePrimaryDirections({
     method: "Zodiacal horizon-angle directions: OA(promissor)=RA−AD to ASC; OD(promissor)=RA+AD to DSC; OA(ASC)=RAMC+90°; OD(DSC)=RAMC−90°. Signed arc preserves direct/converse.",
     limitations: Object.freeze([
       "This is the zodiacal OA/OD horizon-angle method, not the Ptolemy proportional semi-arc pair kernel.",
-      "It does not implement mundane directions, Placidus under-the-pole, aspect projections to ASC/DSC, or directions of the angles as promissors.",
+      "Angle promissors, when enabled, are zodiacal projections of ASC/DSC/MC/IC to the horizon significators ASC/DSC; this is not a mundane angle-to-angle construction. It does not implement Placidus under-the-pole or aspect projections to ASC/DSC.",
       "Equatorial coordinates are normalized to 0–360°; signed arcs use the shortest directed interval [−180°, +180°). At an exact 180° half-circle the sign is mathematically ambiguous and is labeled direct/converse rather than assigned a false motion.",
       "Circumpolar and tangent-to-horizon promissors are excluded explicitly.",
       "Age conversion uses the selected static Ptolemy or Naibod key; this is a convention, not an astronomical result.",
