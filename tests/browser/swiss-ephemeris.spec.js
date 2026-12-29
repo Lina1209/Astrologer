@@ -245,7 +245,7 @@ test("production browser loads Swiss Ephemeris WASM and builds a natal chart", a
   await expect(result.locator("[data-save-chart]")).toContainText("Сохранено в архиве");
   await page.locator('[data-mode="archive"]').click();
   await expect(page.locator("#archiveList")).toContainText("режим: transits");
-  await page.locator("#archiveList [data-view-chart]").click();
+  await page.locator("#archiveList [data-view-chart]").first().click();
   await expect(page.locator("#archivedCalculationView")).toContainText("сохранённый снимок исходного расчёта");
   await expect(page.locator("#archivedCalculationView")).toContainText("Транзиты к натальной карте");
 
