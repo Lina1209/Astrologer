@@ -20,7 +20,8 @@ test("production browser loads Swiss Ephemeris WASM and builds a natal chart", a
   await page.waitForLoadState("load", { timeout: 10_000 });
   await expect.poll(() => page.locator("html").getAttribute("data-app-ready"), { timeout: 10_000 }).toBe("true");
   await expect(page.getByRole("heading", { name: "Эталон GERMES 2.43" })).toBeVisible();
-  // Synthetic UI-only fixture. These values are NOT a real GERMES export and must never count as an accuracy benchmark.\n  const syntheticReferenceFixture = {
+  // Synthetic UI-only fixture. These values are NOT a real GERMES export and must never count as an accuracy benchmark.
+  const syntheticReferenceFixture = {
     schemaVersion: 1,
     reference: { software: "GERMES", version: "2.43", sourceFile: "SYNTHETIC_TEST_FIXTURE_NOT_A_GERMES_EXPORT.json", capturedAt: "2026-12-29T00:00:00Z", notes: "SYNTHETIC TEST DATA ONLY. Not measured in GERMES 2.43. Used only to test the importer UI; must never be used as an accuracy benchmark." },
     settings: { dateLocal: "2000-01-15", timeLocal: "12:00:00", timeZone: "Asia/Almaty", utcOffset: "+06:00", daylightSaving: false, latitudeDeg: 50.41, longitudeDeg: 80.23, zodiac: "tropical", ayanamsha: "none", center: "geocentric", houseSystem: "P", nodeType: "mean", apogeeType: "mean", deltaTSource: "Swiss Ephemeris" },
