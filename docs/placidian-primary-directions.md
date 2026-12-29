@@ -2,7 +2,7 @@
 
 ## Pair kernel
 
-`src/placidian-primary-directions.js` implements the proportional semi-arc construction for one supplied promissor/significator pair. It calculates ascensional differences for both points, uses the **moving promissor's** diurnal/nocturnal semi-arc as the proportional denominator (DSA = 90° + AD; NSA = 90° − AD), and calculates SRC/SOR, proportional part and directional arc. The fixed significator supplies the meridian distance and its quadrant selects the day/night side. It exposes two regional conventions explicitly and returns separate unsupported statuses for tangent (grazing), circumpolar and inconsistent geometry. Tangency is detected with a 1e-12 tolerance on |tan(latitude) × tan(declination)| so floating-point rounding does not mislabel an exact horizon-grazing point as an ordinary circumpolar point.
+`src/placidian-primary-directions.js` implements the proportional semi-arc construction for one supplied promissor/significator pair. It calculates ascensional differences for both points, uses the **fixed significator's** diurnal/nocturnal semi-arc as the proportional denominator (DSA = 90° + AD_sig; NSA = 90° − AD_sig), and calculates SRC/SOR, proportional part and directional arc. The fixed significator supplies both the meridian distance and the semi-arc denominator; its quadrant selects the day/night branch. It exposes two regional conventions explicitly and returns separate unsupported statuses for tangent (grazing), circumpolar and inconsistent geometry. Tangency is detected with a 1e-12 tolerance on |tan(latitude) × tan(declination)| so floating-point rounding does not mislabel an exact horizon-grazing point as an ordinary circumpolar point.
 
 ## Chart-wide pair enumeration
 
@@ -56,11 +56,11 @@ This is a coordinate-construction building block. The chart adapter now uses the
 
 ### Aspect-ray horizon and semi-arc selection
 
-The aspect-ray module exposes `placidianAspectRaySemiArc`. It determines the aspect point's actual altitude from equatorial coordinates, geographic latitude and RAMC. The aspect point's side of the horizon selects the moving promissor's diurnal versus nocturnal semi-arc, while the moving promissor's declination supplies its ascensional difference. This avoids the unsafe shortcut of selecting the semi-arc only from the natal house of the receiving planet: an aspect ray can be on the opposite side of the horizon from that planet.
+The aspect-ray module exposes `placidianAspectRaySemiArc`. It determines the aspect point's actual altitude from equatorial coordinates, geographic latitude and RAMC, then selects the aspect ray's own diurnal/nocturnal semi-arc using its own declination. The moving natal promissor's AD is checked separately. This is important because the aspect ray is the fixed significator in direct aspect directions; its own horizon side and AD determine the proportional denominator.
 
 Horizon-boundary and circumpolar cases return explicit unsupported statuses instead of guessed values. This geometry is now used by `calculatePtolemyNatalAspectDirections`, which feeds the aspect target and its actual quadrant into the proportional SRC/SOR kernel.
 
-This behavior is an application of the Ptolemy proportional rule on p. 4: the ratio uses LMD/NSA when the fixed significator is below the horizon and UMD/DSA when it is above. For aspect directions, the fixed significator is the calculated aspect point, so its actual horizon position—not the natal house of the receiving planet—determines which branch applies. The often-cited p. 13 horizon example is in the distinct Placidian Mundo section and is not used here as evidence for Ptolemy. See:
+This behavior follows the Ptolemy proportional rule: the ratio uses LMD/NSA when the fixed significator is below the horizon and UMD/DSA when it is above. For direct aspect directions, the fixed significator is the calculated aspect point, so its actual horizon position and its own AD determine the denominator. The often-cited p. 13 horizon example is in the distinct Placidian Mundo section and is not used here as evidence for Ptolemy. See:
 - https://regulus-astrology.com/pdf/PD%20-%20Technical%20Notes%20on%20Primary%20Directions.pdf
 - https://www.astrogold.io/AG-MacOS-Help/primary_directions_options.html
 
@@ -88,7 +88,7 @@ This diagnostic is retained as a reusable geometry API and regression surface. T
 
 `calculatePtolemyNatalAspectDirections` now enumerates directions from each natal body to the major zodiacal aspect points of every other natal body. In direct mode, the natal body is the moving promissor and the aspect point of the other body is the fixed significator. In classical converse mode, the fixed and moving roles are exchanged. The `both` mode emits both sets. The UI uses the existing direct/converse selector for this calculation as well.
 
-The aspect ray's actual local position determines the fixed point's quadrant in direct mode. The ray's side of the horizon selects the moving planet's day/night semi-arc; the moving planet's own declination supplies AD. The pair kernel therefore uses the moving promissor's semi-arc as the proportional denominator, with complementary DSA = 90° + AD and NSA = 90° − AD. This applies the Ptolemy rule on p. 4 to the actual aspect point treated as the fixed significator. The separate p. 13 example is Placidian Mundo and is not treated as a Ptolemy control. The code deliberately does not infer dexter/sinister from the neutral `minus`/`plus` coordinate label.
+The aspect ray's actual local position determines the fixed point's quadrant in direct mode. The ray's side of the horizon selects the fixed aspect point's day/night semi-arc; the ray's own declination supplies its AD. The natal moving promissor's AD is separately used in the SRC/SOR construction. The pair kernel therefore uses the fixed significator's semi-arc as the proportional denominator, with complementary DSA = 90° + AD_sig and NSA = 90° − AD_sig. This applies the Ptolemy proportional rule to the actual aspect point treated as the fixed significator. The separate p. 13 example is Placidian Mundo and is not treated as a Ptolemy control. The code deliberately does not infer dexter/sinister from the neutral `minus`/`plus` coordinate label.
 
 This is a first software implementation of zodiacal aspect directions, not a claim of numerical parity. The semi-arc definitions are constrained by the astronomical identity DSA + NSA = 180°. Independent numerical validation against the original workbook and GERMES 2.43 is still pending. The calculation also still lacks angle/cusp significators, additional aspect families, event de-duplication and time-key conversion.
 
@@ -173,7 +173,7 @@ The symbolic key-date helper now treats both signed representations of an exact 
 
 ## Pair-addressed reading output
 
-The directions report now adds a separate reading for each supported ordinary pair and each supported zodiacal aspect-direction pair shown in the result table. The reading is generated from the row returned by the calculation kernel, not from a generic planet-only template. It names the actual fixed and moving points (including the classical-converse role exchange), prints their equatorial coordinates, the fixed point's quadrant and horizon side, the moving point's AD and selected semi-arc, the fixed point's meridian distance, SRC/SOR, proportional ratio, proportional part and final geometric arc. Aspect rows additionally identify the exact aspect side and the calculated aspect-ray longitude and altitude.
+The directions report now adds a separate reading for each supported ordinary pair and each supported zodiacal aspect-direction pair shown in the result table. The reading is generated from the row returned by the calculation kernel, not from a generic planet-only template. It names the actual fixed and moving points (including the classical-converse role exchange), prints their equatorial coordinates, the fixed point's quadrant and horizon side, the moving point's AD, the fixed significator's selected semi-arc, the fixed point's meridian distance, SRC/SOR, proportional ratio, proportional part and final geometric arc. Aspect rows additionally identify the exact aspect side and the calculated aspect-ray longitude and altitude.
 
 The pair table and its reading list are limited to the first 100 supported rows in the interface to keep the report usable; the total count remains visible. Unsupported rows remain in their own diagnostic table and are not given invented numerical interpretations. This improves traceability from calculation to interpretation, but it does not establish numerical parity with GERMES 2.43 or validate the provisional symbolic key-date convention.
 
@@ -191,3 +191,18 @@ This resolves the semi-arc identity only. It does not validate the full SRC/SOR 
 ## Semi-arc identity regression (29.12.2026)
 
 The non-zero-declination Ptolemy control now explicitly asserts `DSA = 90° + AD`, `NSA = 90° − AD`, and `DSA + NSA = 180°`, and rejects the literal `180° − AD` reading as the nocturnal semi-arc. This prevents the documented Regulus p. 4 typographical inconsistency from being reintroduced. The independent source supports the standard complementary definitions; no Ptolemy worked workbook or GERMES 2.43 full-chart comparison has yet been reproduced.
+
+
+## Published Ptolemy control — Robert Zoller / Rumen Kolev (29.12.2026)
+
+A worked Ptolemy / Placidus semi-arc example is published by Rumen Kolev in *Zoller and the Alcabitius Primary Direction Method* (2003), pp. 8–9, and reproduced in the Regulus Technical Notes, p. 14. The control is the direct zodiacal trine of Jupiter to the Sun in Robert Zoller's nativity. Published intermediate values:
+
+- RAMC = 259.94481°; fixed Sun RA = 307.1138°, AD = −17.4412°, DSA = 72.5588°, UMD = 47.169°.
+- Moving Jupiter trine RA = 354.6761°, AD = −1.99861°, DSA = 88.00138°.
+- SRC = 47.5623°; SOR = 32.11972°; |SRC − SOR| = 15.44258°.
+- Proportional part = 15.44258 × 47.169 / 72.5588 = 10.0389°.
+- Published directional-arc magnitude = 37.523°.
+
+This example establishes that the proportional denominator is the **fixed Sun's** DSA (72.5588°), not the moving aspect promissor's DSA (88.00138°). The kernel was corrected accordingly. The regression reconstructs the declinations from the published AD values at latitude 40°54′45″ and checks the ADs, fixed semi-arc, meridian distance, SRC/SOR difference, ratio, proportional part and arc magnitude. The kernel's normalized [0°, 360°) directional-arc sign convention is retained separately; the regression compares the published magnitude and does not claim to resolve every historical sign/date convention.
+
+Reference: https://babylonianastrology.com/downloads/Zoller_and_the_alcabitius_method.pdf (Rumen Kolev, 2003), pp. 8–9. Regulus reproduction: https://regulus-astrology.com/pdf/PD%20-%20Technical%20Notes%20on%20Primary%20Directions.pdf, p. 14.
