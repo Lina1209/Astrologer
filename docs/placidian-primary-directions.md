@@ -236,3 +236,10 @@ A new regression covers all four significator quadrants with non-zero declinatio
 The regression independently pins the expected fixed-point meridian distances (60°, 55°, 50°, 40°), selected semi-arcs (81.491513° nocturnal for QI/QII; 98.508487° diurnal for QIII/QIV), proportional ratios, SRC/SOR values, proportional parts and final normalized arcs. This exercises both horizon-side branches, all four quadrant add/subtract branches, non-zero AD, and RA wraparound.
 
 These are synthetic spherical regression fixtures derived from the documented equations, not published historical chart examples and not an external GERMES 2.43 comparison. They establish deterministic behavior of the current implementation only. The direct/converse arc-sign convention and alternative Placidian temporal-hour formula remain separate unresolved validation gates.
+
+
+## Key-date safety gate (29.12.2026)
+
+The UI no longer converts every normalized [0°, 360°) pair arc to its shortest signed representative before calculating a Ptolemy/Naibod age and date. That conversion could silently turn, for example, a 340° arc into −20°, changing the implied age by 320 years under a 1°/year key. The existing shortest-signed helper remains available as a mathematical representation helper, but it is not used to date the experimental Ptolemy / Placidus-classic pair or aspect-direction rows.
+
+Those rows now show the original normalized arc and explicitly leave age/date blank until the tradition-specific direct/converse and long/short arc selection is established from a method-matched source and GERMES 2.43. The key selector is labeled for the meridian and horizon-angle methods where the application already has separate date-conversion rules. This is an intentional accuracy safeguard, not a missing calculation.
