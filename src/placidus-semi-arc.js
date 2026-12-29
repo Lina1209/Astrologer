@@ -8,6 +8,7 @@
  */
 const DEG = Math.PI / 180;
 const RAD = 180 / Math.PI;
+const TANGENCY_TOLERANCE = 1e-12;
 
 /**
  * Calculate diurnal and nocturnal semi-arcs from geographic latitude and
@@ -32,7 +33,7 @@ export function calculateSemiArcs({ declination, geographicLatitude } = {}) {
   const product = Math.tan(geographicLatitude * DEG) * Math.tan(declination * DEG);
   // At |tan(phi) tan(delta)| = 1, one semi-arc collapses to zero.
   // Mark this boundary explicitly instead of dividing by zero.
-  const grazing = Math.abs(Math.abs(product) - 1) <= 8 * Number.EPSILON;
+  const grazing = Math.abs(Math.abs(product) - 1) <= TANGENCY_TOLERANCE;
   if (grazing) {
     const ascensionalDifference = Math.sign(product) * 90;
     const diurnal = 90 + ascensionalDifference;
