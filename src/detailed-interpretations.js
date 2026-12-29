@@ -356,6 +356,22 @@ export function interpretProgressionAspects(aspects=[]) {
  return Object.freeze(aspects.map(a=>aspectPair(a.progressedPlanet,a.natalPlanet,a.name,a.orb,"Прогрессивная связь",a)).filter(Boolean));
 }
 
+/**
+ * Addressed readings for zodiacal OA/OD directions to the horizon angles.
+ * Every sentence is derived from the exact calculated promissor/angle pair.
+ */
+export function interpretHorizonAngleDirections(directions=[]) {
+ return Object.freeze(directions.map(d=>{
+  const p=ROLE[d.promissor]||("символическая точка "+d.promissor);
+  const target=d.significator==="ASC"?"Асцендент — восходящий угол, связанный с началом действия и способом проявления.":"Десцендент — заходящий угол, связанный с партнёрствами и встречей с другим.";
+  const coordinate=d.coordinate==="OA"?"косое восхождение (OA)":"косое нисхождение (OD)";
+  const boundary=d.arcSignAmbiguous?" Дуга находится ровно на границе 180°: математический знак направления неоднозначен, поэтому прямая/обратная конвенция не назначается.":d.arcBoundary==="conjunction"?" Дуга равна нулю: промиссор и сигнификатор совпадают по используемой координате.":"";
+  const heading=d.promissor+" → "+d.significator+" · "+d.coordinate;
+  const text="Горизонтальная первичная дирекция: "+d.promissor+" ("+p+") направляется к "+d.significator+". Для этой пары использована координата "+coordinate+"; экваториальное прямое восхождение промиссора — "+fmt(d.rightAscension)+"°, склонение — "+fmt(d.declination)+"°, асценсионная разность AD — "+fmt(d.ascensionalDifference)+"°. Косая координата промиссора — "+fmt(d.obliqueCoordinate)+"°, координата натального угла — "+fmt(d.natalAngleCoordinate)+"°. Знаковая дуга — "+fmt(d.arc)+"°, движение — "+d.motion+", возраст по ключу "+d.key+" — "+fmt(d.ageYears)+" лет; расчётная дата — "+String(d.date).slice(0,10)+". "+target+" Символически эта конкретная пара связывает темы "+d.promissor+" с темами угла; это повод исследовать соответствующую тему карты, а не обещание события."+boundary+" Метод ограничен зодиакальными OA/OD и не является полной системой Плацидуса или mundane/under-the-pole дирекциями.";
+  return Object.freeze({...d,heading,text});
+ }));
+}
+
 export function interpretMeridianDirections(directions=[]) {
  return Object.freeze(directions.map(d=>{
   const p=ROLE[d.promissor]||("символическая точка "+d.promissor),s=ROLE[d.significator]||("угол или точка "+d.significator);
