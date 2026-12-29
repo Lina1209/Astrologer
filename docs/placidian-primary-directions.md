@@ -206,3 +206,24 @@ A worked Ptolemy / Placidus semi-arc example is published by Rumen Kolev in *Zol
 This example establishes that the proportional denominator is the **fixed Sun's** DSA (72.5588°), not the moving aspect promissor's DSA (88.00138°). The kernel was corrected accordingly. The regression reconstructs the declinations from the published AD values at latitude 40°54′45″ and checks the ADs, fixed semi-arc, meridian distance, SRC/SOR difference, ratio, proportional part and arc magnitude. The kernel's normalized [0°, 360°) directional-arc sign convention is retained separately; the regression compares the published magnitude and does not claim to resolve every historical sign/date convention.
 
 Reference: https://babylonianastrology.com/downloads/Zoller_and_the_alcabitius_method.pdf (Rumen Kolev, 2003), pp. 8–9. Regulus reproduction: https://regulus-astrology.com/pdf/PD%20-%20Technical%20Notes%20on%20Primary%20Directions.pdf, p. 14.
+
+
+
+## Method nomenclature and formula-family boundary (29.12.2026)
+
+The kernel `calculatePtolemySemiArcDirection` is currently documented in the source as “Ptolemy / Placidus-classic proportional semi-arc”. That combined label must be treated as provisional, not as proof that the Ptolemaic proportional construction and every Placidian semi-arc construction are numerically interchangeable.
+
+The published Rumen Kolev / Robert Zoller control validates one specific proportional calculation: the fixed significator supplies the denominator `MD_sig / SA_sig`, and the published arc magnitude is 37.523°. It validates that worked pair and those intermediate values only.
+
+A separate published explanation of the semi-arc method attributed to Ptolemy and later developed by Placidus describes the promissor's temporal hour (`SA_prom / 6`) as its speed and calculates the arc by the promissor's hourly distance and the significator's hourly distance, with separate same-quadrant and cross-quadrant cases. See Margherita Fiorello, “A short guide to Ptolemaic primary directions”, especially the method description and worked Morinus example: https://heavenastrolabe.wordpress.com/2009/10/30/a-short-guide-to-ptolemaic-primary-directions/ .
+
+Modern technical descriptions also distinguish Placidus semi-arc from Ptolemy's Horimaea / zodiacal proportional method, while noting historical and terminological overlap. See https://moira-astro.com/lexicon/arc-of-direction (method comparison and cited primary works).
+
+Therefore:
+- Do not infer that the Kolev fixed-significator denominator control proves the full Placidus temporal-hour method.
+- Do not replace the current kernel with the alternative promissor-temporal-hour formula without a method-specific worked control.
+- Treat the current kernel as the explicitly tested Kolev Ptolemy proportional variant until additional quadrant-specific examples and a GERMES 2.43 control establish the exact target convention.
+- Keep classical converse (role exchange), modern regressive converse, zodiacal directions and in-mundo directions as separately named conventions.
+- The symbolic-key helper's shortest-signed conversion remains a provisional display convention; it cannot choose a traditional direct/converse arc or prove event-date parity.
+
+The next validation gate is four independent quadrant fixtures (I–IV), each with non-zero declination and at least one RA wraparound case, followed by a method-matched published example for the alternative Placidian temporal-hour construction. Full GERMES 2.43 parity remains unverified.
