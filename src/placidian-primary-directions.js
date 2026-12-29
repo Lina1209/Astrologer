@@ -7,6 +7,7 @@ const DEG = Math.PI / 180;
 const RAD = 180 / Math.PI;
 const norm = value => ((value % 360) + 360) % 360;
 const signed = value => ((value + 540) % 360) - 180;
+const TANGENCY_TOLERANCE = 1e-12;
 
 function validateEquatorial(point, label) {
   if (!point || !Number.isFinite(point.rightAscension) ||
@@ -15,10 +16,18 @@ function validateEquatorial(point, label) {
     throw new TypeError(label + " должны содержать конечные RA и склонение от −90° до +90°.");
   }
 }
-function ascensionalDifference(declination, geographicLatitude) {
+function ascensionalDifferenceState(declination, geographicLatitude) {
   const product = Math.tan(geographicLatitude * DEG) * Math.tan(declination * DEG);
-  if (Math.abs(product) >= 1) return null;
-  return Math.asin(product) * RAD;
+  if (Math.abs(Math.abs(product) - 1) <= TANGENCY_TOLERANCE) {
+    return { status: "grazing", product, value: null };
+  }
+  if (Math.abs(product) > 1) {
+    return { status: "circumpolar", product, value: null };
+  }
+  return { status: "regular", product, value: Math.asin(product) * RAD };
+}
+function ascensionalDifference(declination, geographicLatitude) {
+  return ascensionalDifferenceState(declination, geographicLatitude).value;
 }
 function obliqueAscension(point, geographicLatitude) {
   const ad = ascensionalDifference(point.declination, geographicLatitude);
@@ -50,12 +59,25 @@ export function calculatePtolemySemiArcDirection({
     throw new RangeError("Неизвестная конвенция региона дирекции.");
   }
 
-  const sigAD = ascensionalDifference(significator.declination, geographicLatitude);
-  const promAD = ascensionalDifference(promissor.declination, geographicLatitude);
-  if (sigAD === null || promAD === null) {
-    return Object.freeze({ status: "unsupported-circumpolar", arc: null,
-      explanation: "Сигнификатор или промиссор циркумполярен: конечная полу́дуга не определена." });
+  const sigADState = ascensionalDifferenceState(significator.declination, geographicLatitude);
+  const promADState = ascensionalDifferenceState(promissor.declination, geographicLatitude);
+  const unsupported = [sigADState, promADState].find(state => state.status !== "regular");
+  if (unsupported) {
+    const pointRole = sigADState.status !== "regular" ? "Сигнификатор" : "Промиссор";
+    const isGrazing = unsupported.status === "grazing";
+    return Object.freeze({
+      status: isGrazing ? "unsupported-grazing" : "unsupported-circumpolar",
+      arc: null,
+      geometryStatus: unsupported.status,
+      affectedPoint: pointRole,
+      ascensionalDifferenceProduct: unsupported.product,
+      explanation: isGrazing
+        ? pointRole + " находится на касательной границе восхода/захода: одна полу́дуга вырождается в 0°, пропорциональная дирекция не рассчитывается."
+        : pointRole + " циркумполярен: пересечения математического горизонта и конечная полу́дуга не определены."
+    });
   }
+  const sigAD = sigADState.value;
+  const promAD = promADState.value;
 
   // In the proportional construction the fixed significator supplies
   // the meridian distance, while the moving promissor supplies the

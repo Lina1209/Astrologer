@@ -87,3 +87,15 @@ test("grazing horizon contacts have explicit status and never produce NaN fracti
     assert.equal(Number.isNaN(result.fraction), false);
   }
 });
+
+
+test("classifies floating-point tangent fixtures with a stable geometric tolerance", () => {
+  const north = calculateSemiArcs({ declination: 45, geographicLatitude: 45 });
+  const south = calculateSemiArcs({ declination: -45, geographicLatitude: 45 });
+  assert.equal(north.status, "grazing");
+  assert.equal(north.diurnal, 180);
+  assert.equal(north.nocturnal, 0);
+  assert.equal(south.status, "grazing");
+  assert.equal(south.diurnal, 0);
+  assert.equal(south.nocturnal, 180);
+});

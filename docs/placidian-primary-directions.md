@@ -2,7 +2,7 @@
 
 ## Pair kernel
 
-`src/placidian-primary-directions.js` implements the proportional semi-arc construction for one supplied promissor/significator pair. It calculates ascensional differences for both points, uses the **moving promissor's** diurnal/nocturnal semi-arc as the proportional denominator (DSA = 90° + AD; NSA = 90° − AD), and calculates SRC/SOR, proportional part and directional arc. The fixed significator supplies the meridian distance and its quadrant selects the day/night side. It exposes two regional conventions explicitly and returns unsupported statuses for circumpolar or inconsistent geometry.
+`src/placidian-primary-directions.js` implements the proportional semi-arc construction for one supplied promissor/significator pair. It calculates ascensional differences for both points, uses the **moving promissor's** diurnal/nocturnal semi-arc as the proportional denominator (DSA = 90° + AD; NSA = 90° − AD), and calculates SRC/SOR, proportional part and directional arc. The fixed significator supplies the meridian distance and its quadrant selects the day/night side. It exposes two regional conventions explicitly and returns separate unsupported statuses for tangent (grazing), circumpolar and inconsistent geometry. Tangency is detected with a 1e-12 tolerance on |tan(latitude) × tan(declination)| so floating-point rounding does not mislabel an exact horizon-grazing point as an ordinary circumpolar point.
 
 ## Chart-wide pair enumeration
 
@@ -39,7 +39,7 @@ The nocturnal semi-arc is the complementary half-arc, NSA = 90° − AD. A value
 
 ## Validation status
 
-Unit tests cover pair enumeration, input validation, quadrant assignment and explicit unsupported cases. They are software regression tests, not independent numerical controls. The adapter has not been validated against a published complete-chart result, native Swiss Ephemeris C output, or a supplied GERMES 2.43 export. It must remain clearly marked as research until those controls pass.
+Unit tests cover pair enumeration, input validation, quadrant assignment, explicit tangent-versus-circumpolar classification and unsupported cases. A hand-calculated zero-declination control now checks direct and classical-converse role exchange independently: with RAMC=130°, fixed RA=100° / moving RA=80° the direct arc is 20°; after exchanging roles (fixed RA=80° in Q3, moving RA=100°) the converse arc is 340°. This verifies the meridian distances (30° and 50°), 90° semi-arcs and the expected wraparound, but it is still a narrow formula-level control, not a published complete-chart validation. Unit tests remain software regression tests, not proof of full numerical parity. The adapter has not been validated against a published complete-chart result, native Swiss Ephemeris C output, or a supplied GERMES 2.43 export. It must remain clearly marked as research until those controls pass.
 
 ## References
 
