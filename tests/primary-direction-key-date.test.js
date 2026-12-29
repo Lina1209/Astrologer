@@ -32,6 +32,28 @@ test("normalizes only shortest signed arc representation and handles wraparound"
   assert.equal(shortestSignedPrimaryArc(0), 0);
 });
 
+
+test("keeps exact half-circle key dates direction-ambiguous instead of labeling them converse", () => {
+  for (const signedArc of [-180, 180]) {
+    const result = convertPrimaryDirectionArcToKeyDate({
+      natalInstant: "2000-01-01T12:00:00Z", signedArc, key: "ptolemy"
+    });
+    assert.equal(result.motion, "Прямая/обратная");
+    assert.equal(result.arcBoundary, "half-circle");
+    assert.equal(result.arcSignAmbiguous, true);
+    assert.equal(result.ageYears, 180);
+  }
+});
+
+test("marks exact conjunction key dates separately from ordinary direct arcs", () => {
+  const result = convertPrimaryDirectionArcToKeyDate({
+    natalInstant: "2000-01-01T12:00:00Z", signedArc: 0
+  });
+  assert.equal(result.motion, "Совпадение");
+  assert.equal(result.arcBoundary, "conjunction");
+  assert.equal(result.arcSignAmbiguous, false);
+});
+
 test("normalizes offset instants to UTC and rejects invalid input", () => {
   const utc = convertPrimaryDirectionArcToKeyDate({
     natalInstant: "2000-01-01T12:00:00Z", signedArc: 1
