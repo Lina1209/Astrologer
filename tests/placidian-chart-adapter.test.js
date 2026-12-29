@@ -352,7 +352,7 @@ test("aspect directions optionally include all Placidus cusps as ray sources and
   assert.ok(allRows.some(item =>
     item.promissor === "Куспид 10 · MC" || item.significator === "Куспид 10 · MC"
   ));
-  assert.ok(result.limitations.some(item => item.includes("все 12 куспидов")));
+  assert.ok(result.limitations.some(item => item.toLowerCase().includes("все 12 куспидов")));
 });
 
 test("aspect direction cusp inclusion is opt-in and validates its flag", () => {
