@@ -173,6 +173,8 @@ export function calculateMeridianPrimaryDirections({
         const eventDate = new Date(birth.getTime() + ageYears * TROPICAL_YEAR_DAYS * DAY_MS);
         directions.push(Object.freeze({
           promissor, significator: target.name, motion: entry.motion,
+          arcBoundary: entry.arcBoundary,
+          arcSignAmbiguous: entry.arcSignAmbiguous,
           promissorRightAscension: equatorial.rightAscension,
           promissorDeclination: equatorial.declination,
           promissorEclipticLatitude: eclipticLatitude,
