@@ -128,3 +128,39 @@ test("reports the signed RA offset from MC explicitly, with normalized wraparoun
   assert.equal(east.hourAngle, east.rightAscensionOffsetFromMC);
   assert.equal(west.hourAngle, west.rightAscensionOffsetFromMC);
 });
+
+
+test("distinguishes exact horizon tangency from genuine circumpolarity", () => {
+  const grazing = placidianAspectRaySemiArc({
+    aspectRay: { rightAscension: 0, declination: 0 },
+    promissorEquatorial: { declination: 45 },
+    geographicLatitude: 45,
+    rightAscensionMC: 0
+  });
+  assert.equal(grazing.status, "unsupported-grazing-promissor");
+  assert.equal(grazing.geometryStatus, "grazing");
+  assert.equal(grazing.semiArc, null);
+
+  const circumpolar = placidianAspectRaySemiArc({
+    aspectRay: { rightAscension: 0, declination: 0 },
+    promissorEquatorial: { declination: 46 },
+    geographicLatitude: 45,
+    rightAscensionMC: 0
+  });
+  assert.equal(circumpolar.status, "unsupported-circumpolar-promissor");
+  assert.equal(circumpolar.geometryStatus, "circumpolar");
+  assert.equal(circumpolar.semiArc, null);
+});
+
+test("rejects declinations outside the physical equatorial range", () => {
+  assert.throws(() => placidianAspectRaySemiArc({
+    aspectRay: { rightAscension: 0, declination: 91 },
+    promissorEquatorial: { declination: 10 },
+    geographicLatitude: 40, rightAscensionMC: 0
+  }), /экваториальные координаты/);
+  assert.throws(() => placidianAspectRaySemiArc({
+    aspectRay: { rightAscension: 0, declination: 0 },
+    promissorEquatorial: { declination: -91 },
+    geographicLatitude: 40, rightAscensionMC: 0
+  }), /экваториальные координаты/);
+});
