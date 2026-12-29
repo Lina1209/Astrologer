@@ -612,7 +612,7 @@ document.getElementById("chartForm").addEventListener("submit",async e=>{
         panel.append(heading,detail);
         const ring=planet.dataset.wheelRing||"primary";
         const wheelContext=out.__wheelContexts?.[svg.dataset.wheelChart]||out.__wheelContext;
-        const placement=wheelContext?.placements?.find(item=>item.planet===name&&(item.ring||"primary")===ring);
+        const placement=wheelContext?.placements?.find(item=>item.planet===name&&(item.ring||"primary")===ring)||wheelContext?.angles?.find(item=>item.planet===name&&(item.ring||"primary")===ring);
         if(placement){const explanation=document.createElement("p");explanation.textContent=placement.text;panel.append(explanation);}
       }else if(aspect){
         const aspectA=aspect.dataset.wheelAspectA,aspectB=aspect.dataset.wheelAspectB,aspectName=aspect.dataset.wheelAspectName;
