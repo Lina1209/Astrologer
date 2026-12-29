@@ -212,6 +212,7 @@ test("production browser loads Swiss Ephemeris WASM and builds a natal chart", a
   await expect(result.locator("h2").first()).toContainText("Первичные дирекции");
   await expect(result).toContainText("Паспорт расчёта");
   await expect(result.locator("th").filter({hasText:"Дуга для ключа"})).toBeVisible();
+  await expect(result.getByRole("heading",{name:"Адресная расшифровка каждой дирекции OA/OD"})).toBeVisible();
   await expect(result.locator('svg[aria-label="Карта парных дирекций Ptolemy / Placidus-classic"]')).toBeVisible();
   await expect(result.locator('svg[aria-label="Карта аспектных первичных дирекций"]')).toBeVisible();
 
