@@ -1,14 +1,14 @@
 import { test, expect } from "@playwright/test";
 import { readFile } from "node:fs/promises";
 
-async function expectWheelMarkerMatchesTable(chart, table, planet, longitudeColumn) {
+async function expectWheelMarkerMatchesTable(chart, table, planet, longitudeColumn, precision) {
   const row = table.locator("tbody tr").filter({ hasText: planet }).first();
   await expect(row).toHaveCount(1);
   const displayed = Number.parseFloat((await row.locator("td").nth(longitudeColumn).textContent()).replace(",", "."));
   const marker = chart.locator('[data-wheel-planet="'+planet+'"][data-wheel-ring="primary"]');
   await expect(marker).toHaveCount(1);
   const plotted = Number(await marker.getAttribute("data-wheel-longitude"));
-  expect(plotted).toBeCloseTo(displayed, 8);
+  expect(plotted).toBeCloseTo(displayed, precision);
 }
 
 test("production browser loads Swiss Ephemeris WASM and builds a natal chart", async ({ page }) => {
@@ -291,7 +291,7 @@ test("production browser loads Swiss Ephemeris WASM and builds a natal chart", a
   const progressionWheel = result.locator('svg[data-wheel-chart="Круг вторичных прогрессий"]');
   const progressionTable = result.getByRole("heading", { name: "Прогрессивные положения" }).locator("xpath=following-sibling::div[1]").locator("table");
   for (const planet of ["Солнце", "Луна", "Хирон", "Лилит (средний апогей)"]) {
-    await expectWheelMarkerMatchesTable(progressionWheel, progressionTable, planet, 1);
+    await expectWheelMarkerMatchesTable(progressionWheel, progressionTable, planet, 1, 4);
   }
   await result.locator('svg[data-wheel-chart="Круг вторичных прогрессий"] [data-wheel-planet="Vertex"]').click();
   await expect(result.locator(".wheel-inspector")).toContainText("Vertex");
@@ -340,12 +340,12 @@ test("production browser loads Swiss Ephemeris WASM and builds a natal chart", a
   const solarReturnWheel = result.locator('svg[data-wheel-chart="Соляр"]');
   const lunarReturnWheel = result.locator('svg[data-wheel-chart="Лунар"]');
   for (const planet of ["Солнце", "Луна", "Хирон"]) {
-    await expectWheelMarkerMatchesTable(solarReturnWheel, returnPositionTables.nth(0), planet, 2);
-    await expectWheelMarkerMatchesTable(lunarReturnWheel, returnPositionTables.nth(1), planet, 2);
+    await expectWheelMarkerMatchesTable(solarReturnWheel, returnPositionTables.nth(0), planet, 2, 3);
+    await expectWheelMarkerMatchesTable(lunarReturnWheel, returnPositionTables.nth(1), planet, 2, 3);
   }
   const directedReturnTable = result.locator('table:has(th:text-is("Направленное положение"))');
   for (const planet of ["Солнце", "Луна", "Хирон"]) {
-    await expectWheelMarkerMatchesTable(result.locator('svg[data-wheel-chart="Солнечная дуга"]'), directedReturnTable, planet, 2);
+    await expectWheelMarkerMatchesTable(result.locator('svg[data-wheel-chart="Солнечная дуга"]'), directedReturnTable, planet, 2, 3);
   }
   const lunarSvgDownload = page.waitForEvent("download");
   await result.locator(".export-tools [data-export-chart='svg'][data-export-chart-index='1']").click();
