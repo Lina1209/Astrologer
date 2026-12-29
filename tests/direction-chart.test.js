@@ -5,7 +5,8 @@ import { renderDirectionalArcChart } from "../src/direction-chart.js";
 test("renders a polar chart from calculated directional arcs with linked labels", () => {
   const html = renderDirectionalArcChart([
     { promissor: "Марс", aspect: "square", aspectSide: "plus", significator: "MC", directionalArc: 42.5 },
-    { promissor: "Венера", significator: "ASC", arc: 315.25 }
+    { promissor: "Венера", significator: "ASC", arc: 315.25 },
+    { promissor: "Луна", significator: "DSC", arc: -24.5 }
   ], { title: "Контрольная карта дирекций" });
   assert.match(html, /<svg/);
   assert.match(html, /Контрольная карта дирекций/);
@@ -20,7 +21,8 @@ test("renders a polar chart from calculated directional arcs with linked labels"
 test("renders an explicit empty state when no supported arc exists", () => {
   const html = renderDirectionalArcChart([
     { promissor: "Сатурн", directionalArc: null },
-    { promissor: "Луна", directionalArc: 360 }
+    { promissor: "Луна", directionalArc: 360 },
+    { promissor: "Меркурий", directionalArc: -181 }
   ]);
   assert.match(html, /Нет поддержанных числовых дуг/);
 });
