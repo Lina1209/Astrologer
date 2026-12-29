@@ -114,10 +114,10 @@ test("production browser loads Swiss Ephemeris WASM and builds a natal chart", a
   // Selectable chart points must open the explanation from this exact natal calculation.
   await result.locator('svg [data-wheel-planet="Vertex"]').click();
   await expect(result.locator(".wheel-inspector")).toContainText("Вертекс");
-  await expect(result.locator(".wheel-inspector")).toContainText("пересечения первого вертикала");
+  await expect(result.locator(".wheel-inspector")).toContainText("важными встречами");
   await result.locator('svg [data-wheel-planet="Парс Фортуны"]').click();
   await expect(result.locator(".wheel-inspector")).toContainText("Парс Фортуны");
-  await expect(result.locator(".wheel-inspector")).toContainText("арабская часть");
+  await expect(result.locator(".wheel-inspector")).toContainText("не обещание богатства");
   await result.locator('svg [data-wheel-house="1"]').click();
   await expect(result.locator(".wheel-inspector")).toContainText("Куспид 1-го дома");
   await result.locator('svg [data-wheel-planet="Ascendant"]').click();
