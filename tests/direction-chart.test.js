@@ -16,6 +16,8 @@ test("renders a polar chart from calculated directional arcs with linked labels"
   assert.match(html, /42\.50000°/);
   assert.match(html, /315\.25000°/);
   assert.match(html, /не эклиптическая долгота/);
+  assert.match(html, /Расчётная пара: Марс направляется к MC/);
+  assert.match(html, /Знаковая направленная дуга: 42\.50000°/);
 });
 
 test("renders an explicit empty state when no supported arc exists", () => {
