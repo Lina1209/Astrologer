@@ -314,6 +314,15 @@ test("production browser loads Swiss Ephemeris WASM and builds a natal chart", a
   await expect(page.locator("#archivedCalculationView")).toContainText("Интерпретация прогрессивных положений");
   await expect(page.locator("#archivedCalculationView button")).toHaveCount(1);
   await expect(page.locator("#archivedCalculationView button").first()).toContainText("Круг вторичных прогрессий");
+  const progressionBackupDownload = page.waitForEvent("download");
+  await page.locator("#exportArchive").click();
+  const progressionBackupFile = await progressionBackupDownload;
+  const progressionBackup = JSON.parse(await readFile(await progressionBackupFile.path(), "utf8"));
+  const progressionRecord = progressionBackup.items.find(item => item.snapshot?.mode === "progressions");
+  expect(progressionRecord.snapshot.charts.map(chart => chart.title)).toEqual(["Круг вторичных прогрессий"]);
+  expect(progressionRecord.positions.Солнце.longitude).toBeGreaterThanOrEqual(0);
+  expect(progressionRecord.angles.Asc).toBeGreaterThanOrEqual(0);
+  expect(progressionRecord.cusps).toHaveLength(12);
 
   await page.locator('[data-mode="directions"]').click();
 
@@ -399,6 +408,17 @@ test("production browser loads Swiss Ephemeris WASM and builds a natal chart", a
   await expect(archivedReturns.locator("button").nth(0)).toContainText("Соляр");
   await expect(archivedReturns.locator("button").nth(1)).toContainText("Лунар");
   await expect(archivedReturns.locator("button").nth(2)).toContainText("Солнечная дуга");
+  const returnsBackupDownload = page.waitForEvent("download");
+  await page.locator("#exportArchive").click();
+  const returnsBackupFile = await returnsBackupDownload;
+  const returnsBackup = JSON.parse(await readFile(await returnsBackupFile.path(), "utf8"));
+  const returnsRecord = returnsBackup.items.find(item => item.snapshot?.mode === "returns");
+  expect(returnsRecord.snapshot.charts.map(chart => chart.title)).toEqual(["Соляр", "Лунар", "Солнечная дуга"]);
+  expect(returnsRecord.snapshot.reportText).toContain("Интерпретация соляра");
+  expect(returnsRecord.snapshot.reportText).toContain("Интерпретация лунара");
+  expect(returnsRecord.positions.Солнце.longitude).toBeGreaterThanOrEqual(0);
+  expect(returnsRecord.angles.Asc).toBeGreaterThanOrEqual(0);
+  expect(returnsRecord.cusps).toHaveLength(12);
 
   await page.locator('[data-mode="moment"]').click();
 
