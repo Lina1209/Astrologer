@@ -362,3 +362,44 @@ test("aspect direction cusp inclusion is opt-in and validates its flag", () => {
     ...base, includeHouseCusps: "yes"
   }), /логическим значением/);
 });
+
+
+test("each Placidus cusp is independently enumerated in both promissor and significator roles", () => {
+  const result = calculatePtolemyNatalDirectionPairs({
+    ...base,
+    includeHouseCusps: true,
+    directionMode: "both"
+  });
+  const cuspNames = result.includedHouseCusps;
+  assert.equal(cuspNames.length, 12);
+  for (const cuspName of cuspNames) {
+    assert.ok(result.directions.some(item => item.promissor === cuspName),
+      cuspName + " must occur as a promissor");
+    assert.ok(result.directions.some(item => item.significator === cuspName),
+      cuspName + " must occur as a significator");
+  }
+  assert.equal(result.count, 480);
+  assert.ok(result.directions.some(item =>
+    item.promissor === "Куспид 1 · ASC" && item.direction === "direct"
+  ));
+  assert.ok(result.directions.some(item =>
+    item.significator === "Куспид 10 · MC" && item.direction === "converse"
+  ));
+});
+
+test("aspect directions enumerate cusp points in both fixed and moving roles", () => {
+  const result = calculatePtolemyNatalAspectDirections({
+    ...base,
+    includeHouseCusps: true,
+    directionMode: "both"
+  });
+  const allRows = [...result.directions, ...result.unsupported];
+  for (const cuspName of result.includedHouseCusps) {
+    assert.ok(allRows.some(item => item.promissor === cuspName),
+      cuspName + " must occur as a natal promissor");
+    assert.ok(allRows.some(item => item.significator === cuspName),
+      cuspName + " must occur as an aspect-ray source/significator");
+  }
+  assert.equal(result.count + result.unsupportedCount, 3840);
+  assert.equal(result.skippedCount, 32);
+});
