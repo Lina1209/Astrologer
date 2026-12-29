@@ -19,7 +19,9 @@ export function renderPlacidianTemporalHourChart(item){
  '<text x="'+((left+split)/2)+'" y="43" text-anchor="middle" font-size="11" fill="currentColor">'+fmt(item.arcToHorizon)+'</text>'+
  '<text x="'+((split+right)/2)+'" y="43" text-anchor="middle" font-size="11" fill="currentColor">'+fmt(item.arcFromHorizon)+'</text></svg>';
  const rows=item.interpretation.rows.map(row=>'<tr><td>'+esc(row.label)+'</td><td>'+esc(row.formattedValue)+'°</td><td>'+esc(row.formula)+'</td></tr>').join("");
+ const pointSummary=(label,p)=>'<p class="hint"><strong>'+label+':</strong> '+esc(p.name)+' · '+(p.side==="day"?"над горизонтом":"под горизонтом")+' · высота '+fmt(p.altitude)+' · RA '+fmt(p.rightAscension)+' · склонение '+fmt(p.declination)+' · полу́дуга '+fmt(p.semiArc)+' · MD '+fmt(p.meridianDistance)+'</p>';
  return '<article class="temporal-hour-card"><h4>'+title+'</h4>'+svg+
+ pointSummary("Промиссор",item.promissorSpeculum)+pointSummary("Сигнификатор",item.significatorSpeculum)+
  '<p><strong>Итоговая величина: '+fmt(item.directionalArcMagnitude)+'</strong></p>'+
  '<div style="overflow:auto"><table style="width:100%;font-size:13px"><thead><tr><th>Показатель</th><th>Значение</th><th>Формула</th></tr></thead><tbody>'+rows+'</tbody></table></div>'+
  '<p class="hint">'+esc(item.interpretation.conclusion)+'</p><p class="hint">'+esc(item.interpretation.limitations)+'</p></article>';
