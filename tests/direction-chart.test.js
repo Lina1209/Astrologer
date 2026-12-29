@@ -42,3 +42,10 @@ test("escapes labels and limits the number of plotted directions", () => {
   assert.match(html, /&lt;script&gt;/);
   assert.match(html, /Показаны 2 из 5/);
 });
+
+test("uses arc magnitude as angular position, not as a misleading radial scale", () => {
+  const html = renderDirectionalArcChart([{ promissor: "Солнце", significator: "MC", arc: 90 }]);
+  assert.match(html, /радиус условный и не кодирует величину/);
+  assert.match(html, /<circle cx="260" cy="260" r="190"/);
+  assert.doesNotMatch(html, /r="47\.5".*90°/);
+});
