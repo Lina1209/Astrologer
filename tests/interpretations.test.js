@@ -1,3 +1,14 @@
+test("natal interpretation keeps interpolated lunar apsides distinct from mean and osculating points",()=>{
+ const result=interpretNatalChart({positions:{
+  "Лилит (интерполированный естественный апогей)":{longitude:42},
+  "Приап (интерполированный лунный перигей)":{longitude:222}
+ }});
+ assert.equal(result.placements.length,2);
+ assert.match(result.placements[0].text,/интерполированный естественный лунный апогей/);
+ assert.match(result.placements[1].text,/интерполированный естественный лунный перигей/);
+ assert.ok(result.aspects.length===0);
+});
+
 import test from "node:test";
 import assert from "node:assert/strict";
 import { houseOf, interpretNatalChart, interpretSensitivePoints, summarizeChartPatterns, synthesizeNatalChart } from "../src/interpretations.js";
