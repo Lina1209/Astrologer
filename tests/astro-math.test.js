@@ -99,6 +99,11 @@ test("natal wheel rotates the Ascendant to the left and renders a colored zodiac
   assert.match(svg,/<title>Овен<\/title>/);
 });
 
+test("wheel SVG carries a safely escaped chart identity for its own interpretation context",()=>{
+  const svg=renderWheel({positions:{Солнце:10},title:"Круг прогрессий <2030>"});
+  assert.match(svg,/data-wheel-chart="Круг прогрессий &lt;2030&gt;"/);
+});
+
 test("wheel without houses remains in its neutral orientation",()=>{
   const svg=renderWheel({positions:{Солнце:10}});
   assert.match(svg,/data-wheel-rotation="0"/);
