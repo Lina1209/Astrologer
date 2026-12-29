@@ -116,6 +116,8 @@ import { calculateSolarReturn, calculateLunarReturn, calculateSolarArcDirections
 import { calculateMeridianPrimaryDirections } from "./src/primary-directions.js";
 import { calculateHorizonAnglePrimaryDirections } from "./src/horizon-angle-directions.js";
 import { calculatePtolemyNatalDirectionPairs, calculatePtolemyNatalAspectDirections } from "./src/placidian-chart-adapter.js";
+import { calculatePlacidianTemporalHourChart } from "./src/placidian-temporal-hour-adapter.js";
+import { renderPlacidianTemporalHourChart } from "./src/placidian-temporal-hour-chart.js";
 // Primary-direction key dates are intentionally withheld until the signed-arc convention is validated.
 import { findSecondaryProgressionEvents, classifyProgressionAspectMotion } from "./src/progression-events.js";
 import { interpretProgressions } from "./src/progression-interpretations.js";
@@ -855,6 +857,24 @@ document.getElementById("chartForm").addEventListener("submit",async e=>{
         );
         out.insertAdjacentHTML("beforeend",aspectDirectionChart);
         out.insertAdjacentHTML("beforeend","<h3>Адресная расшифровка аспектных дирекций</h3>"+(aspectReadings.length?aspectReadings.map(item=>"<article><strong>"+esc(item.heading)+"</strong><p>"+esc(item.text)+"</p></article>").join(""):"<p class='hint'>Нет аспектных пар для отдельной расшифровки.</p>"));
+        const temporalHour=calculatePlacidianTemporalHourChart({
+          natalInstant:instant.toISOString(),positions:result.positions,
+          geographicLatitude:latitude,midheaven:houses.midheaven,
+          latitudeMode:document.getElementById("directionLatitudeMode").value
+        });
+        const temporalHourCards=temporalHour.directions.slice(0,24).map(item=>renderPlacidianTemporalHourChart(item)).join("");
+        const temporalHourRows=temporalHour.directions.slice(0,100).map(item=>"<tr><td>"+esc(item.promissor)+"</td><td>"+esc(item.significator)+"</td><td>"+item.promissorSpeculum.semiArc.toFixed(4)+"°</td><td>"+item.promissorSpeculum.meridianDistance.toFixed(4)+"°</td><td>"+item.significatorSpeculum.semiArc.toFixed(4)+"°</td><td>"+item.significatorSpeculum.meridianDistance.toFixed(4)+"°</td><td>"+item.directionalArcMagnitude.toFixed(5)+"°</td></tr>").join("");
+        out.insertAdjacentHTML("beforeend",
+          "<h3>Классические дирекции Плацидуса: пересечение горизонта по временным часам</h3>"+
+          "<p class='hint'>Отдельный расчётный метод. Полу́дуги и меридианные расстояния получены из фактических экваториальных координат объектов, географической широты и RAMC этой натальной карты. В расчёт включаются только пары по разные стороны горизонта.</p>"+
+          "<div class='cards'><div class='mini'><b>Объекты</b><span>"+temporalHour.pointCount+"</span></div><div class='mini'><b>Дневные / ночные</b><span>"+temporalHour.dayPointCount+" / "+temporalHour.nightPointCount+"</span></div><div class='mini'><b>Пары с дугой</b><span>"+temporalHour.count+"</span></div></div>"+
+          "<p class='hint'>Истинное наклонение: "+temporalHour.obliquity.toFixed(6)+"° · RAMC: "+temporalHour.ramc.toFixed(6)+"° · проекция: "+esc(temporalHour.latitudeMode)+".</p>"+
+          (temporalHourCards||"<p class='notice'>Для этой карты не найдено поддержанных пар объектов по разные стороны горизонта.</p>")+
+          (temporalHour.directions.length>24?"<p class='hint'>Показаны отдельные схемы первых 24 из "+temporalHour.count+" пар; полная таблица содержит до 100 записей.</p>":"")+
+          "<h4>Числовой спекулум и итоговые дуги</h4><div style='overflow:auto'><table style='width:100%;font-size:13px'><thead><tr><th>Промиссор</th><th>Сигнификатор</th><th>SA промиссора</th><th>MD промиссора</th><th>SA сигнификатора</th><th>MD сигнификатора</th><th>Дуга</th></tr></thead><tbody>"+(temporalHourRows||"<tr><td colspan='7'>Нет поддержанных пар.</td></tr>")+"</tbody></table></div>"+
+          "<div class='notice'>"+temporalHour.limitations.map(esc).join(" ")+"</div>"
+        );
+
       }else{
         out.insertAdjacentHTML("beforeend","<h3>Исследовательский расчёт Ptolemy / Placidus-classic</h3><div class='notice'>Этот экспериментальный пакетный метод доступен только при системе домов Placidus: квадранты нельзя корректно выводить из Whole Sign или равнодомной системы. Переключите систему домов на Placidus и пересчитайте карту, если хотите увидеть исследовательские геометрические пары.</div>");
       }
