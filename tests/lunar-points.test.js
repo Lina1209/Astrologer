@@ -32,3 +32,26 @@ test("calculates osculating lunar apogee separately from mean Lilith",()=>{
   assert.match(truth.method,/вектора эксцентриситета/);
   assert.notEqual(truth.longitude,mean.longitude);
 });
+
+
+test("keeps interpolated natural lunar apogee and interpolated perigee as distinct Swiss models",()=>{
+  const p=calculateGeocentricPositions("2024-04-08T18:00:00Z").positions;
+  const natural=p["Лилит (интерполированный естественный апогей)"];
+  const priapus=p["Приап (интерполированный лунный перигей)"];
+  const mean=p["Лилит (средний апогей)"];
+  const osculating=p["Лилит (истинный апогей)"];
+  for (const [name,point] of [["natural",natural],["Priapus",priapus]]) {
+    assert.ok(point, name + " must be present");
+    for (const field of ["longitude","latitude","distance","speed","latitudeSpeed","distanceSpeed"]) {
+      assert.ok(Number.isFinite(point[field]), name + " must have finite " + field);
+    }
+    assert.ok(point.longitude >= 0 && point.longitude < 360, name + " longitude must be normalized");
+  }
+  assert.match(natural.method,/SE_INTP_APOG/);
+  assert.match(priapus.method,/SE_INTP_PERG/);
+  assert.match(natural.method,/не средний и не осцулирующий апогей/);
+  assert.match(priapus.method,/не просто противоположная точка среднего апогея/);
+  assert.notEqual(natural.longitude,mean.longitude);
+  assert.notEqual(natural.longitude,osculating.longitude);
+  assert.notEqual(priapus.longitude,(mean.longitude+180)%360);
+});
