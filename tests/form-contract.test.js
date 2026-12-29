@@ -76,6 +76,15 @@ test("opening an archived calculation restores its saved snapshot without silent
 });
 
 
+test("progression and return archive records retain their own calculated chart geometry", () => {
+  assert.match(html, /latitude:latitudeText\?Number\(latitudeText\):null,longitude:longitudeText\?Number\(longitudeText\):null/);
+  assert.match(html, /angles:progressedHouses\?\{Asc:progressedHouses\.ascendant,Desc:progressedHouses\.descendant,MC:progressedHouses\.midheaven,IC:progressedHouses\.imumCoeli/);
+  assert.match(html, /cusps,aspects:findAspects\(progression\.positions\)/);
+  assert.match(html, /latitude:returnLatitude,longitude:returnLongitude,houseSystem:solarHouses\.houseSystem/);
+  assert.match(html, /positions:solar\.positions,angles:\{Asc:solarHouses\.ascendant,Desc:solarHouses\.descendant,MC:solarHouses\.midheaven,IC:solarHouses\.imumCoeli/);
+  assert.match(html, /cusps:solarHouses\.cusps,aspects:solarAspects/);
+});
+
 test("dynamic archive records store the actual calculated positions for each mode", () => {
   assert.match(html, /name:"Вторичные прогрессии[^;]+instant:progression\.progressedInstant,positions:progression\.positions/);
   assert.match(html, /name:"Транзиты[^;]+instant:transit\.instant,positions:transit\.positions/);
