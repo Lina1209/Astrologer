@@ -66,7 +66,7 @@ test("does not invent horizon side or semi-arc when optional geometry is absent"
     direction: "direct", fixedPointName: "Солнце", movingPointName: "Марс"
   }]);
   assert.match(reading.text, /сторона горизонта не указана/);
-  assert.match(reading.text, /полу́дуга движущейся точки не определена/);
+  assert.match(reading.text, /Полу́дуга движущейся точки: не определена/);
   assert.match(reading.text, /RA не рассчитано/);
   assert.doesNotMatch(reading.text, /NaN/);
 });
