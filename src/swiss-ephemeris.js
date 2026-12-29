@@ -122,9 +122,18 @@ function calculatePoint(engine, jdUT, body, name) {
       + (result.serr ? " " + result.serr : "")
     );
   }
+  if ((result.retflag & engine.SEFLG_SPEED) === 0) {
+    throw new Error("Swiss Ephemeris не подтвердил расчёт скоростей для «" + name + "».");
+  }
   const [longitude, latitude, distance, speed, latitudeSpeed, distanceSpeed] = result.xx;
   if (![longitude, latitude, distance, speed, latitudeSpeed, distanceSpeed].every(Number.isFinite)) {
     throw new Error("Swiss Ephemeris вернул неполные координаты или скорости для «" + name + "».");
+  }
+  if (latitude < -90 || latitude > 90) {
+    throw new RangeError("Swiss Ephemeris вернул широту вне физического диапазона для «" + name + "»: " + latitude);
+  }
+  if (distance <= 0) {
+    throw new RangeError("Swiss Ephemeris вернул неположительное расстояние для «" + name + "»: " + distance);
   }
   return Object.freeze({
     longitude: ((longitude % 360) + 360) % 360,
