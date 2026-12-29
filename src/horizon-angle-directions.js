@@ -93,7 +93,8 @@ export function calculateHorizonAnglePrimaryDirections({
     throw new TypeError("Передайте натальные положения объектов.");
   }
   if (!natalAngles || typeof natalAngles !== "object" || Array.isArray(natalAngles) ||
-      !Number.isFinite(natalAngles.mc) || natalAngles.mc < 0 || natalAngles.mc >= 360 ||\n      (natalAngles.asc !== undefined && (!Number.isFinite(natalAngles.asc) || natalAngles.asc < 0 || natalAngles.asc >= 360))) {
+      !Number.isFinite(natalAngles.mc) || natalAngles.mc < 0 || natalAngles.mc >= 360 ||
+      (natalAngles.asc !== undefined && (!Number.isFinite(natalAngles.asc) || natalAngles.asc < 0 || natalAngles.asc >= 360))) {
     throw new TypeError("Для расчёта OA/OD нужна корректная долгота натального MC.");
   }
   if (!Number.isFinite(geographicLatitude) || geographicLatitude <= -90 || geographicLatitude >= 90) {
