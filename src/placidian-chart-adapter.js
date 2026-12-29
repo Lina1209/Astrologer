@@ -91,6 +91,9 @@ export function calculatePtolemyNatalDirectionPairs({
   if (!["zodiacal", "ecliptic"].includes(latitudeMode)) {
     throw new RangeError("Проекция должна быть zodiacal или ecliptic.");
   }
+  if (typeof includeHouseCusps !== "boolean") {
+    throw new TypeError("Параметр includeHouseCusps должен быть логическим значением.");
+  }
   const obliquity = trueObliquity(natalInstant);
   const significators = [];
   const promissors = [];
@@ -217,9 +220,6 @@ export function calculatePtolemyNatalAspectPromissorGeometry({
   }
   if (!["zodiacal", "ecliptic"].includes(latitudeMode)) {
     throw new RangeError("Проекция должна быть zodiacal или ecliptic.");
-  }
-  if (typeof includeHouseCusps !== "boolean") {
-    throw new TypeError("Параметр includeHouseCusps должен быть логическим значением.");
   }
   const obliquity = trueObliquity(natalInstant);
   const mcEquatorial = equatorialFromEcliptic(midheaven, 0, obliquity);
