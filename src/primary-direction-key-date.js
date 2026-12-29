@@ -1,11 +1,3 @@
-/**
- * Explicit symbolic-key conversion for a method-approved signed primary arc.
- *
- * Direct motion and modern reverse-motion converse are distinct from the
- * historical/classical converse, which exchanges promissor/significator roles
- * while retaining the ordinary east-to-west primary motion. This helper
- * therefore refuses to encode classical converse as a negative arc.
- */
 const DAY_MS = 86400000;
 const TROPICAL_YEAR_DAYS = 365.2422;
 const KEYS = Object.freeze({
@@ -14,16 +6,35 @@ const KEYS = Object.freeze({
 });
 
 function parseZonedInstant(value) {
-  if (typeof value !== "string" ||
-      !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,9})?(?:Z|[+-]\d{2}:\d{2})$/.test(value)) {
+  if (typeof value !== "string") {
     throw new TypeError("Нужен ISO-момент рождения с часовым поясом.");
+  }
+  const match = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})(?:\.(\d{1,9}))?(Z|([+-])(\d{2}):(\d{2}))$/.exec(value);
+  if (!match) throw new TypeError("Нужен ISO-момент рождения с часовым поясом.");
+  const [, yearText, monthText, dayText, hourText, minuteText, secondText, , zone, sign, offsetHourText, offsetMinuteText] = match;
+  const year = Number(yearText), month = Number(monthText), day = Number(dayText);
+  const hour = Number(hourText), minute = Number(minuteText), second = Number(secondText);
+  const leap = year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0);
+  const monthDays = [31, leap ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+  if (month < 1 || month > 12 || day < 1 || day > monthDays[month - 1] ||
+      hour > 23 || minute > 59 || second > 59) {
+    throw new RangeError("ISO-момент содержит несуществующую календарную дату или время.");
+  }
+  if (zone !== "Z") {
+    const offsetHour = Number(offsetHourText), offsetMinute = Number(offsetMinuteText);
+    if (offsetHour > 14 || offsetMinute > 59 || (offsetHour === 14 && offsetMinute !== 0)) {
+      throw new RangeError("Недопустимое UTC-смещение в ISO-моменте.");
+    }
   }
   const date = new Date(value);
   if (!Number.isFinite(date.getTime())) throw new TypeError("Некорректный момент рождения.");
   return date;
 }
 
-/** Convert an explicitly classified signed arc to a symbolic key date. */
+/**
+ * Convert an explicitly classified signed arc to a symbolic key date.
+ * This does not establish that a direction method's signed arc is correct.
+ */
 export function convertPrimaryDirectionArcToKeyDate({
   natalInstant, signedArc, key = "ptolemy", directionConvention
 } = {}) {
