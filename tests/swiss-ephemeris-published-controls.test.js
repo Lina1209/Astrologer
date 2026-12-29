@@ -52,4 +52,23 @@ test("UTC house adapter uses its converted UT1 epoch and Swiss house argument or
   assert.ok(houses.cusps.every(Number.isFinite));
   assert.ok(Number.isFinite(houses.julianDayTT));
   assert.ok(Number.isFinite(houses.julianDayUT));
+  assert.ok(Number.isFinite(houses.angles.ramc));
+});
+
+test("all Swiss Ephemeris planetary and built-in minor-body vectors include finite coordinates and speeds", () => {
+  const result = calculateSwissGeocentricPositionsSync("2000-01-01T12:00:00Z");
+  const expectedBodies = [
+    "Солнце", "Луна", "Меркурий", "Венера", "Марс", "Юпитер",
+    "Сатурн", "Уран", "Нептун", "Плутон", "Северный узел",
+    "Истинный Северный узел", "Лилит (средний апогей)",
+    "Лилит (истинный апогей)", "Хирон", "Фол", "Церера",
+    "Паллада", "Юнона", "Веста", "Южный узел", "Истинный Южный узел"
+  ];
+  for (const name of expectedBodies) {
+    const point = result.positions[name];
+    assert.ok(point, "Missing Swiss Ephemeris body: " + name);
+    for (const field of ["longitude", "latitude", "distance", "speed", "latitudeSpeed", "distanceSpeed"]) {
+      assert.ok(Number.isFinite(point[field]), name + " has non-finite " + field);
+    }
+  }
 });
