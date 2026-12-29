@@ -288,7 +288,7 @@ test("production browser loads Swiss Ephemeris WASM and builds a natal chart", a
   expect(directionSvgCount).toBeGreaterThan(0);
   await expect(result.locator(".direction-arc-chart .export-tools [data-export-chart='svg']")).toHaveCount(directionSvgCount);
   const directionSvgDownload=page.waitForEvent("download");
-  await result.locator(".direction-arc-chart .export-tools [data-export-chart='svg']").first().click();
+  await result.locator(".direction-arc-chart .export-tools [data-export-chart='svg']").filter({hasText:"Карта парных дирекций Ptolemy / Placidus-classic"}).click();
   const directionSvgFile=await directionSvgDownload;
   expect(directionSvgFile.suggestedFilename()).toContain("карта-парных-дирекций-ptolemy-placidus-classic.svg");
 
