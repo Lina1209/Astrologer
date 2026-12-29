@@ -482,7 +482,7 @@ document.getElementById("result").addEventListener("click",event=>{
  const button=event.target.closest("[data-export-chart]"); if(!button)return;
  if(button.dataset.exportChart==="print"){window.print();return;}
  const charts=getExportableCharts(); const targetIndex=button.dataset.exportChartIndex; const svg=targetIndex===undefined?charts[0]:charts[Number(targetIndex)]; if(!svg){alert("SVG-карта не найдена.");return;}
- const chartLabel=svg.getAttribute("data-wheel-chart")||"astrologer-chart";
+ const chartLabel=svg.getAttribute("data-wheel-chart")||svg.getAttribute("aria-label")||svg.closest(".temporal-hour-card")?.querySelector("h4")?.textContent||"Карта направлений";
  const safeChartName=chartLabel.toLowerCase().replace(/[^a-zа-яё0-9]+/gi,"-").replace(/^-+|-+$/g,"")||"astrologer-chart";
  const clone=svg.cloneNode(true); clone.setAttribute("xmlns","http://www.w3.org/2000/svg");
  const viewBox=(clone.getAttribute("viewBox")||"0 0 500 500").trim().split(/[ ,]+/).map(Number);
