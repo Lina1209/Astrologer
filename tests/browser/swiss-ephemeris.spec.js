@@ -162,7 +162,7 @@ test("production browser loads Swiss Ephemeris WASM and builds a natal chart", a
   expect(archiveData.schema).toBe("astrologer-chart-archive");
   expect(archiveData.items).toHaveLength(1);
   expect(archiveData.items[0].name).toBe("Browser smoke test");
-  await page.locator("#archiveList [data-open-chart]").click();
+  await page.locator("#archiveList [data-view-chart]").click();
   await expect(result.locator("h2").first()).toContainText("Натальная карта");
   await expect(result).toContainText("Паспорт расчёта");
   await page.locator('[data-mode="archive"]').click();
