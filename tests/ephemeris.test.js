@@ -55,6 +55,10 @@ test("keeps mean lunar perigee distinct and opposite to mean apogee", () => {
   const opposite = ((perigee.longitude - apogee.longitude + 540) % 360) - 180;
   assert.ok(Math.abs(Math.abs(opposite) - 180) < 1e-8);
   assert.ok(Math.abs(perigee.latitude + apogee.latitude) < 1e-5);
+  assert.ok(Math.abs(perigee.latitudeSpeed + apogee.latitudeSpeed) < 1e-12,
+    "opposite perigee must invert the apogee's latitude speed");
+  assert.equal(perigee.speed, apogee.speed,
+    "opposite perigee must retain the same longitudinal angular speed");
   assert.match(perigee.method, /противоположная/);
 });
 
