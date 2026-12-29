@@ -33,6 +33,29 @@ function parseAbsoluteInstant(value) {
   return Number.isFinite(timestamp) ? new Date(timestamp) : null;
 }
 
+const VALID_ARCHIVE_MODES = Object.freeze(["natal","moment","synastry","transits","progressions","returns","directions"]);
+function validateSnapshot(value) {
+  if (value === undefined) return undefined;
+  if (!value || typeof value !== "object" || Array.isArray(value) ||
+      !VALID_ARCHIVE_MODES.includes(value.mode) ||
+      typeof value.reportText !== "string" || value.reportText.length > 200_000 ||
+      !Array.isArray(value.charts) || value.charts.length > 20) {
+    throw new TypeError("Снимок расчёта в архиве имеет неверную структуру или размер.");
+  }
+  let total = value.reportText.length;
+  const charts = value.charts.map((chart,index) => {
+    if (!chart || typeof chart !== "object" || Array.isArray(chart) ||
+        typeof chart.title !== "string" || !chart.title.trim() || chart.title.length > 240 ||
+        typeof chart.svg !== "string" || !/^<svg[\\s>]/i.test(chart.svg) || chart.svg.length > 500_000) {
+      throw new TypeError("Некорректная карта в снимке архива (№" + (index+1) + ").");
+    }
+    total += chart.svg.length + chart.title.length;
+    return {title:chart.title,svg:chart.svg};
+  });
+  if (total > 2_000_000) throw new RangeError("Снимок расчёта превышает 2 МБ.");
+  return {mode:value.mode,reportText:value.reportText,charts};
+}
+
 function parseRecord(value) {
   if (!value || typeof value !== "object" || Array.isArray(value)) throw new TypeError("Некорректная запись архива.");
   const instant = parseAbsoluteInstant(value.instant);
@@ -59,6 +82,7 @@ function parseRecord(value) {
       ? {}
       : { calculationMetadata: validateCalculationMetadata(value.calculationMetadata) }),
     positions: structuredClone(value.positions),
+    ...(value.snapshot === undefined ? {} : { snapshot: validateSnapshot(value.snapshot) }),
     angles: validateAngleMap(value.angles),
     cusps: validateCusps(value.cusps),
     aspects: validateAspects(value.aspects),
