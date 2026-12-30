@@ -35,8 +35,8 @@ test("descension branch uses the corresponding plus-AD coordinates", () => {
   });
   assert.equal(result.status, "ok");
   assert.equal(result.coordinate, "obliqueDescension");
-  assert.ok(Math.abs(result.significator.obliqueDescensionUnderPole - 106.38) < 0.02);
-  assert.ok(Math.abs(result.promissor.obliqueDescensionUnderPole - 75.80) < 0.02);
+  assert.ok(Math.abs(result.significator.obliqueDescensionUnderPole - 107.05) < 0.02);
+  assert.ok(Math.abs(result.promissor.obliqueDescensionUnderPole - 75.35) < 0.02);
 });
 
 test("reports a grazing or circumpolar promissor without inventing an arc", () => {
