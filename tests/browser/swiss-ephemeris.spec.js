@@ -1,6 +1,17 @@
 import { test, expect } from "@playwright/test";
 import { readFile } from "node:fs/promises";
 
+async function expectPrimarySunInterpretation(result, wheel) {
+  const sun = wheel.locator('[data-wheel-planet="Солнце"][data-wheel-ring="primary"]');
+  await expect(sun).toHaveCount(1);
+  await sun.dispatchEvent("click");
+  const inspector = result.locator(".wheel-inspector").last();
+  await expect(inspector).toContainText("Солнце");
+  await expect(inspector).toContainText("Традиционные достоинства");
+  await expect(inspector).toContainText("Цепочка диспозиторов");
+  await expect(inspector).toContainText("Рецепции");
+}
+
 async function expectWheelMarkerMatchesTable(chart, table, planet, longitudeColumn, precision) {
   const row = table.locator("tbody tr").filter({ hasText: planet }).first();
   await expect(row).toHaveCount(1);
@@ -300,6 +311,7 @@ test("production browser loads Swiss Ephemeris WASM and builds a natal chart", a
   for (const planet of ["Солнце", "Луна", "Хирон", "Лилит (средний апогей)"]) {
     await expectWheelMarkerMatchesTable(progressionWheel, progressionTable, planet, 1, 4);
   }
+  await expectPrimarySunInterpretation(result, progressionWheel);
   await result.locator('svg[data-wheel-chart="Круг вторичных прогрессий"] [data-wheel-planet="Vertex"]').click();
   await expect(result.locator(".wheel-inspector")).toContainText("Vertex");
   await expect(result.locator(".wheel-inspector")).toContainText("важными встречами");
@@ -373,6 +385,9 @@ test("production browser loads Swiss Ephemeris WASM and builds a natal chart", a
     await expectWheelMarkerMatchesTable(solarReturnWheel, returnPositionTables.nth(0), planet, 2, 3);
     await expectWheelMarkerMatchesTable(lunarReturnWheel, returnPositionTables.nth(1), planet, 2, 3);
   }
+  await expectPrimarySunInterpretation(result, solarReturnWheel);
+  await expectPrimarySunInterpretation(result, lunarReturnWheel);
+  await expectPrimarySunInterpretation(result, result.locator('svg[data-wheel-chart="Солнечная дуга"]'));
   const directedReturnTable = result.locator('table:has(th:text-is("Направленное положение"))');
   for (const planet of ["Солнце", "Луна", "Хирон"]) {
     await expectWheelMarkerMatchesTable(result.locator('svg[data-wheel-chart="Солнечная дуга"]'), directedReturnTable, planet, 2, 3);
@@ -433,6 +448,9 @@ test("production browser loads Swiss Ephemeris WASM and builds a natal chart", a
   await page.locator("#chartForm button[type='submit']").click();
   await expect(result.locator("h2").first()).toContainText("Карта выбранного момента");
   await expect(result).toContainText("Паспорт расчёта");
+  const momentWheel = result.locator('svg[data-wheel-chart="Карта выбранного момента"]');
+  await expect(momentWheel).toHaveCount(1);
+  await expectPrimarySunInterpretation(result, momentWheel);
 
   expect(pageErrors).toEqual([]);
   expect(consoleErrors).toEqual([]);
