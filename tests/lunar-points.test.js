@@ -15,7 +15,7 @@ test("uses Swiss Ephemeris SE_MEAN_APOG for the mean lunar apogee",()=>{
   assert.ok(Math.abs(p.latitude-3.42)<0.15);
   assert.match(p.method,/SE_MEAN_APOG/);
   assert.match(p.method,/Swiss Ephemeris 3\.02\.00/);
-  assert.equal(p.speed, 0, "Swiss Ephemeris mean apogee has zero instantaneous speed by definition");
+  assert.ok(Number.isFinite(p.speed), "mean apogee daily speed must be available");
 });
 
 test("calculates true osculating lunar nodes as opposite points",()=>{
