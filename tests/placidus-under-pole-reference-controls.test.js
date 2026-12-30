@@ -44,8 +44,10 @@ test("published Sepharial 1921 PUP Sun–Venus control reproduces printed OA val
     Math.tan(inputs.significatorPoleDeg * radians) *
     Math.tan(inputs.promissor.declinationDeg * radians)
   ) / radians;
-  close(ad, expected.publishedAscensionalDifferenceDeg,
-    toleranceDeg.ascensionalDifference, "Venus under-pole ascensional difference");
+  // Sepharial prints the magnitude (32°28′); with south declination the
+  // signed spherical AD is negative and OA = RA - AD adds that magnitude.
+  close(Math.abs(ad), expected.publishedAscensionalDifferenceDeg,
+    toleranceDeg.ascensionalDifference, "absolute Venus under-pole ascensional difference");
   assert.equal(control.source.page, 74);
   assert.match(control.source.url, /page=82$/);
 });
