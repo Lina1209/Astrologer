@@ -62,7 +62,7 @@ test("selects OA on the eastern half and OD on the western half", () => {
   assert.equal(east.branch, "ascension");
 
   const west = resolvePlacidusUnderPoleBranch({
-    significatorRightAscension: 1,
+    significatorRightAscension: 340,
     rightAscensionMC: 350
   });
   assert.equal(west.status, "ok");
