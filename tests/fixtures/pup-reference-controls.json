@@ -30,7 +30,7 @@
         "promissorObliqueAscensionDeg": 308.8,
         "significatorObliqueAscensionDeg": 340.98333333333335,
         "arcDeg": 32.18333333333333,
-        "publishedAscensionalDifferenceDeg": 32.46666666666667
+        "publishedAbsoluteAscensionalDifferenceDeg": 32.46666666666667
       },
       "toleranceDeg": {
         "coordinates": 0.08,
