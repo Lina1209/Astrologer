@@ -183,8 +183,13 @@ test("diagnostic: derive osculating lunar points independently from JPL Horizons
     };
     console.log("JPL_HORIZONS_LUNAR_OSCULATING " + JSON.stringify(values));
     assert.ok(Number.isFinite(hmag) && hmag>0, "non-degenerate JPL lunar orbit at " + epochs[i]);
-    assert.ok(Number.isFinite(values.nodeDeltaArcsec));
-    assert.ok(Number.isFinite(values.apogeeLongitudeDeltaArcsec));
-    assert.ok(Number.isFinite(values.apogeeLatitudeDeltaArcsec));
+    for (const key of [
+      "astronomyEngineNodeDeltaArcsec",
+      "swissNodeDeltaArcsec",
+      "astronomyEngineApogeeDeltaArcsec",
+      "swissApogeeDeltaArcsec",
+      "astronomyEngineApogeeLatitudeDeltaArcsec",
+      "swissApogeeLatitudeDeltaArcsec"
+    ]) assert.ok(Number.isFinite(values[key]), epochs[i] + " " + key);
   }
 });
