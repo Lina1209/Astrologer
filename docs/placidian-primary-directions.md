@@ -356,3 +356,23 @@ This uses the celestial meridian, not zodiac signs and not Whole-Sign houses. Th
 **Source basis and scope:** Regulus Astrology's *Technical Notes on Primary Directions*, p. 9, states that under-pole OA/OD selection depends on whether the significator is in the eastern or western half and warns against using Whole-Sign houses; p. 10 states that Placidus Under the Pole retains the under-pole worksheet algorithm while changing the significator-pole formula. Sepharial's worked Sun–Venus example remains an independent numerical control. These sources support the branch convention, but an independent complete-chart comparison with GERMES 2.43 is still required before presenting this as a finished user-facing method.
 
 Tests cover both hemispheres, RA wraparound, both meridian boundaries, automatic selection in the direction kernel, the Sepharial worked example, and circumpolar rejection. Converse directions, aspect promissors, chart-wide pairing and date conversion remain outside this module.
+
+
+## Placidus Under the Pole: classical converse pair
+
+`src/placidus-under-pole-classical-converse.js` adds the **classical role-exchange** converse for one zodiacal pair. It does not negate the direct arc and does not run the celestial sphere backward:
+
+1. Exchange the original promissor and significator.
+2. Treat the original promissor as the new fixed significator.
+3. Recalculate that point's own Placidus-under-the-pole from its equatorial coordinates, geographic latitude and natal RAMC.
+4. Reuse the direct OA/OD pair kernel with the exchanged roles and the newly calculated pole.
+
+This follows Sepharial's explanation that in his converse system the natal significator remains fixed under its own pole and the other point is brought to it; the historical meaning of converse is therefore distinct from the later modern/neo-converse convention that reverses the direction of motion. The method returns the exchanged roles, new pole calculation, selected OA/OD branch and resulting arc. If the new fixed significator has unsupported geometry, the result is explicitly unsupported and no arc is returned.
+
+**Scope and validation:** tests compare the wrapper with an independently assembled role-exchanged call to the lower-level pole and pair kernels, verify that the pole is recomputed for the new significator, and ensure unsupported geometry does not create a number. This is a software regression control, not a published PUP converse worked-example validation or a GERMES 2.43 comparison. It is only one classical converse zodiacal pair; chart-wide enumeration, aspect promissors, date conversion and modern/neo-converse remain separate.
+
+References:
+- Sepharial, *Primary Directions in Astrology*, “Converse Directions”: https://cupolakalasa.center/pdf/esoteric-la/pq/Primary%20Directions%20in%20Astrology.pdf#page=8 — defines converse through the opposite direction convention and explicitly describes the role/pole treatment.
+- Sepharial, *Directional Astrology* (1921), ch. XI, “Directions under Poles”: https://iapsop.com/ssoc/1921__sepharial___directional_astrology.pdf#page=79 — under-pole method and OA/OD construction.
+- Regulus Astrology, *Technical Notes on Primary Directions*, pp. 9–10: https://regulus-astrology.com/pdf/PD%20-%20Technical%20Notes%20on%20Primary%20Directions.pdf — PUP pole and eastern/western OA/OD branch.
+- Aquila, *Primary Direction Settings*: https://docs.rhythmseven.com/aquila/direction-profection-studies/primary-direction-settings — distinguishes classical role-exchange from modern backward-motion converse.
