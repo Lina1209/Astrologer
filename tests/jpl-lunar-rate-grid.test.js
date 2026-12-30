@@ -42,7 +42,8 @@ function swissMoonState(iso) {
   const date=new Date(iso),second=date.getUTCSeconds()+date.getUTCMilliseconds()/1000;
   const jd=swissEphemeris.utc_to_jd(date.getUTCFullYear(),date.getUTCMonth()+1,date.getUTCDate(),date.getUTCHours(),date.getUTCMinutes(),second,swissEphemeris.SE_GREG_CAL);
   assert.notEqual(jd.retflag,swissEphemeris.ERR,"Swiss UTC-to-JD conversion for Moon state");
-  const flags=swissEphemeris.SEFLG_SWIEPH|swissEphemeris.SEFLG_SPEED|swissEphemeris.SEFLG_TRUEPOS|swissEphemeris.SEFLG_XYZ|swissEphemeris.SEFLG_EQUATORIAL|swissEphemeris.SEFLG_J2000;
+  assert.ok(Number.isInteger(swissEphemeris.SEFLG_ICRS),"Swiss Ephemeris must expose the ICRS frame flag");
+  const flags=swissEphemeris.SEFLG_SWIEPH|swissEphemeris.SEFLG_SPEED|swissEphemeris.SEFLG_TRUEPOS|swissEphemeris.SEFLG_XYZ|swissEphemeris.SEFLG_EQUATORIAL|swissEphemeris.SEFLG_J2000|swissEphemeris.SEFLG_ICRS;
   const result=swissEphemeris.calc_ut(jd.dret[1],swissEphemeris.SE_MOON,flags);
   assert.notEqual(result.retflag,swissEphemeris.ERR,result.serr||"Swiss geometric Moon state");
   const [x,y,z,vx,vy,vz]=result.xx;
@@ -111,7 +112,7 @@ test("30-epoch JPL lunar osculating-point controls (offline fixture)",()=>{
     for(const key of Object.keys(maxima.rawState)) maxima.rawState[key]=Math.max(maxima.rawState[key],Math.abs(rawStateResidual[key]));
   }
 
-  // Independent state comparison: JPL ICRF versus Swiss geometric J2000.
+  // Independent state comparison: JPL ICRF versus Swiss geometric J2000/ICRS.
   assert.ok(maxima.rawState.positionKm<0.1,JSON.stringify(maxima.rawState));
   assert.ok(maxima.rawState.velocityKmPerDay<0.02,JSON.stringify(maxima.rawState));
 
