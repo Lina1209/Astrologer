@@ -42,7 +42,7 @@ The largest apogee-distance-rate residual is 1.5873e-8 AU/day (about 2.37 km/day
 
 - The production adapter is also compared against the same JPL rate grid; its node/apogee rate residuals remain within the explicit offline regression limits.
 - The regression uses only frozen JPL samples. CI no longer contacts JPL Horizons.
-- The test checks raw Moon state alignment, osculating point positions, angular rates, latitude rate, and radial-distance rates.
+- The test checks raw Moon state alignment, osculating point positions, angular rates, latitude rate, and radial-distance rates. For the raw-state comparison, Swiss Ephemeris is explicitly requested in geometric J2000 equatorial ICRS Cartesian coordinates (`SEFLG_TRUEPOS | SEFLG_XYZ | SEFLG_EQUATORIAL | SEFLG_J2000 | SEFLG_ICRS`), matching the JPL Horizons ICRF geometric vector convention as closely as the published frame definitions allow. This avoids silently treating a generic J2000 frame request as an ICRF request.
 - No production calculation, method selection, or reported precision has been changed by this research PR.
 
 ## Reproduction and limitations
