@@ -23,6 +23,57 @@ export function initializeSwissEphemeris() {
 // the application module graph has loaded; no calculation runs before WASM is ready.
 export const swissEphemeris = await initializeSwissEphemeris();
 
+const PHOLUS_FILE = "ast5/se05145.se1";
+const PHOLUS_FILE_SHA256 = "60ce5a60950d54fab2118541446bf90e8b7eb77a73397ace3610692e264bc704";
+
+const PHOLUS_EPHEMERIS_STATUS = await (async () => {
+  if (typeof window === "undefined" || typeof document === "undefined") {
+    return Object.freeze({
+      loaded: false,
+      source: "built-in",
+      reason: "server-or-test-runtime",
+      description: "Фол: встроенный SE_PHOLUS (старая орбита; отдельный файл не загружался)"
+    });
+  }
+
+  const baseUrl = new URL("ephe/", document.baseURI).href;
+  try {
+    if (!Number.isInteger(swissEphemeris.SE_AST_OFFSET)) {
+      throw new Error("Swiss Ephemeris не предоставляет SE_AST_OFFSET.");
+    }
+    const result = await swissEphemeris.load_ephe_files([PHOLUS_FILE], baseUrl);
+    const loaded = result?.loaded || [];
+    const failed = result?.failed || [];
+    if (failed.length || !loaded.some(name => String(name).endsWith("se05145.se1"))) {
+      throw new Error(
+        "Файл " + PHOLUS_FILE + " не подтверждён загрузчиком: "
+        + JSON.stringify({ loaded, failed })
+      );
+    }
+    return Object.freeze({
+      loaded: true,
+      source: "numbered-asteroid",
+      file: PHOLUS_FILE,
+      sha256: PHOLUS_FILE_SHA256,
+      url: new URL(PHOLUS_FILE, baseUrl).href,
+      description: "Фол: номерной объект 5145 из проверенного файла " + PHOLUS_FILE
+    });
+  } catch (error) {
+    return Object.freeze({
+      loaded: false,
+      source: "built-in",
+      file: PHOLUS_FILE,
+      sha256: PHOLUS_FILE_SHA256,
+      error: String(error?.message || error),
+      description: "Фол: встроенный SE_PHOLUS (старая орбита; номерной файл недоступен)"
+    });
+  }
+})();
+
+export function getPholusEphemerisStatus() {
+  return PHOLUS_EPHEMERIS_STATUS;
+}
+
 const PLANETS = Object.freeze([
   ["Солнце", "SE_SUN"],
   ["Луна", "SE_MOON"],
@@ -106,7 +157,7 @@ export function calculateSwissTrueObliquity(input) {
   return trueObliquity;
 }
 
-function calculatePoint(engine, jdUT, body, name) {
+function calculatePoint(engine, jdUT, body, name, sourceNote = "") {
   const flags = engine.SEFLG_SWIEPH | engine.SEFLG_SPEED;
   const result = engine.calc_ut(jdUT, body, flags);
   if (result.retflag === engine.ERR) {
@@ -144,7 +195,7 @@ function calculatePoint(engine, jdUT, body, name) {
     latitudeSpeed,
     distanceSpeed,
     coordinateSystem: "геоцентрическая эклиптическая долгота и широта даты",
-    method: "Swiss Ephemeris 3.02.00, SEFLG_SWIEPH | SEFLG_SPEED"
+    method: "Swiss Ephemeris 3.02.00, SEFLG_SWIEPH | SEFLG_SPEED" + (sourceNote ? "; " + sourceNote : "")
   });
 }
 
@@ -214,8 +265,17 @@ export function calculateSwissGeocentricPositionsSync(input) {
     if (!Number.isInteger(base)) {
       throw new Error("В Swiss Ephemeris 3 отсутствует константа " + constant + ".");
     }
-    const body = base + offset;
-    positions[name] = calculatePoint(engine, jdUT, body, name);
+    let body = base + offset;
+    let sourceNote = "";
+    if (name === "Фол") {
+      if (PHOLUS_EPHEMERIS_STATUS.loaded) {
+        body = engine.SE_AST_OFFSET + 5145;
+        sourceNote = "SE_AST_OFFSET + 5145; " + PHOLUS_FILE + " (SHA-256 проверен при сборке)";
+      } else {
+        sourceNote = "SE_PHOLUS из встроенного файла; старая орбита (резервный режим)";
+      }
+    }
+    positions[name] = calculatePoint(engine, jdUT, body, name, sourceNote);
   }
   for (const [north, south] of [
     ["Северный узел", "Южный узел"],
@@ -235,7 +295,7 @@ export function calculateSwissGeocentricPositionsSync(input) {
     positions: Object.freeze(positions),
     source: "Swiss Ephemeris 3.02.00 via swe3wasm 3.2.0",
     engineVersion: engine.version(),
-    ephemeris: "Swiss Ephemeris DE441-derived built-in data; missing files are errors",
+    ephemeris: "Swiss Ephemeris DE441-derived built-in data; " + PHOLUS_EPHEMERIS_STATUS.description,
     builtInCoverage: "1200–2400 CE"
   });
 }

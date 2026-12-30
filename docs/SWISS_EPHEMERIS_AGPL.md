@@ -41,6 +41,29 @@ Swiss Ephemeris flag. SE3 reports missing out-of-range ephemeris files as
 calculation errors; the adapter surfaces these errors instead of silently
 claiming a result.
 
+## Pholus numbered-asteroid data file
+
+The chart calculation uses the separate Swiss Ephemeris numbered-asteroid file
+`ast5/se05145.se1` for Pholus when it is available. The file is fetched during
+`npm run dev` / `npm run build` by `scripts/ensure-pholus-ephemeris.mjs`,
+checked against a pinned SHA-256, and placed under `public/ephe/` so the browser
+loads it from the application's own origin. The service worker precaches it for
+offline use. If it is unavailable, the calculation explicitly falls back to
+the built-in `SE_PHOLUS` source and the calculation passport labels that
+fallback.
+
+The file is part of the Swiss Ephemeris data distribution. The project has
+selected the AGPL edition; preserve upstream notices and the project licence.
+The official Swiss Ephemeris download and licensing pages describe the asteroid
+file layout and the library's dual AGPL/professional licensing model:
+- https://www.astro.com/swisseph/swedownload_e.htm
+- https://www.astro.com/swisseph/sweph_e.htm
+
+The pinned file checksum is recorded in the bootstrap script. A change to the
+upstream file is rejected until its new checksum and numerical effect have
+been independently reviewed. The measured comparison against JPL Horizons
+JPL#24 is documented in `docs/research/pholus-jpl-swiss-residuals.md`.
+
 ## Ephemeris data coverage
 
 Swiss Ephemeris 3.02.00 has built-in planetary and main-asteroid data for
@@ -97,8 +120,9 @@ and house-calculation paths:
 Built-in planetary and main-asteroid data cover 1200–2400 CE. For dates outside
 that interval, the official extended DE441 range (approximately 13,000 BCE to
 17,000 CE) requires the corresponding compressed `.se3` files. The adapter
-offers an explicit loader, but the application does not yet configure a
-self-hosted file origin or download/cache extended files automatically.
+offers an explicit loader, but the application now packages the single pinned Pholus `.se1` file for same-origin
+loading; the general extended `.se3` file set is still not downloaded or cached
+automatically.
 Calculations without required files fail visibly; they must not be described
 as a successful SE3 result.
 

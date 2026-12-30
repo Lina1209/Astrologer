@@ -38,6 +38,10 @@ test("production browser loads Swiss Ephemeris WASM and builds a natal chart", a
     response => response.url().includes(".wasm"),
     { timeout: 15_000 }
   );
+  const pholusFileResponsePromise = page.waitForResponse(
+    response => response.url().endsWith("/ephe/ast5/se05145.se1"),
+    { timeout: 15_000 }
+  );
 
   await page.goto("/", { waitUntil: "commit", timeout: 10_000 });
   await expect(page.getByRole("heading", { name: "Астролог" })).toBeVisible();
@@ -126,6 +130,10 @@ test("production browser loads Swiss Ephemeris WASM and builds a natal chart", a
   expect(wasmResponse.status()).toBe(200);
   const wasmBytes = await wasmResponse.body();
   expect(Array.from(wasmBytes.slice(0, 4))).toEqual([0, 97, 115, 109]);
+  const pholusFileResponse = await pholusFileResponsePromise;
+  expect(pholusFileResponse.status()).toBe(200);
+  const pholusFileBytes = await pholusFileResponse.body();
+  expect(pholusFileBytes.length).toBe(182508);
 
   const result = page.locator("#result");
   const natalWheel = result.locator("svg").first();
@@ -138,6 +146,8 @@ test("production browser loads Swiss Ephemeris WASM and builds a natal chart", a
   await expect(result).toContainText("Куспиды домов");
   await expect(result).toContainText("Паспорт расчёта");
   await expect(result).toContainText("Swiss Ephemeris DE441-derived built-in data");
+  await expect(result).toContainText("Фол: номерной объект 5145");
+  await expect(result).toContainText("ast5/se05145.se1");
 
   // Selectable chart points must open the explanation from this exact natal calculation.
   await result.locator('svg [data-wheel-planet="Vertex"]').click();
