@@ -43,6 +43,14 @@ test("Swiss Ephemeris exposes geometric Cartesian ICRS states for all JPL contro
       assert.ok(Math.abs(actual.jdTT - reference.jdTT) < 1e-8, bodyName + " TT epoch");
       positionResiduals.push(positionResidual);
       velocityResiduals.push(velocityResidual);
+      if (body.key === "pholus") {
+        t.diagnostic(JSON.stringify({
+          body: bodyName,
+          utc: reference.utc,
+          positionResidualAU: positionResidual,
+          velocityResidualAUPerDay: velocityResidual
+        }));
+      }
     }
 
     summaries.push({
