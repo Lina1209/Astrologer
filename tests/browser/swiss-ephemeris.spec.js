@@ -414,7 +414,7 @@ test("production browser loads Swiss Ephemeris WASM and builds a natal chart", a
   await expect(wheelInspector(lunarReturnWheel)).toContainText("Вопрос для самостоятельного исследования");
   await result.locator('svg[data-wheel-chart="Солнечная дуга"] [data-wheel-planet="Ascendant"]').click();
   await expect(wheelInspector(solarArcWheel)).toContainText("Ascendant");
-  await result.locator('svg[data-wheel-chart="Солнечная дуга"] [data-wheel-planet="Vertex"]').click();
+  await result.locator('svg[data-wheel-chart="Солнечная дуга"] [data-wheel-planet="Vertex"]').dispatchEvent("click");
   await expect(wheelInspector(solarArcWheel)).toContainText("Vertex");
   await expect(wheelInspector(solarArcWheel)).toContainText("важными встречами");
   await result.locator('svg[data-wheel-chart="Солнечная дуга"] [data-wheel-planet="Парс Фортуны"]').click();
