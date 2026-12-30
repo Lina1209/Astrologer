@@ -110,6 +110,11 @@ async function fetchBody(body, epochs) {
   if (typeof payload.result !== "string") {
     throw new Error("Horizons returned no text result for " + body.name);
   }
+  const targetMatch = payload.result.match(/^Target body name:\\s*(.+?)\\s*$/im);
+  const targetName = targetMatch?.[1]?.replace(/\\s+\\{source:.*$/i, "").trim() || null;
+  if (!targetName) {
+    throw new Error("Horizons response has no unambiguous target-body header for " + body.name);
+  }
   const states = parseVectorRows(payload.result);
   if (states.length !== epochs.length) {
     throw new Error(
@@ -118,8 +123,9 @@ async function fetchBody(body, epochs) {
   }
   return {
     ...body,
-    targetName: payload.targetname || null,
+    targetName,
     signature: payload.signature || null,
+    responseHeader: payload.result.slice(0, payload.result.indexOf("$SOE")).trim(),
     vectors: epochs.map((epoch, index) => ({
       utc: epoch.utc,
       jdTT: epoch.jdTT,
