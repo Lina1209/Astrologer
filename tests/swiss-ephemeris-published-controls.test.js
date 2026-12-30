@@ -188,12 +188,12 @@ const dmsDeg = (sign, d, m, s) => sign * (d + m / 60 + s / 3600);
 
 for (const control of [
   {
-    body: "Марс", instant: "2016-10-24T23:58:51.493Z",
+    body: "Марс", instant: "2016-10-24T23:58:51.816Z",
     tt: 2457686.5, ra: hmsDeg(19, 23, 24.488),
     dec: dmsDeg(-1, 24, 7, 29.03)
   },
   {
-    body: "Венера", instant: "2016-04-17T11:59:59.746Z",
+    body: "Венера", instant: "2016-04-17T12:00:00.000Z",
     tt: 2457496.000787, ra: hmsDeg(0, 55, 53.8912),
     dec: dmsDeg(1, 4, 23, 25.333)
   }
