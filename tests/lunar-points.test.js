@@ -1,6 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { calculateGeocentricPositions } from "../src/ephemeris.js";
+import { Rotation_EQJ_ECT, RotateVector } from "astronomy-engine";
+import jplMoonControls from "./fixtures/jpl-horizons-moon-geocentric-vectors.js";
 
 const wrap=(x)=>((x+540)%360)-180;
 
@@ -20,10 +22,10 @@ test("calculates true osculating lunar nodes as opposite points",()=>{
   assert.ok(Number.isFinite(north.longitude));
   assert.ok(Number.isFinite(south.longitude));
   assert.ok(Math.abs(Math.abs(wrap(south.longitude-north.longitude))-180)<1e-9);
-  assert.match(north.method,/осциллирующий узел/);
-  assert.match(north.method,/Astronomy Engine/);
-  assert.match(north.method,/не прямой Swiss Ephemeris/);
-  assert.match(south.method,/Astronomy Engine/);
+  assert.match(north.method,/SE_TRUE_NODE/);
+  assert.match(north.method,/Swiss Ephemeris/);
+  assert.match(north.method,/DE441-derived/);
+  assert.match(south.method,/Swiss Ephemeris/);
 });
 
 test("calculates osculating lunar apogee separately from mean Lilith",()=>{
@@ -32,9 +34,9 @@ test("calculates osculating lunar apogee separately from mean Lilith",()=>{
   assert.ok(Number.isFinite(truth.longitude));
   assert.ok(Number.isFinite(truth.latitude));
   assert.ok(Number.isFinite(truth.speed));
-  assert.match(truth.method,/вектору эксцентриситета/);
-  assert.match(truth.method,/Astronomy Engine/);
-  assert.match(truth.method,/не прямой Swiss Ephemeris/);
+  assert.match(truth.method,/SE_OSCU_APOG/);
+  assert.match(truth.method,/Swiss Ephemeris/);
+  assert.match(truth.method,/DE441-derived/);
   assert.notEqual(truth.longitude,mean.longitude);
 });
 
@@ -58,4 +60,54 @@ test("keeps interpolated natural lunar apogee and interpolated perigee as distin
   assert.notEqual(natural.longitude,mean.longitude);
   assert.notEqual(natural.longitude,osculating.longitude);
   assert.notEqual(priapus.longitude,(mean.longitude+180)%360);
+});
+
+
+test("matches independent JPL Horizons lunar osculating controls at seven epochs", () => {
+  const cross3 = (a,b) => ({
+    x:a.y*b.z-a.z*b.y,
+    y:a.z*b.x-a.x*b.z,
+    z:a.x*b.y-a.y*b.x
+  });
+  const mu = 403503.24187 * 86400 * 86400 / (149597870.7 ** 3);
+  const angleDelta = (a,b) => Math.abs(((a-b+540)%360)-180);
+
+  assert.equal(jplMoonControls.source, "JPL Horizons API");
+  assert.equal(jplMoonControls.target, "301");
+  assert.equal(jplMoonControls.center, "500@399");
+  assert.equal(jplMoonControls.epochs.length, 7);
+
+  for (const epoch of jplMoonControls.epochs) {
+    const {x,y,z,vx,vy,vz}=epoch.state;
+    assert.ok([x,y,z,vx,vy,vz].every(Number.isFinite), epoch.utc + " finite JPL vector");
+    const r={x,y,z},v={x:vx,y:vy,z:vz};
+    const rmag=Math.hypot(x,y,z);
+    const h=cross3(r,v), hmag=Math.hypot(h.x,h.y,h.z);
+    const e0=cross3(v,h);
+    const e={x:e0.x/mu-x/rmag,y:e0.y/mu-y/rmag,z:e0.z/mu-z/rmag};
+    const rotation=Rotation_EQJ_ECT(new Date(epoch.utc));
+    const hEcl=RotateVector(rotation,h);
+    const nodeVector={x:-hEcl.y,y:hEcl.x,z:0};
+    const nodeLongitude=(Math.atan2(nodeVector.y,nodeVector.x)*180/Math.PI+360)%360;
+    const apogee=RotateVector(rotation,{x:-e.x,y:-e.y,z:-e.z});
+    const apogeeLongitude=(Math.atan2(apogee.y,apogee.x)*180/Math.PI+360)%360;
+    const apogeeLatitude=Math.atan2(apogee.z,Math.hypot(apogee.x,apogee.y))*180/Math.PI;
+    const actual=calculateGeocentricPositions(epoch.utc).positions;
+    const nodePoint=actual["Истинный Северный узел"];
+    const apogeePoint=actual["Лилит (истинный апогей)"];
+    const nodeResidual=angleDelta(nodeLongitude,nodePoint.longitude)*3600;
+    const apogeeLongitudeResidual=angleDelta(apogeeLongitude,apogeePoint.longitude)*3600;
+    const apogeeLatitudeResidual=Math.abs(apogeeLatitude-apogeePoint.latitude)*3600;
+
+    assert.ok(Number.isFinite(hmag) && hmag>0, epoch.utc + " non-degenerate JPL lunar orbit");
+    assert.ok(nodeResidual<=1, epoch.utc + " node residual " + nodeResidual + " arcsec");
+    assert.ok(apogeeLongitudeResidual<=20, epoch.utc + " apogee longitude residual " + apogeeLongitudeResidual + " arcsec");
+    assert.ok(apogeeLatitudeResidual<=2, epoch.utc + " apogee latitude residual " + apogeeLatitudeResidual + " arcsec");
+    assert.ok(Number.isFinite(nodePoint.distance) && nodePoint.distance>0, epoch.utc + " node distance");
+    assert.ok(Number.isFinite(nodePoint.speed), epoch.utc + " node speed");
+    assert.ok(Number.isFinite(apogeePoint.distance) && apogeePoint.distance>0, epoch.utc + " apogee distance");
+    assert.ok(Number.isFinite(apogeePoint.speed), epoch.utc + " apogee speed");
+    assert.match(nodePoint.method,/SE_TRUE_NODE/);
+    assert.match(apogeePoint.method,/SE_OSCU_APOG/);
+  }
 });
