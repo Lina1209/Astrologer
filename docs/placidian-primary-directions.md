@@ -454,7 +454,7 @@ Reference formula: Regulus Astrology, *Technical Notes on Primary Directions*, �
 В `tests/fixtures/pup-reference-controls.json` сохранён машиночитаемый контроль Sepharial, *Directional Astrology* (1921), глава XI, печатная страница 74. В нём опубликованы:
 - полюс Солнца 51°13′;
 - склонение зодиакальной точки Венеры −23°20′;
-- AD точки под полюсом 32°28′;
+- модуль AD точки под полюсом 32°28′ (для южного склонения знаковая AD отрицательна, а OA = RA − AD);
 - RA точки 276°20′;
 - OA точки Венеры 308°48′;
 - OA Солнца под собственным полюсом 340°59′;
