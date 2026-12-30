@@ -406,9 +406,9 @@ test("production browser loads Swiss Ephemeris WASM and builds a natal chart", a
   await result.locator(".export-tools [data-export-chart='png'][data-export-chart-index='2']").click();
   const solarArcPngFile = await solarArcPngDownload;
   expect(solarArcPngFile.suggestedFilename()).toContain("солнечная-дуга.png");
-  await result.locator('svg[data-wheel-chart="Соляр"] [data-wheel-planet="Vertex"]').click();
-  await expect(wheelInspector(solarArcWheel)).toContainText("Vertex");
-  await expect(wheelInspector(solarArcWheel)).toContainText("важными встречами");
+  await solarReturnWheel.locator('[data-wheel-planet="Vertex"]').click();
+  await expect(wheelInspector(solarReturnWheel)).toContainText("Vertex");
+  await expect(wheelInspector(solarReturnWheel)).toContainText("важными встречами");
   await result.locator('svg[data-wheel-chart="Лунар"] [data-wheel-planet="MC"]').click();
   await expect(wheelInspector(lunarReturnWheel)).toContainText("MC");
   await expect(wheelInspector(lunarReturnWheel)).toContainText("Вопрос для самостоятельного исследования");
