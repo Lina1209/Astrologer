@@ -1,5 +1,5 @@
-const CACHE = "astrologer-shell-v3";
-const APP_SHELL = ["./", "./index.html", "./manifest.webmanifest"];
+const CACHE = "astrologer-shell-v4";
+const APP_SHELL = ["./", "./index.html", "./manifest.webmanifest", "./ephe/ast5/se05145.se1"];
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(APP_SHELL)));
   self.skipWaiting();
@@ -17,7 +17,7 @@ self.addEventListener("fetch", event => {
     const cache = await caches.open(CACHE);
     try {
       const response = await fetch(request);
-      if (response.ok && (request.destination === "script" || request.destination === "style" || request.destination === "document" || request.destination === "font" || request.destination === "image" || url.pathname.endsWith(".webmanifest") || url.pathname.endsWith(".wasm") || url.pathname.endsWith(".se3"))) {
+      if (response.ok && (request.destination === "script" || request.destination === "style" || request.destination === "document" || request.destination === "font" || request.destination === "image" || url.pathname.endsWith(".webmanifest") || url.pathname.endsWith(".wasm") || url.pathname.endsWith(".se3") || url.pathname.endsWith(".se1"))) {
         await cache.put(request, response.clone());
       }
       return response;
