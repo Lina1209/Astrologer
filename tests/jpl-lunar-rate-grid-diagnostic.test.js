@@ -48,6 +48,16 @@ function swissTruePoint(iso,body) {
   const [longitude,latitude,distance,speed,latitudeSpeed,distanceSpeed]=result.xx;
   return {longitude,latitude,distance,speed,latitudeSpeed,distanceSpeed};
 }
+function swissMoonState(iso) {
+  const date=new Date(iso),second=date.getUTCSeconds()+date.getUTCMilliseconds()/1000;
+  const jd=swissEphemeris.utc_to_jd(date.getUTCFullYear(),date.getUTCMonth()+1,date.getUTCDate(),date.getUTCHours(),date.getUTCMinutes(),second,swissEphemeris.SE_GREG_CAL);
+  assert.notEqual(jd.retflag,swissEphemeris.ERR,"Swiss UTC-to-JD conversion for Moon state");
+  const flags=swissEphemeris.SEFLG_SWIEPH|swissEphemeris.SEFLG_SPEED|swissEphemeris.SEFLG_TRUEPOS|swissEphemeris.SEFLG_XYZ|swissEphemeris.SEFLG_EQUATORIAL|swissEphemeris.SEFLG_J2000;
+  const result=swissEphemeris.calc_ut(jd.dret[1],swissEphemeris.SE_MOON,flags);
+  assert.notEqual(result.retflag,swissEphemeris.ERR,result.serr||"Swiss geometric Moon state");
+  const [x,y,z,vx,vy,vz]=result.xx;
+  return {x,y,z,vx,vy,vz};
+}
 
 async function fetchBatch(batch) {
   const times=batch.flatMap(iso=>offsets.map(offset=>(jdTdbApprox(iso)+offset).toFixed(10)));
@@ -87,7 +97,10 @@ test("diagnostic: 30-epoch JPL lunar osculating-rate grid",async()=>{
     const iso=epochs[i],base=new Date(iso),before=derivePoints(states[i*3].state,new Date(base.getTime()-86400000*0.0001)),after=derivePoints(states[i*3+2].state,new Date(base.getTime()+86400000*0.0001));
     const actual=calculateGeocentricPositions(iso).positions;
     const node=swissTruePoint(iso,swissEphemeris.SE_TRUE_NODE),ap=swissTruePoint(iso,swissEphemeris.SE_OSCU_APOG);
-    const center=derivePoints(states[i*3+1].state,base);
+    const centerState=states[i*3+1].state;
+    const center=derivePoints(centerState,base);
+    const swissState=swissMoonState(iso);
+    const rawStateResidual={positionKm:norm({x:swissState.x-centerState.x,y:swissState.y-centerState.y,z:swissState.z-centerState.z})*149597870.7,velocityKmPerDay:norm({x:swissState.vx-centerState.vx,y:swissState.vy-centerState.vy,z:swissState.vz-centerState.vz})*149597870.7};
     const positionResidual={nodeLongitude:wrap(node.longitude-center.node.longitude),nodeDistance:node.distance-center.node.distance,apogeeLongitude:wrap(ap.longitude-center.apogee.longitude),apogeeLatitude:ap.latitude-center.apogee.latitude,apogeeDistance:ap.distance-center.apogee.distance};
     const productionResidual={nodeSpeed:actual["Истинный Северный узел"].speed-wrap(after.node.longitude-before.node.longitude)/0.0002,apogeeSpeed:actual["Лилит (истинный апогей)"].speed-wrap(after.apogee.longitude-before.apogee.longitude)/0.0002};
     const residual={
@@ -98,7 +111,7 @@ test("diagnostic: 30-epoch JPL lunar osculating-rate grid",async()=>{
       apogeeDistanceSpeed:ap.distanceSpeed-(after.apogee.distance-before.apogee.distance)/0.0002
     };
     for(const key of Object.keys(maxima)) maxima[key]=Math.max(maxima[key],Math.abs(residual[key]));
-    report.push({utc:iso,residual,productionResidual,positionResidual});
+    report.push({utc:iso,residual,productionResidual,positionResidual,rawStateResidual});
   }
   console.log("JPL_LUNAR_RATE_GRID_MAXIMA "+JSON.stringify(maxima));
   console.log("JPL_LUNAR_RATE_GRID_RESIDUALS "+JSON.stringify(report));
