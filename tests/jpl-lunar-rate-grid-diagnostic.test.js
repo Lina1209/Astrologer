@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { AstroTime, Rotation_EQJ_ECT, RotateVector } from "astronomy-engine";
 import { calculateGeocentricPositions } from "../src/ephemeris.js";
+import { swissEphemeris } from "../src/swiss-ephemeris.js";
 
 const epochs = [
   "1900-03-15T12:00:00Z","1907-07-02T06:00:00Z","1914-11-19T18:00:00Z",
@@ -25,23 +26,27 @@ const mu=3.98600448e14*(1+1/81.30056907419062)/(149597870700**3)*86400**2;
 
 function derivePoints(s,date) {
   const r={x:s.x,y:s.y,z:s.z},v={x:s.vx,y:s.vy,z:s.vz};
-  const rot=Rotation_EQJ_ECT(date),rE=RotateVector(rot,r),vE0=RotateVector(rot,v);
-  // Swiss Ephemeris transforms both position and velocity into the moving
-  // ecliptic-of-date frame. Include dR/dt * r in the transformed velocity.
-  const frameStepDays=0.01,stepMs=frameStepDays*86400000;
-  const rPlus=RotateVector(Rotation_EQJ_ECT(new Date(date.getTime()+stepMs)),r);
-  const rMinus=RotateVector(Rotation_EQJ_ECT(new Date(date.getTime()-stepMs)),r);
-  const frameVelocity={x:(rPlus.x-rMinus.x)/(2*frameStepDays),y:(rPlus.y-rMinus.y)/(2*frameStepDays),z:(rPlus.z-rMinus.z)/(2*frameStepDays)};
-  const vE={x:vE0.x+frameVelocity.x,y:vE0.y+frameVelocity.y,z:vE0.z+frameVelocity.z};
-  const h=cross(rE,vE),hm=norm(h),rm=norm(rE),vh=cross(vE,h);
-  const e={x:vh.x/mu-rE.x/rm,y:vh.y/mu-rE.y/rm,z:vh.z/mu-rE.z/rm};
-  const em=norm(e),node={x:-h.y,y:h.x,z:0},nn=Math.hypot(node.x,node.y);
+  const h=cross(r,v),hm=norm(h),rm=norm(r),vh=cross(v,h);
+  const e={x:vh.x/mu-r.x/rm,y:vh.y/mu-r.y/rm,z:vh.z/mu-r.z/rm};
+  const em=norm(e),rot=Rotation_EQJ_ECT(date);
+  const hE=RotateVector(rot,h),eE=RotateVector(rot,e);
+  const node={x:-hE.y,y:hE.x,z:0},nn=Math.hypot(node.x,node.y);
   const nu={x:node.x/nn,y:node.y/nn,z:0};
-  const p=hm*hm/mu,a=p/(1-em*em),ap={x:-e.x,y:-e.y,z:-e.z};
+  const p=hm*hm/mu,a=p/(1-em*em);
+  const ap=RotateVector(rot,{x:-e.x,y:-e.y,z:-e.z});
   return {
-    node:{longitude:(Math.atan2(node.y,node.x)*180/Math.PI+360)%360,distance:p/(1+dot(e,nu))},
+    node:{longitude:(Math.atan2(node.y,node.x)*180/Math.PI+360)%360,distance:p/(1+dot(eE,nu))},
     apogee:{longitude:(Math.atan2(ap.y,ap.x)*180/Math.PI+360)%360,latitude:Math.atan2(ap.z,Math.hypot(ap.x,ap.y))*180/Math.PI,distance:a*(1+em)}
   };
+}
+function swissTruePoint(iso,body) {
+  const date=new Date(iso),second=date.getUTCSeconds()+date.getUTCMilliseconds()/1000;
+  const jd=swissEphemeris.utc_to_jd(date.getUTCFullYear(),date.getUTCMonth()+1,date.getUTCDate(),date.getUTCHours(),date.getUTCMinutes(),second,swissEphemeris.SE_GREG_CAL);
+  assert.notEqual(jd.retflag,swissEphemeris.ERR,"Swiss UTC-to-JD conversion");
+  const result=swissEphemeris.calc_ut(jd.dret[1],body,swissEphemeris.SEFLG_SWIEPH|swissEphemeris.SEFLG_SPEED|swissEphemeris.SEFLG_TRUEPOS);
+  assert.notEqual(result.retflag,swissEphemeris.ERR,result.serr||"Swiss TRUEPOS calculation");
+  const [longitude,latitude,distance,speed,latitudeSpeed,distanceSpeed]=result.xx;
+  return {longitude,latitude,distance,speed,latitudeSpeed,distanceSpeed};
 }
 
 async function fetchBatch(batch) {
@@ -81,9 +86,10 @@ test("diagnostic: 30-epoch JPL lunar osculating-rate grid",async()=>{
   for(let i=0;i<epochs.length;i++){
     const iso=epochs[i],base=new Date(iso),before=derivePoints(states[i*3].state,new Date(base.getTime()-86400000*0.0001)),after=derivePoints(states[i*3+2].state,new Date(base.getTime()+86400000*0.0001));
     const actual=calculateGeocentricPositions(iso).positions;
-    const node=actual["Истинный Северный узел"],ap=actual["Лилит (истинный апогей)"];
+    const node=swissTruePoint(iso,swissEphemeris.SE_TRUE_NODE),ap=swissTruePoint(iso,swissEphemeris.SE_OSCU_APOG);
     const center=derivePoints(states[i*3+1].state,base);
     const positionResidual={nodeLongitude:wrap(node.longitude-center.node.longitude),nodeDistance:node.distance-center.node.distance,apogeeLongitude:wrap(ap.longitude-center.apogee.longitude),apogeeLatitude:ap.latitude-center.apogee.latitude,apogeeDistance:ap.distance-center.apogee.distance};
+    const productionResidual={nodeSpeed:actual["Истинный Северный узел"].speed-wrap(after.node.longitude-before.node.longitude)/0.0002,apogeeSpeed:actual["Лилит (истинный апогей)"].speed-wrap(after.apogee.longitude-before.apogee.longitude)/0.0002};
     const residual={
       nodeSpeed:node.speed-wrap(after.node.longitude-before.node.longitude)/0.0002,
       nodeDistanceSpeed:node.distanceSpeed-(after.node.distance-before.node.distance)/0.0002,
@@ -92,7 +98,7 @@ test("diagnostic: 30-epoch JPL lunar osculating-rate grid",async()=>{
       apogeeDistanceSpeed:ap.distanceSpeed-(after.apogee.distance-before.apogee.distance)/0.0002
     };
     for(const key of Object.keys(maxima)) maxima[key]=Math.max(maxima[key],Math.abs(residual[key]));
-    report.push({utc:iso,residual,positionResidual});
+    report.push({utc:iso,residual,productionResidual,positionResidual});
   }
   console.log("JPL_LUNAR_RATE_GRID_MAXIMA "+JSON.stringify(maxima));
   console.log("JPL_LUNAR_RATE_GRID_RESIDUALS "+JSON.stringify(report));
