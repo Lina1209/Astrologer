@@ -87,15 +87,15 @@ test("matches independent JPL Horizons lunar osculating controls at seven epochs
     const e={x:e0.x/mu-x/rmag,y:e0.y/mu-y/rmag,z:e0.z/mu-z/rmag};
     const rotation=Rotation_EQJ_ECT(new Date(epoch.utc));
     const hEcl=RotateVector(rotation,h);
-    const node={x:-hEcl.y,y:hEcl.x,z:0};
-    const nodeLongitude=(Math.atan2(node.y,node.x)*180/Math.PI+360)%360;
+    const nodeVector={x:-hEcl.y,y:hEcl.x,z:0};
+    const nodeLongitude=(Math.atan2(nodeVector.y,nodeVector.x)*180/Math.PI+360)%360;
     const apogee=RotateVector(rotation,{x:-e.x,y:-e.y,z:-e.z});
     const apogeeLongitude=(Math.atan2(apogee.y,apogee.x)*180/Math.PI+360)%360;
     const apogeeLatitude=Math.atan2(apogee.z,Math.hypot(apogee.x,apogee.y))*180/Math.PI;
     const actual=calculateGeocentricPositions(epoch.utc).positions;
-    const node=actual["Истинный Северный узел"];
+    const nodePoint=actual["Истинный Северный узел"];
     const apogeePoint=actual["Лилит (истинный апогей)"];
-    const nodeResidual=angleDelta(nodeLongitude,node.longitude)*3600;
+    const nodeResidual=angleDelta(nodeLongitude,nodePoint.longitude)*3600;
     const apogeeLongitudeResidual=angleDelta(apogeeLongitude,apogeePoint.longitude)*3600;
     const apogeeLatitudeResidual=Math.abs(apogeeLatitude-apogeePoint.latitude)*3600;
 
@@ -103,11 +103,11 @@ test("matches independent JPL Horizons lunar osculating controls at seven epochs
     assert.ok(nodeResidual<=1, epoch.utc + " node residual " + nodeResidual + " arcsec");
     assert.ok(apogeeLongitudeResidual<=20, epoch.utc + " apogee longitude residual " + apogeeLongitudeResidual + " arcsec");
     assert.ok(apogeeLatitudeResidual<=2, epoch.utc + " apogee latitude residual " + apogeeLatitudeResidual + " arcsec");
-    assert.ok(Number.isFinite(node.distance) && node.distance>0, epoch.utc + " node distance");
-    assert.ok(Number.isFinite(node.speed), epoch.utc + " node speed");
+    assert.ok(Number.isFinite(nodePoint.distance) && nodePoint.distance>0, epoch.utc + " node distance");
+    assert.ok(Number.isFinite(nodePoint.speed), epoch.utc + " node speed");
     assert.ok(Number.isFinite(apogeePoint.distance) && apogeePoint.distance>0, epoch.utc + " apogee distance");
     assert.ok(Number.isFinite(apogeePoint.speed), epoch.utc + " apogee speed");
-    assert.match(node.method,/SE_TRUE_NODE/);
+    assert.match(nodePoint.method,/SE_TRUE_NODE/);
     assert.match(apogeePoint.method,/SE_OSCU_APOG/);
   }
 });
