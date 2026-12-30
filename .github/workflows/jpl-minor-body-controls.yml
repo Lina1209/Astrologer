@@ -3,7 +3,10 @@ name: Acquire JPL minor-body controls
 on:
   push:
     branches:
-      - research/jpl-controls-live-acquisition
+      - main
+    paths:
+      - scripts/fetch-jpl-minor-body-controls.mjs
+      - .github/workflows/jpl-minor-body-controls.yml
   workflow_dispatch:
 
 permissions:
