@@ -22,10 +22,10 @@ test("calculates true osculating lunar nodes as opposite points",()=>{
   assert.ok(Number.isFinite(north.longitude));
   assert.ok(Number.isFinite(south.longitude));
   assert.ok(Math.abs(Math.abs(wrap(south.longitude-north.longitude))-180)<1e-9);
-  assert.match(north.method,/осциллирующий узел/);
-  assert.match(north.method,/Astronomy Engine/);
-  assert.match(north.method,/не прямой Swiss Ephemeris/);
-  assert.match(south.method,/Astronomy Engine/);
+  assert.match(north.method,/SE_TRUE_NODE/);
+  assert.match(north.method,/Swiss Ephemeris/);
+  assert.match(north.method,/DE441-derived/);
+  assert.match(south.method,/Swiss Ephemeris/);
 });
 
 test("calculates osculating lunar apogee separately from mean Lilith",()=>{
@@ -34,9 +34,9 @@ test("calculates osculating lunar apogee separately from mean Lilith",()=>{
   assert.ok(Number.isFinite(truth.longitude));
   assert.ok(Number.isFinite(truth.latitude));
   assert.ok(Number.isFinite(truth.speed));
-  assert.match(truth.method,/вектору эксцентриситета/);
-  assert.match(truth.method,/Astronomy Engine/);
-  assert.match(truth.method,/не прямой Swiss Ephemeris/);
+  assert.match(truth.method,/SE_OSCU_APOG/);
+  assert.match(truth.method,/Swiss Ephemeris/);
+  assert.match(truth.method,/DE441-derived/);
   assert.notEqual(truth.longitude,mean.longitude);
 });
 
