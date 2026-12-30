@@ -66,6 +66,13 @@ function quadrantForHouse(house) {
   return Math.floor((house - 1) / 3) + 1;
 }
 
+function quadrantForNatalPoint({ house, equatorial, latitudeMode, geographicLatitude, rightAscensionMC }) {
+  if (latitudeMode === "ecliptic") {
+    return placidianRayQuadrant({ ...equatorial, geographicLatitude, rightAscensionMC });
+  }
+  return Object.freeze({ quadrant: quadrantForHouse(house), status: "zodiacal-house" });
+}
+
 export function calculatePtolemyNatalDirectionPairs({
   natalInstant, positions, cusps, houseSystem, geographicLatitude,
   midheaven, latitudeMode = "zodiacal", regionMode = "quadrant-table", directionMode = "direct",
@@ -95,6 +102,7 @@ export function calculatePtolemyNatalDirectionPairs({
     throw new TypeError("Параметр includeHouseCusps должен быть логическим значением.");
   }
   const obliquity = trueObliquity(natalInstant);
+  const mcEquatorial = equatorialFromEcliptic(midheaven, 0, obliquity);
   const significators = [];
   const promissors = [];
   const excluded = [];
@@ -109,23 +117,33 @@ export function calculatePtolemyNatalDirectionPairs({
       continue;
     }
     const house = houseOf(item.longitude, cusps);
-    const quadrant = quadrantForHouse(house);
-    if (!quadrant) {
-      excluded.push(Object.freeze({ name, reason: "house-or-quadrant-undetermined" }));
-      continue;
-    }
     const equatorial = equatorialFromEcliptic(
       item.longitude,
       latitudeMode === "ecliptic" ? item.latitude : 0,
       obliquity
     );
+    const localQuadrant = quadrantForNatalPoint({
+      house, equatorial, latitudeMode, geographicLatitude,
+      rightAscensionMC: mcEquatorial.rightAscension
+    });
+    const quadrant = localQuadrant.quadrant;
+    if (!quadrant) {
+      excluded.push(Object.freeze({
+        name,
+        reason: latitudeMode === "ecliptic" && localQuadrant.status === "boundary"
+          ? "local-horizon-or-meridian-boundary"
+          : "house-or-quadrant-undetermined"
+      }));
+      continue;
+    }
     const point = Object.freeze({
       name,
       ...equatorial,
       eclipticLongitude: item.longitude,
       eclipticLatitude: latitudeMode === "ecliptic" ? item.latitude : 0,
       house,
-      quadrant
+      quadrant,
+      quadrantSource: latitudeMode === "ecliptic" ? "actual-equatorial-position" : "Placidus-zodiacal-house"
     });
     significators.push(point);
     promissors.push(point);
@@ -159,7 +177,6 @@ export function calculatePtolemyNatalDirectionPairs({
   if (!significators.length) {
     throw new RangeError("Ни один объект не удалось отнести к дому и квадранту Placidus.");
   }
-  const mcEquatorial = equatorialFromEcliptic(midheaven, 0, obliquity);
   const result = calculatePtolemyDirectionSet({
     significators,
     promissors,
@@ -180,7 +197,9 @@ export function calculatePtolemyNatalDirectionPairs({
     ...result,
     limitations: Object.freeze([
       ...result.limitations,
-      "Quadrants are inferred from the supplied Placidus cusp sequence and the object's zodiacal house.",
+      latitudeMode === "ecliptic"
+        ? "With retained ecliptic latitude, the fixed point's quadrant is classified from its actual equatorial RA/declination and local horizon; exact horizon/meridian boundaries are excluded."
+        : "With zero ecliptic latitude, quadrants are inferred from the supplied Placidus cusp sequence and the object's zodiacal house.",
       includeHouseCusps
         ? "All 12 supplied Placidus cusp longitudes are included as zodiacal significators and promissors; angular cusps use the following-house quadrant convention (ASC=I, IC=IV, DSC=VII, MC=X). This is not a separate mundane angle-direction algorithm."
         : "By default only supplied natal objects are enumerated; set includeHouseCusps=true to add the 12 Placidus cusps, including ASC/IC/DSC/MC, as zodiacal points.",
@@ -337,9 +356,19 @@ export function calculatePtolemyNatalAspectDirections({
       continue;
     }
     const house = houseOf(item.longitude, cusps);
-    const quadrant = quadrantForHouse(house);
+    const equatorial = equatorialFromEcliptic(item.longitude, latitude, obliquity);
+    const localQuadrant = quadrantForNatalPoint({
+      house, equatorial, latitudeMode, geographicLatitude,
+      rightAscensionMC: ramc
+    });
+    const quadrant = localQuadrant.quadrant;
     if (!quadrant) {
-      excludedObjects.push(Object.freeze({ name, reason: "house-or-quadrant-undetermined" }));
+      excludedObjects.push(Object.freeze({
+        name,
+        reason: latitudeMode === "ecliptic" && localQuadrant.status === "boundary"
+          ? "local-horizon-or-meridian-boundary"
+          : "house-or-quadrant-undetermined"
+      }));
       continue;
     }
     included.push(Object.freeze({
@@ -348,8 +377,9 @@ export function calculatePtolemyNatalAspectDirections({
       latitude,
       house,
       quadrant,
+      quadrantSource: latitudeMode === "ecliptic" ? "actual-equatorial-position" : "Placidus-zodiacal-house",
       pointType: "planet",
-      ...equatorialFromEcliptic(item.longitude, latitude, obliquity)
+      ...equatorial
     }));
   }
   const includedHouseCusps = [];

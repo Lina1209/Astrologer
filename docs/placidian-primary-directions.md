@@ -300,3 +300,7 @@ References:
 - Aquila, *Primary Direction Settings*, separate definitions for Classical and Modern converse: https://docs.rhythmseven.com/aquila/direction-profection-studies/primary-direction-settings
 
 This terminology correction does not validate a date key for every method and does not establish GERMES 2.43 parity.
+
+## Retained-latitude quadrant classification
+
+When latitude mode is `ecliptic`, a significator's actual ecliptic latitude changes its equatorial RA/declination and can move the body across the local horizon relative to its zero-latitude zodiacal degree. The pair and aspect adapters therefore classify that body's fixed-point quadrant from its actual equatorial position, geographic latitude and RAMC. Exact horizon/meridian boundary cases are excluded rather than assigned a guessed quadrant. In `zodiacal` (zero-latitude) mode, the supplied Placidus zodiacal house continues to determine the quadrant. This distinction applies when latitude is retained for a significator; it does not convert the zodiacal method into a mundane direction.
