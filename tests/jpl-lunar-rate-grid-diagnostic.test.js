@@ -44,7 +44,7 @@ async function fetchBatch(batch) {
   const params=new URLSearchParams({
     format:"json",COMMAND:"301",OBJ_DATA:"NO",MAKE_EPHEM:"YES",EPHEM_TYPE:"VECTORS",
     CENTER:"500@399",TLIST:times.map(x=>"'"+x+"'").join(" "),TLIST_TYPE:"JD",TIME_TYPE:"TDB",
-    REF_PLANE:"FRAME",REF_SYSTEM:"ICRF",VEC_CORR:"NONE",VEC_TABLE:"2",OUT_UNITS:"AU-D",CSV_FORMAT:"YES",VEC_LABELS:"YES"
+    REF_PLANE:"FRAME",REF_SYSTEM:"ICRF",VEC_CORR:"LT",VEC_TABLE:"2",OUT_UNITS:"AU-D",CSV_FORMAT:"YES",VEC_LABELS:"YES"
   });
   let response;
   for(let attempt=0;attempt<3;attempt++){
