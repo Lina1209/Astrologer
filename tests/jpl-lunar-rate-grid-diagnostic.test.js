@@ -16,7 +16,7 @@ const epochs = [
   "2068-11-22T12:00:00Z","2075-03-10T06:00:00Z","2082-08-26T18:00:00Z",
   "2089-12-12T00:00:00Z","2096-04-28T12:00:00Z","2100-09-14T06:00:00Z"
 ];
-const offsets=[-0.001,0,0.001];
+const offsets=[-0.01,0,0.01];
 const jdTdbApprox=iso=>{
   const date=new Date(iso),second=date.getUTCSeconds()+date.getUTCMilliseconds()/1000;
   const jd=swissEphemeris.utc_to_jd(date.getUTCFullYear(),date.getUTCMonth()+1,date.getUTCDate(),date.getUTCHours(),date.getUTCMinutes(),second,swissEphemeris.SE_GREG_CAL);
@@ -100,7 +100,7 @@ test("diagnostic: 30-epoch JPL lunar osculating-rate grid",async()=>{
   const report=[];
   const maxima={nodeSpeed:0,nodeDistanceSpeed:0,apogeeSpeed:0,apogeeLatitudeSpeed:0,apogeeDistanceSpeed:0};
   for(let i=0;i<epochs.length;i++){
-    const iso=epochs[i],base=new Date(iso),before=derivePoints(states[i*3].state,new Date(base.getTime()-86400000*0.001)),after=derivePoints(states[i*3+2].state,new Date(base.getTime()+86400000*0.001));
+    const iso=epochs[i],base=new Date(iso),before=derivePoints(states[i*3].state,new Date(base.getTime()-86400000*0.01)),after=derivePoints(states[i*3+2].state,new Date(base.getTime()+86400000*0.01));
     const actual=calculateGeocentricPositions(iso).positions;
     const node=swissTruePoint(iso,swissEphemeris.SE_TRUE_NODE),ap=swissTruePoint(iso,swissEphemeris.SE_OSCU_APOG);
     const centerState=states[i*3+1].state;
@@ -108,13 +108,13 @@ test("diagnostic: 30-epoch JPL lunar osculating-rate grid",async()=>{
     const swissState=swissMoonState(iso);
     const rawStateResidual={positionKm:norm({x:swissState.x-centerState.x,y:swissState.y-centerState.y,z:swissState.z-centerState.z})*149597870.7,velocityKmPerDay:norm({x:swissState.vx-centerState.vx,y:swissState.vy-centerState.vy,z:swissState.vz-centerState.vz})*149597870.7};
     const positionResidual={nodeLongitude:wrap(node.longitude-center.node.longitude),nodeDistance:node.distance-center.node.distance,apogeeLongitude:wrap(ap.longitude-center.apogee.longitude),apogeeLatitude:ap.latitude-center.apogee.latitude,apogeeDistance:ap.distance-center.apogee.distance};
-    const productionResidual={nodeSpeed:actual["Истинный Северный узел"].speed-wrap(after.node.longitude-before.node.longitude)/0.002,apogeeSpeed:actual["Лилит (истинный апогей)"].speed-wrap(after.apogee.longitude-before.apogee.longitude)/0.002};
+    const productionResidual={nodeSpeed:actual["Истинный Северный узел"].speed-wrap(after.node.longitude-before.node.longitude)/0.02,apogeeSpeed:actual["Лилит (истинный апогей)"].speed-wrap(after.apogee.longitude-before.apogee.longitude)/0.02};
     const residual={
-      nodeSpeed:node.speed-wrap(after.node.longitude-before.node.longitude)/0.002,
-      nodeDistanceSpeed:node.distanceSpeed-(after.node.distance-before.node.distance)/0.002,
-      apogeeSpeed:ap.speed-wrap(after.apogee.longitude-before.apogee.longitude)/0.002,
-      apogeeLatitudeSpeed:ap.latitudeSpeed-(after.apogee.latitude-before.apogee.latitude)/0.002,
-      apogeeDistanceSpeed:ap.distanceSpeed-(after.apogee.distance-before.apogee.distance)/0.002
+      nodeSpeed:node.speed-wrap(after.node.longitude-before.node.longitude)/0.02,
+      nodeDistanceSpeed:node.distanceSpeed-(after.node.distance-before.node.distance)/0.02,
+      apogeeSpeed:ap.speed-wrap(after.apogee.longitude-before.apogee.longitude)/0.02,
+      apogeeLatitudeSpeed:ap.latitudeSpeed-(after.apogee.latitude-before.apogee.latitude)/0.02,
+      apogeeDistanceSpeed:ap.distanceSpeed-(after.apogee.distance-before.apogee.distance)/0.02
     };
     for(const key of Object.keys(maxima)) maxima[key]=Math.max(maxima[key],Math.abs(residual[key]));
     report.push({utc:iso,residual,productionResidual,positionResidual,rawStateResidual});
