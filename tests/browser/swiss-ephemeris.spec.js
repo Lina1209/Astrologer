@@ -132,7 +132,8 @@ test("production browser loads Swiss Ephemeris WASM and builds a natal chart", a
   expect(Array.from(wasmBytes.slice(0, 4))).toEqual([0, 97, 115, 109]);
   const pholusFileResponse = await pholusFileResponsePromise;
   expect(pholusFileResponse.status()).toBe(200);
-  expect(Number(pholusFileResponse.headers()["content-length"])).toBe(182508);
+  const pholusFileBytes = await pholusFileResponse.body();
+  expect(pholusFileBytes.length).toBe(182508);
 
   const result = page.locator("#result");
   const natalWheel = result.locator("svg").first();
