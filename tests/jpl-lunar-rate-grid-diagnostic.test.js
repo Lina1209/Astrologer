@@ -39,28 +39,38 @@ function derivePoints(s,date) {
   };
 }
 
-test("diagnostic: 30-epoch JPL lunar osculating-rate grid",async()=>{
-  const times=epochs.flatMap(iso=>offsets.map(offset=>(jdTdb(iso)+offset).toFixed(10)));
+async function fetchBatch(batch) {
+  const times=batch.flatMap(iso=>offsets.map(offset=>(jdTdb(iso)+offset).toFixed(10)));
   const params=new URLSearchParams({
     format:"json",COMMAND:"301",OBJ_DATA:"NO",MAKE_EPHEM:"YES",EPHEM_TYPE:"VECTORS",
     CENTER:"500@399",TLIST:times.map(x=>"'"+x+"'").join(" "),TLIST_TYPE:"JD",TIME_TYPE:"TDB",
     REF_PLANE:"FRAME",REF_SYSTEM:"ICRF",VEC_CORR:"NONE",VEC_TABLE:"2",OUT_UNITS:"AU-D",CSV_FORMAT:"YES",VEC_LABELS:"YES"
   });
-  const response=await fetch("https://ssd.jpl.nasa.gov/api/horizons.api?"+params);
-  assert.equal(response.status,200,"JPL Horizons HTTP status");
+  let response;
+  for(let attempt=0;attempt<3;attempt++){
+    response=await fetch("https://ssd.jpl.nasa.gov/api/horizons.api?"+params);
+    if(response.ok) break;
+    if(attempt<2) await new Promise(resolve=>setTimeout(resolve,1000*(attempt+1)));
+  }
+  assert.equal(response.status,200,"JPL Horizons HTTP status for batch "+batch[0]);
   const payload=await response.json();
   assert.ok(payload.result&&!payload.error,payload.error||"JPL result missing");
   const table=payload.result.split("$$SOE")[1]?.split("$$EOE")[0];
   assert.ok(table,"JPL vector table markers missing");
   const rows=table.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
-  assert.equal(rows.length,epochs.length*3,"three JPL states per epoch");
-  const states=rows.map(row=>{
+  assert.equal(rows.length,batch.length*3,"three JPL states per epoch in batch");
+  return rows.map(row=>{
     const f=row.split(",").map(x=>x.trim());
     const n=[f[0],...f.slice(2,8)].map(Number);
-    assert.equal(n.length,7);
-    assert.ok(n.every(Number.isFinite));
+    assert.equal(n.length,7,"JPL CSV row field count: "+row);
+    assert.ok(n.every(Number.isFinite),"JPL CSV row must be numeric: "+row);
     return {jd:n[0],state:{x:n[1],y:n[2],z:n[3],vx:n[4],vy:n[5],vz:n[6]}};
   });
+}
+
+test("diagnostic: 30-epoch JPL lunar osculating-rate grid",async()=>{
+  const states=[];
+  for(let i=0;i<epochs.length;i+=5) states.push(...await fetchBatch(epochs.slice(i,i+5)));
   const report=[];
   const maxima={nodeSpeed:0,nodeDistanceSpeed:0,apogeeSpeed:0,apogeeLatitudeSpeed:0,apogeeDistanceSpeed:0};
   for(let i=0;i<epochs.length;i++){
