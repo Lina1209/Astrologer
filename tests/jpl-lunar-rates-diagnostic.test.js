@@ -19,7 +19,7 @@ test("diagnostic: retrieve JPL lunar vectors at half-day offsets for rate valida
   const table = payload.result.split("$$SOE")[1]?.split("$$EOE")[0];
   assert.ok(table, "JPL Horizons vector table markers missing");
   const rows = table.split(/\r?\n/).map(line => line.trim()).filter(Boolean);
-  console.log("JPL_RATE_DIAGNOSTIC_ROWS " + JSON.stringify(rows.slice(0, 4)));
+  console.log("JPL_RATE_DIAGNOSTIC_ROWS " + JSON.stringify(rows));
   console.log("JPL_RATE_DIAGNOSTIC_COUNT " + rows.length);
   assert.equal(rows.length, 21, "expected three JPL vectors for each of seven epochs");
 });
