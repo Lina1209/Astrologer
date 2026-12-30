@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { calculateGeocentricPositions } from "../src/ephemeris.js";
 
-const wrap=(x)=>((x%360)+360)%360;
+const wrap=(x)=>((x%360)+360)%360-180;
 
 test("adds mean lunar apogee with Meeus inclination projection",()=>{
   const p=calculateGeocentricPositions("2000-01-01T12:00:00Z").positions["Лилит (средний апогей)"];
@@ -32,7 +32,7 @@ test("calculates osculating lunar apogee separately from mean Lilith",()=>{
   assert.ok(Number.isFinite(truth.longitude));
   assert.ok(Number.isFinite(truth.latitude));
   assert.ok(Number.isFinite(truth.speed));
-  assert.match(truth.method,/вектора эксцентриситета/);
+  assert.match(truth.method,/вектору эксцентриситета/);
   assert.match(truth.method,/Astronomy Engine/);
   assert.doesNotMatch(truth.method,/Swiss Ephemeris/);
   assert.notEqual(truth.longitude,mean.longitude);
