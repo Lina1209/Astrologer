@@ -25,16 +25,21 @@ const mu=3.98600448e14*(1+1/81.30056907419062)/(149597870700**3)*86400**2;
 
 function derivePoints(s,date) {
   const r={x:s.x,y:s.y,z:s.z},v={x:s.vx,y:s.vy,z:s.vz};
-  const h=cross(r,v),hm=norm(h),rm=norm(r),vh=cross(v,h);
-  const e={x:vh.x/mu-r.x/rm,y:vh.y/mu-r.y/rm,z:vh.z/mu-r.z/rm};
-  const em=norm(e),rot=Rotation_EQJ_ECT(date);
-  const hE=RotateVector(rot,h),eE=RotateVector(rot,e);
-  const node={x:-hE.y,y:hE.x,z:0},nn=Math.hypot(node.x,node.y);
+  const rot=Rotation_EQJ_ECT(date),rE=RotateVector(rot,r),vE0=RotateVector(rot,v);
+  // Swiss Ephemeris transforms both position and velocity into the moving
+  // ecliptic-of-date frame. Include dR/dt * r in the transformed velocity.
+  const frameStepDays=0.01,stepMs=frameStepDays*86400000;
+  const rPlus=RotateVector(Rotation_EQJ_ECT(new Date(date.getTime()+stepMs)),r);
+  const rMinus=RotateVector(Rotation_EQJ_ECT(new Date(date.getTime()-stepMs)),r);
+  const frameVelocity={x:(rPlus.x-rMinus.x)/(2*frameStepDays),y:(rPlus.y-rMinus.y)/(2*frameStepDays),z:(rPlus.z-rMinus.z)/(2*frameStepDays)};
+  const vE={x:vE0.x+frameVelocity.x,y:vE0.y+frameVelocity.y,z:vE0.z+frameVelocity.z};
+  const h=cross(rE,vE),hm=norm(h),rm=norm(rE),vh=cross(vE,h);
+  const e={x:vh.x/mu-rE.x/rm,y:vh.y/mu-rE.y/rm,z:vh.z/mu-rE.z/rm};
+  const em=norm(e),node={x:-h.y,y:h.x,z:0},nn=Math.hypot(node.x,node.y);
   const nu={x:node.x/nn,y:node.y/nn,z:0};
-  const p=hm*hm/mu,a=p/(1-em*em);
-  const ap=RotateVector(rot,{x:-e.x,y:-e.y,z:-e.z});
+  const p=hm*hm/mu,a=p/(1-em*em),ap={x:-e.x,y:-e.y,z:-e.z};
   return {
-    node:{longitude:(Math.atan2(node.y,node.x)*180/Math.PI+360)%360,distance:p/(1+dot(eE,nu))},
+    node:{longitude:(Math.atan2(node.y,node.x)*180/Math.PI+360)%360,distance:p/(1+dot(e,nu))},
     apogee:{longitude:(Math.atan2(ap.y,ap.x)*180/Math.PI+360)%360,latitude:Math.atan2(ap.z,Math.hypot(ap.x,ap.y))*180/Math.PI,distance:a*(1+em)}
   };
 }
