@@ -79,10 +79,10 @@ test("diagnostic: 30-epoch JPL lunar osculating-rate grid",async()=>{
     const node=actual["Истинный Северный узел"],ap=actual["Лилит (истинный апогей)"];
     const residual={
       nodeSpeed:node.speed-wrap(after.node.longitude-before.node.longitude)/0.02,
-      nodeDistanceSpeed:node.distanceSpeed-(after.node.distance-before.node.distance)/0.002,
-      apogeeSpeed:ap.speed-wrap(after.apogee.longitude-before.apogee.longitude)/0.002,
-      apogeeLatitudeSpeed:ap.latitudeSpeed-(after.apogee.latitude-before.apogee.latitude)/0.002,
-      apogeeDistanceSpeed:ap.distanceSpeed-(after.apogee.distance-before.apogee.distance)/0.002
+      nodeDistanceSpeed:node.distanceSpeed-(after.node.distance-before.node.distance)/0.02,
+      apogeeSpeed:ap.speed-wrap(after.apogee.longitude-before.apogee.longitude)/0.02,
+      apogeeLatitudeSpeed:ap.latitudeSpeed-(after.apogee.latitude-before.apogee.latitude)/0.02,
+      apogeeDistanceSpeed:ap.distanceSpeed-(after.apogee.distance-before.apogee.distance)/0.02
     };
     for(const key of Object.keys(maxima)) maxima[key]=Math.max(maxima[key],Math.abs(residual[key]));
     report.push({utc:iso,residual});
