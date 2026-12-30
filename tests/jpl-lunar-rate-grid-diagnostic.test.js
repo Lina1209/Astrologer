@@ -74,7 +74,7 @@ test("diagnostic: 30-epoch JPL lunar osculating-rate grid",async()=>{
   const report=[];
   const maxima={nodeSpeed:0,nodeDistanceSpeed:0,apogeeSpeed:0,apogeeLatitudeSpeed:0,apogeeDistanceSpeed:0};
   for(let i=0;i<epochs.length;i++){
-    const iso=epochs[i],base=new Date(iso),before=derivePoints(states[i*3].state,new Date(base.getTime()-86400)),after=derivePoints(states[i*3+2].state,new Date(base.getTime()+86400));
+    const iso=epochs[i],base=new Date(iso),before=derivePoints(states[i*3].state,new Date(base.getTime()-86400*0.001)),after=derivePoints(states[i*3+2].state,new Date(base.getTime()+86400*0.001));
     const actual=calculateGeocentricPositions(iso).positions;
     const node=actual["Истинный Северный узел"],ap=actual["Лилит (истинный апогей)"];
     const residual={
