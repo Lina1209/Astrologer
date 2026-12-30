@@ -193,7 +193,7 @@ for (const control of [
     dec: dmsDeg(-1, 24, 7, 29.03)
   },
   {
-    body: "Венера", instant: "2016-04-17T12:00:00.000Z",
+    body: "Венера", instant: "2016-04-17T11:59:59.813Z",
     tt: 2457496.000787, ra: hmsDeg(0, 55, 53.8912),
     dec: dmsDeg(1, 4, 23, 25.333)
   }
