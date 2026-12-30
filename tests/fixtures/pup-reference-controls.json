@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 1,
+  "controls": [
+    {
+      "id": "sepharial-1921-ch11-sun-to-venus",
+      "kind": "published-zodiacal-under-pole-pair",
+      "source": {
+        "author": "Sepharial",
+        "title": "Directional Astrology",
+        "year": 1921,
+        "chapter": 11,
+        "page": 74,
+        "url": "https://iapsop.com/ssoc/1921__sepharial___directional_astrology.pdf#page=82"
+      },
+      "inputs": {
+        "significator": {
+          "name": "Sun",
+          "rightAscensionDeg": 321.2,
+          "declinationDeg": -15.216666666666667
+        },
+        "promissor": {
+          "name": "Venus zodiacal point",
+          "rightAscensionDeg": 276.3333333333333,
+          "declinationDeg": -23.333333333333332
+        },
+        "significatorPoleDeg": 51.21666666666667,
+        "rightAscensionMCDeg": 300
+      },
+      "expected": {
+        "promissorObliqueAscensionDeg": 308.8,
+        "significatorObliqueAscensionDeg": 340.98333333333335,
+        "arcDeg": 32.18333333333333,
+        "publishedAscensionalDifferenceDeg": 32.46666666666667
+      },
+      "toleranceDeg": {
+        "coordinates": 0.08,
+        "arc": 0.12,
+        "ascensionalDifference": 0.08
+      },
+      "notes": "The printed source rounds all inputs and outputs to minutes. RAMC=300° is used only to place the significator on the eastern branch for this isolated pair test; the book's worked excerpt does not supply a natal RAMC or birthplace for recomputing the Sun pole."
+    }
+  ]
+}
