@@ -119,6 +119,7 @@ test("diagnostic: 30-epoch JPL lunar osculating-rate grid",async()=>{
     for(const key of Object.keys(maxima)) maxima[key]=Math.max(maxima[key],Math.abs(residual[key]));
     report.push({utc:iso,residual,productionResidual,positionResidual,rawStateResidual});
   }
+  for(let i=0;i<epochs.length;i+=5) console.log("JPL_LUNAR_RATE_GRID_VECTORS_"+i+" "+JSON.stringify(epochs.slice(i,i+5).map((utc,j)=>({utc,states:states.slice((i+j)*3,(i+j)*3+3)}))));
   console.log("JPL_LUNAR_RATE_GRID_MAXIMA "+JSON.stringify(maxima));
   console.log("JPL_LUNAR_RATE_GRID_RESIDUALS "+JSON.stringify(report));
   assert.equal(report.length,30);
