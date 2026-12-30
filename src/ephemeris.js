@@ -91,29 +91,39 @@ function hypotheticalSelenaH56(date) {
 
 function cross(a,b){return {x:a.y*b.z-a.z*b.y,y:a.z*b.x-a.x*b.z,z:a.x*b.y-a.y*b.x};}
 function lunarOsculatingPoints(date) {
-  // This state vector is supplied by Astronomy Engine, not Swiss Ephemeris.
+  // Geocentric state vector in Astronomy Engine's EQJ frame: AU and AU/day.
   const state=GeoMoonState(date);
   const r={x:state.x,y:state.y,z:state.z},v={x:state.vx,y:state.vy,z:state.vz};
   const rmag=Math.hypot(r.x,r.y,r.z);
   const h=cross(r,v),hmag=Math.hypot(h.x,h.y,h.z);
   if(!Number.isFinite(rmag)||!Number.isFinite(hmag)||rmag===0||hmag===0)throw new RangeError("Не удалось определить мгновенную орбиту Луны.");
   const rotation=Rotation_EQJ_ECT(date);
-  // Express angular momentum in the true ecliptic-of-date frame before finding its intersection with that ecliptic.
   const hEcliptic=RotateVector(rotation,h);
   const node={x:-hEcliptic.y,y:hEcliptic.x,z:0};
-  const nmag=Math.hypot(node.x,node.y,node.z);
+  const nmag=Math.hypot(node.x,node.y);
   if(nmag<1e-14)throw new RangeError("Истинный лунный узел не определён для этой геометрии.");
   const eccentricity=cross(v,h);
   const e={x:eccentricity.x/MU_EARTH_MOON_AU_DAY2-r.x/rmag,y:eccentricity.y/MU_EARTH_MOON_AU_DAY2-r.y/rmag,z:eccentricity.z/MU_EARTH_MOON_AU_DAY2-r.z/rmag};
   const emag=Math.hypot(e.x,e.y,e.z);
-  if(!Number.isFinite(emag)||emag<1e-10)throw new RangeError("Осцулирующий лунный апогей неустойчиво определён.");
-  const nodeEcl=node,apogeeEcl=RotateVector(rotation,{x:-e.x,y:-e.y,z:-e.z});
-  const nodeLongitude=(Math.atan2(nodeEcl.y,nodeEcl.x)/DEG+360)%360;
-  const apogeeLongitude=(Math.atan2(apogeeEcl.y,apogeeEcl.x)/DEG+360)%360;
+  if(!Number.isFinite(emag)||emag<1e-10||emag>=1)throw new RangeError("Осциллирующий лунный апогей неустойчиво определён.");
+  const nodeUnit={x:node.x/nmag,y:node.y/nmag,z:0};
+  const southNodeUnit={x:-nodeUnit.x,y:-nodeUnit.y,z:0};
+  const eEcliptic=RotateVector(rotation,e);
+  const apogeeEcliptic=RotateVector(rotation,{x:-e.x,y:-e.y,z:-e.z});
+  const semiLatusRectum=hmag*hmag/MU_EARTH_MOON_AU_DAY2;
+  const semiMajorAxis=semiLatusRectum/(1-emag*emag);
+  const radiusAt=(direction)=>semiLatusRectum/(1+eEcliptic.x*direction.x+eEcliptic.y*direction.y+eEcliptic.z*direction.z);
+  const nodeLongitude=(Math.atan2(nodeUnit.y,nodeUnit.x)/DEG+360)%360;
+  const southNodeLongitude=(nodeLongitude+180)%360;
+  const apogeeLongitude=(Math.atan2(apogeeEcliptic.y,apogeeEcliptic.x)/DEG+360)%360;
   return {
-    "Истинный Северный узел":{longitude:nodeLongitude,latitude:0},
-    "Истинный Южный узел":{longitude:(nodeLongitude+180)%360,latitude:0},
-    "Лилит (истинный апогей)":{longitude:apogeeLongitude,latitude:Math.atan2(apogeeEcl.z,Math.hypot(apogeeEcl.x,apogeeEcl.y))/DEG}
+    "Истинный Северный узел":{longitude:nodeLongitude,latitude:0,distance:radiusAt(nodeUnit)},
+    "Истинный Южный узел":{longitude:southNodeLongitude,latitude:0,distance:radiusAt(southNodeUnit)},
+    "Лилит (истинный апогей)":{
+      longitude:apogeeLongitude,
+      latitude:Math.atan2(apogeeEcliptic.z,Math.hypot(apogeeEcliptic.x,apogeeEcliptic.y))/DEG,
+      distance:semiMajorAxis*(1+emag)
+    }
   };
 }
 
@@ -231,6 +241,31 @@ export function calculateGeocentricPositions(input) {
   };
   for (const [name, method] of Object.entries(methods)) {
     if (positions[name]) positions[name] = Object.freeze({ ...positions[name], method });
+  }
+
+  // Replace the Swiss seed values with coordinates actually derived from
+  // Astronomy Engine's geocentric lunar state vector. The half-day stencil
+  // gives a centered one-day rate for each osculating point.
+  const osculatingNow = lunarOsculatingPoints(date);
+  const osculatingBefore = lunarOsculatingPoints(new Date(date.getTime() - DAY_MS / 2));
+  const osculatingAfter = lunarOsculatingPoints(new Date(date.getTime() + DAY_MS / 2));
+  for (const name of ["Истинный Северный узел", "Истинный Южный узел", "Лилит (истинный апогей)"]) {
+    const current = osculatingNow[name];
+    const before = osculatingBefore[name];
+    const after = osculatingAfter[name];
+    const speed = wrapSigned(after.longitude - before.longitude);
+    positions[name] = Object.freeze({
+      ...positions[name],
+      longitude: current.longitude,
+      latitude: current.latitude,
+      distance: current.distance,
+      speed,
+      retrograde: speed < 0,
+      latitudeSpeed: after.latitude - before.latitude,
+      distanceSpeed: after.distance - before.distance,
+      coordinateSystem: "геоцентрическая эклиптическая долгота, истинная эклиптика даты",
+      method: methods[name]
+    });
   }
   for (const [name, point] of Object.entries(positions)) {
     positions[name] = Object.freeze({
