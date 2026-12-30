@@ -37,7 +37,8 @@ function derivePoints(state, date) {
 }
 
 test("diagnostic: compare Swiss lunar point rates with centered JPL state-vector differences", async () => {
-  const times = controls.epochs.flatMap(epoch => [-0.5, 0, 0.5].map(offset => (epoch.jdTdb + offset).toFixed(10)));
+  const offsets = [-0.5, -0.1, -0.01, 0, 0.01, 0.1, 0.5];
+  const times = controls.epochs.flatMap(epoch => offsets.map(offset => (epoch.jdTdb + offset).toFixed(10)));
   const params = new URLSearchParams({
     format: "json", COMMAND: "301", OBJ_DATA: "NO", MAKE_EPHEM: "YES",
     EPHEM_TYPE: "VECTORS", CENTER: "500@399",
@@ -53,7 +54,7 @@ test("diagnostic: compare Swiss lunar point rates with centered JPL state-vector
   const table = payload.result.split("$$SOE")[1]?.split("$$EOE")[0];
   assert.ok(table, "JPL Horizons vector table markers missing");
   const rows = table.split(/\r?\n/).map(line => line.trim()).filter(Boolean);
-  assert.equal(rows.length, 21, "expected three JPL vectors for each of seven epochs");
+  assert.equal(rows.length, 49, "expected seven JPL vectors for each of seven epochs");
   const states = rows.map(row => {
     const fields = row.split(",").map(value => value.trim());
     const values = [fields[0], ...fields.slice(2,8)].map(Number);
@@ -63,28 +64,25 @@ test("diagnostic: compare Swiss lunar point rates with centered JPL state-vector
   });
   const reports=[];
   for (let i=0;i<controls.epochs.length;i++) {
-    const epoch=controls.epochs[i], triple=states.slice(i*3,i*3+3);
+    const epoch=controls.epochs[i], block=states.slice(i*7,i*7+7);
     const base=new Date(epoch.utc);
-    const before=derivePoints(triple[0].state,new Date(base.getTime()-43200000));
-    const after=derivePoints(triple[2].state,new Date(base.getTime()+43200000));
     const actual=calculateGeocentricPositions(epoch.utc).positions;
     const report={epoch:epoch.utc};
     for (const [label,key] of [["node","Истинный Северный узел"],["apogee","Лилит (истинный апогей)"]]) {
-      const jpl={
-        speed:wrap(after[label].longitude-before[label].longitude),
-        latitudeSpeed:after[label].latitude-before[label].latitude,
-        distanceSpeed:after[label].distance-before[label].distance
-      };
       const swiss=actual[key];
-      report[label]={
-        jpl,
-        swiss:{speed:swiss.speed,latitudeSpeed:swiss.latitudeSpeed,distanceSpeed:swiss.distanceSpeed},
-        residual:{
-          speed:swiss.speed-jpl.speed,
-          latitudeSpeed:swiss.latitudeSpeed-jpl.latitudeSpeed,
-          distanceSpeed:swiss.distanceSpeed-jpl.distanceSpeed
-        }
-      };
+      const comparisons={};
+      for (const halfStep of [0.5,0.1,0.01]) {
+        const beforeIndex=offsets.indexOf(-halfStep), afterIndex=offsets.indexOf(halfStep);
+        const before=derivePoints(block[beforeIndex].state,new Date(base.getTime()-halfStep*86400000));
+        const after=derivePoints(block[afterIndex].state,new Date(base.getTime()+halfStep*86400000));
+        const jpl={
+          speed:wrap(after[label].longitude-before[label].longitude)/(2*halfStep),
+          latitudeSpeed:(after[label].latitude-before[label].latitude)/(2*halfStep),
+          distanceSpeed:(after[label].distance-before[label].distance)/(2*halfStep)
+        };
+        comparisons[String(halfStep)]={jpl,residual:{speed:swiss.speed-jpl.speed,latitudeSpeed:swiss.latitudeSpeed-jpl.latitudeSpeed,distanceSpeed:swiss.distanceSpeed-jpl.distanceSpeed}};
+      }
+      report[label]={swiss:{speed:swiss.speed,latitudeSpeed:swiss.latitudeSpeed,distanceSpeed:swiss.distanceSpeed},comparisons};
     }
     reports.push(report);
   }
