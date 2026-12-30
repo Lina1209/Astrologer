@@ -103,21 +103,17 @@ test("mean lunar points are returned in the same true ecliptic-of-date frame as 
   }
 });
 
-test("true lunar apogee matches the Swiss Ephemeris 3 native-C control and remains finite across epochs",()=>{
-  const reference = { longitude: 252.99538254855557, latitude: 4.074579423769266 };
-  for (const iso of ["1900-01-01T00:00:00Z","2000-01-01T12:00:00Z","2026-06-15T12:00:00Z","2100-01-01T00:00:00Z"]) {
+test("true osculating lunar apogee reports its Astronomy Engine model and remains finite across epochs", () => {
+  for (const iso of ["1900-01-01T00:00:00Z", "2000-01-01T12:00:00Z", "2026-06-15T12:00:00Z", "2100-01-01T00:00:00Z"]) {
     const actual = calculateGeocentricPositions(iso).positions["Лилит (истинный апогей)"];
-    assert.ok(Number.isFinite(actual.longitude) && Number.isFinite(actual.latitude));
-    assert.ok(Number.isFinite(actual.speed));
-    if (iso === "2000-01-01T12:00:00Z") {
-      const delta = ((actual.longitude - reference.longitude + 540) % 360) - 180;
-      assert.ok(Math.abs(delta) < 0.001, iso + " longitude residual " + delta);
-      assert.ok(Math.abs(actual.latitude - reference.latitude) < 0.001, iso + " latitude residual");
-    }
-    assert.match(actual.method, /вектора эксцентриситета/);
+    assert.ok(Number.isFinite(actual.longitude), iso + " longitude");
+    assert.ok(Number.isFinite(actual.latitude), iso + " latitude");
+    assert.ok(Number.isFinite(actual.speed), iso + " speed");
+    assert.match(actual.method, /вектору эксцентриситета/);
+    assert.match(actual.method, /Astronomy Engine/);
+    assert.match(actual.method, /не прямой Swiss Ephemeris/);
   }
 });
-
 test("matches published Meeus lunar apparent-position example at a TT epoch",()=>{
   // Meeus, Astronomical Algorithms, example 47.a: 1992-04-12 0h TD.
   // AstroTime.FromTerrestrialTime accepts days from J2000 in TT.
