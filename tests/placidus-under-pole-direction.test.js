@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { calculatePlacidusUnderPoleZodiacalDirection } from "../src/placidus-under-pole-direction.js";
+import { calculatePlacidusUnderPoleZodiacalDirection, resolvePlacidusUnderPoleBranch } from "../src/placidus-under-pole-direction.js";
 
 const close = (actual, expected, tolerance = 0.03) =>
   assert.ok(Math.abs(actual - expected) <= tolerance,
@@ -17,7 +17,7 @@ test("reproduces Sepharial's published zodiacal Sun-to-Venus under-pole example"
       declination: -(23 + 20 / 60)
     },
     significatorPole: 51 + 13 / 60,
-    branch: "ascension"
+    rightAscensionMC: 300
   });
   assert.equal(result.status, "ok");
   assert.equal(result.coordinate, "obliqueAscension");
@@ -31,7 +31,7 @@ test("descension branch uses the corresponding plus-AD coordinates", () => {
     significator: { rightAscension: 100, declination: 12 },
     promissor: { rightAscension: 80, declination: -8 },
     significatorPole: 30,
-    branch: "descension"
+    rightAscensionMC: 120
   });
   assert.equal(result.status, "ok");
   assert.equal(result.coordinate, "obliqueDescension");
@@ -44,19 +44,69 @@ test("reports a grazing or circumpolar promissor without inventing an arc", () =
     significator: { rightAscension: 100, declination: 10 },
     promissor: { rightAscension: 80, declination: 70 },
     significatorPole: 40,
-    branch: "ascension"
+    rightAscensionMC: 110
   });
   assert.equal(result.status, "unsupported-circumpolar");
   assert.equal(result.affectedPoint, "promissor");
   assert.equal(result.arc, null);
 });
 
-test("requires an explicit OA or OD branch and valid pole", () => {
-  const args = {
-    significator: { rightAscension: 100, declination: 10 },
-    promissor: { rightAscension: 80, declination: 5 },
+
+test("selects OA on the eastern half and OD on the western half", () => {
+  const east = resolvePlacidusUnderPoleBranch({
+    significatorRightAscension: 359,
+    rightAscensionMC: 350
+  });
+  assert.equal(east.status, "ok");
+  assert.equal(east.hemisphere, "eastern");
+  assert.equal(east.branch, "ascension");
+
+  const west = resolvePlacidusUnderPoleBranch({
+    significatorRightAscension: 340,
+    rightAscensionMC: 350
+  });
+  assert.equal(west.status, "ok");
+  assert.equal(west.hemisphere, "western");
+  assert.equal(west.branch, "descension");
+});
+
+test("does not guess OA or OD on either meridian", () => {
+  for (const delta of [0, 180, -180]) {
+    const result = resolvePlacidusUnderPoleBranch({
+      significatorRightAscension: (100 + delta + 360) % 360,
+      rightAscensionMC: 100
+    });
+    assert.equal(result.status, "unsupported-meridian-boundary");
+    assert.equal(result.branch, null);
+  }
+});
+
+test("direction kernel chooses branch automatically and exposes meridian evidence", () => {
+  const east = calculatePlacidusUnderPoleZodiacalDirection({
+    significator: { rightAscension: 100, declination: 12 },
+    promissor: { rightAscension: 80, declination: -8 },
+    significatorPole: 30,
+    rightAscensionMC: 90
+  });
+  assert.equal(east.status, "ok");
+  assert.equal(east.hemisphere, "eastern");
+  assert.equal(east.coordinate, "obliqueAscension");
+
+  const west = calculatePlacidusUnderPoleZodiacalDirection({
+    significator: { rightAscension: 100, declination: 12 },
+    promissor: { rightAscension: 80, declination: -8 },
+    significatorPole: 30,
+    rightAscensionMC: 120
+  });
+  assert.equal(west.status, "ok");
+  assert.equal(west.hemisphere, "western");
+  assert.equal(west.coordinate, "obliqueDescension");
+});
+
+test("rejects missing RAMC instead of accepting a guessed branch", () => {
+  assert.throws(() => calculatePlacidusUnderPoleZodiacalDirection({
+    significator: { rightAscension: 100, declination: 12 },
+    promissor: { rightAscension: 80, declination: -8 },
     significatorPole: 30
-  };
-  assert.throws(() => calculatePlacidusUnderPoleZodiacalDirection(args), /Ветвь/);
-  assert.throws(() => calculatePlacidusUnderPoleZodiacalDirection({ ...args, branch: "ascension", significatorPole: 90 }), /Полюс/);
+  }), /RA сигнификатора и RAMC/);
 });
