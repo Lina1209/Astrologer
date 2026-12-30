@@ -111,3 +111,52 @@ test("matches independent JPL Horizons lunar osculating controls at seven epochs
     assert.match(apogeePoint.method,/SE_OSCU_APOG/);
   }
 });
+
+
+test("diagnostic: compare Swiss lunar osculating radii with independent JPL state vectors", () => {
+  const cross3 = (a,b) => ({
+    x:a.y*b.z-a.z*b.y,
+    y:a.z*b.x-a.x*b.z,
+    z:a.x*b.y-a.y*b.x
+  });
+  const dot3 = (a,b) => a.x*b.x+a.y*b.y+a.z*b.z;
+  const mu = 403503.24187 * 86400 * 86400 / (149597870.7 ** 3);
+  const kmPerAu = 149597870.7;
+  for (const epoch of jplMoonControls.epochs) {
+    const {x,y,z,vx,vy,vz}=epoch.state;
+    const r={x,y,z},v={x:vx,y:vy,z:vz};
+    const rmag=Math.hypot(x,y,z);
+    const h=cross3(r,v), hmag=Math.hypot(h.x,h.y,h.z);
+    const e0=cross3(v,h);
+    const e={x:e0.x/mu-x/rmag,y:e0.y/mu-y/rmag,z:e0.z/mu-z/rmag};
+    const emag=Math.hypot(e.x,e.y,e.z);
+    const rotation=Rotation_EQJ_ECT(new Date(epoch.utc));
+    const hEcl=RotateVector(rotation,h);
+    const nodeVector={x:-hEcl.y,y:hEcl.x,z:0};
+    const nodeNorm=Math.hypot(nodeVector.x,nodeVector.y);
+    const nodeUnit={x:nodeVector.x/nodeNorm,y:nodeVector.y/nodeNorm,z:0};
+    const eEcl=RotateVector(rotation,e);
+    const p=hmag*hmag/mu;
+    const a=p/(1-emag*emag);
+    const northRadius=p/(1+dot3(eEcl,nodeUnit));
+    const apogeeRadius=a*(1+emag);
+    const actual=calculateGeocentricPositions(epoch.utc).positions;
+    const north=actual["Истинный Северный узел"];
+    const apogee=actual["Лилит (истинный апогей)"];
+    const residuals={
+      epoch:epoch.utc,
+      jplNorthNodeAu:northRadius,
+      swissNorthNodeAu:north.distance,
+      northNodeResidualKm:(north.distance-northRadius)*kmPerAu,
+      jplApogeeAu:apogeeRadius,
+      swissApogeeAu:apogee.distance,
+      apogeeResidualKm:(apogee.distance-apogeeRadius)*kmPerAu
+    };
+    console.log("JPL_HORIZONS_LUNAR_RADII " + JSON.stringify(residuals));
+    assert.ok(Number.isFinite(residuals.northNodeResidualKm), epoch.utc + " northNodeResidualKm");
+    assert.ok(Number.isFinite(residuals.apogeeResidualKm), epoch.utc + " apogeeResidualKm");
+    assert.ok(Math.abs(residuals.northNodeResidualKm) <= 5, epoch.utc + " north-node radius residual " + residuals.northNodeResidualKm + " km");
+    assert.ok(Math.abs(residuals.apogeeResidualKm) <= 5, epoch.utc + " apogee radius residual " + residuals.apogeeResidualKm + " km");
+    assert.ok(Math.abs(actual["Истинный Южный узел"].distance-actual["Истинный Северный узел"].distance) < 1e-12, epoch.utc + " south node is represented as the antipodal point of the north node");
+  }
+});
