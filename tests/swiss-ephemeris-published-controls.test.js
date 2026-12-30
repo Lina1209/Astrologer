@@ -166,3 +166,48 @@ test("analytic Swiss speeds agree with centered finite differences for planets a
   }
 });
 
+
+import { calculateSwissTrueObliquity } from "../src/swiss-ephemeris.js";
+
+// Exercise the public production adapter (not only direct calc_ut calls).
+// The official manual publishes AA apparent equatorial coordinates; transform
+// adapter ecliptic-of-date coordinates back using Swiss true obliquity.
+function eclipticToEquatorial(lonDeg, latDeg, obliqDeg) {
+  const r = Math.PI / 180;
+  const l = lonDeg * r, b = latDeg * r, e = obliqDeg * r;
+  const x = Math.cos(b) * Math.cos(l);
+  const y = Math.cos(b) * Math.sin(l) * Math.cos(e) - Math.sin(b) * Math.sin(e);
+  const z = Math.cos(b) * Math.sin(l) * Math.sin(e) + Math.sin(b) * Math.cos(e);
+  return {
+    ra: (Math.atan2(y, x) / r + 360) % 360,
+    dec: Math.asin(z) / r
+  };
+}
+const hmsDeg = (h, m, s) => 15 * (h + m / 60 + s / 3600);
+const dmsDeg = (sign, d, m, s) => sign * (d + m / 60 + s / 3600);
+
+for (const control of [
+  {
+    body: "Марс", instant: "2016-10-24T23:58:51.816Z",
+    tt: 2457686.5, ra: hmsDeg(19, 23, 24.488),
+    dec: dmsDeg(-1, 24, 7, 29.03)
+  },
+  {
+    body: "Венера", instant: "2016-04-17T11:59:59.813Z",
+    tt: 2457496.000787, ra: hmsDeg(0, 55, 53.8912),
+    dec: dmsDeg(1, 4, 23, 25.333)
+  }
+]) {
+  test("production adapter reproduces published Astronomical Almanac coordinates: " + control.body, () => {
+    const result = calculateSwissGeocentricPositionsSync(control.instant);
+    assert.ok(Math.abs(result.julianDayTT - control.tt) < 1e-7,
+      "TT epoch differs from the published Almanac example");
+    const obliquity = calculateSwissTrueObliquity(control.instant);
+    const point = result.positions[control.body];
+    const eq = eclipticToEquatorial(point.longitude, point.latitude, obliquity);
+    const wrap = (a, b) => Math.abs(((a - b + 540) % 360) - 180);
+    const tolerance = 0.15 / 3600;
+    assert.ok(wrap(eq.ra, control.ra) < tolerance, "right ascension differs from Almanac");
+    assert.ok(Math.abs(eq.dec - control.dec) < tolerance, "declination differs from Almanac");
+  });
+}
