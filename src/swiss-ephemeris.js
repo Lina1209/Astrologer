@@ -149,6 +149,58 @@ function calculatePoint(engine, jdUT, body, name) {
 }
 
 /**
+ * Calculate a geometric geocentric Cartesian state in the J2000 ICRS frame.
+ * This is a dedicated validation path; chart-facing ecliptic positions remain unchanged.
+ */
+export function calculateSwissGeocentricCartesianIcrfSync(input, bodyName) {
+  const entry = ADDITIONAL_BODIES.find(([name]) => name === bodyName
+    && ["Хирон", "Фол", "Церера", "Паллада", "Юнона", "Веста"].includes(name));
+  if (!entry) {
+    throw new RangeError("Для независимого сравнения не поддерживается малое тело: " + bodyName);
+  }
+  const engine = swissEphemeris;
+  const { date, jdTT } = julianDays(engine, input);
+  const [, constant] = entry;
+  const body = engine[constant];
+  if (!Number.isInteger(body)) {
+    throw new Error("В Swiss Ephemeris отсутствует константа " + constant + ".");
+  }
+  const requiredFlags = [
+    "SEFLG_SWIEPH", "SEFLG_SPEED", "SEFLG_TRUEPOS",
+    "SEFLG_XYZ", "SEFLG_EQUATORIAL", "SEFLG_J2000", "SEFLG_ICRS"
+  ];
+  for (const flag of requiredFlags) {
+    if (!Number.isInteger(engine[flag])) {
+      throw new Error("В Swiss Ephemeris отсутствует обязательный флаг " + flag + ".");
+    }
+  }
+  const flags = requiredFlags.reduce((value, flag) => value | engine[flag], 0);
+  const result = engine.calc(jdTT, body, flags);
+  if (result.retflag === engine.ERR) {
+    throw new Error(result.serr || "Swiss Ephemeris не смог рассчитать Cartesian ICRS state для " + bodyName + ".");
+  }
+  const state = result.xx.slice(0, 6);
+  if (state.length !== 6 || !state.every(Number.isFinite)) {
+    throw new Error("Swiss Ephemeris вернул неполный Cartesian ICRS state для " + bodyName + ".");
+  }
+  if ((result.retflag & engine.SEFLG_XYZ) === 0
+      || (result.retflag & engine.SEFLG_EQUATORIAL) === 0
+      || (result.retflag & engine.SEFLG_SPEED) === 0) {
+    throw new Error("Swiss Ephemeris не подтвердил Cartesian/equatorial/speed flags для " + bodyName + ".");
+  }
+  return Object.freeze({
+    instant: date.toISOString(),
+    jdTT,
+    x: state[0], y: state[1], z: state[2],
+    vx: state[3], vy: state[4], vz: state[5],
+    frame: "J2000 ICRS equatorial",
+    correction: "geometric true position",
+    units: "AU and AU/day",
+    source: "Swiss Ephemeris 3.02.00 via swe3wasm 3.2.0"
+  });
+}
+
+/**
  * Calculate geocentric positions, daily speeds and retrograde states.
  * The built-in SE3 planetary files cover 1200–2400 CE; dates outside this
  * range require explicit loading with loadSwissEphemerisFilesForRange().
