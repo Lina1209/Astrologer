@@ -72,21 +72,21 @@ export function buildZodiacalAspectPromissors({
 
 
 const DEG = Math.PI / 180;
+const TANGENCY_TOLERANCE = 1e-12;
 
 /**
- * Select the promissor's semi-arc from the aspect ray's actual side of the
- * horizon. This is a geometric annotation, not a complete direction arc.
- *
- * The ray decides diurnal/nocturnal; the moving body's declination supplies
- * the ascensional difference. This distinction matters because the ray and
- * the body can lie on opposite sides of the horizon.
+ * Diagnose the fixed aspect ray's horizon side and own semi-arc.
+ * The moving natal promissor is also checked for finite AD, because the
+ * full SRC/SOR calculation needs both points. In the proportional ratio,
+ * MD and the semi-arc denominator belong to the fixed significator.
  */
 export function placidianAspectRaySemiArc({
   aspectRay, promissorEquatorial, geographicLatitude, rightAscensionMC
 } = {}) {
   if (!aspectRay || !Number.isFinite(aspectRay.rightAscension) ||
-      !Number.isFinite(aspectRay.declination) ||
-      !promissorEquatorial || !Number.isFinite(promissorEquatorial.declination)) {
+      !Number.isFinite(aspectRay.declination) || Math.abs(aspectRay.declination) > 90 ||
+      !promissorEquatorial || !Number.isFinite(promissorEquatorial.declination) ||
+      Math.abs(promissorEquatorial.declination) > 90) {
     throw new TypeError("Нужны экваториальные координаты аспектного луча и исходного промиссора.");
   }
   if (!Number.isFinite(geographicLatitude) || geographicLatitude <= -90 ||
@@ -95,8 +95,6 @@ export function placidianAspectRaySemiArc({
   }
   const phi = geographicLatitude * DEG;
   const deltaRay = aspectRay.declination * DEG;
-  // This is RA(ray) - RAMC, not the conventional hour angle RAMC - RA.
-  // Keep the legacy hourAngle alias for compatibility with existing consumers.
   const rightAscensionOffsetFromMC = ((aspectRay.rightAscension - rightAscensionMC + 540) % 360) - 180;
   const hourAngle = rightAscensionOffsetFromMC;
   const ha = rightAscensionOffsetFromMC * DEG;
@@ -110,17 +108,39 @@ export function placidianAspectRaySemiArc({
       explanation: "Аспектный луч находится на горизонте; выбор дневной/ночной полу́дуги требует отдельной граничной конвенции."
     });
   }
-  const product = Math.tan(phi) * Math.tan(promissorEquatorial.declination * DEG);
-  if (!Number.isFinite(product) || Math.abs(product) >= 1) {
+  const rayProduct = Math.tan(phi) * Math.tan(deltaRay);
+  const promissorProduct = Math.tan(phi) * Math.tan(promissorEquatorial.declination * DEG);
+  const classify = product => {
+    if (Math.abs(Math.abs(product) - 1) <= TANGENCY_TOLERANCE) return "grazing";
+    if (!Number.isFinite(product) || Math.abs(product) > 1) return "circumpolar";
+    return "regular";
+  };
+  const rayState = classify(rayProduct);
+  if (rayState !== "regular") {
+    const grazing = rayState === "grazing";
     return Object.freeze({
-      status: "unsupported-circumpolar-promissor", altitude, rightAscensionOffsetFromMC, hourAngle,
-      semiArc: null,
-      explanation: "Исходный промиссор циркумполярен: конечная полу́дуга не определена."
+      status: grazing ? "unsupported-grazing-aspect-ray" : "unsupported-circumpolar-aspect-ray",
+      geometryStatus: rayState, altitude, rightAscensionOffsetFromMC, hourAngle, semiArc: null,
+      ascensionalDifferenceProduct: rayProduct,
+      explanation: grazing
+        ? "Фиксированный аспектный луч находится на касательной границе; его полу́дуга вырождается."
+        : "Фиксированный аспектный луч циркумполярен; его конечная полу́дуга не определена."
     });
   }
-  const ascensionalDifference = Math.asin(product) / DEG;
-  // The diurnal and nocturnal semi-arcs are complementary:
-  // DSA = 90° + AD and NSA = 90° - AD; their sum is 180°.
+  const promissorState = classify(promissorProduct);
+  if (promissorState !== "regular") {
+    const grazing = promissorState === "grazing";
+    return Object.freeze({
+      status: grazing ? "unsupported-grazing-promissor" : "unsupported-circumpolar-promissor",
+      geometryStatus: promissorState, altitude, rightAscensionOffsetFromMC, hourAngle, semiArc: null,
+      ascensionalDifferenceProduct: promissorProduct,
+      explanation: grazing
+        ? "Движущийся натальный промиссор находится на касательной границе; его AD не определена для пропорционального расчёта."
+        : "Движущийся натальный промиссор циркумполярен; его AD не определена для пропорционального расчёта."
+    });
+  }
+  const ascensionalDifference = Math.asin(rayProduct) / DEG;
+  const promissorAscensionalDifference = Math.asin(promissorProduct) / DEG;
   const diurnalSemiArc = 90 + ascensionalDifference;
   const nocturnalSemiArc = 90 - ascensionalDifference;
   const rayAboveHorizon = altitude > 0;
@@ -132,11 +152,14 @@ export function placidianAspectRaySemiArc({
     rightAscensionOffsetFromMC,
     hourAngle,
     ascensionalDifference,
+    aspectRayAscensionalDifference: ascensionalDifference,
+    promissorAscensionalDifference,
     diurnalSemiArc,
     nocturnalSemiArc,
     semiArc,
+    semiArcPoint: "aspect-ray",
     selectedSemiArc: rayAboveHorizon ? "diurnal" : "nocturnal",
-    explanation: "Тип полу́дуги исходного промиссора выбран по фактическому положению аспектного луча относительно горизонта."
+    explanation: "Полу́дуга фиксированного аспектного луча выбрана по его фактической стороне горизонта; AD движущегося промиссора проверена отдельно."
   });
 }
 

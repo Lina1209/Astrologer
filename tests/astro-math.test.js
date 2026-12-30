@@ -57,6 +57,19 @@ test("aspect engine handles wrap-around and reports exact orb",()=>{
   assert.ok(conjunction);
   assert.equal(conjunction.orb,2);
 });
+test("synastry wheel renders a separate second-house cusp ring",()=>{
+  const svg=renderWheel({
+    positions:{Солнце:10},
+    secondaryPositions:{Луна:130},
+    cusps:Array.from({length:12},(_,i)=>i*30),
+    secondaryCusps:Array.from({length:12},(_,i)=>i*30+15),
+    title:"Синастрия"
+  });
+  assert.match(svg,/class="house"/);
+  assert.match(svg,/class="secondary-house"/);
+  assert.match(svg,/stroke-dasharray:3 2/);
+});
+
 test("wheel renderer draws house cusps and aspect lines",()=>{
   const svg=renderWheel({
     positions:{Солнце:0,Луна:120},
@@ -86,6 +99,9 @@ test("wheel markers and aspect lines are keyboard-accessible selectable elements
   assert.match(svg,/data-wheel-aspect-name="Трин"/);
   assert.match(svg,/data-wheel-aspect-orb=/);
   assert.match(svg,/wheel-aspect/);
+  const houseSvg=renderWheel({positions, cusps:Array.from({length:12},(_,i)=>i*30)});
+  assert.match(houseSvg,/data-wheel-house="1"/);
+  assert.match(houseSvg,/data-wheel-house-ring="primary"/);
 });
 
 test("natal wheel rotates the Ascendant to the left and renders a colored zodiac band",()=>{
@@ -97,6 +113,11 @@ test("natal wheel rotates the Ascendant to the left and renders a colored zodiac
   assert.match(svg,/class="wheel-orientation"/);
   assert.match(svg,/fill="#b84d55"/);
   assert.match(svg,/<title>Овен<\/title>/);
+});
+
+test("wheel SVG carries a safely escaped chart identity for its own interpretation context",()=>{
+  const svg=renderWheel({positions:{Солнце:10},title:"Круг прогрессий <2030>"});
+  assert.match(svg,/data-wheel-chart="Круг прогрессий &lt;2030&gt;"/);
 });
 
 test("wheel without houses remains in its neutral orientation",()=>{

@@ -79,14 +79,14 @@ export function calculatePtolemySemiArcDirection({
   const sigAD = sigADState.value;
   const promAD = promADState.value;
 
-  // In the proportional construction the fixed significator supplies
-  // the meridian distance, while the moving promissor supplies the
-  // semi-arc used as the denominator. For aspect directions the horizon
-  // side is therefore the side occupied by the fixed aspect point.
-  // The diurnal and nocturnal semi-arcs are complementary:
-  // DSA = 90° + AD and NSA = 90° - AD; their sum is 180°.
-  const diurnalSemiArc = 90 + promAD;
-  const nocturnalSemiArc = 90 - promAD;
+  // The fixed significator supplies BOTH the meridian distance and
+  // the semi-arc denominator (MD_sig / SA_sig). The moving promissor's
+  // semi-arc locates the proportional point on its own path; it is not
+  // the denominator of the proportional ratio.
+  // For aspect directions the fixed point is the calculated aspect ray.
+  // DSA = 90° + AD_sig and NSA = 90° - AD_sig; their sum is 180°.
+  const diurnalSemiArc = 90 + sigAD;
+  const nocturnalSemiArc = 90 - sigAD;
   const raSig = norm(significator.rightAscension);
   const raProm = norm(promissor.rightAscension);
   const raMC = norm(rightAscensionMC);
@@ -129,7 +129,10 @@ export function calculatePtolemySemiArcDirection({
     significatorAscensionalDifference: sigAD,
     ascensionalDifference: promAD,
     promissorAscensionalDifference: promAD,
-    semiArcPoint: "promissor",
+    semiArcPoint: "significator",
+    semiArcSelectionBasis: "fixed-significator-quadrant",
+    selectedSemiArc: belowHorizon ? "nocturnal" : "diurnal",
+    fixedSignificatorSide: belowHorizon ? "below-horizon" : "above-horizon",
     diurnalSemiArc, nocturnalSemiArc,
     meridianDistance, semiArc, proportionalRatio: ratio,
     obliqueAscensionSignificator: oaSig,

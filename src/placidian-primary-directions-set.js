@@ -85,6 +85,12 @@ export function calculatePtolemyDirectionSet({
           significator: significator.name,
           direction: mode,
           isConverse: mode === "converse",
+          fixedPointName: fixedPoint.name,
+          movingPointName: movingPoint.name,
+          fixedRightAscension: fixedPoint.rightAscension,
+          fixedDeclination: fixedPoint.declination,
+          movingRightAscension: movingPoint.rightAscension,
+          movingDeclination: movingPoint.declination,
           quadrant: fixedPoint.quadrant,
           ...result
         }));

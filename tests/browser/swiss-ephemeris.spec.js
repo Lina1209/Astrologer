@@ -111,6 +111,19 @@ test("production browser loads Swiss Ephemeris WASM and builds a natal chart", a
   await expect(result).toContainText("Паспорт расчёта");
   await expect(result).toContainText("Swiss Ephemeris DE441-derived built-in data");
 
+  // Selectable chart points must open the explanation from this exact natal calculation.
+  await result.locator('svg [data-wheel-planet="Vertex"]').click();
+  await expect(result.locator(".wheel-inspector")).toContainText("Vertex");
+  await expect(result.locator(".wheel-inspector")).toContainText("важными встречами");
+  await result.locator('svg [data-wheel-planet="Парс Фортуны"]').click();
+  await expect(result.locator(".wheel-inspector")).toContainText("Парс Фортуны");
+  await expect(result.locator(".wheel-inspector")).toContainText("не обещание богатства");
+  await result.locator('svg [data-wheel-house="1"]').click();
+  await expect(result.locator(".wheel-inspector")).toContainText("Куспид 1-го дома");
+  await result.locator('svg [data-wheel-planet="Ascendant"]').click();
+  await expect(result.locator(".wheel-inspector").last()).toContainText("Ascendant");
+  await expect(result.locator(".wheel-inspector")).toContainText("Вопрос для самостоятельного исследования");
+
   // The imported GERMES fixture deliberately lacks JD values and uses
   // different metadata, so the UI must show a diagnostic-only comparison.
   await expect(page.locator("#compareGermesButton")).toBeEnabled();
@@ -150,6 +163,8 @@ test("production browser loads Swiss Ephemeris WASM and builds a natal chart", a
   await page.locator("#birthDateB").fill("1998-06-20");
   await page.locator("#birthTimeB").fill("08:30");
   await page.locator("#birthPlaceB").fill("Семей, Казахстан");
+  // Exact time is supplied, so provide the second chart coordinates as well;
+  // without them the application correctly omits that chart's house cusps.
   await page.locator("#latitudeB").fill("50.41");
   await page.locator("#longitudeB").fill("80.23");
   await page.locator("#timezoneB").fill("Asia/Almaty");
@@ -157,6 +172,12 @@ test("production browser loads Swiss Ephemeris WASM and builds a natal chart", a
   await expect(result.locator("h2").first()).toContainText("Синастрия");
   await expect(result).toContainText("Карта 2:");
   await expect(result).toContainText("Паспорт расчёта");
+  // The second synastry ring must resolve its own house-cusp explanation.
+  const secondHouseCusp = result.locator('svg[data-wheel-chart="Синастрия · две натальные карты"] [data-wheel-house="1"][data-wheel-house-ring="secondary"]');
+  await expect(secondHouseCusp).toHaveCount(1);
+  await secondHouseCusp.dispatchEvent("click");
+  await expect(result.locator(".wheel-inspector").last()).toContainText("Куспид 1-го дома · вторая карта");
+  await expect(result.locator(".wheel-inspector").last()).not.toContainText("Долгота куспида не найдена");
 
   await page.locator('[data-mode="transits"]').click();
   await page.locator("#transitDateTime").fill("2000-02-01T12:00");
@@ -172,11 +193,35 @@ test("production browser loads Swiss Ephemeris WASM and builds a natal chart", a
   await page.locator("#chartForm button[type='submit']").click();
   await expect(result.locator("h2").first()).toContainText("Вторичные прогрессии");
   await expect(result).toContainText("Паспорт расчёта");
+  await expect(result.locator('svg[data-wheel-chart="Круг вторичных прогрессий"] [data-wheel-planet="Ascendant"]')).toBeVisible();
+  await expect(result.locator('svg[data-wheel-chart="Круг вторичных прогрессий"] [data-wheel-planet="Descendant"]')).toBeVisible();
+  await expect(result.locator('svg[data-wheel-chart="Круг вторичных прогрессий"] [data-wheel-planet="MC"]')).toBeVisible();
+  await expect(result.locator('svg[data-wheel-chart="Круг вторичных прогрессий"] [data-wheel-planet="IC"]')).toBeVisible();
+  await result.locator('svg[data-wheel-chart="Круг вторичных прогрессий"] [data-wheel-planet="Vertex"]').click();
+  await expect(result.locator(".wheel-inspector")).toContainText("Vertex");
+  await expect(result.locator(".wheel-inspector")).toContainText("важными встречами");
+  await result.locator('svg[data-wheel-chart="Круг вторичных прогрессий"] [data-wheel-planet="Парс Фортуны"]').click();
+  await expect(result.locator(".wheel-inspector")).toContainText("Парс Фортуны");
+  await expect(result.locator(".wheel-inspector")).toContainText("не обещание богатства");
+  await expect(result.locator('svg[data-wheel-chart="Круг вторичных прогрессий"] .secondary-dot').first()).toBeVisible();
+  await result.locator('svg[data-wheel-chart="Круг вторичных прогрессий"] [data-wheel-planet="Солнце"][data-wheel-ring="secondary"] circle.secondary-dot').click();
+  await expect(result.locator(".wheel-inspector")).toContainText("Солнце · второй круг");
 
   await page.locator('[data-mode="directions"]').click();
   await page.locator("#chartForm button[type='submit']").click();
   await expect(result.locator("h2").first()).toContainText("Первичные дирекции");
   await expect(result).toContainText("Паспорт расчёта");
+  await expect(result.locator("th").filter({hasText:"Нормализованная дуга"}).first()).toBeVisible();
+  await expect(result.locator("th").filter({hasText:"Нормализованная дуга"}).nth(1)).toBeVisible();
+  await expect(result).toContainText("Возраст и календарная дата намеренно не рассчитываются");
+  await expect(result.locator("td").filter({hasText:"Не датируется"}).first()).toBeVisible();
+  await expect(result.locator("th").filter({hasText:"Тип промиссора"})).toBeVisible();
+  await expect(result).toContainText("угол карты");
+  await expect(result.locator("tr").filter({hasText:"ASC"}).filter({hasText:"угол карты"}).first()).toBeVisible();
+  await expect(result.locator("tr").filter({hasText:"DSC"}).filter({hasText:"угол карты"}).first()).toBeVisible();
+  await expect(result.getByRole("heading",{name:"Адресная расшифровка каждой дирекции OA/OD"})).toBeVisible();
+  await expect(result.locator('svg[aria-label="Карта парных дирекций Ptolemy / Placidus-classic"]')).toBeVisible();
+  await expect(result.locator('svg[aria-label="Карта аспектных первичных дирекций"]')).toBeVisible();
 
   await page.locator('[data-mode="returns"]').click();
   await page.locator("#returnYear").fill("2001");
@@ -185,6 +230,20 @@ test("production browser loads Swiss Ephemeris WASM and builds a natal chart", a
   await page.locator("#chartForm button[type='submit']").click();
   await expect(result.locator("h2").first()).toContainText("Соляр, лунар");
   await expect(result).toContainText("Паспорт расчёта");
+  await result.locator('svg[data-wheel-chart="Соляр"] [data-wheel-planet="Vertex"]').click();
+  await expect(result.locator(".wheel-inspector")).toContainText("Vertex");
+  await expect(result.locator(".wheel-inspector")).toContainText("важными встречами");
+  await result.locator('svg[data-wheel-chart="Лунар"] [data-wheel-planet="MC"]').click();
+  await expect(result.locator(".wheel-inspector").last()).toContainText("MC");
+  await expect(result.locator(".wheel-inspector").last()).toContainText("Вопрос для самостоятельного исследования");
+  await result.locator('svg[data-wheel-chart="Солнечная дуга"] [data-wheel-planet="Ascendant"]').click();
+  await expect(result.locator(".wheel-inspector").last()).toContainText("Ascendant");
+  await result.locator('svg[data-wheel-chart="Солнечная дуга"] [data-wheel-planet="Vertex"]').click();
+  await expect(result.locator(".wheel-inspector").last()).toContainText("Vertex");
+  await expect(result.locator(".wheel-inspector").last()).toContainText("важными встречами");
+  await result.locator('svg[data-wheel-chart="Солнечная дуга"] [data-wheel-planet="Парс Фортуны"]').click();
+  await expect(result.locator(".wheel-inspector").last()).toContainText("Парс Фортуны");
+  await expect(result.locator(".wheel-inspector").last()).toContainText("не обещание богатства");
 
   await page.locator('[data-mode="moment"]').click();
   await page.locator("#chartForm button[type='submit']").click();

@@ -356,6 +356,23 @@ export function interpretProgressionAspects(aspects=[]) {
  return Object.freeze(aspects.map(a=>aspectPair(a.progressedPlanet,a.natalPlanet,a.name,a.orb,"Прогрессивная связь",a)).filter(Boolean));
 }
 
+/**
+ * Addressed readings for zodiacal OA/OD directions to the horizon angles.
+ * Every sentence is derived from the exact calculated promissor/angle pair.
+ */
+export function interpretHorizonAngleDirections(directions=[]) {
+ return Object.freeze(directions.map(d=>{
+  const p=ROLE[d.promissor]||("символическая точка "+d.promissor);
+  const target=d.significator==="ASC"?"Асцендент — восходящий угол, связанный с началом действия и способом проявления.":"Десцендент — заходящий угол, связанный с партнёрствами и встречей с другим.";
+  const coordinate=d.coordinate==="OA"?"косое восхождение (OA)":"косое нисхождение (OD)";
+  const boundary=d.arcSignAmbiguous?" Дуга находится ровно на границе 180°: математический знак направления неоднозначен, поэтому прямая/обратная конвенция не назначается.":d.arcBoundary==="conjunction"?" Дуга равна нулю: промиссор и сигнификатор совпадают по используемой координате.":"";
+  const heading=d.promissor+" → "+d.significator+" · "+d.coordinate;
+  const sourceLabel=d.promissorSource==="angle"?"натальный угол":"натальный объект";
+  const text="Горизонтальная первичная дирекция: "+d.promissor+" ("+sourceLabel+"; "+p+") направляется к "+d.significator+". Для этой пары использована координата "+coordinate+"; экваториальное прямое восхождение промиссора — "+fmt(d.rightAscension)+"°, склонение — "+fmt(d.declination)+"°, асценсионная разность AD — "+fmt(d.ascensionalDifference)+"°. Косая координата промиссора — "+fmt(d.obliqueCoordinate)+"°, координата натального угла — "+fmt(d.natalAngleCoordinate)+"°. Знаковая дуга — "+fmt(d.arc)+"°, движение — "+d.motion+", возраст по ключу "+d.key+" — "+fmt(d.ageYears)+" лет; расчётная дата — "+String(d.date).slice(0,10)+". "+target+" Символически эта конкретная пара связывает функции "+d.promissor+" с темами угла; это повод исследовать соответствующую тему карты, а не обещание события."+boundary+" Метод ограничен зодиакальными OA/OD и не является полной системой Плацидуса или mundane/under-the-pole дирекциями.";
+  return Object.freeze({...d,heading,text});
+ }));
+}
+
 export function interpretMeridianDirections(directions=[]) {
  return Object.freeze(directions.map(d=>{
   const p=ROLE[d.promissor]||("символическая точка "+d.promissor),s=ROLE[d.significator]||("угол или точка "+d.significator);
@@ -464,5 +481,30 @@ export function interpretAspectConfigurationContext({aspects=[],positions={},cus
   const role=apex?"Вершина конфигурации — "+apex+"; основание — "+base.join(" и ")+". ": "";
   const context=role+"Положения участников: "+details.join("; ")+". "+(rulerInvolved?"В конфигурации участвует управитель Ascendant ("+chartRuler.ruler+"), поэтому её темы особенно важны для общего прочтения карты.":"Управитель Ascendant"+(chartRuler?" ("+chartRuler.ruler+")":"")+" в эту конфигурацию не входит.")+" Дома и достоинства описывают контекст, но не меняют геометрию аспектной фигуры.";
   return Object.freeze({...pattern,apex,base:Object.freeze(base),rulerInvolved,planetDetails:Object.freeze(details),context,text:pattern.text+" "+context});
+ }));
+}
+
+
+/**
+ * Pair-specific reading for the limited Ptolemy / Placidus-classic research
+ * outputs. Every sentence is assembled from the exact row's calculated data.
+ */
+export function interpretPlacidianDirectionPairs(directions = []) {
+ return Object.freeze(directions.map(d => {
+  const fixed=d.fixedPointName||d.significator;
+  const moving=d.movingPointName||d.promissor;
+  const motion=d.direction==="converse"?"классическая обратная: фиксированная и движущаяся точки поменяны ролями":"прямая";
+  const shown=value=>Number.isFinite(value)?fmt(value):"не рассчитано";
+  const side=d.fixedSignificatorSide==="below-horizon"?"под горизонтом":d.fixedSignificatorSide==="above-horizon"?"над горизонтом":"сторона горизонта не указана";
+  const semiArcName=d.selectedSemiArc==="nocturnal"?"ночная":d.selectedSemiArc==="diurnal"?"дневная":"не определена";
+  const aspect=d.aspect
+   ? " Аспектная цель построена от "+(d.aspectSourceName||d.significator)+": "+d.aspect+" "+(d.aspectSide||"сторона не указана")+" ("+shown(d.aspectAngle)+"°), долгота луча "+shown(d.aspectRayLongitude)+"°, высота луча "+shown(d.aspectRayAltitude)+"°."
+   : "";
+  const text="Исходная пара "+d.promissor+" / "+d.significator+". Фактическая геометрия: движется "+moving+", фиксирован "+fixed+"; режим — "+motion+"."+aspect+
+   " Квадрант фиксированной точки — "+(Number.isInteger(d.quadrant)?d.quadrant:"не определён")+"; она находится "+side+". Координаты фиксированной точки: RA "+shown(d.fixedRightAscension)+"°, склонение "+shown(d.fixedDeclination)+"°; движущейся точки: RA "+shown(d.movingRightAscension)+"°, склонение "+shown(d.movingDeclination)+"°."+
+   " AD движущегося промиссора — "+shown(d.promissorAscensionalDifference??d.ascensionalDifference)+"°, AD фиксированного сигнификатора — "+shown(d.significatorAscensionalDifference)+"°. Полу́дуга фиксированного сигнификатора (знаменатель пропорции): "+semiArcName+" ("+shown(d.semiArc)+"°; DSA "+shown(d.diurnalSemiArc)+"°, NSA "+shown(d.nocturnalSemiArc)+"°); меридианное расстояние фиксированной точки — "+shown(d.meridianDistance)+"°, отношение MD/SA сигнификатора — "+shown(d.proportionalRatio)+"."+
+   " SRC = "+shown(d.src)+"°, SOR = "+shown(d.sor)+"°, разность = "+shown(d.srcSorDifference)+"°, пропорциональная часть = "+shown(d.proportionalPart)+"°; итоговая геометрическая дуга = "+shown(d.directionalArc??d.arc)+"°."+
+   " Это адресное описание именно рассчитанной пары и её фактических координат, а не готовое предсказание. Метод остаётся исследовательским: численная эквивалентность GERMES 2.43 и универсальная конвенция датировки не подтверждены.";
+  return Object.freeze({...d,heading:moving+" → "+fixed+(d.aspect?" · "+d.aspect+" "+(d.aspectSide||""): "")+" · "+motion,text});
  }));
 }

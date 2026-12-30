@@ -290,7 +290,7 @@ export function calculatePtolemyNatalAspectPromissorGeometry({
 export function calculatePtolemyNatalAspectDirections({
   natalInstant, positions, cusps, houseSystem, geographicLatitude,
   midheaven, latitudeMode = "zodiacal", regionMode = "quadrant-table",
-  directionMode = "direct", aspects
+  directionMode = "direct", aspects, includeHouseCusps = false
 } = {}) {
   if (!["direct", "converse", "both"].includes(directionMode)) {
     throw new RangeError("Режим аспектных дирекций должен быть direct, converse или both.");
@@ -317,6 +317,9 @@ export function calculatePtolemyNatalAspectDirections({
   }
   if (!["zodiacal", "ecliptic"].includes(latitudeMode)) {
     throw new RangeError("Проекция должна быть zodiacal или ecliptic.");
+  }
+  if (typeof includeHouseCusps !== "boolean") {
+    throw new TypeError("Параметр includeHouseCusps должен быть логическим значением.");
   }
   const obliquity = trueObliquity(natalInstant);
   const mcEquatorial = equatorialFromEcliptic(midheaven, 0, obliquity);
@@ -345,8 +348,27 @@ export function calculatePtolemyNatalAspectDirections({
       latitude,
       house,
       quadrant,
+      pointType: "planet",
       ...equatorialFromEcliptic(item.longitude, latitude, obliquity)
     }));
+  }
+  const includedHouseCusps = [];
+  if (includeHouseCusps) {
+    const angleLabels = { 1: "ASC", 4: "IC", 7: "DSC", 10: "MC" };
+    for (let index = 0; index < 12; index++) {
+      const house = index + 1;
+      const name = angleLabels[house]
+        ? "Куспид " + house + " · " + angleLabels[house]
+        : "Куспид " + house;
+      const longitude = cusps[index];
+      included.push(Object.freeze({
+        name, longitude, latitude: 0, house,
+        quadrant: quadrantForHouse(house),
+        pointType: angleLabels[house] ? "angle" : "house-cusp",
+        ...equatorialFromEcliptic(longitude, 0, obliquity)
+      }));
+      includedHouseCusps.push(name);
+    }
   }
   if (included.length < 2) {
     throw new RangeError("Нужно не менее двух объектов с определёнными домами и координатами.");
@@ -398,6 +420,7 @@ export function calculatePtolemyNatalAspectDirections({
           const common = {
             promissor: natalPromissor.name,
             significator: natalSignificator.name,
+            aspectSourceName: natalSignificator.name,
             aspect: ray.aspect,
             aspectAngle: ray.aspectAngle,
             aspectSide: ray.side,
@@ -407,7 +430,13 @@ export function calculatePtolemyNatalAspectDirections({
             aspectRayMeridianDelta: geometry.rightAscensionOffsetFromMC,
             quadrantGeometryStatus: rayGeometry?.status ?? "not-applicable",
             direction: mode,
-            isConverse: mode === "converse"
+            isConverse: mode === "converse",
+            fixedPointName: fixedPoint.name,
+            movingPointName: movingPoint.name,
+            fixedRightAscension: fixedPoint.rightAscension,
+            fixedDeclination: fixedPoint.declination,
+            movingRightAscension: movingPoint.rightAscension,
+            movingDeclination: movingPoint.declination
           };
           if (mode === "direct" && geometry.status !== "ok") {
             unsupported.push(Object.freeze({
@@ -453,7 +482,8 @@ export function calculatePtolemyNatalAspectDirections({
     regionMode,
     directionMode,
     obliquity,
-    includedObjects: Object.freeze(included.map(item => item.name)),
+    includedObjects: Object.freeze(included.filter(item => item.pointType === "planet").map(item => item.name)),
+    includedHouseCusps: Object.freeze(includedHouseCusps),
     excludedObjects: Object.freeze(excludedObjects),
     count: directions.length,
     unsupportedCount: unsupported.length,
@@ -462,7 +492,10 @@ export function calculatePtolemyNatalAspectDirections({
     unsupported: Object.freeze(unsupported),
     skipped: Object.freeze(skipped),
     limitations: Object.freeze([
-      "Реализованы зодиакальные аспектные лучи к натальным планетам; мунданные аспекты, углы и промежуточные куспиды пока не включены.",
+      includeHouseCusps
+        ? "Все 12 куспидов Placidus, включая ASC/IC/DSC/MC, добавлены как зодиакальные точки-источники и цели аспектных лучей; это не отдельный mundane/Under-the-Pole расчёт углов."
+        : "По умолчанию аспектные лучи строятся только для натальных объектов; установите includeHouseCusps=true, чтобы добавить все 12 куспидов Placidus, включая ASC/IC/DSC/MC.",
+      "Мунданные аспекты и полноценные Under-the-Pole направления углов не реализованы.",
       "Dexter/sinister пока не подписываются: сохраняются нейтральные стороны луча minus/plus.",
       "Классический converse реализован перестановкой фиксированной и движущейся точек; современные обратные дуги не рассчитываются.",
       "Полу́дуги следуют формулам Ptolemy из Regulus Technical Notes, p. 4: DSA=90°+AD и NSA=90°−AD; числовая сверка по сопровождающей таблице и GERMES 2.43 ещё не выполнена.",

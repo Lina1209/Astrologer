@@ -14,8 +14,8 @@ test("calculates Ptolemy semi-arc diagnostics above the horizon", () => {
   assert.equal(result.status, "ok");
   assert.equal(result.method, "Ptolemy / Placidus-classic proportional semi-arc");
   assert.ok(result.diurnalSemiArc > 90 && result.diurnalSemiArc < 110);
-  assert.equal(result.semiArcPoint, "promissor");
-  assert.ok(Math.abs(result.diurnalSemiArc - (90 + result.promissorAscensionalDifference)) < 1e-10);
+  assert.equal(result.semiArcPoint, "significator");
+  assert.ok(Math.abs(result.diurnalSemiArc - (90 + result.significatorAscensionalDifference)) < 1e-10);
   assert.ok(result.proportionalRatio > 0 && result.proportionalRatio < 1);
   assert.ok(result.directionalArc >= 0 && result.directionalArc < 360);
   assert.ok(Math.abs(result.src - 20) < 1e-10);
@@ -31,7 +31,7 @@ test("uses nocturnal semi-arc and lower meridian distance below horizon", () => 
   assert.equal(result.status, "ok");
   assert.equal(result.semiArc, result.nocturnalSemiArc);
   assert.ok(Math.abs(result.nocturnalSemiArc -
-    (90 - result.promissorAscensionalDifference)) < 1e-10);
+    (90 - result.significatorAscensionalDifference)) < 1e-10);
   assert.ok(result.nocturnalSemiArc < 90);
   assert.ok(result.meridianDistance < result.semiArc);
 });
@@ -63,7 +63,7 @@ test("rejects invalid quadrant and region convention", () => {
   assert.throws(() => calculatePtolemySemiArcDirection({ ...base, quadrant: 1, regionMode: "guess" }), /конвенция/);
 });
 
-test("uses the moving promissor semi-arc, not the fixed significator semi-arc", () => {
+test("uses the fixed significator semi-arc, not the moving promissor semi-arc", () => {
   const result = calculatePtolemySemiArcDirection({
     significator: { rightAscension: 100, declination: 20 },
     promissor: { rightAscension: 80, declination: 5 },
@@ -72,8 +72,8 @@ test("uses the moving promissor semi-arc, not the fixed significator semi-arc", 
     quadrant: 4
   });
   assert.equal(result.status, "ok");
-  assert.ok(Math.abs(result.diurnalSemiArc - (90 + result.promissorAscensionalDifference)) < 1e-10);
-  assert.notEqual(result.diurnalSemiArc, 90 + result.significatorAscensionalDifference);
+  assert.ok(Math.abs(result.diurnalSemiArc - (90 + result.significatorAscensionalDifference)) < 1e-10);
+  assert.equal(result.diurnalSemiArc, 90 + result.significatorAscensionalDifference);
 });
 
 
@@ -153,4 +153,49 @@ test("classical converse exchanges the fixed point and moving promissor with ind
   assert.equal(converse.sor, 340);
   assert.equal(converse.directionalArc, 340);
   assert.notEqual(direct.directionalArc, converse.directionalArc);
+});
+
+
+test("covers all four significator quadrants with non-zero declination and RA wraparound", () => {
+  // Synthetic local-sphere fixtures, not a published chart or a GERMES parity claim.
+  // At latitude 40°, the selected RA positions lie in QI–QIV respectively.
+  // QII deliberately crosses the 0° RA boundary (fixed RA 5°, moving RA 355°).
+  const fixtures = [
+    { quadrant: 1, ra: 250, promRa: 230, md: 60, semiArc: 81.49151323664606,
+      ratio: 0.7362729886456262, src: 20, sor: 15.701481355616409,
+      part: 3.1648831690492525, arc: 16.835116830950746 },
+    { quadrant: 2, ra: 5, promRa: 355, md: 55, semiArc: 81.49151323664606,
+      ratio: 0.6749169062584907, src: 10, sor: 5.701481355616409,
+      part: 2.901142904961815, arc: 12.901142904961816 },
+    { quadrant: 3, ra: 80, promRa: 60, md: 50, semiArc: 98.50848676335394,
+      ratio: 0.5075704809080517, src: 20, sor: 15.701481355616401,
+      part: 2.1818011755220095, arc: 22.18180117552201 },
+    { quadrant: 4, ra: 170, promRa: 150, md: 40, semiArc: 98.50848676335394,
+      ratio: 0.4060563847264413, src: 20, sor: 15.701481355616409,
+      part: 1.7454409404176046, arc: 18.254559059582395 }
+  ];
+
+  for (const fixture of fixtures) {
+    const result = calculatePtolemySemiArcDirection({
+      significator: { rightAscension: fixture.ra, declination: 10 },
+      promissor: { rightAscension: fixture.promRa, declination: 5 },
+      geographicLatitude: 40,
+      rightAscensionMC: 130,
+      quadrant: fixture.quadrant
+    });
+    assert.equal(result.status, "ok", "quadrant " + fixture.quadrant);
+    assert.equal(result.quadrant, fixture.quadrant);
+    for (const key of ["meridianDistance", "semiArc", "proportionalRatio",
+      "src", "sor", "proportionalPart", "directionalArc"]) {
+      const expected = ({
+        meridianDistance: fixture.md, semiArc: fixture.semiArc,
+        proportionalRatio: fixture.ratio, src: fixture.src, sor: fixture.sor,
+        proportionalPart: fixture.part, directionalArc: fixture.arc
+      })[key];
+      assert.ok(Math.abs(result[key] - expected) < 1e-10,
+        "quadrant " + fixture.quadrant + " " + key + ": " + result[key] + " != " + expected);
+    }
+    assert.equal(result.selectedSemiArc,
+      fixture.quadrant === 1 || fixture.quadrant === 2 ? "nocturnal" : "diurnal");
+  }
 });

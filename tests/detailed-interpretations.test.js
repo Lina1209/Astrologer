@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   interpretDetailedPlacements, interpretDetailedAspects, interpretDetailedAngles, interpretHouseCusps, interpretHouseRulers, interpretDispositorChains, interpretTraditionalReceptions,
-  interpretSynastryDetails, interpretTransitDetails, interpretTraditionalDignities, interpretChartRuler, synthesizeTraditionalChart, interpretProgressionAspects, interpretMeridianDirections, detectAspectConfigurations, interpretAspectConfigurationContext,
+  interpretSynastryDetails, interpretTransitDetails, interpretTraditionalDignities, interpretChartRuler, synthesizeTraditionalChart, interpretProgressionAspects, interpretMeridianDirections, interpretHorizonAngleDirections, detectAspectConfigurations, interpretAspectConfigurationContext,
   DETAILED_INTERPRETATION_COVERAGE
 } from "../src/detailed-interpretations.js";
 
@@ -314,4 +314,43 @@ test("aspect context does not invent missing positions or configurations",()=>{
  assert.ok(result[0].planetDetails.every(x=>x.includes("отсутствует")));
  assert.equal(result[0].rulerInvolved,false);
  assert.deepEqual(interpretAspectConfigurationContext({}),[]);
+});
+
+test("OA/OD readings explain the exact calculated promissor-angle pair and its geometry",()=>{
+ const [item]=interpretHorizonAngleDirections([{
+  promissor:"Марс",significator:"ASC",coordinate:"OA",rightAscension:123.456,
+  declination:18.25,ascensionalDifference:12.5,obliqueCoordinate:110.956,
+  natalAngleCoordinate:95.25,arc:15.706,motion:"Прямая",arcBoundary:null,
+  arcSignAmbiguous:false,ageYears:15.706,date:"2015-09-18T00:00:00.000Z",key:"Ptolemy"
+ }]);
+ assert.equal(item.heading,"Марс → ASC · OA");
+ assert.match(item.text,/косое восхождение \(OA\)/);
+ assert.match(item.text,/123\.46°/);
+ assert.match(item.text,/15\.71°/);
+ assert.match(item.text,/2015-09-18/);
+ assert.match(item.text,/Асцендент/);
+ assert.match(item.text,/не является полной системой/);
+});
+test("OA/OD readings explicitly preserve the ambiguous 180-degree boundary",()=>{
+ const [item]=interpretHorizonAngleDirections([{
+  promissor:"Луна",significator:"DSC",coordinate:"OD",rightAscension:20,
+  declination:-10,ascensionalDifference:-8,obliqueCoordinate:12,
+  natalAngleCoordinate:192,arc:-180,motion:"Прямая/обратная",
+  arcBoundary:"half-circle",arcSignAmbiguous:true,ageYears:180,
+  date:"2180-01-01T00:00:00.000Z",key:"Ptolemy"
+ }]);
+ assert.match(item.text,/границе 180°/);
+ assert.match(item.text,/знак направления неоднозначен/);
+ assert.match(item.text,/Десцендент/);
+});
+
+test("OA/OD reading identifies a chart angle when it is the promissor",()=>{
+ const [item]=interpretHorizonAngleDirections([{
+  promissor:"MC",promissorSource:"angle",significator:"ASC",coordinate:"OA",
+  rightAscension:180,declination:0,ascensionalDifference:0,
+  obliqueCoordinate:180,natalAngleCoordinate:270,arc:-90,motion:"Обратная",
+  arcBoundary:null,arcSignAmbiguous:false,ageYears:90,
+  date:"2090-01-01T00:00:00.000Z",key:"Ptolemy"
+ }]);
+ assert.match(item.text,/MC \(натальный угол/);
 });
