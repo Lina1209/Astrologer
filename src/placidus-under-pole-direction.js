@@ -1,21 +1,23 @@
 /**
  * Zodiacal Placidus-under-the-pole oblique-coordinate and arc kernel.
  *
- * This is one direct zodiacal promissor/significator pair only.
- * It deliberately requires the ascension/descension branch to be supplied:
- * the caller must establish which side of the meridian is being directed.
- * It does not infer a branch from zodiac signs or Whole-Sign houses.
+ * The OA/OD branch is selected from the fixed significator's actual
+ * east/west position relative to the natal meridian, using RAMC. No
+ * zodiac-sign or Whole-Sign-house shortcut is used.
  *
- * The under-pole ascensional-difference formula and worked Sun/Venus
- * example follow Sepharial, Directional Astrology (1921), ch. XI, pp. 73–74.
- * Astro Gold independently identifies Placidus-under-the-pole as a
- * zodiacal-only method, distinct from Placidus semi-arc and Regiomontanus.
+ * Formulas and controls:
+ * - Pole and under-pole AD/OA worked example: Sepharial, Directional
+ *   Astrology (1921), ch. XI, pp. 73–74.
+ * - East/west OA-vs-OD selection: Regulus Astrology, Technical Notes,
+ *   pp. 9–10. Its PUP section states that the PUP conversion changes
+ *   the significator-pole formula while retaining the under-pole worksheet
+ *   algorithm; the preceding page specifies the hemisphere choice.
  */
 const DEG = Math.PI / 180;
 const RAD = 180 / Math.PI;
 const norm = value => ((value % 360) + 360) % 360;
 const signed = value => ((value + 540) % 360) - 180;
-const TOL = 1e-12;
+const TOL = 1e-10;
 
 function validateEquatorial(point, label) {
   if (!point || !Number.isFinite(point.rightAscension) ||
@@ -26,9 +28,47 @@ function validateEquatorial(point, label) {
   }
 }
 
+/**
+ * Resolve the fixed significator's hemisphere and the under-pole coordinate.
+ * RA(point)-RAMC in (0°,180°) is the eastern half; (-180°,0°) is western.
+ * The meridian itself is a boundary and intentionally has no guessed branch.
+ */
+export function resolvePlacidusUnderPoleBranch({
+  significatorRightAscension, rightAscensionMC
+} = {}) {
+  if (!Number.isFinite(significatorRightAscension) ||
+      significatorRightAscension < 0 || significatorRightAscension >= 360 ||
+      !Number.isFinite(rightAscensionMC)) {
+    throw new TypeError("Для выбора OA/OD нужны корректные RA сигнификатора и RAMC.");
+  }
+  const meridianDelta = signed(significatorRightAscension - norm(rightAscensionMC));
+  if (Math.abs(meridianDelta) <= TOL ||
+      Math.abs(Math.abs(meridianDelta) - 180) <= TOL) {
+    return Object.freeze({
+      status: "unsupported-meridian-boundary",
+      meridianDelta,
+      hemisphere: null,
+      branch: null,
+      explanation: "Сигнификатор находится на верхнем или нижнем меридиане; восточная/западная ветвь неоднозначна."
+    });
+  }
+  const hemisphere = meridianDelta > 0 ? "eastern" : "western";
+  const branch = hemisphere === "eastern" ? "ascension" : "descension";
+  return Object.freeze({
+    status: "ok",
+    meridianDelta,
+    hemisphere,
+    branch,
+    coordinate: branch === "ascension" ? "obliqueAscension" : "obliqueDescension",
+    explanation: hemisphere === "eastern"
+      ? "Сигнификатор в восточной половине карты: используется OA (RA − AD под полюсом)."
+      : "Сигнификатор в западной половине карты: используется OD (RA + AD под полюсом)."
+  });
+}
+
 function obliqueCoordinatesUnderPole(point, pole) {
   const product = Math.tan(pole * DEG) * Math.tan(point.declination * DEG);
-  if (Math.abs(Math.abs(product) - 1) <= TOL) {
+  if (Math.abs(Math.abs(product) - 1) <= 1e-12) {
     return { status: "unsupported-grazing", product, ascensionalDifference: null,
       explanation: "Точка касается горизонта под заданным полюсом; OA/OD вырождены." };
   }
@@ -49,23 +89,35 @@ function obliqueCoordinatesUnderPole(point, pole) {
 /**
  * Direct zodiacal Placidus-under-the-pole direction for one pair.
  *
- * significatorPole must be the pole already computed for the fixed
- * significator by calculatePlacidusUnderPoleSignificator().
- * Both supplied points must be equatorial coordinates of the zodiacal
- * positions used by this calculation (e.g. ecliptic latitude zero).
- * branch is explicit because historical sources distinguish OA and OD
- * according to the actual directional hemisphere.
+ * significatorPole is calculated separately by
+ * calculatePlacidusUnderPoleSignificator(). RAMC selects OA in the eastern
+ * half and OD in the western half. The moving point uses the same fixed
+ * significator pole and the same selected coordinate branch.
+ *
+ * Inputs are zodiacal equatorial coordinates (normally ecliptic latitude 0).
+ * This is not a mundane direction, chart-wide enumeration, converse arc,
+ * aspect generator, or time-key/date conversion.
  */
 export function calculatePlacidusUnderPoleZodiacalDirection({
-  significator, promissor, significatorPole, branch
+  significator, promissor, significatorPole, rightAscensionMC
 } = {}) {
   validateEquatorial(significator, "Сигнификатор");
   validateEquatorial(promissor, "Промиссор");
   if (!Number.isFinite(significatorPole) || significatorPole <= -90 || significatorPole >= 90) {
     throw new RangeError("Полюс сигнификатора должен быть строго между −90° и +90°.");
   }
-  if (!["ascension", "descension"].includes(branch)) {
-    throw new RangeError("Ветвь должна быть явно указана: ascension или descension.");
+  const selection = resolvePlacidusUnderPoleBranch({
+    significatorRightAscension: significator.rightAscension,
+    rightAscensionMC
+  });
+  if (selection.status !== "ok") {
+    return Object.freeze({
+      status: selection.status,
+      arc: null,
+      significatorPole,
+      meridianDelta: selection.meridianDelta,
+      explanation: selection.explanation
+    });
   }
 
   const fixed = obliqueCoordinatesUnderPole(significator, significatorPole);
@@ -77,7 +129,8 @@ export function calculatePlacidusUnderPoleZodiacalDirection({
     return Object.freeze({
       status: unsupported.status,
       arc: null,
-      branch,
+      branch: selection.branch,
+      hemisphere: selection.hemisphere,
       significatorPole,
       affectedPoint: unsupported.affectedPoint,
       ascensionalDifferenceProduct: unsupported.product,
@@ -85,7 +138,7 @@ export function calculatePlacidusUnderPoleZodiacalDirection({
     });
   }
 
-  const coordinateName = branch === "ascension" ? "obliqueAscension" : "obliqueDescension";
+  const coordinateName = selection.coordinate;
   const significatorCoordinate = fixed[coordinateName];
   const promissorCoordinate = moving[coordinateName];
   const signedDifference = signed(significatorCoordinate - promissorCoordinate);
@@ -95,7 +148,9 @@ export function calculatePlacidusUnderPoleZodiacalDirection({
     status: "ok",
     method: "Placidus under the pole — zodiacal",
     direction: "direct",
-    branch,
+    branch: selection.branch,
+    hemisphere: selection.hemisphere,
+    meridianDelta: selection.meridianDelta,
     coordinate: coordinateName,
     significatorPole,
     significator: Object.freeze({
@@ -116,6 +171,6 @@ export function calculatePlacidusUnderPoleZodiacalDirection({
     }),
     signedDifference,
     arc,
-    explanation: "Дуга — разность выбранных OA/OD промиссора под полюсом фиксированного сигнификатора и OA/OD самого сигнификатора под его собственным полюсом. Это только прямая зодиакальная пара; временной ключ и дата здесь не рассчитываются."
+    explanation: "Ветвь выбрана по фактической восточной/западной половине относительно натального меридиана: восток — OA, запад — OD. Дуга — разность координат промиссора и фиксированного сигнификатора под одним и тем же полюсом. Это прямая зодиакальная пара; временной ключ и дата не рассчитываются."
   });
 }
