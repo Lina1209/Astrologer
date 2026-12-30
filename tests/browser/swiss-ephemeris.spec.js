@@ -1,7 +1,7 @@
 import { test, expect } from "@playwright/test";
 import { readFile } from "node:fs/promises";
 
-async function expectPrimarySunInterpretation(result, wheel) {
+async function expectPrimarySunInterpretation(wheel) {
   const sun = wheel.locator('[data-wheel-planet="Солнце"][data-wheel-ring="primary"]');
   await expect(sun).toHaveCount(1);
   await sun.dispatchEvent("click");
@@ -10,6 +10,7 @@ async function expectPrimarySunInterpretation(result, wheel) {
   await expect(inspector).toContainText("Традиционные достоинства");
   await expect(inspector).toContainText("Цепочка диспозиторов");
   await expect(inspector).toContainText("Рецепции");
+  await inspector.evaluate(element => element.remove());
 }
 
 async function expectWheelMarkerMatchesTable(chart, table, planet, longitudeColumn, precision) {
@@ -137,16 +138,16 @@ test("production browser loads Swiss Ephemeris WASM and builds a natal chart", a
 
   // Selectable chart points must open the explanation from this exact natal calculation.
   await result.locator('svg [data-wheel-planet="Vertex"]').click();
-  await expect(result.locator(".wheel-inspector").last()).toContainText("Vertex");
-  await expect(result.locator(".wheel-inspector").last()).toContainText("важными встречами");
+  await expect(result.locator(".wheel-inspector")).toContainText("Vertex");
+  await expect(result.locator(".wheel-inspector")).toContainText("важными встречами");
   await result.locator('svg [data-wheel-planet="Парс Фортуны"]').click();
-  await expect(result.locator(".wheel-inspector").last()).toContainText("Парс Фортуны");
-  await expect(result.locator(".wheel-inspector").last()).toContainText("не обещание богатства");
+  await expect(result.locator(".wheel-inspector")).toContainText("Парс Фортуны");
+  await expect(result.locator(".wheel-inspector")).toContainText("не обещание богатства");
   await result.locator('svg [data-wheel-house="1"]').click();
-  await expect(result.locator(".wheel-inspector").last()).toContainText("Куспид 1-го дома");
+  await expect(result.locator(".wheel-inspector")).toContainText("Куспид 1-го дома");
   await result.locator('svg [data-wheel-planet="Ascendant"]').click();
   await expect(result.locator(".wheel-inspector").last()).toContainText("Ascendant");
-  await expect(result.locator(".wheel-inspector").last()).toContainText("Вопрос для самостоятельного исследования");
+  await expect(result.locator(".wheel-inspector")).toContainText("Вопрос для самостоятельного исследования");
   await result.locator('svg [data-wheel-planet="Солнце"][data-wheel-ring="primary"]').dispatchEvent("click");
   await expect(result.locator(".wheel-inspector").last()).toContainText("Традиционные достоинства");
   await expect(result.locator(".wheel-inspector").last()).toContainText("Цепочка диспозиторов");
@@ -311,16 +312,16 @@ test("production browser loads Swiss Ephemeris WASM and builds a natal chart", a
   for (const planet of ["Солнце", "Луна", "Хирон", "Лилит (средний апогей)"]) {
     await expectWheelMarkerMatchesTable(progressionWheel, progressionTable, planet, 1, 4);
   }
-  await expectPrimarySunInterpretation(result, progressionWheel);
+  await expectPrimarySunInterpretation(progressionWheel);
   await result.locator('svg[data-wheel-chart="Круг вторичных прогрессий"] [data-wheel-planet="Vertex"]').click();
-  await expect(result.locator(".wheel-inspector").last()).toContainText("Vertex");
-  await expect(result.locator(".wheel-inspector").last()).toContainText("важными встречами");
+  await expect(result.locator(".wheel-inspector")).toContainText("Vertex");
+  await expect(result.locator(".wheel-inspector")).toContainText("важными встречами");
   await result.locator('svg[data-wheel-chart="Круг вторичных прогрессий"] [data-wheel-planet="Парс Фортуны"]').click();
-  await expect(result.locator(".wheel-inspector").last()).toContainText("Парс Фортуны");
-  await expect(result.locator(".wheel-inspector").last()).toContainText("не обещание богатства");
+  await expect(result.locator(".wheel-inspector")).toContainText("Парс Фортуны");
+  await expect(result.locator(".wheel-inspector")).toContainText("не обещание богатства");
   await expect(result.locator('svg[data-wheel-chart="Круг вторичных прогрессий"] .secondary-dot').first()).toBeVisible();
   await result.locator('svg[data-wheel-chart="Круг вторичных прогрессий"] [data-wheel-planet="Солнце"][data-wheel-ring="secondary"] circle.secondary-dot').click();
-  await expect(result.locator(".wheel-inspector").last()).toContainText("Солнце · второй круг");
+  await expect(result.locator(".wheel-inspector")).toContainText("Солнце · второй круг");
 
   // The progression archive snapshot must retain its chart and its targeted readings.
   await result.locator("[data-save-chart]").click();
@@ -385,9 +386,9 @@ test("production browser loads Swiss Ephemeris WASM and builds a natal chart", a
     await expectWheelMarkerMatchesTable(solarReturnWheel, returnPositionTables.nth(0), planet, 2, 3);
     await expectWheelMarkerMatchesTable(lunarReturnWheel, returnPositionTables.nth(1), planet, 2, 3);
   }
-  await expectPrimarySunInterpretation(result, solarReturnWheel);
-  await expectPrimarySunInterpretation(result, lunarReturnWheel);
-  await expectPrimarySunInterpretation(result, result.locator('svg[data-wheel-chart="Солнечная дуга"]'));
+  await expectPrimarySunInterpretation(solarReturnWheel);
+  await expectPrimarySunInterpretation(lunarReturnWheel);
+  await expectPrimarySunInterpretation(result.locator('svg[data-wheel-chart="Солнечная дуга"]'));
   const directedReturnTable = result.locator('table:has(th:text-is("Направленное положение"))');
   for (const planet of ["Солнце", "Луна", "Хирон"]) {
     await expectWheelMarkerMatchesTable(result.locator('svg[data-wheel-chart="Солнечная дуга"]'), directedReturnTable, planet, 2, 3);
@@ -401,8 +402,8 @@ test("production browser loads Swiss Ephemeris WASM and builds a natal chart", a
   const solarArcPngFile = await solarArcPngDownload;
   expect(solarArcPngFile.suggestedFilename()).toContain("солнечная-дуга.png");
   await result.locator('svg[data-wheel-chart="Соляр"] [data-wheel-planet="Vertex"]').click();
-  await expect(result.locator(".wheel-inspector").last()).toContainText("Vertex");
-  await expect(result.locator(".wheel-inspector").last()).toContainText("важными встречами");
+  await expect(result.locator(".wheel-inspector")).toContainText("Vertex");
+  await expect(result.locator(".wheel-inspector")).toContainText("важными встречами");
   await result.locator('svg[data-wheel-chart="Лунар"] [data-wheel-planet="MC"]').click();
   await expect(result.locator(".wheel-inspector").last()).toContainText("MC");
   await expect(result.locator(".wheel-inspector").last()).toContainText("Вопрос для самостоятельного исследования");
@@ -450,7 +451,7 @@ test("production browser loads Swiss Ephemeris WASM and builds a natal chart", a
   await expect(result).toContainText("Паспорт расчёта");
   const momentWheel = result.locator('svg[data-wheel-chart="Карта выбранного момента"]');
   await expect(momentWheel).toHaveCount(1);
-  await expectPrimarySunInterpretation(result, momentWheel);
+  await expectPrimarySunInterpretation(momentWheel);
 
   expect(pageErrors).toEqual([]);
   expect(consoleErrors).toEqual([]);
