@@ -481,3 +481,15 @@ Reference formula: Regulus Astrology, *Technical Notes on Primary Directions*, �
 **Текущее состояние:** опубликованный контроль Sepharial проходит отдельный тест; независимая сверка с исполняемой GERMES 2.43 пока не выполнена. В этой среде нет доступа к установленной у пользователя Windows-программе или её лицензионному прогностическому модулю. Официальные сведения о версиях и ограничениях: https://germes.astrologer.ru/ ; краткое руководство (пользовательские методы, CSV/HTML-экспорт): https://germes.astrologer.ru/tips.shtml.
 
 Для настоящей межпрограммной сверки нужен экспорт или скриншоты из GERMES с указанными настройками. Пока такой файл не предоставлен, отчёт намеренно не содержит вымышленных значений GERMES и не ставит отметку «совпадает».
+
+## PUP symbolic key dates (restricted)
+
+`src/placidus-under-pole-key-date.js` projects an already calculated PUP arc to a symbolic age/date using the existing Ptolemy (1°/year) or Naibod key. It accepts both direct PUP and classical converse, where converse is calculated by exchanging promissor and significator roles. It does **not** encode classical converse as a negative modern-converse arc.
+
+The PUP kernel normalizes arcs to 0–360°. A normalized value at or beyond 180° does not, by itself, identify the intended direction or shortest/longest arc convention. The adapter therefore dates only values in [0°, 180°); it explicitly rejects 180° and larger values rather than guessing. This is a conservative subset, not a complete event timeline.
+
+The resulting date is a symbolic key estimate, not an ephemeris event. Ptolemy and Naibod are the only keys exposed here; other keys require independently specified rates and validation. The Regulus PUP worksheet notes that its default date-projection key is Ptolemy and permits alternative numeric keys, while Astro Gold documents Ptolemy and Naibod among its primary keys:
+- https://regulus-astrology.com/pdf/PD%20-%20Technical%20Notes%20on%20Primary%20Directions.pdf
+- https://www.astrogold.io/AG-MacOS-Help/primary_directions_options.html
+
+Tests cover the conversion boundary and ensure classical converse is not confused with modern negative-arc converse. The app does not yet attach dates to the full chart-wide PUP batch; this module is a deliberately narrow, separately testable projection API.
