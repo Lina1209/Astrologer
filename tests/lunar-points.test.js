@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { calculateGeocentricPositions } from "../src/ephemeris.js";
+import { calculateSwissGeocentricPositionsSync } from "../src/swiss-ephemeris.js";
 
 const wrap=(x)=>((x+540)%360)-180;
 
@@ -58,4 +59,38 @@ test("keeps interpolated natural lunar apogee and interpolated perigee as distin
   assert.notEqual(natural.longitude,mean.longitude);
   assert.notEqual(natural.longitude,osculating.longitude);
   assert.notEqual(priapus.longitude,(mean.longitude+180)%360);
+});
+
+
+test("diagnostic: compare Astronomy Engine osculating lunar points with Swiss Ephemeris across epochs", () => {
+  const epochs = [
+    "1900-01-01T00:00:00Z",
+    "1950-01-01T00:00:00Z",
+    "2000-01-01T12:00:00Z",
+    "2016-10-25T00:00:00Z",
+    "2024-04-08T18:00:00Z",
+    "2050-01-01T00:00:00Z",
+    "2100-01-01T00:00:00Z"
+  ];
+  const angleDelta = (a,b) => Math.abs(((a-b+540)%360)-180);
+  for (const iso of epochs) {
+    const ae = calculateGeocentricPositions(iso).positions;
+    const se = calculateSwissGeocentricPositionsSync(iso).positions;
+    const values = {
+      epoch: iso,
+      trueNodeLongitudeDeltaDeg: angleDelta(ae["Истинный Северный узел"].longitude,se["Истинный Северный узел"].longitude),
+      trueApogeeLongitudeDeltaDeg: angleDelta(ae["Лилит (истинный апогей)"].longitude,se["Лилит (истинный апогей)"].longitude),
+      trueApogeeLatitudeDeltaDeg: Math.abs(ae["Лилит (истинный апогей)"].latitude-se["Лилит (истинный апогей)"].latitude),
+      aeNodeLongitude: ae["Истинный Северный узел"].longitude,
+      seNodeLongitude: se["Истинный Северный узел"].longitude,
+      aeApogeeLongitude: ae["Лилит (истинный апогей)"].longitude,
+      seApogeeLongitude: se["Лилит (истинный апогей)"].longitude,
+      aeApogeeLatitude: ae["Лилит (истинный апогей)"].latitude,
+      seApogeeLatitude: se["Лилит (истинный апогей)"].latitude
+    };
+    console.log("LUNAR_OSCULATING_CROSS_ENGINE " + JSON.stringify(values));
+    for (const key of ["trueNodeLongitudeDeltaDeg","trueApogeeLongitudeDeltaDeg","trueApogeeLatitudeDeltaDeg"]) {
+      assert.ok(Number.isFinite(values[key]), iso + " " + key);
+    }
+  }
 });
