@@ -162,17 +162,24 @@ test("diagnostic: derive osculating lunar points independently from JPL Horizons
     const apogeeLongitude=(Math.atan2(apogee.y,apogee.x)*180/Math.PI+360)%360;
     const apogeeLatitude=Math.atan2(apogee.z,Math.hypot(apogee.x,apogee.y))*180/Math.PI;
     const actual=calculateGeocentricPositions(epochs[i]).positions;
+    const swiss=calculateSwissGeocentricPositionsSync(epochs[i]).positions;
     const values={
       epoch:epochs[i],
       jplNodeLongitude:nodeLongitude,
-      appNodeLongitude:actual["Истинный Северный узел"].longitude,
-      nodeDeltaArcsec:angleDelta(nodeLongitude,actual["Истинный Северный узел"].longitude)*3600,
+      astronomyEngineNodeLongitude:actual["Истинный Северный узел"].longitude,
+      astronomyEngineNodeDeltaArcsec:angleDelta(nodeLongitude,actual["Истинный Северный узел"].longitude)*3600,
+      swissNodeLongitude:swiss["Истинный Северный узел"].longitude,
+      swissNodeDeltaArcsec:angleDelta(nodeLongitude,swiss["Истинный Северный узел"].longitude)*3600,
       jplApogeeLongitude:apogeeLongitude,
-      appApogeeLongitude:actual["Лилит (истинный апогей)"].longitude,
-      apogeeLongitudeDeltaArcsec:angleDelta(apogeeLongitude,actual["Лилит (истинный апогей)"].longitude)*3600,
+      astronomyEngineApogeeLongitude:actual["Лилит (истинный апогей)"].longitude,
+      astronomyEngineApogeeDeltaArcsec:angleDelta(apogeeLongitude,actual["Лилит (истинный апогей)"].longitude)*3600,
+      swissApogeeLongitude:swiss["Лилит (истинный апогей)"].longitude,
+      swissApogeeDeltaArcsec:angleDelta(apogeeLongitude,swiss["Лилит (истинный апогей)"].longitude)*3600,
       jplApogeeLatitude:apogeeLatitude,
-      appApogeeLatitude:actual["Лилит (истинный апогей)"].latitude,
-      apogeeLatitudeDeltaArcsec:Math.abs(apogeeLatitude-actual["Лилит (истинный апогей)"].latitude)*3600
+      astronomyEngineApogeeLatitude:actual["Лилит (истинный апогей)"].latitude,
+      astronomyEngineApogeeLatitudeDeltaArcsec:Math.abs(apogeeLatitude-actual["Лилит (истинный апогей)"].latitude)*3600,
+      swissApogeeLatitude:swiss["Лилит (истинный апогей)"].latitude,
+      swissApogeeLatitudeDeltaArcsec:Math.abs(apogeeLatitude-swiss["Лилит (истинный апогей)"].latitude)*3600
     };
     console.log("JPL_HORIZONS_LUNAR_OSCULATING " + JSON.stringify(values));
     assert.ok(Number.isFinite(hmag) && hmag>0, "non-degenerate JPL lunar orbit at " + epochs[i]);
