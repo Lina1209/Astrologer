@@ -341,3 +341,18 @@ The caller must explicitly select `ascension` or `descension`. The engine delibe
 References:
 - Sepharial, *Directional Astrology* (1921), ch. XI, “Directions under Poles”, pp. 73–74: https://iapsop.com/ssoc/1921__sepharial___directional_astrology.pdf#page=81. The text gives the under-pole ascensional-difference formula, distinguishes OA/OD, and supplies the Sun-to-Venus worked example.
 - Astro Gold, *Primary Directions Options*: Placidus-under-the-pole is a zodiacal-only method, distinct from Placidus semi-arc and Regiomontanus: https://www.astrogold.io/AG-MacOS-Help/primary_directions_options.html.
+
+
+## Placidus Under the Pole: automatic OA/OD branch selection
+
+The zodiacal under-pole pair kernel now derives the branch from the fixed significator's actual right-ascension distance from natal RAMC:
+
+- Eastern half of the chart (houses 10–12 and 1–3): use oblique ascension, `OA = RA − AD_under_pole`.
+- Western half (houses 4–9): use oblique descension, `OD = RA + AD_under_pole`.
+- Exact upper/lower meridian positions are explicit unsupported boundaries; the engine does not guess a side.
+
+This uses the celestial meridian, not zodiac signs and not Whole-Sign houses. The signed difference `RA(significator) − RAMC`, normalized to (−180°, +180°], establishes the east/west half. The selected coordinate is then applied consistently to both the fixed significator and the moving zodiacal promissor under the same significator pole.
+
+**Source basis and scope:** Regulus Astrology's *Technical Notes on Primary Directions*, p. 9, states that under-pole OA/OD selection depends on whether the significator is in the eastern or western half and warns against using Whole-Sign houses; p. 10 states that Placidus Under the Pole retains the under-pole worksheet algorithm while changing the significator-pole formula. Sepharial's worked Sun–Venus example remains an independent numerical control. These sources support the branch convention, but an independent complete-chart comparison with GERMES 2.43 is still required before presenting this as a finished user-facing method.
+
+Tests cover both hemispheres, RA wraparound, both meridian boundaries, automatic selection in the direction kernel, the Sepharial worked example, and circumpolar rejection. Converse directions, aspect promissors, chart-wide pairing and date conversion remain outside this module.
