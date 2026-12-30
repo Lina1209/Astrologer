@@ -19,10 +19,10 @@ test("calculates true osculating lunar nodes as opposite points",()=>{
   const north=p["Истинный Северный узел"],south=p["Истинный Южный узел"];
   assert.ok(Number.isFinite(north.longitude));
   assert.ok(Number.isFinite(south.longitude));
-  assert.ok(Math.abs(wrap(south.longitude-north.longitude)-180)<1e-9);
+  assert.ok(Math.abs(Math.abs(wrap(south.longitude-north.longitude))-180)<1e-9);
   assert.match(north.method,/осциллирующий узел/);
   assert.match(north.method,/Astronomy Engine/);
-  assert.doesNotMatch(north.method,/Swiss Ephemeris/);
+  assert.match(north.method,/не прямой Swiss Ephemeris/);
   assert.match(south.method,/Astronomy Engine/);
 });
 
@@ -34,7 +34,7 @@ test("calculates osculating lunar apogee separately from mean Lilith",()=>{
   assert.ok(Number.isFinite(truth.speed));
   assert.match(truth.method,/вектору эксцентриситета/);
   assert.match(truth.method,/Astronomy Engine/);
-  assert.doesNotMatch(truth.method,/Swiss Ephemeris/);
+  assert.match(truth.method,/не прямой Swiss Ephemeris/);
   assert.notEqual(truth.longitude,mean.longitude);
 });
 
