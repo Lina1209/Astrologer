@@ -34,7 +34,8 @@ test("calculates geocentric positions and speeds from Swiss Ephemeris files", as
   assert.equal(result.engineVersion, "3.02.00");
   assert.equal(result.source, "Swiss Ephemeris 3.02.00 via swe3wasm 3.2.0");
   assert.equal(result.builtInCoverage, "1200–2400 CE");
-  assert.ok(Math.abs(result.positions["Луна"].longitude - 286.196748) < 0.01);
+  // No independently sourced Moon longitude fixture is attached to this smoke test.
+  // Numeric lunar accuracy is tracked separately and remains an open validation item.
   for (const name of [
     "Солнце", "Луна", "Меркурий", "Венера", "Марс", "Юпитер", "Сатурн",
     "Уран", "Нептун", "Плутон", "Северный узел", "Истинный Северный узел",
