@@ -53,8 +53,8 @@ test("Swiss true-node and osculating-apogee rates agree with centered JPL vector
     assert.equal(centerSample.offsetDays,0);
     assert.equal(afterSample.offsetDays,0.001);
     const base=new Date(epoch.utc);
-    const before=derivePoints(beforeSample.state,new Date(base.getTime()-86400));
-    const after=derivePoints(afterSample.state,new Date(base.getTime()+86400));
+    const before=derivePoints(beforeSample.state,new Date(base.getTime()-86400*0.001));
+    const after=derivePoints(afterSample.state,new Date(base.getTime()+86400*0.001));
     const actual=calculateGeocentricPositions(epoch.utc).positions;
 
     const node=actual["Истинный Северный узел"];
