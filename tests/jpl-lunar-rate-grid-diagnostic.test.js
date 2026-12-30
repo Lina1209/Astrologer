@@ -15,7 +15,7 @@ const epochs = [
   "2068-11-22T12:00:00Z","2075-03-10T06:00:00Z","2082-08-26T18:00:00Z",
   "2089-12-12T00:00:00Z","2096-04-28T12:00:00Z","2100-09-14T06:00:00Z"
 ];
-const offsets=[-0.01,0,0.01];
+const offsets=[-0.0001,0,0.0001];
 const jdTdbApprox=iso=>2451545+new AstroTime(new Date(iso)).tt;
 const cross=(a,b)=>({x:a.y*b.z-a.z*b.y,y:a.z*b.x-a.x*b.z,z:a.x*b.y-a.y*b.x});
 const dot=(a,b)=>a.x*b.x+a.y*b.y+a.z*b.z;
@@ -44,7 +44,7 @@ async function fetchBatch(batch) {
   const params=new URLSearchParams({
     format:"json",COMMAND:"301",OBJ_DATA:"NO",MAKE_EPHEM:"YES",EPHEM_TYPE:"VECTORS",
     CENTER:"500@399",TLIST:times.map(x=>"'"+x+"'").join(" "),TLIST_TYPE:"JD",TIME_TYPE:"TDB",
-    REF_PLANE:"FRAME",REF_SYSTEM:"ICRF",VEC_CORR:"LT",VEC_TABLE:"2",OUT_UNITS:"AU-D",CSV_FORMAT:"YES",VEC_LABELS:"YES"
+    REF_PLANE:"FRAME",REF_SYSTEM:"ICRF",VEC_CORR:"NONE",VEC_TABLE:"2",OUT_UNITS:"AU-D",CSV_FORMAT:"YES",VEC_LABELS:"YES"
   });
   let response;
   for(let attempt=0;attempt<3;attempt++){
@@ -74,15 +74,15 @@ test("diagnostic: 30-epoch JPL lunar osculating-rate grid",async()=>{
   const report=[];
   const maxima={nodeSpeed:0,nodeDistanceSpeed:0,apogeeSpeed:0,apogeeLatitudeSpeed:0,apogeeDistanceSpeed:0};
   for(let i=0;i<epochs.length;i++){
-    const iso=epochs[i],base=new Date(iso),before=derivePoints(states[i*3].state,new Date(base.getTime()-86400000*0.01)),after=derivePoints(states[i*3+2].state,new Date(base.getTime()+86400000*0.01));
+    const iso=epochs[i],base=new Date(iso),before=derivePoints(states[i*3].state,new Date(base.getTime()-86400000*0.0001)),after=derivePoints(states[i*3+2].state,new Date(base.getTime()+86400000*0.0001));
     const actual=calculateGeocentricPositions(iso).positions;
     const node=actual["Истинный Северный узел"],ap=actual["Лилит (истинный апогей)"];
     const residual={
-      nodeSpeed:node.speed-wrap(after.node.longitude-before.node.longitude)/0.02,
-      nodeDistanceSpeed:node.distanceSpeed-(after.node.distance-before.node.distance)/0.02,
-      apogeeSpeed:ap.speed-wrap(after.apogee.longitude-before.apogee.longitude)/0.02,
-      apogeeLatitudeSpeed:ap.latitudeSpeed-(after.apogee.latitude-before.apogee.latitude)/0.02,
-      apogeeDistanceSpeed:ap.distanceSpeed-(after.apogee.distance-before.apogee.distance)/0.02
+      nodeSpeed:node.speed-wrap(after.node.longitude-before.node.longitude)/0.0002,
+      nodeDistanceSpeed:node.distanceSpeed-(after.node.distance-before.node.distance)/0.0002,
+      apogeeSpeed:ap.speed-wrap(after.apogee.longitude-before.apogee.longitude)/0.0002,
+      apogeeLatitudeSpeed:ap.latitudeSpeed-(after.apogee.latitude-before.apogee.latitude)/0.0002,
+      apogeeDistanceSpeed:ap.distanceSpeed-(after.apogee.distance-before.apogee.distance)/0.0002
     };
     for(const key of Object.keys(maxima)) maxima[key]=Math.max(maxima[key],Math.abs(residual[key]));
     report.push({utc:iso,residual});
