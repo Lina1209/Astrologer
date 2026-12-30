@@ -18,17 +18,28 @@ The captured NASA/JPL Horizons response identifies the target as **5145 Pholus (
 
 These details are preserved in `tests/fixtures/jpl-horizons-minor-body-controls.json`.
 
-## What the current Swiss Ephemeris documentation establishes
+## Confirmed Swiss Ephemeris orbit-source split
 
-The official Swiss Ephemeris 3.02.00 documentation (revision 20 December 2026) adds important context:
+The official Swiss Ephemeris 3 repository contains a direct developer note in commit [f439d6975e3e50319ff6b7e5bc8d35dcd88f776e](https://github.com/aloistr/swisseph3/commit/f439d6975e3e50319ff6b7e5bc8d35dcd88f776e), dated 18 December 2026. It resolves the key ambiguity in the earlier investigation:
+
+- `SE_PHOLUS` reads Pholus from the built-in planetary file `sepl_18.se3`, which the developer explicitly identifies as containing the **old orbit**.
+- The separate numbered-asteroid file `ast5/se05145.se1` was replaced on 16 December 2026 with a **newer Pholus orbit**.
+- Swiss Ephemeris test suite 24.3 compares `SE_PHOLUS` with `SE_AST_OFFSET + 5145`; the two sources no longer meet the ordinary asteroid-file tolerance.
+- The developer reports longitude/latitude differences as large as 4.97e-3 / 9.74e-4 degrees in 1800, 3.57e-5 degrees in longitude in 2000, 4.50e-5 / 2.79e-5 degrees in 2025, and 4.85e-4 / 3.29e-4 degrees in 2400. The test therefore gives Pholus its own 1e-2-degree tolerance; the note says that tolerance can return to the ordinary value once the planetary files are rebuilt with the newer orbit.
+
+This repository pins `swe3wasm` 3.2.0, whose adapter identifies its engine as Swiss Ephemeris 3.02.00. The production adapter calls `engine.SE_PHOLUS` (the `SE_PHOLUS` path), not `SE_AST_OFFSET + 5145`. Therefore the application's Pholus calculation follows the old-orbit built-in path described by the developer note. The newer `ast5/se05145.se1` file is not currently loaded by the application.
+
+This is strong, source-specific evidence for an orbit-solution mismatch behind the earlier comparison. It does not, by itself, prove that every part of the measured Cartesian ICRF residual is explained by the orbit difference, nor does it establish an accuracy tolerance for the application's production result.
+
+## Other relevant Swiss Ephemeris documentation
+
+The official Swiss Ephemeris 3.02.00 documentation also establishes:
 
 - Pholus is stored in the planetary ephemeris files `sepl*.se3`.
 - Chiron and Pholus were recomputed in November 2026 with the Swiss Ephemeris `numint3` integrator and the 16 perturbing asteroids described in that documentation.
-- Since December 2026, Swiss Ephemeris uses full-precision orbital elements from JPL's Small-Body Database for asteroids with a short observation arc (less than one orbital period), described as mostly Centaurs and trans-Neptunian objects. The documentation explains that these are the same orbit elements used by Horizons.
+- Since December 2026, Swiss Ephemeris uses full-precision orbital elements from JPL's Small-Body Database for asteroids with a short observation arc (less than one orbital period), described as mostly Centaurs and trans-Neptunian objects.
 
-Pholus is a Centaur, and the captured JPL#24 observations span less than its approximately 91-year orbital period. This makes the short-arc policy relevant to the investigation. However, the published documentation does **not** explicitly name Pholus as one of the objects switched to SBDB elements, nor does it publish the exact Pholus element epoch, orbit-solution identifier, or seed state used to generate the bundled `sepl*.se3` data.
-
-Consequently, the project's Swiss Ephemeris 3.02.00 / `swe3wasm` 3.2.0 calculation cannot yet be declared a reproduction of JPL#24. The November 2026 integrator and perturbation-model information is now known; the exact Pholus seed orbit provenance remains to be verified against the actual distributed data.
+The December developer note above makes the practical distinction explicit: the separate Pholus asteroid file has the newer orbit, while the built-in `SE_PHOLUS` data in `sepl_18.se3` remained on the old orbit at that point.
 
 ## Measured position residuals
 
@@ -50,20 +61,20 @@ The velocity residual ranges from approximately 1.22e-8 to 6.01e-7 AU/day. The p
 
 ## Interpretation and limits
 
-1. The non-monotonic, epoch-dependent pattern is consistent with differences between orbit solutions and their propagated states; it does not by itself identify the cause.
-2. Swiss Ephemeris documents a November 2026 Pholus recomputation with `numint3` and 16 perturbing asteroids, and a December 2026 policy of using JPL SBDB elements for short-arc asteroids. The documentation does not explicitly confirm which Pholus orbit solution/epoch was used in the distributed file.
-3. JPL#24 provenance is known from the captured Horizons header. The exact orbit-solution provenance and element epoch used by the bundled Swiss Ephemeris Pholus data have not yet been independently confirmed in this repository.
-4. The TT/TDB conversion in the acquisition script uses leading periodic terms. Its correction is on the order of milliseconds and should remain documented, but the observed position residuals must not be attributed to it without a separate controlled test.
-5. No hard accuracy tolerance should be introduced from these nine samples alone.
-6. Do not modify chart-facing Pholus positions based on this diagnostic.
+1. The exact Swiss source path used by this application is now identified: built-in `SE_PHOLUS` from `sepl_18.se3`, documented by the Swiss Ephemeris developer as the old orbit.
+2. A separate file `ast5/se05145.se1` contains a newer orbit as of 16 December 2026. Swiss Ephemeris' own test suite confirms that these two Pholus sources differ beyond its ordinary asteroid-file tolerance.
+3. The JPL fixture records Horizons solution JPL#24. The new-vs-old Swiss file distinction is a concrete reason not to treat the built-in `SE_PHOLUS` calculation as a like-for-like reproduction of JPL#24.
+4. The source note reports angular differences between the two Swiss Pholus paths. It does not directly quantify the contribution of that difference to our Cartesian ICRF residuals; a controlled calculation through both Swiss paths is still needed to measure it.
+5. The TT/TDB conversion in the acquisition script uses leading periodic terms. Its correction is on the order of milliseconds and should remain documented, but the observed position residuals must not be attributed to it without a separate controlled test.
+6. No hard accuracy tolerance should be introduced from these nine samples alone.
+7. Do not modify chart-facing Pholus positions based on this diagnostic alone.
 
-## Follow-up required before accuracy claims
+## Follow-up
 
-- Inspect the exact Swiss Ephemeris 3.02.00 distribution and its embedded Pholus data to identify whether the December 2026 SBDB short-arc policy was applied to Pholus.
-- If SBDB elements were used, retrieve the corresponding full-precision SBDB orbit solution, solution epoch, and orbit identifier, then compare it with the captured Horizons JPL#24 solution.
-- Recompute both sources at identical epochs, centers, frames, corrections, and time scales after confirming their orbit solutions and perturbation models.
-- If source solutions differ, label the comparison as cross-solution and keep the measured residuals visible.
-- Add a justified tolerance only after an independent accuracy requirement and adequate epoch sampling have been established.
+- Obtain and load the exact newer `ast5/se05145.se1` file in an isolated validation path, then compare `SE_PHOLUS` against `SE_AST_OFFSET + 5145` at the same UTC epochs.
+- Compare both Swiss paths against the captured Horizons JPL#24 vectors in identical centers, frames, corrections, and time scales. Confirm the numbered-file orbit solution metadata if available.
+- If the newer Swiss file agrees materially better with Horizons, decide separately whether the production chart should use the newer numbered-asteroid path and document the data-file/version dependency.
+- Keep the old/new source distinction and all residuals visible; add a numerical tolerance only after an independent accuracy requirement and adequate epoch sampling have been established.
 
 ## Reproduction
 
@@ -77,6 +88,7 @@ The test currently checks finite states and epoch alignment, and emits residual 
 
 ## Official references
 
+- Swiss Ephemeris developer commit documenting the old built-in Pholus orbit and newer `ast5/se05145.se1`: https://github.com/aloistr/swisseph3/commit/f439d6975e3e50319ff6b7e5bc8d35dcd88f776e
 - Swiss Ephemeris 3.02.00 documentation, sections 2.3.1–2.3.6 and 2.3.8–2.3.9: https://www.astro.com/swisseph/swisseph3.htm?lang=e
 - JPL Small-Body Database API documentation: https://ssd-api.jpl.nasa.gov/doc/sbdb.html
 - JPL Small-Body Database Lookup: https://ssd.jpl.nasa.gov/tools/sbdb_lookup.html
