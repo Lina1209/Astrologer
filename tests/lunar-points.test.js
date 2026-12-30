@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { calculateGeocentricPositions } from "../src/ephemeris.js";
 
-const wrap=(x)=>((x%360)+360)%360-180;
+const wrap=(x)=>((x+540)%360)-180;
 
 test("adds mean lunar apogee with Meeus inclination projection",()=>{
   const p=calculateGeocentricPositions("2000-01-01T12:00:00Z").positions["Лилит (средний апогей)"];
