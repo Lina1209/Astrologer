@@ -20,7 +20,10 @@ test("calculates true osculating lunar nodes as opposite points",()=>{
   assert.ok(Number.isFinite(north.longitude));
   assert.ok(Number.isFinite(south.longitude));
   assert.ok(Math.abs(wrap(south.longitude-north.longitude)-180)<1e-9);
-  assert.match(north.method,/осцулирующий узел/);
+  assert.match(north.method,/осциллирующий узел/);
+  assert.match(north.method,/Astronomy Engine/);
+  assert.doesNotMatch(north.method,/Swiss Ephemeris/);
+  assert.match(south.method,/Astronomy Engine/);
 });
 
 test("calculates osculating lunar apogee separately from mean Lilith",()=>{
@@ -30,9 +33,10 @@ test("calculates osculating lunar apogee separately from mean Lilith",()=>{
   assert.ok(Number.isFinite(truth.latitude));
   assert.ok(Number.isFinite(truth.speed));
   assert.match(truth.method,/вектора эксцентриситета/);
+  assert.match(truth.method,/Astronomy Engine/);
+  assert.doesNotMatch(truth.method,/Swiss Ephemeris/);
   assert.notEqual(truth.longitude,mean.longitude);
 });
-
 
 test("keeps interpolated natural lunar apogee and interpolated perigee as distinct Swiss models",()=>{
   const p=calculateGeocentricPositions("2024-04-08T18:00:00Z").positions;
@@ -49,7 +53,7 @@ test("keeps interpolated natural lunar apogee and interpolated perigee as distin
   }
   assert.match(natural.method,/SE_INTP_APOG/);
   assert.match(priapus.method,/SE_INTP_PERG/);
-  assert.match(natural.method,/не средний и не осцулирующий апогей/);
+  assert.match(natural.method,/не средний и не осциллирующий апогей/);
   assert.match(priapus.method,/не просто противоположная точка среднего апогея/);
   assert.notEqual(natural.longitude,mean.longitude);
   assert.notEqual(natural.longitude,osculating.longitude);
