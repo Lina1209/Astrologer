@@ -55,6 +55,7 @@ test("diagnostic: compare Swiss lunar point rates with centered JPL state-vector
   assert.ok(table, "JPL Horizons vector table markers missing");
   const rows = table.split(/\r?\n/).map(line => line.trim()).filter(Boolean);
   assert.equal(rows.length, 21, "expected three JPL vectors for each of seven epochs");
+  console.log("JPL_RATE_VECTOR_ROWS " + JSON.stringify(rows));
   const states = rows.map(row => {
     const fields = row.split(",").map(value => value.trim());
     const values = [fields[0], ...fields.slice(2,8)].map(Number);
