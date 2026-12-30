@@ -427,3 +427,21 @@ The result also reports successful and unsupported totals. Unsupported geometry 
 В разделе «Первичные дирекции» при выбранной системе домов Placidus выводятся отдельная полярная диаграмма направленных дуг, таблица поддержанных пар, таблица геометрически неподдержанных пар и адресная расшифровка. На диаграмме угол луча кодирует дугу; радиус условный. Это диагностическая карта дуг, а не зодиакальный круг и не карта событий.
 
 Интерфейс ограничивает видимую таблицу первыми 100 поддержанными парами и диаграмму первыми 36, чтобы большой пакет не блокировал страницу; полный массив остаётся в результате расчёта. Неподдержанные пары не получают числовой дуги. Возраст и даты событий не выводятся: для этой PUP-конвенции ещё не подтверждён отдельный временной ключ и полная независимая сверка с GERMES 2.43. Этот раздел не следует трактовать как профессионально верифицированный полный движок первичных дирекций.
+
+
+## PUP numerical verification: independent formula oracle (30 Dec 2026)
+
+A separate test module, `tests/placidus-under-pole-independent-oracle.test.js`, checks the PUP implementation against a reference calculation written independently of the production helpers. The test oracle directly evaluates the spherical altitude, signed ascensional difference, selected diurnal/nocturnal semi-arc, meridian distance, proportional pole formula, under-pole OA/OD, and forward arc.
+
+The controlled cases cover:
+- north and south geographic latitudes;
+- positive and negative declinations;
+- significators above and below the horizon;
+- east/west branch choice and right-ascension wraparound;
+- direct pair arcs and classical role-exchange converse with a newly calculated pole;
+- dexter, sinister and single aspect rays, with an independent zero-ecliptic-latitude ecliptic-to-equatorial transform;
+- unsupported zero-declination geometry, which must not expose a numeric pole or arc.
+
+The oracle is an independent implementation of the documented equations, not an independent historical source or a comparison with another astrology program. Agreement establishes numerical consistency with these equations for the tested geometries; it does **not** establish complete-chart parity with GERMES 2.43, prove that every historical convention is interpreted identically, validate event dating, or turn this research module into a finished professional direction engine.
+
+Reference formula: Regulus Astrology, *Technical Notes on Primary Directions*, “Interplanetary Directions – Placidus Under the Pole”, p. 10: https://regulus-astrology.com/pdf/PD%20-%20Technical%20Notes%20on%20Primary%20Directions.pdf.
