@@ -26,9 +26,8 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: npm
       - name: Install project dependencies
-        run: npm ci --ignore-scripts
+        run: npm install --ignore-scripts
       - name: Fetch independent JPL Horizons vectors
         run: node scripts/fetch-jpl-minor-body-controls.mjs
       - name: Validate and commit acquired fixture
