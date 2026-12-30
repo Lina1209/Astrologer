@@ -304,3 +304,19 @@ This terminology correction does not validate a date key for every method and do
 ## Retained-latitude quadrant classification
 
 When latitude mode is `ecliptic`, a significator's actual ecliptic latitude changes its equatorial RA/declination and can move the body across the local horizon relative to its zero-latitude zodiacal degree. The pair and aspect adapters therefore classify that body's fixed-point quadrant from its actual equatorial position, geographic latitude and RAMC. Exact horizon/meridian boundary cases are excluded rather than assigned a guessed quadrant. In `zodiacal` (zero-latitude) mode, the supplied Placidus zodiacal house continues to determine the quadrant. This distinction applies when latitude is retained for a significator; it does not convert the zodiacal method into a mundane direction.
+
+
+## Placidus Under the Pole: significator-pole geometry (research module)
+
+A separate helper, `src/placidus-under-pole.js`, now calculates the pole of one fixed significator from its equatorial coordinates, geographic latitude and RAMC. It derives the actual horizon side from spherical altitude, selects the significator's own diurnal or nocturnal semi-arc, and evaluates the published proportional pole formula:
+
+- Above horizon: `Pole = atan(sin(UMD × AD / DSA) / tan(declination))`.
+- Below horizon: `Pole = atan(sin(LMD × AD / NSA) / tan(declination))`.
+
+Here UMD/LMD are the absolute distances to the upper/lower meridian, AD is signed ascensional difference, and DSA/NSA are complementary semi-arcs. The implementation returns explicit unsupported statuses for horizon boundaries, grazing/circumpolar geometry and zero-declination singularities rather than fabricating a pole.
+
+Independent controls check zero pole on the upper meridian, the limiting pole at the horizon (equal to geographic latitude), lower-meridian/nocturnal selection, signed southern-latitude behavior and unsupported geometry.
+
+**Scope boundary:** this is only the fixed-significator pole calculation. It does not yet calculate the promissor's oblique ascension under that pole, the final directional arc, converse directions, mundane directions or event dates. It must not be exposed as a completed Placidus Under the Pole direction method until those pieces are implemented and independently validated.
+
+Reference: Regulus Astrology, *Technical Notes on Primary Directions*, section “Interplanetary Directions – Placidus Under the Pole”, p. 10: https://regulus-astrology.com/pdf/PD%20-%20Technical%20Notes%20on%20Primary%20Directions.pdf. Astro Gold separately identifies Placidus semi-arc, Regiomontanus and Placidus-under-the-pole as distinct primary-direction methods: https://www.astrogold.io/AG-MacOS-Help/primary_directions_options.html.
