@@ -16,7 +16,7 @@ const epochs = [
   "2089-12-12T00:00:00Z","2096-04-28T12:00:00Z","2100-09-14T06:00:00Z"
 ];
 const offsets=[-0.01,0,0.01];
-const jdTdb=iso=>2451545+new AstroTime(new Date(iso)).tt;
+const jdTdbApprox=iso=>2451545+new AstroTime(new Date(iso)).tt;
 const cross=(a,b)=>({x:a.y*b.z-a.z*b.y,y:a.z*b.x-a.x*b.z,z:a.x*b.y-a.y*b.x});
 const dot=(a,b)=>a.x*b.x+a.y*b.y+a.z*b.z;
 const norm=a=>Math.hypot(a.x,a.y,a.z);
@@ -40,7 +40,7 @@ function derivePoints(s,date) {
 }
 
 async function fetchBatch(batch) {
-  const times=batch.flatMap(iso=>offsets.map(offset=>(jdTdb(iso)+offset).toFixed(10)));
+  const times=batch.flatMap(iso=>offsets.map(offset=>(jdTdbApprox(iso)+offset).toFixed(10)));
   const params=new URLSearchParams({
     format:"json",COMMAND:"301",OBJ_DATA:"NO",MAKE_EPHEM:"YES",EPHEM_TYPE:"VECTORS",
     CENTER:"500@399",TLIST:times.map(x=>"'"+x+"'").join(" "),TLIST_TYPE:"JD",TIME_TYPE:"TDB",
@@ -74,7 +74,7 @@ test("diagnostic: 30-epoch JPL lunar osculating-rate grid",async()=>{
   const report=[];
   const maxima={nodeSpeed:0,nodeDistanceSpeed:0,apogeeSpeed:0,apogeeLatitudeSpeed:0,apogeeDistanceSpeed:0};
   for(let i=0;i<epochs.length;i++){
-    const iso=epochs[i],base=new Date(iso),before=derivePoints(states[i*3].state,new Date(base.getTime()-86400*0.01)),after=derivePoints(states[i*3+2].state,new Date(base.getTime()+86400*0.01));
+    const iso=epochs[i],base=new Date(iso),before=derivePoints(states[i*3].state,new Date(base.getTime()-86400000*0.01)),after=derivePoints(states[i*3+2].state,new Date(base.getTime()+86400000*0.01));
     const actual=calculateGeocentricPositions(iso).positions;
     const node=actual["Истинный Северный узел"],ap=actual["Лилит (истинный апогей)"];
     const residual={
