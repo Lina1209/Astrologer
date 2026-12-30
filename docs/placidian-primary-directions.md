@@ -320,3 +320,24 @@ Independent controls check zero pole on the upper meridian, the limiting pole at
 **Scope boundary:** this is only the fixed-significator pole calculation. It does not yet calculate the promissor's oblique ascension under that pole, the final directional arc, converse directions, mundane directions or event dates. It must not be exposed as a completed Placidus Under the Pole direction method until those pieces are implemented and independently validated.
 
 Reference: Regulus Astrology, *Technical Notes on Primary Directions*, section “Interplanetary Directions – Placidus Under the Pole”, p. 10: https://regulus-astrology.com/pdf/PD%20-%20Technical%20Notes%20on%20Primary%20Directions.pdf. Astro Gold separately identifies Placidus semi-arc, Regiomontanus and Placidus-under-the-pole as distinct primary-direction methods: https://www.astrogold.io/AG-MacOS-Help/primary_directions_options.html.
+
+
+## Placidus Under the Pole: zodiacal OA/OD pair kernel (research module)
+
+`src/placidus-under-pole-direction.js` adds the next isolated layer: for one fixed significator and one zodiacal promissor, it calculates both oblique coordinates under the fixed significator's pole and returns the selected direct arc. The pole must come from `calculatePlacidusUnderPoleSignificator`; the two points must be supplied as equatorial coordinates for the zodiacal positions used by the caller (normally zero ecliptic latitude).
+
+For a point with right ascension RA, declination δ and fixed pole p:
+
+- `ADp = asin(tan(p) × tan(δ))`.
+- `OA = RA − ADp`.
+- `OD = RA + ADp`.
+
+The caller must explicitly select `ascension` or `descension`. The engine deliberately does not infer the historical OA/OD branch from zodiac signs, Whole-Sign houses or an assumed quadrant. The returned arc is the forward difference (significator coordinate minus promissor coordinate, normalized to 0°–360°); this is a direct zodiacal pair only. No converse convention, chart-wide enumeration, aspect generation, temporal key or event date is claimed.
+
+**Independent historical control:** the test reproduces Sepharial's published zodiacal Sun-to-Venus example under the Sun's pole (51°13′): OA of the Venus zodiacal point 308°48′, OA of the Sun 340°59′, arc 32°11′, within rounding tolerance. Additional tests cover the OD branch, circumpolar rejection and explicit branch/pole validation.
+
+**Important limitation:** choosing OA versus OD is still an explicit caller responsibility. Before this kernel is wired into the app's chart-wide report, the adapter must establish the correct branch from the actual directional hemisphere, add classical converse as a separately specified convention, and validate a complete chart against an independent worksheet / GERMES 2.43 export. It remains a research calculation, not a finished primary-directions feature.
+
+References:
+- Sepharial, *Directional Astrology* (1921), ch. XI, “Directions under Poles”, pp. 73–74: https://iapsop.com/ssoc/1921__sepharial___directional_astrology.pdf#page=81. The text gives the under-pole ascensional-difference formula, distinguishes OA/OD, and supplies the Sun-to-Venus worked example.
+- Astro Gold, *Primary Directions Options*: Placidus-under-the-pole is a zodiacal-only method, distinct from Placidus semi-arc and Regiomontanus: https://www.astrogold.io/AG-MacOS-Help/primary_directions_options.html.
