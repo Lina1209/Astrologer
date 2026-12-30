@@ -9,7 +9,6 @@
   "epochCount": 24,
   "dateRange": "1851–2148",
   "expectedCoordinateSystem": "true ecliptic and equinox of date, IAU 2006/2000A",
-  "initialToleranceDegrees": 0.02,
   "vectors": [
     {
       "body": "Mercury",
@@ -1019,5 +1018,6 @@
       "latitude": -9.4943163688,
       "sourceId": "L1-POS-0240"
     }
-  ]
+  ],
+  "maximumResidualToleranceDegrees": 0.0032
 }
