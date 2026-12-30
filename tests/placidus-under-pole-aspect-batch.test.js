@@ -65,7 +65,7 @@ test("unsupported pairs keep a reason and null arc instead of a fabricated value
     significators: [{ name: "Boundary", rightAscension: 0, declination: 10 }],
     aspects: [{ name: "conjunction", angle: 0 }],
     obliquity: 23.4,
-    geographicLatitude: 35,
+    geographicLatitude: 89,
     rightAscensionMC: 0
   });
   assert.equal(result.directionCount, 2);
@@ -82,7 +82,7 @@ test("rejects duplicate point names, invalid longitudes and invalid switches", (
   }), /повторяется имя/);
   assert.throws(() => calculatePlacidusUnderPoleAspectBatch({
     ...base, promissors: [{ name: "Sun", longitude: 360 }]
-  }), /долгота/);
+  }), /долгота/i);
   assert.throws(() => calculatePlacidusUnderPoleAspectBatch({
     ...base, includeDirect: false, includeClassicalConverse: false
   }), /включить/);
@@ -98,7 +98,8 @@ test("supports explicit subset of aspects and preserves source names", () => {
     significators: [{ name: "DSC", rightAscension: 170, declination: -8 }],
     aspects: [{ name: "trine", angle: 120 }]
   });
-  assert.equal(result.directionCount, 8);
+  // One trine has two rays; each ray is calculated in both direction modes.
+  assert.equal(result.directionCount, 4);
   assert.ok(result.directions.every(x => x.promissor === "Jupiter" && x.significator === "DSC"));
   assert.deepEqual(new Set(result.directions.map(x => x.aspectSide)), new Set(["dexter", "sinister"]));
   assert.ok(result.directions.every(x => x.aspectPoint.eclipticLatitude === 0));
