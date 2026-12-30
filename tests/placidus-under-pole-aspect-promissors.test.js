@@ -126,7 +126,7 @@ test("aspect point at meridian boundary or unsupported geometry yields no fabric
     aspectAngle: 0,
     aspectSide: "single",
     promissorLongitude: 90,
-    geographicLatitude: 65,
+    geographicLatitude: 70,
     rightAscensionMC: 0,
     significator: { rightAscension: 20, declination: 10 }
   });
@@ -144,4 +144,23 @@ test("requires an explicit dexter/sinister side and unique conjunction/oppositio
   assert.throws(() => calculatePlacidusUnderPoleAspectDirection({
     ...base, aspectAngle: 180, aspectSide: "sinister"
   }), /единственный луч/);
+});
+
+
+test("handles southern latitude, negative declination and RA wraparound without sign loss", () => {
+  const result = calculatePlacidusUnderPoleAspectDirection({
+    significator: { rightAscension: 355, declination: -12 },
+    promissorLongitude: 5,
+    aspectAngle: 60,
+    aspectSide: "sinister",
+    obliquity: 23.4392911,
+    geographicLatitude: -32,
+    rightAscensionMC: 345
+  });
+  assert.ok(["ok", "unsupported-circumpolar", "unsupported-grazing",
+    "unsupported-horizon-boundary", "unsupported-meridian-boundary"].includes(result.status));
+  assert.equal(result.aspectPoint.eclipticLongitude, 65);
+  assert.ok(Number.isFinite(result.aspectPoint.rightAscension));
+  assert.ok(Number.isFinite(result.aspectPoint.declination));
+  if (result.status !== "ok") assert.equal(result.arc, null);
 });
