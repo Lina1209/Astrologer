@@ -1,0 +1,84 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { AstroTime, Rotation_EQJ_ECT, RotateVector } from "astronomy-engine";
+import { calculateGeocentricPositions } from "../src/ephemeris.js";
+
+const epochs = [
+  "1900-03-15T12:00:00Z","1907-07-02T06:00:00Z","1914-11-19T18:00:00Z",
+  "1921-02-04T00:00:00Z","1928-08-23T12:00:00Z","1935-12-11T06:00:00Z",
+  "1942-04-27T18:00:00Z","1949-09-13T00:00:00Z","1956-01-29T12:00:00Z",
+  "1963-06-16T06:00:00Z","1970-10-02T18:00:00Z","1977-02-18T00:00:00Z",
+  "1984-07-05T12:00:00Z","1991-11-21T06:00:00Z","1998-03-09T18:00:00Z",
+  "2005-08-25T00:00:00Z","2012-12-12T12:00:00Z","2019-04-28T06:00:00Z",
+  "2026-09-14T18:00:00Z","2033-01-30T00:00:00Z","2040-06-16T12:00:00Z",
+  "2047-10-02T06:00:00Z","2054-02-18T18:00:00Z","2061-07-06T00:00:00Z",
+  "2068-11-22T12:00:00Z","2075-03-10T06:00:00Z","2082-08-26T18:00:00Z",
+  "2089-12-12T00:00:00Z","2096-04-28T12:00:00Z","2100-09-14T06:00:00Z"
+];
+const offsets=[-0.001,0,0.001];
+const jdTdb=iso=>2451545+new AstroTime(new Date(iso)).tt;
+const cross=(a,b)=>({x:a.y*b.z-a.z*b.y,y:a.z*b.x-a.x*b.z,z:a.x*b.y-a.y*b.x});
+const dot=(a,b)=>a.x*b.x+a.y*b.y+a.z*b.z;
+const norm=a=>Math.hypot(a.x,a.y,a.z);
+const wrap=x=>((x+540)%360)-180;
+const mu=403503.24187*86400*86400/(149597870.7**3);
+
+function derivePoints(s,date) {
+  const r={x:s.x,y:s.y,z:s.z},v={x:s.vx,y:s.vy,z:s.vz};
+  const h=cross(r,v),hm=norm(h),rm=norm(r),vh=cross(v,h);
+  const e={x:vh.x/mu-r.x/rm,y:vh.y/mu-r.y/rm,z:vh.z/mu-r.z/rm};
+  const em=norm(e),rot=Rotation_EQJ_ECT(date);
+  const hE=RotateVector(rot,h),eE=RotateVector(rot,e);
+  const node={x:-hE.y,y:hE.x,z:0},nn=Math.hypot(node.x,node.y);
+  const nu={x:node.x/nn,y:node.y/nn,z:0};
+  const p=hm*hm/mu,a=p/(1-em*em);
+  const ap=RotateVector(rot,{x:-e.x,y:-e.y,z:-e.z});
+  return {
+    node:{longitude:(Math.atan2(node.y,node.x)*180/Math.PI+360)%360,distance:p/(1+dot(eE,nu))},
+    apogee:{longitude:(Math.atan2(ap.y,ap.x)*180/Math.PI+360)%360,latitude:Math.atan2(ap.z,Math.hypot(ap.x,ap.y))*180/Math.PI,distance:a*(1+em)}
+  };
+}
+
+test("diagnostic: 30-epoch JPL lunar osculating-rate grid",async()=>{
+  const times=epochs.flatMap(iso=>offsets.map(offset=>(jdTdb(iso)+offset).toFixed(10)));
+  const params=new URLSearchParams({
+    format:"json",COMMAND:"301",OBJ_DATA:"NO",MAKE_EPHEM:"YES",EPHEM_TYPE:"VECTORS",
+    CENTER:"500@399",TLIST:times.map(x=>"'"+x+"'").join(" "),TLIST_TYPE:"JD",TIME_TYPE:"TDB",
+    REF_PLANE:"FRAME",REF_SYSTEM:"ICRF",VEC_CORR:"NONE",VEC_TABLE:"2",OUT_UNITS:"AU-D",CSV_FORMAT:"YES",VEC_LABELS:"YES"
+  });
+  const response=await fetch("https://ssd.jpl.nasa.gov/api/horizons.api?"+params);
+  assert.equal(response.status,200,"JPL Horizons HTTP status");
+  const payload=await response.json();
+  assert.ok(payload.result&&!payload.error,payload.error||"JPL result missing");
+  const table=payload.result.split("$$SOE")[1]?.split("$$EOE")[0];
+  assert.ok(table,"JPL vector table markers missing");
+  const rows=table.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
+  assert.equal(rows.length,epochs.length*3,"three JPL states per epoch");
+  const states=rows.map(row=>{
+    const f=row.split(",").map(x=>x.trim());
+    const n=[f[0],...f.slice(2,8)].map(Number);
+    assert.equal(n.length,7);
+    assert.ok(n.every(Number.isFinite));
+    return {jd:n[0],state:{x:n[1],y:n[2],z:n[3],vx:n[4],vy:n[5],vz:n[6]}};
+  });
+  const report=[];
+  const maxima={nodeSpeed:0,nodeDistanceSpeed:0,apogeeSpeed:0,apogeeLatitudeSpeed:0,apogeeDistanceSpeed:0};
+  for(let i=0;i<epochs.length;i++){
+    const iso=epochs[i],base=new Date(iso),before=derivePoints(states[i*3].state,new Date(base.getTime()-86400)),after=derivePoints(states[i*3+2].state,new Date(base.getTime()+86400));
+    const actual=calculateGeocentricPositions(iso).positions;
+    const node=actual["Истинный Северный узел"],ap=actual["Лилит (истинный апогей)"];
+    const residual={
+      nodeSpeed:node.speed-wrap(after.node.longitude-before.node.longitude)/0.002,
+      nodeDistanceSpeed:node.distanceSpeed-(after.node.distance-before.node.distance)/0.002,
+      apogeeSpeed:ap.speed-wrap(after.apogee.longitude-before.apogee.longitude)/0.002,
+      apogeeLatitudeSpeed:ap.latitudeSpeed-(after.apogee.latitude-before.apogee.latitude)/0.002,
+      apogeeDistanceSpeed:ap.distanceSpeed-(after.apogee.distance-before.apogee.distance)/0.002
+    };
+    for(const key of Object.keys(maxima)) maxima[key]=Math.max(maxima[key],Math.abs(residual[key]));
+    report.push({utc:iso,residual});
+  }
+  console.log("JPL_LUNAR_RATE_GRID_MAXIMA "+JSON.stringify(maxima));
+  console.log("JPL_LUNAR_RATE_GRID_RESIDUALS "+JSON.stringify(report));
+  assert.equal(report.length,30);
+  assert.ok(Object.values(maxima).every(Number.isFinite));
+});
