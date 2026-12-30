@@ -63,7 +63,7 @@ test("keeps mean lunar perigee distinct and opposite to mean apogee", () => {
 });
 
 
-test("true lunar node reports the Astronomy Engine osculating model across epochs", () => {
+test("true lunar node reports the Swiss Ephemeris osculating model across epochs", () => {
   for (const iso of ["1900-01-01T00:00:00Z", "2000-01-01T12:00:00Z", "2024-04-08T18:00:00Z", "2026-06-15T12:00:00Z", "2100-01-01T00:00:00Z"]) {
     const positions = calculateGeocentricPositions(iso).positions;
     const actual = positions["Истинный Северный узел"];
@@ -71,8 +71,9 @@ test("true lunar node reports the Astronomy Engine osculating model across epoch
     assert.ok(Number.isFinite(actual.latitude), iso + " latitude");
     assert.ok(Number.isFinite(actual.speed), iso + " speed");
     assert.match(actual.method, /осциллирующий узел/);
-    assert.match(actual.method, /Astronomy Engine/);
-    assert.match(actual.method, /не прямой Swiss Ephemeris/);
+    assert.match(actual.method, /SE_TRUE_NODE/);
+    assert.match(actual.method, /Swiss Ephemeris/);
+    assert.match(actual.method, /DE441-derived/);
   }
 });
 test("mean-to-true ecliptic transform applies the Astronomy Engine nutation rotation", () => {
@@ -103,7 +104,7 @@ test("mean lunar points are returned in the same true ecliptic-of-date frame as 
   }
 });
 
-test("true osculating lunar apogee reports its Astronomy Engine model and remains finite across epochs", () => {
+test("true osculating lunar apogee reports its Swiss Ephemeris model and remains finite across epochs", () => {
   for (const iso of ["1900-01-01T00:00:00Z", "2000-01-01T12:00:00Z", "2026-06-15T12:00:00Z", "2100-01-01T00:00:00Z"]) {
     const actual = calculateGeocentricPositions(iso).positions["Лилит (истинный апогей)"];
     assert.ok(Number.isFinite(actual.longitude), iso + " longitude");
