@@ -125,7 +125,7 @@ async function fetchBody(body, epochs) {
     ...body,
     targetName,
     signature: payload.signature || null,
-    responseHeader: payload.result.slice(0, payload.result.indexOf("$SOE")).trim(),
+    responseHeader: payload.result.slice(0, payload.result.indexOf("$$SOE")).trim(),
     vectors: epochs.map((epoch, index) => ({
       utc: epoch.utc,
       jdTT: epoch.jdTT,
