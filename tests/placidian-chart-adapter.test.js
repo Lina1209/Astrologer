@@ -84,7 +84,7 @@ test("retained ecliptic latitude uses the body's actual local-sphere quadrant, n
     midheaven: 270,
     geographicLatitude: 40,
     positions: {
-      "Высокая широта": { longitude: 80, latitude: 30 },
+      "Высокая широта": { longitude: 51, latitude: 25 },
       "Вторая точка": { longitude: 20, latitude: 0 }
     },
     latitudeMode: "ecliptic"
