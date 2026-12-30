@@ -58,6 +58,18 @@ async function main() {
     throw new Error("The JPL Pholus control fixture is missing or incomplete.");
   }
 
+  const fileResponse = await fetch(new URL(FILE_NAME, BASE_URL));
+  if (!fileResponse.ok) {
+    throw new Error("Pholus ephemeris download failed: HTTP " + fileResponse.status);
+  }
+  const remoteFileMetadata = {
+    url: new URL(FILE_NAME, BASE_URL).toString(),
+    contentLength: fileResponse.headers.get("content-length"),
+    lastModified: fileResponse.headers.get("last-modified"),
+    accessControlAllowOrigin: fileResponse.headers.get("access-control-allow-origin")
+  };
+  await fileResponse.arrayBuffer();
+
   const loadedResult = await swissEphemeris.load_ephe_files([FILE_NAME], BASE_URL);
   const loaded = loadedResult.loaded || [];
   const failed = loadedResult.failed || [];
@@ -98,7 +110,8 @@ async function main() {
       builtIn: "Swiss Ephemeris SE_PHOLUS from built-in sepl_18.se3",
       numbered: "Swiss Ephemeris SE_AST_OFFSET + 5145 using " + FILE_NAME,
       ephemerisBaseUrl: BASE_URL,
-      loadedFiles: loaded
+      loadedFiles: loaded,
+      remoteFileMetadata
     },
     method: {
       timeArgument: "TT Julian day from the captured Horizons control fixture",
