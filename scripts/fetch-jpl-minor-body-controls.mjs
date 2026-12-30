@@ -110,8 +110,8 @@ async function fetchBody(body, epochs) {
   if (typeof payload.result !== "string") {
     throw new Error("Horizons returned no text result for " + body.name);
   }
-  const targetMatch = payload.result.match(/^Target body name:\\s*(.+?)\\s*$/im);
-  const targetName = targetMatch?.[1]?.replace(/\\s+\\{source:.*$/i, "").trim() || null;
+  const targetMatch = payload.result.match(/^Target body name:\s*(.+?)\s*$/im);
+  const targetName = targetMatch?.[1]?.replace(/\s+\{source:.*$/i, "").trim() || null;
   if (!targetName) {
     throw new Error("Horizons response has no unambiguous target-body header for " + body.name);
   }
