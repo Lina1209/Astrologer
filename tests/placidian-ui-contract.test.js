@@ -36,3 +36,15 @@ test("Placidus temporal-hour method is connected to natal coordinates and render
   assert.match(chart, /arcToHorizon/);
   assert.match(chart, /arcFromHorizon/);
 });
+
+test("natal PUP aspect batch is wired to the Placidus directions report with chart and pair readings", async () => {
+  const html = await readFile(new URL("../index.html", import.meta.url), "utf8");
+  const adapter = await readFile(new URL("../src/placidus-under-pole-chart-adapter.js", import.meta.url), "utf8");
+  assert.match(html, /calculateNatalPlacidusUnderPoleAspectBatch\\(/);
+  assert.match(html, /Полярная карта аспектных дирекций Placidus Under the Pole/);
+  assert.match(html, /Адресная расшифровка каждой аспектной пары PUP/);
+  assert.match(html, /pupAspectBatch\\.directions/);
+  assert.match(adapter, /rightAscensionMC/);
+  assert.match(adapter, /houses|cusps/);
+  assert.match(adapter, /trueObliquity/);
+});
