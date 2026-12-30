@@ -1,0 +1,166 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {
+  calculatePlacidusUnderPoleAspectDirection,
+  calculatePlacidusUnderPoleAspectClassicalConverse
+} from "../src/placidus-under-pole-aspect-promissors.js";
+import { calculatePlacidusUnderPoleSignificator } from "../src/placidus-under-pole.js";
+import { calculatePlacidusUnderPoleZodiacalDirection } from "../src/placidus-under-pole-direction.js";
+
+const close = (a, b, tol = 1e-9) => assert.ok(Math.abs(a - b) <= tol, `${a} != ${b}`);
+const base = {
+  significator: { rightAscension: 100, declination: 10 },
+  promissorLongitude: 40,
+  aspectAngle: 60,
+  aspectSide: "dexter",
+  obliquity: 23.4392911,
+  geographicLatitude: 35,
+  rightAscensionMC: 130
+};
+
+function independentEquatorial(longitude, epsilon) {
+  const l = longitude * Math.PI / 180, e = epsilon * Math.PI / 180;
+  const x = Math.cos(l);
+  const y = Math.sin(l) * Math.cos(e);
+  const z = Math.sin(l) * Math.sin(e);
+  return {
+    rightAscension: (Math.atan2(y, x) * 180 / Math.PI + 360) % 360,
+    declination: Math.asin(z) * 180 / Math.PI
+  };
+}
+
+test("dexter is the clockwise (minus-longitude) zodiacal ray; conversion is independently checked", () => {
+  const result = calculatePlacidusUnderPoleAspectDirection(base);
+  assert.equal(result.status, "ok");
+  assert.equal(result.aspectPoint.aspectSide, "dexter");
+  assert.equal(result.aspectPoint.eclipticLongitude, 340);
+  const independent = independentEquatorial(340, base.obliquity);
+  close(result.aspectPoint.rightAscension, independent.rightAscension);
+  close(result.aspectPoint.declination, independent.declination);
+  assert.equal(result.aspectPoint.eclipticLatitude, 0);
+  assert.equal(result.direction, "direct");
+  assert.ok(Number.isFinite(result.arc));
+});
+
+test("sinister is the counter-clockwise (plus-longitude) zodiacal ray", () => {
+  const result = calculatePlacidusUnderPoleAspectDirection({
+    ...base, aspectSide: "sinister"
+  });
+  assert.equal(result.status, "ok");
+  assert.equal(result.aspectPoint.eclipticLongitude, 100);
+});
+
+test("all five classical major aspect angles are accepted with correct ray multiplicity", () => {
+  for (const angle of [0, 60, 90, 120, 180]) {
+    const sides = angle === 0 || angle === 180 ? ["single"] : ["dexter", "sinister"];
+    for (const side of sides) {
+      const result = calculatePlacidusUnderPoleAspectDirection({
+        ...base, aspectAngle: angle, aspectSide: side
+      });
+      assert.ok(["ok", "unsupported-circumpolar", "unsupported-grazing",
+        "unsupported-horizon-boundary", "unsupported-meridian-boundary"].includes(result.status));
+      assert.ok(result.aspectPoint);
+      if (result.status !== "ok") assert.equal(result.arc, null);
+    }
+  }
+});
+
+test("direct aspect wrapper equals independently assembled pole plus pair-kernel calls", () => {
+  const result = calculatePlacidusUnderPoleAspectDirection(base);
+  const pole = calculatePlacidusUnderPoleSignificator({
+    significator: base.significator,
+    geographicLatitude: base.geographicLatitude,
+    rightAscensionMC: base.rightAscensionMC
+  });
+  const pair = calculatePlacidusUnderPoleZodiacalDirection({
+    significator: base.significator,
+    promissor: result.aspectPoint,
+    significatorPole: pole.pole,
+    rightAscensionMC: base.rightAscensionMC
+  });
+  assert.equal(result.status, pair.status);
+  assert.equal(result.arc, pair.arc);
+  assert.equal(result.significatorPole, pole.pole);
+});
+
+test("classical converse fixes the aspect point and recalculates its own pole", () => {
+  const result = calculatePlacidusUnderPoleAspectClassicalConverse(base);
+  assert.equal(result.direction, "classical-converse");
+  assert.equal(result.converseConvention, "classical-role-exchange");
+  assert.deepEqual(result.exchangedRoles.significator, result.aspectPoint);
+  assert.deepEqual(result.exchangedRoles.promissor, base.significator);
+  const pole = calculatePlacidusUnderPoleSignificator({
+    significator: result.aspectPoint,
+    geographicLatitude: base.geographicLatitude,
+    rightAscensionMC: base.rightAscensionMC
+  });
+  assert.equal(result.significatorPole, pole.pole);
+  const pair = calculatePlacidusUnderPoleZodiacalDirection({
+    significator: result.aspectPoint,
+    promissor: base.significator,
+    significatorPole: pole.pole,
+    rightAscensionMC: base.rightAscensionMC
+  });
+  assert.equal(result.arc, pair.arc);
+});
+
+test("converse is not represented as a negated direct arc", () => {
+  const direct = calculatePlacidusUnderPoleAspectDirection(base);
+  const converse = calculatePlacidusUnderPoleAspectClassicalConverse(base);
+  assert.equal(direct.status, "ok");
+  assert.equal(converse.status, "ok");
+  assert.notEqual(converse.arc, (360 - direct.arc) % 360);
+});
+
+test("aspect point at meridian boundary or unsupported geometry yields no fabricated arc", () => {
+  const boundary = calculatePlacidusUnderPoleAspectDirection({
+    ...base,
+    significator: { rightAscension: 130, declination: 10 },
+    rightAscensionMC: 130
+  });
+  assert.equal(boundary.status, "unsupported-meridian-boundary");
+  assert.equal(boundary.arc, null);
+
+  const converseUnsupported = calculatePlacidusUnderPoleAspectClassicalConverse({
+    ...base,
+    aspectAngle: 0,
+    aspectSide: "single",
+    promissorLongitude: 90,
+    geographicLatitude: 70,
+    rightAscensionMC: 0,
+    significator: { rightAscension: 20, declination: 10 }
+  });
+  assert.notEqual(converseUnsupported.status, "ok");
+  assert.equal(converseUnsupported.arc, null);
+});
+
+test("requires an explicit dexter/sinister side and unique conjunction/opposition ray", () => {
+  assert.throws(() => calculatePlacidusUnderPoleAspectDirection({
+    ...base, aspectSide: "minus"
+  }), /dexter или sinister/);
+  assert.throws(() => calculatePlacidusUnderPoleAspectDirection({
+    ...base, aspectAngle: 0, aspectSide: "dexter"
+  }), /единственный луч/);
+  assert.throws(() => calculatePlacidusUnderPoleAspectDirection({
+    ...base, aspectAngle: 180, aspectSide: "sinister"
+  }), /единственный луч/);
+});
+
+
+test("handles southern latitude, negative declination and RA wraparound without sign loss", () => {
+  const result = calculatePlacidusUnderPoleAspectDirection({
+    significator: { rightAscension: 355, declination: -12 },
+    promissorLongitude: 5,
+    aspectAngle: 60,
+    aspectSide: "sinister",
+    obliquity: 23.4392911,
+    geographicLatitude: -32,
+    rightAscensionMC: 345
+  });
+  assert.ok(["ok", "unsupported-circumpolar", "unsupported-grazing",
+    "unsupported-horizon-boundary", "unsupported-meridian-boundary"].includes(result.status));
+  assert.equal(result.aspectPoint.eclipticLongitude, 65);
+  assert.ok(Number.isFinite(result.aspectPoint.rightAscension));
+  assert.ok(Number.isFinite(result.aspectPoint.declination));
+  if (result.status !== "ok") assert.equal(result.arc, null);
+});
