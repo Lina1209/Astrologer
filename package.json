@@ -8,7 +8,9 @@
     "build": "vite build",
     "test:browser": "playwright test",
     "preview": "vite preview",
-    "dev": "vite"
+    "dev": "vite",
+    "predev": "node scripts/ensure-pholus-ephemeris.mjs",
+    "prebuild": "node scripts/ensure-pholus-ephemeris.mjs"
   },
   "engines": {
     "node": ">=20"
