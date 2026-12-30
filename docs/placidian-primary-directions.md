@@ -413,3 +413,17 @@ Every output record preserves:
 - a pair-specific Russian interpretation which states the exact inputs and method.
 
 The result also reports successful and unsupported totals. Unsupported geometry is not silently omitted and never receives a fabricated arc. The module is intentionally not a date calculator: no Naibod/Ptolemy time key, event date, chart-wide planetary extraction, chart drawing, or PDF report is implied. Chart/UI integration must consume these explicit records and draw/interpret each supported or unsupported row faithfully.
+
+
+## Интеграция аспектных дирекций Placidus Under the Pole в натальную карту
+
+`src/placidus-under-pole-chart-adapter.js` связывает рассчитанные натальные положения Swiss Ephemeris с пакетным PUP-движком:
+- промиссоры берутся из долгот реальных объектов натальной карты;
+- фиксированные сигнификаторы получают RA/склонение из истинного наклонения эклиптики даты; проекция широты выбирается в интерфейсе;
+- RAMC берётся из той же натальной геометрии, что и углы/куспиды;
+- при включённом параметре куспидов двенадцать Placidus-куспидов добавляются в список точек;
+- режим «Прямые / классические обратные / оба» управляет набором расчётов, а не меняет знак готовой дуги.
+
+В разделе «Первичные дирекции» при выбранной системе домов Placidus выводятся отдельная полярная диаграмма направленных дуг, таблица поддержанных пар, таблица геометрически неподдержанных пар и адресная расшифровка. На диаграмме угол луча кодирует дугу; радиус условный. Это диагностическая карта дуг, а не зодиакальный круг и не карта событий.
+
+Интерфейс ограничивает видимую таблицу первыми 100 поддержанными парами и диаграмму первыми 36, чтобы большой пакет не блокировал страницу; полный массив остаётся в результате расчёта. Неподдержанные пары не получают числовой дуги. Возраст и даты событий не выводятся: для этой PUP-конвенции ещё не подтверждён отдельный временной ключ и полная независимая сверка с GERMES 2.43. Этот раздел не следует трактовать как профессионально верифицированный полный движок первичных дирекций.
