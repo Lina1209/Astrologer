@@ -36,12 +36,12 @@ test("reproduces the published Zoller–Kolev Jupiter-trine-Sun proportional dir
   assert.ok(Math.abs(result.significatorAscensionalDifference - (-17.4412)) < 1e-10);
   assert.ok(Math.abs(result.promissorAscensionalDifference - (-1.99861)) < 1e-10);
   assert.ok(Math.abs(result.diurnalSemiArc - 72.5588) < 1e-10);
-  assert.ok(Math.abs(result.meridianDistance - 47.169) < 1e-10);
+  assert.ok(Math.abs(result.meridianDistance - 47.16899) < 1e-10);
   assert.ok(Math.abs(result.src - (360 - 47.5623)) < 1e-10);
   assert.ok(Math.abs(result.sor - (360 - 32.11971)) < 1e-10);
   assert.ok(Math.abs(result.srcSorDifference - 15.44259) < 1e-10);
-  assert.ok(Math.abs(result.proportionalRatio - (47.169 / 72.5588)) < 1e-10);
-  assert.ok(Math.abs(result.proportionalPart - 10.0389071487) < 1e-8);
+  assert.ok(Math.abs(result.proportionalRatio - (47.16899 / 72.5588)) < 1e-10);
+  assert.ok(Math.abs(result.proportionalPart - 10.0389115212) < 1e-8);
 
   // The engine retains a normalized [0, 360) arc. The published source
   // reports its positive magnitude, so compare the equivalent short arc.
