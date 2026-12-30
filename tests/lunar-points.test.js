@@ -135,7 +135,7 @@ test("diagnostic: derive osculating lunar points independently from JPL Horizons
   const result = payload.result || "";
   const block = result.split("$$SOE")[1]?.split("$$EOE")[0];
   assert.ok(block, "JPL Horizons response must contain an ephemeris data block");
-  const rows = block.trim().split(/\\r?\\n/).filter(line => line.includes(","));
+  const rows = block.trim().split(/\r?\n/).filter(line => line.includes(","));
   assert.equal(rows.length, epochs.length, "one JPL vector row per requested epoch");
 
   const cross3 = (a,b) => ({
