@@ -15,7 +15,7 @@ const epochs = [
   "2068-11-22T12:00:00Z","2075-03-10T06:00:00Z","2082-08-26T18:00:00Z",
   "2089-12-12T00:00:00Z","2096-04-28T12:00:00Z","2100-09-14T06:00:00Z"
 ];
-const offsets=[-0.001,0,0.001];
+const offsets=[-0.01,0,0.01];
 const jdTdb=iso=>2451545+new AstroTime(new Date(iso)).tt;
 const cross=(a,b)=>({x:a.y*b.z-a.z*b.y,y:a.z*b.x-a.x*b.z,z:a.x*b.y-a.y*b.x});
 const dot=(a,b)=>a.x*b.x+a.y*b.y+a.z*b.z;
@@ -74,11 +74,11 @@ test("diagnostic: 30-epoch JPL lunar osculating-rate grid",async()=>{
   const report=[];
   const maxima={nodeSpeed:0,nodeDistanceSpeed:0,apogeeSpeed:0,apogeeLatitudeSpeed:0,apogeeDistanceSpeed:0};
   for(let i=0;i<epochs.length;i++){
-    const iso=epochs[i],base=new Date(iso),before=derivePoints(states[i*3].state,new Date(base.getTime()-86400*0.001)),after=derivePoints(states[i*3+2].state,new Date(base.getTime()+86400*0.001));
+    const iso=epochs[i],base=new Date(iso),before=derivePoints(states[i*3].state,new Date(base.getTime()-86400*0.01)),after=derivePoints(states[i*3+2].state,new Date(base.getTime()+86400*0.01));
     const actual=calculateGeocentricPositions(iso).positions;
     const node=actual["Истинный Северный узел"],ap=actual["Лилит (истинный апогей)"];
     const residual={
-      nodeSpeed:node.speed-wrap(after.node.longitude-before.node.longitude)/0.002,
+      nodeSpeed:node.speed-wrap(after.node.longitude-before.node.longitude)/0.02,
       nodeDistanceSpeed:node.distanceSpeed-(after.node.distance-before.node.distance)/0.002,
       apogeeSpeed:ap.speed-wrap(after.apogee.longitude-before.apogee.longitude)/0.002,
       apogeeLatitudeSpeed:ap.latitudeSpeed-(after.apogee.latitude-before.apogee.latitude)/0.002,
