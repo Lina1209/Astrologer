@@ -2,7 +2,7 @@
 
 ## Scope
 
-This note records the observed comparison of geometric geocentric Cartesian ICRF states for Pholus (5145) at nine UTC epochs from 1900 through 2100. It is a diagnostic record, not an accuracy certification and not a production-calculation change.
+This note records the observed comparison of geometric geocentric Cartesian ICRF states for Pholus (5145) at nine UTC epochs from 1900 through 2100, and the resulting production source correction. It is a diagnostic record, not an accuracy certification.
 
 ## Reference provenance
 
@@ -27,7 +27,7 @@ The official Swiss Ephemeris 3 repository contains a direct developer note in co
 - Swiss Ephemeris test suite 24.3 compares `SE_PHOLUS` with `SE_AST_OFFSET + 5145`; the two sources no longer meet the ordinary asteroid-file tolerance.
 - The developer reports longitude/latitude differences as large as 4.97e-3 / 9.74e-4 degrees in 1800, 3.57e-5 degrees in longitude in 2000, 4.50e-5 / 2.79e-5 degrees in 2025, and 4.85e-4 / 3.29e-4 degrees in 2400. The test therefore gives Pholus its own 1e-2-degree tolerance; the note says that tolerance can return to the ordinary value once the planetary files are rebuilt with the newer orbit.
 
-This repository pins `swe3wasm` 3.2.0, whose adapter identifies its engine as Swiss Ephemeris 3.02.00. The production adapter calls `engine.SE_PHOLUS` (the `SE_PHOLUS` path), not `SE_AST_OFFSET + 5145`. Therefore the application's Pholus calculation follows the old-orbit built-in path described by the developer note. The newer `ast5/se05145.se1` file is not currently loaded by the application.
+This repository pins `swe3wasm` 3.2.0, whose adapter identifies its engine as Swiss Ephemeris 3.02.00. Before PR #40, the chart adapter called `engine.SE_PHOLUS` and therefore used the old-orbit built-in path. Since PR #40 (main commit `e76d757`), the browser app loads the pinned `ast5/se05145.se1` file from its own origin and calculates Pholus with `SE_AST_OFFSET + 5145`. If that file cannot be loaded, the app falls back to `SE_PHOLUS` and labels the fallback in the calculation passport.
 
 This is strong, source-specific evidence for an orbit-solution mismatch behind the earlier comparison. It does not, by itself, prove that every part of the measured Cartesian ICRF residual is explained by the orbit difference, nor does it establish an accuracy tolerance for the application's production result.
 
@@ -61,13 +61,13 @@ The velocity residual ranges from approximately 1.22e-8 to 6.01e-7 AU/day. The p
 
 ## Interpretation and limits
 
-1. The exact Swiss source path used by this application is now identified: built-in `SE_PHOLUS` from `sepl_18.se3`, documented by the Swiss Ephemeris developer as the old orbit.
+1. The previous application source was built-in `SE_PHOLUS` from `sepl_18.se3`, documented by the Swiss Ephemeris developer as the old orbit. The current browser production path is the separate numbered asteroid file when its checksum-verified asset is available.
 2. A separate file `ast5/se05145.se1` contains a newer orbit as of 16 December 2026. Swiss Ephemeris' own test suite confirms that these two Pholus sources differ beyond its ordinary asteroid-file tolerance.
 3. The JPL fixture records Horizons solution JPL#24. The new-vs-old Swiss file distinction is a concrete reason not to treat the built-in `SE_PHOLUS` calculation as a like-for-like reproduction of JPL#24.
 4. The source note reports angular differences between the two Swiss Pholus paths. It does not directly quantify the contribution of that difference to our Cartesian ICRF residuals; a controlled calculation through both Swiss paths is still needed to measure it.
 5. The TT/TDB conversion in the acquisition script uses leading periodic terms. Its correction is on the order of milliseconds and should remain documented, but the observed position residuals must not be attributed to it without a separate controlled test.
 6. No hard accuracy tolerance should be introduced from these nine samples alone.
-7. Do not modify chart-facing Pholus positions based on this diagnostic alone.
+7. The production chart path now uses the numbered-asteroid file after checksum verification; if it is unavailable, the old built-in path is explicitly labelled rather than silently presented as equivalent.
 
 ## Separate-file validation path
 
@@ -75,7 +75,7 @@ The official Swiss Ephemeris asteroid-file index now lists the long file at `htt
 
 The `swe3wasm` guide documents that `load_ephe_files()` can load numbered-asteroid files from a URL, and that numbered asteroids are calculated with `SE_AST_OFFSET + catalogue number`. An isolated comparison script now uses that API to load `ast5/se05145.se1`, calculate both `SE_PHOLUS` and `SE_AST_OFFSET + 5145` at the exact TT epochs in the captured JPL fixture, and report position/velocity residuals for both paths.
 
-Run it through the manual GitHub Actions workflow **Compare Pholus orbit sources** (`.github/workflows/pholus-orbit-source-comparison.yml`). The JSON report is uploaded as a workflow artifact. The workflow is manual because it depends on a remote ephemeris file; it does not alter production chart calculations or assert an accuracy threshold.
+Run it through the GitHub Actions workflow **Compare Pholus orbit sources** (`.github/workflows/pholus-orbit-source-comparison.yml`). It runs on relevant pushes to the research branch or `main`, and can also be started manually. The JSON report is uploaded as a workflow artifact. It remains isolated from chart calculations and asserts no accuracy threshold.
 
 ## Measured comparison of both Swiss Pholus paths
 
@@ -94,15 +94,15 @@ The downloaded file response reported:
 - `Access-Control-Allow-Origin`: absent
 - SHA-256: `60ce5a60950d54fab2118541446bf90e8b7eb77a73397ace3610692e264bc704`
 
-Because the file host does not advertise browser CORS access, the published browser app must not fetch this file directly cross-origin. If production adopts the newer path, the verified file must be served from the application's own origin (or another explicitly CORS-enabled host), with a pinned SHA-256 checksum and a visible fallback/source status. No production calculation has been changed yet.
+Because the file host does not advertise browser CORS access, the published browser app does not fetch it directly cross-origin. PR #40 adds a build-time downloader that verifies the pinned SHA-256 and places the file under `public/ephe/`; the browser then loads it from the application's own origin. The service worker precaches the file. If the file is missing or fails to load, the calculation passport explicitly identifies the built-in fallback.
 
 The successful workflow report is available at [GitHub Actions run 52735423519](https://github.com/Lina1209/Astrologer/actions/runs/52735423519) (artifact: `pholus-orbit-source-comparison`, retained for 30 days).
 
 ## Follow-up
 
-- Obtain and load the exact newer `ast5/se05145.se1` file in an isolated validation path, then compare `SE_PHOLUS` against `SE_AST_OFFSET + 5145` at the same UTC epochs.
-- Compare both Swiss paths against the captured Horizons JPL#24 vectors in identical centers, frames, corrections, and time scales. Confirm the numbered-file orbit solution metadata if available.
-- If the newer Swiss file agrees materially better with Horizons, decide separately whether the production chart should use the newer numbered-asteroid path and document the data-file/version dependency.
+- Keep the SHA-256 pin synchronized only after reviewing upstream file changes and rerunning the isolated comparison.
+- Expand the epoch grid and independently verify additional JPL Horizons intervals before describing the residuals as a general accuracy guarantee.
+- Keep the explicit fallback and source provenance visible in every chart mode and archive record.
 - Keep the old/new source distinction and all residuals visible; add a numerical tolerance only after an independent accuracy requirement and adequate epoch sampling have been established.
 
 ## Reproduction
@@ -111,9 +111,10 @@ Run:
 
 ```sh
 node --test tests/jpl-swiss-cartesian-comparison.test.js
+node scripts/compare-pholus-orbit-sources.mjs artifacts/pholus-orbit-source-comparison.json
 ```
 
-The test currently checks finite states and epoch alignment, and emits residual diagnostics. It intentionally does not assert numerical accuracy.
+The test checks finite states and epoch alignment, and emits the historical built-in-path residual diagnostics. The separate comparison script measures both Swiss paths against the captured JPL fixture without asserting a universal accuracy threshold.
 
 ## Official references
 
