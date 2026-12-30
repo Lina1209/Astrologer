@@ -77,6 +77,8 @@ test("diagnostic: 30-epoch JPL lunar osculating-rate grid",async()=>{
     const iso=epochs[i],base=new Date(iso),before=derivePoints(states[i*3].state,new Date(base.getTime()-86400000*0.0001)),after=derivePoints(states[i*3+2].state,new Date(base.getTime()+86400000*0.0001));
     const actual=calculateGeocentricPositions(iso).positions;
     const node=actual["Истинный Северный узел"],ap=actual["Лилит (истинный апогей)"];
+    const center=derivePoints(states[i*3+1].state,base);
+    const positionResidual={nodeLongitude:wrap(node.longitude-center.node.longitude),nodeDistance:node.distance-center.node.distance,apogeeLongitude:wrap(ap.longitude-center.apogee.longitude),apogeeLatitude:ap.latitude-center.apogee.latitude,apogeeDistance:ap.distance-center.apogee.distance};
     const residual={
       nodeSpeed:node.speed-wrap(after.node.longitude-before.node.longitude)/0.0002,
       nodeDistanceSpeed:node.distanceSpeed-(after.node.distance-before.node.distance)/0.0002,
@@ -85,7 +87,7 @@ test("diagnostic: 30-epoch JPL lunar osculating-rate grid",async()=>{
       apogeeDistanceSpeed:ap.distanceSpeed-(after.apogee.distance-before.apogee.distance)/0.0002
     };
     for(const key of Object.keys(maxima)) maxima[key]=Math.max(maxima[key],Math.abs(residual[key]));
-    report.push({utc:iso,residual});
+    report.push({utc:iso,residual,positionResidual});
   }
   console.log("JPL_LUNAR_RATE_GRID_MAXIMA "+JSON.stringify(maxima));
   console.log("JPL_LUNAR_RATE_GRID_RESIDUALS "+JSON.stringify(report));
