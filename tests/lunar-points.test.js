@@ -139,27 +139,24 @@ test("diagnostic: compare Swiss lunar osculating radii with independent JPL stat
     const p=hmag*hmag/mu;
     const a=p/(1-emag*emag);
     const northRadius=p/(1+dot3(eEcl,nodeUnit));
-    const southRadius=p/(1-dot3(eEcl,nodeUnit));
     const apogeeRadius=a*(1+emag);
     const actual=calculateGeocentricPositions(epoch.utc).positions;
     const north=actual["Истинный Северный узел"];
-    const south=actual["Истинный Южный узел"];
     const apogee=actual["Лилит (истинный апогей)"];
     const residuals={
       epoch:epoch.utc,
       jplNorthNodeAu:northRadius,
       swissNorthNodeAu:north.distance,
       northNodeResidualKm:(north.distance-northRadius)*kmPerAu,
-      jplSouthNodeAu:southRadius,
-      swissSouthNodeAu:south.distance,
-      southNodeResidualKm:(south.distance-southRadius)*kmPerAu,
       jplApogeeAu:apogeeRadius,
       swissApogeeAu:apogee.distance,
       apogeeResidualKm:(apogee.distance-apogeeRadius)*kmPerAu
     };
     console.log("JPL_HORIZONS_LUNAR_RADII " + JSON.stringify(residuals));
-    for (const key of ["northNodeResidualKm","southNodeResidualKm","apogeeResidualKm"]) {
-      assert.ok(Number.isFinite(residuals[key]), epoch.utc + " " + key);
-    }
+    assert.ok(Number.isFinite(residuals.northNodeResidualKm), epoch.utc + " northNodeResidualKm");
+    assert.ok(Number.isFinite(residuals.apogeeResidualKm), epoch.utc + " apogeeResidualKm");
+    assert.ok(Math.abs(residuals.northNodeResidualKm) <= 5, epoch.utc + " north-node radius residual " + residuals.northNodeResidualKm + " km");
+    assert.ok(Math.abs(residuals.apogeeResidualKm) <= 5, epoch.utc + " apogee radius residual " + residuals.apogeeResidualKm + " km");
+    assert.ok(Math.abs(actual["Истинный Южный узел"].distance-actual["Истинный Северный узел"].distance) < 1e-12, epoch.utc + " south node is represented as the antipodal point of the north node");
   }
 });
