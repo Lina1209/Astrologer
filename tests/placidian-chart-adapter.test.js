@@ -76,6 +76,42 @@ test("ecliptic latitude mode excludes objects without actual latitude", () => {
   }]);
 });
 
+
+test("retained ecliptic latitude uses the body's actual local-sphere quadrant, not its zodiacal house", () => {
+  const highLatitudeBase = {
+    ...base,
+    cusps: [0, 25, 50, 90, 120, 150, 180, 210, 240, 270, 300, 330],
+    midheaven: 270,
+    geographicLatitude: 40,
+    positions: {
+      "Высокая широта": { longitude: 80, latitude: 30 },
+      "Вторая точка": { longitude: 20, latitude: 0 }
+    },
+    latitudeMode: "ecliptic"
+  };
+  const pairResult = calculatePtolemyNatalDirectionPairs(highLatitudeBase);
+  const pair = pairResult.directions.find(item =>
+    item.significator === "Высокая широта" && item.promissor === "Вторая точка"
+  );
+  assert.ok(pair);
+  assert.equal(pair.quadrant, 4);
+  assert.equal(pair.quadrantSource, "actual-equatorial-position");
+
+  const aspectResult = calculatePtolemyNatalAspectDirections({
+    ...highLatitudeBase,
+    directionMode: "converse",
+    aspects: [{ name: "conjunction", angle: 0 }]
+  });
+  const aspectRows = [...aspectResult.directions, ...aspectResult.unsupported];
+  const converse = aspectRows.find(item =>
+    item.direction === "converse" &&
+    item.promissor === "Вторая точка" &&
+    item.significator === "Высокая широта"
+  );
+  assert.ok(converse);
+  assert.equal(converse.quadrant, 4);
+});
+
 test("rejects unordered/duplicate cusps and a mismatched MC", () => {
   assert.throws(() => calculatePtolemyNatalDirectionPairs({
     ...base, cusps: [0, 30, 60, 90, 120, 150, 180, 210, 240, 270, 270, 330]
