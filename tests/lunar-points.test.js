@@ -165,6 +165,8 @@ test("diagnostic: derive osculating lunar points independently from JPL Horizons
     const swiss=calculateSwissGeocentricPositionsSync(epochs[i]).positions;
     const values={
       epoch:epochs[i],
+      jplTdbJulianDate:jdTdb[i],
+      jplStateVectorAuDay:{x,y,z,vx,vy,vz},
       jplNodeLongitude:nodeLongitude,
       astronomyEngineNodeLongitude:actual["Истинный Северный узел"].longitude,
       astronomyEngineNodeDeltaArcsec:angleDelta(nodeLongitude,actual["Истинный Северный узел"].longitude)*3600,
@@ -183,6 +185,9 @@ test("diagnostic: derive osculating lunar points independently from JPL Horizons
     };
     console.log("JPL_HORIZONS_LUNAR_OSCULATING " + JSON.stringify(values));
     assert.ok(Number.isFinite(hmag) && hmag>0, "non-degenerate JPL lunar orbit at " + epochs[i]);
+    assert.ok(values.swissNodeDeltaArcsec <= 1, epochs[i] + " Swiss/JPL node residual <= 1 arcsec");
+    assert.ok(values.swissApogeeDeltaArcsec <= 20, epochs[i] + " Swiss/JPL apogee longitude residual <= 20 arcsec");
+    assert.ok(values.swissApogeeLatitudeDeltaArcsec <= 2, epochs[i] + " Swiss/JPL apogee latitude residual <= 2 arcsec");
     for (const key of [
       "astronomyEngineNodeDeltaArcsec",
       "swissNodeDeltaArcsec",
