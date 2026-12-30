@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { calculateGeocentricPositions } from "../src/ephemeris.js";
 
-const wrap=(x)=>((x%360)+360)%360;
+const wrap=(x)=>((x+540)%360)-180;
 
 test("adds mean lunar apogee with Meeus inclination projection",()=>{
   const p=calculateGeocentricPositions("2000-01-01T12:00:00Z").positions["Лилит (средний апогей)"];
@@ -19,8 +19,11 @@ test("calculates true osculating lunar nodes as opposite points",()=>{
   const north=p["Истинный Северный узел"],south=p["Истинный Южный узел"];
   assert.ok(Number.isFinite(north.longitude));
   assert.ok(Number.isFinite(south.longitude));
-  assert.ok(Math.abs(wrap(south.longitude-north.longitude)-180)<1e-9);
-  assert.match(north.method,/осцулирующий узел/);
+  assert.ok(Math.abs(Math.abs(wrap(south.longitude-north.longitude))-180)<1e-9);
+  assert.match(north.method,/осциллирующий узел/);
+  assert.match(north.method,/Astronomy Engine/);
+  assert.match(north.method,/не прямой Swiss Ephemeris/);
+  assert.match(south.method,/Astronomy Engine/);
 });
 
 test("calculates osculating lunar apogee separately from mean Lilith",()=>{
@@ -29,10 +32,11 @@ test("calculates osculating lunar apogee separately from mean Lilith",()=>{
   assert.ok(Number.isFinite(truth.longitude));
   assert.ok(Number.isFinite(truth.latitude));
   assert.ok(Number.isFinite(truth.speed));
-  assert.match(truth.method,/вектора эксцентриситета/);
+  assert.match(truth.method,/вектору эксцентриситета/);
+  assert.match(truth.method,/Astronomy Engine/);
+  assert.match(truth.method,/не прямой Swiss Ephemeris/);
   assert.notEqual(truth.longitude,mean.longitude);
 });
-
 
 test("keeps interpolated natural lunar apogee and interpolated perigee as distinct Swiss models",()=>{
   const p=calculateGeocentricPositions("2024-04-08T18:00:00Z").positions;
@@ -49,7 +53,7 @@ test("keeps interpolated natural lunar apogee and interpolated perigee as distin
   }
   assert.match(natural.method,/SE_INTP_APOG/);
   assert.match(priapus.method,/SE_INTP_PERG/);
-  assert.match(natural.method,/не средний и не осцулирующий апогей/);
+  assert.match(natural.method,/не средний и не осциллирующий апогей/);
   assert.match(priapus.method,/не просто противоположная точка среднего апогея/);
   assert.notEqual(natural.longitude,mean.longitude);
   assert.notEqual(natural.longitude,osculating.longitude);
