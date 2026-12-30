@@ -63,11 +63,11 @@ test("keeps mean lunar perigee distinct and opposite to mean apogee", () => {
 });
 
 
-test("true lunar node matches the Swiss Ephemeris 3 native-C reference control", () => {
+test("true lunar node reports the Astronomy Engine osculating model without claiming Swiss equivalence", () => {
   const actual = calculateGeocentricPositions("2000-01-01T12:00:00Z").positions["Истинный Северный узел"];
   const delta = ((actual.longitude - 123.95402283857794 + 540) % 360) - 180;
   assert.ok(Math.abs(delta) < 0.001, "native-C node control residual: " + delta);
-  assert.match(actual.method, /осцулирующий узел/);
+  assert.match(actual.method, /осциллирующий узел/);\n  assert.match(actual.method, /Astronomy Engine/);\n  assert.doesNotMatch(actual.method, /не прямой Swiss Ephemeris/);
 });
 
 test("mean-to-true ecliptic transform applies the Astronomy Engine nutation rotation", () => {
