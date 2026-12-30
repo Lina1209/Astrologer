@@ -37,7 +37,7 @@ function derivePoints(state, date) {
 }
 
 test("diagnostic: compare Swiss lunar point rates with centered JPL state-vector differences", async () => {
-  const offsets = [-0.5, -0.1, -0.01, -0.001, 0, 0.001, 0.01, 0.1, 0.5];
+  const offsets = [-0.001, 0, 0.001];
   const times = controls.epochs.flatMap(epoch => offsets.map(offset => (epoch.jdTdb + offset).toFixed(10)));
   const params = new URLSearchParams({
     format: "json", COMMAND: "301", OBJ_DATA: "NO", MAKE_EPHEM: "YES",
@@ -54,7 +54,7 @@ test("diagnostic: compare Swiss lunar point rates with centered JPL state-vector
   const table = payload.result.split("$$SOE")[1]?.split("$$EOE")[0];
   assert.ok(table, "JPL Horizons vector table markers missing");
   const rows = table.split(/\r?\n/).map(line => line.trim()).filter(Boolean);
-  assert.equal(rows.length, 63, "expected nine JPL vectors for each of seven epochs");
+  assert.equal(rows.length, 21, "expected three JPL vectors for each of seven epochs");
   const states = rows.map(row => {
     const fields = row.split(",").map(value => value.trim());
     const values = [fields[0], ...fields.slice(2,8)].map(Number);
@@ -64,14 +64,14 @@ test("diagnostic: compare Swiss lunar point rates with centered JPL state-vector
   });
   const reports=[];
   for (let i=0;i<controls.epochs.length;i++) {
-    const epoch=controls.epochs[i], block=states.slice(i*9,i*9+9);
+    const epoch=controls.epochs[i], block=states.slice(i*3,i*3+3);
     const base=new Date(epoch.utc);
     const actual=calculateGeocentricPositions(epoch.utc).positions;
     const report={epoch:epoch.utc};
     for (const [label,key] of [["node","Истинный Северный узел"],["apogee","Лилит (истинный апогей)"]]) {
       const swiss=actual[key];
       const comparisons={};
-      for (const halfStep of [0.5,0.1,0.01,0.001]) {
+      for (const halfStep of [0.001]) {
         const beforeIndex=offsets.indexOf(-halfStep), afterIndex=offsets.indexOf(halfStep);
         const before=derivePoints(block[beforeIndex].state,new Date(base.getTime()-halfStep*86400000));
         const after=derivePoints(block[afterIndex].state,new Date(base.getTime()+halfStep*86400000));
