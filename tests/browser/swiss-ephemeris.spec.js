@@ -136,6 +136,9 @@ test("production browser loads Swiss Ephemeris WASM and builds a natal chart", a
   await result.locator('svg [data-wheel-planet="Ascendant"]').click();
   await expect(result.locator(".wheel-inspector").last()).toContainText("Ascendant");
   await expect(result.locator(".wheel-inspector")).toContainText("Вопрос для самостоятельного исследования");
+  await result.locator('svg [data-wheel-planet="Солнце"][data-wheel-ring="primary"]').click();
+  await expect(result.locator(".wheel-inspector").last()).toContainText("Традиционные достоинства");
+  await expect(result.locator(".wheel-inspector").last()).toContainText("Цепочка диспозиторов");
 
   // Interpolated lunar apsides must be visible, independently selectable,
   // and resolved to their own interpretation from this natal chart.
@@ -212,12 +215,14 @@ test("production browser loads Swiss Ephemeris WASM and builds a natal chart", a
   await expect(secondSynastrySun).toHaveCount(1);
   await firstSynastrySun.dispatchEvent("click");
   await expect(result.locator(".wheel-inspector").last()).toContainText("Солнце");
-  await expect(result.locator(".wheel-inspector").last().locator("p")).toHaveCount(1);
-  const firstSunReading = await result.locator(".wheel-inspector").last().locator("p").textContent();
+  await expect(result.locator(".wheel-inspector").last()).toContainText("Традиционные достоинства");
+  await expect(result.locator(".wheel-inspector").last()).toContainText("Цепочка диспозиторов");
+  const firstSunReading = await result.locator(".wheel-inspector").last().textContent();
   await secondSynastrySun.dispatchEvent("click");
   await expect(result.locator(".wheel-inspector").last()).toContainText("Солнце · второй круг");
-  await expect(result.locator(".wheel-inspector").last().locator("p")).toHaveCount(1);
-  const secondSunReading = await result.locator(".wheel-inspector").last().locator("p").textContent();
+  await expect(result.locator(".wheel-inspector").last()).toContainText("Традиционные достоинства");
+  await expect(result.locator(".wheel-inspector").last()).toContainText("Цепочка диспозиторов");
+  const secondSunReading = await result.locator(".wheel-inspector").last().textContent();
   expect(secondSunReading).not.toBe(firstSunReading);
 
   await page.locator('[data-mode="transits"]').click();
@@ -248,12 +253,14 @@ test("production browser loads Swiss Ephemeris WASM and builds a natal chart", a
   await expect(natalSunInTransit).toHaveCount(1);
   await transitSun.dispatchEvent("click");
   await expect(transitInspector).toContainText("Солнце");
-  await expect(transitInspector.locator("p")).toHaveCount(1);
-  const transitSunReading = await transitInspector.locator("p").textContent();
+  await expect(transitInspector).toContainText("Традиционные достоинства");
+  await expect(transitInspector).toContainText("Цепочка диспозиторов");
+  const transitSunReading = await transitInspector.textContent();
   await natalSunInTransit.dispatchEvent("click");
   await expect(transitInspector).toContainText("Солнце · второй круг");
-  await expect(transitInspector.locator("p")).toHaveCount(1);
-  const natalSunReading = await transitInspector.locator("p").textContent();
+  await expect(transitInspector).toContainText("Традиционные достоинства");
+  await expect(transitInspector).toContainText("Цепочка диспозиторов");
+  const natalSunReading = await transitInspector.textContent();
   expect(natalSunReading).not.toBe(transitSunReading);
   await expect(result.locator(".export-tools [data-export-chart='svg']")).toHaveCount(2);
   await expect(result.locator(".export-tools [data-export-chart='png']")).toHaveCount(2);
