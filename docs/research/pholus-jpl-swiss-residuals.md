@@ -69,6 +69,35 @@ The velocity residual ranges from approximately 1.22e-8 to 6.01e-7 AU/day. The p
 6. No hard accuracy tolerance should be introduced from these nine samples alone.
 7. Do not modify chart-facing Pholus positions based on this diagnostic alone.
 
+## Separate-file validation path
+
+The official Swiss Ephemeris asteroid-file index now lists the long file at `https://ephe.scryr.io/ephe/ast5/se05145.se1` with a directory timestamp of **16 December 2026 08:31** and size **178 KB**; the short 1500–2100 file is listed alongside it. This gives us a public source for the newer numbered-asteroid path.
+
+The `swe3wasm` guide documents that `load_ephe_files()` can load numbered-asteroid files from a URL, and that numbered asteroids are calculated with `SE_AST_OFFSET + catalogue number`. An isolated comparison script now uses that API to load `ast5/se05145.se1`, calculate both `SE_PHOLUS` and `SE_AST_OFFSET + 5145` at the exact TT epochs in the captured JPL fixture, and report position/velocity residuals for both paths.
+
+Run it through the manual GitHub Actions workflow **Compare Pholus orbit sources** (`.github/workflows/pholus-orbit-source-comparison.yml`). The JSON report is uploaded as a workflow artifact. The workflow is manual because it depends on a remote ephemeris file; it does not alter production chart calculations or assert an accuracy threshold.
+
+## Measured comparison of both Swiss Pholus paths
+
+The isolated workflow successfully loaded `ast5/se05145.se1` from the official public file host and compared both Swiss paths with the same nine JPL Horizons JPL#24 vectors, at the same TT epochs, center, frame, geometric corrections and units.
+
+| Swiss path | Mean position residual | Maximum position residual | Maximum velocity residual |
+|---|---:|---:|---:|
+| Built-in `SE_PHOLUS` (`sepl_18.se3`, old orbit) | 0.0003975599 AU | 0.0011405067 AU | 6.0148759e-7 AU/day |
+| `SE_AST_OFFSET + 5145` (`ast5/se05145.se1`, newer orbit) | 0.0000001376 AU | 0.0000002255 AU | 1.6846356e-8 AU/day |
+
+The newer numbered-asteroid path reduced the maximum position residual by approximately **5,058×** over these nine sampled epochs. Its maximum position residual is about **34 km**; the old built-in path's maximum is about **170,617 km**. This is strong empirical evidence that the newer file is the appropriate Swiss path when matching the captured JPL Horizons solution. It is still a nine-epoch comparison, not a universal accuracy guarantee.
+
+The downloaded file response reported:
+- Last modified: **16 December 2026 08:31:06 GMT**
+- Size: **182,508 bytes**
+- `Access-Control-Allow-Origin`: absent
+- SHA-256: `60ce5a60950d54fab2118541446bf90e8b7eb77a73397ace3610692e264bc704`
+
+Because the file host does not advertise browser CORS access, the published browser app must not fetch this file directly cross-origin. If production adopts the newer path, the verified file must be served from the application's own origin (or another explicitly CORS-enabled host), with a pinned SHA-256 checksum and a visible fallback/source status. No production calculation has been changed yet.
+
+The successful workflow report is available at [GitHub Actions run 52735423519](https://github.com/Lina1209/Astrologer/actions/runs/52735423519) (artifact: `pholus-orbit-source-comparison`, retained for 30 days).
+
 ## Follow-up
 
 - Obtain and load the exact newer `ast5/se05145.se1` file in an isolated validation path, then compare `SE_PHOLUS` against `SE_AST_OFFSET + 5145` at the same UTC epochs.
