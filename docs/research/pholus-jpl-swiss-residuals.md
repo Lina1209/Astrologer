@@ -69,6 +69,14 @@ The velocity residual ranges from approximately 1.22e-8 to 6.01e-7 AU/day. The p
 6. No hard accuracy tolerance should be introduced from these nine samples alone.
 7. Do not modify chart-facing Pholus positions based on this diagnostic alone.
 
+## Separate-file validation path
+
+The official Swiss Ephemeris asteroid-file index now lists the long file at `https://ephe.scryr.io/ephe/ast5/se05145.se1` with a directory timestamp of **16 December 2026 08:31** and size **178 KB**; the short 1500–2100 file is listed alongside it. This gives us a public source for the newer numbered-asteroid path.
+
+The `swe3wasm` guide documents that `load_ephe_files()` can load numbered-asteroid files from a URL, and that numbered asteroids are calculated with `SE_AST_OFFSET + catalogue number`. An isolated comparison script now uses that API to load `ast5/se05145.se1`, calculate both `SE_PHOLUS` and `SE_AST_OFFSET + 5145` at the exact TT epochs in the captured JPL fixture, and report position/velocity residuals for both paths.
+
+Run it through the manual GitHub Actions workflow **Compare Pholus orbit sources** (`.github/workflows/pholus-orbit-source-comparison.yml`). The JSON report is uploaded as a workflow artifact. The workflow is manual because it depends on a remote ephemeris file; it does not alter production chart calculations or assert an accuracy threshold.
+
 ## Follow-up
 
 - Obtain and load the exact newer `ast5/se05145.se1` file in an isolated validation path, then compare `SE_PHOLUS` against `SE_AST_OFFSET + 5145` at the same UTC epochs.
