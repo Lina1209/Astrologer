@@ -372,6 +372,11 @@ test("production browser loads Swiss Ephemeris WASM and builds a natal chart", a
   await expect(result).toContainText("угол карты");
   await expect(result.locator("tr").filter({hasText:"ASC"}).filter({hasText:"угол карты"}).first()).toBeVisible();
   await expect(result.locator("tr").filter({hasText:"DSC"}).filter({hasText:"угол карты"}).first()).toBeVisible();
+  await expect(result.getByRole("heading",{name:"Подробная символическая интерпретация меридианных дирекций"})).toBeVisible();
+  await expect(result.locator('svg[aria-label="Карта меридианных первичных дирекций"]')).toBeVisible();
+  await expect(result.getByRole("heading",{name:"Адресная расшифровка каждой парной дирекции"})).toBeVisible();
+  await expect(result.getByRole("heading",{name:"Адресная расшифровка аспектных дирекций"})).toBeVisible();
+  await expect(result.locator('svg[aria-label="Карта дирекций к ASC и DSC"]')).toBeVisible();
   await expect(result.getByRole("heading",{name:"Адресная расшифровка каждой дирекции OA/OD"})).toBeVisible();
   await expect(result.locator('svg[aria-label="Карта парных дирекций Ptolemy / Placidus-classic"]')).toBeVisible();
   await expect(result.locator('svg[aria-label="Карта аспектных первичных дирекций"]')).toBeVisible();
