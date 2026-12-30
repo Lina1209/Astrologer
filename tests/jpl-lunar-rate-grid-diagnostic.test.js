@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { AstroTime, Rotation_EQJ_ECT, RotateVector } from "astronomy-engine";
+import { AstroTime } from "astronomy-engine";
 import { calculateGeocentricPositions } from "../src/ephemeris.js";
 
 const epochs = [
@@ -28,11 +28,11 @@ function derivePoints(s,date) {
   const h=cross(r,v),hm=norm(h),rm=norm(r),vh=cross(v,h);
   const e={x:vh.x/mu-r.x/rm,y:vh.y/mu-r.y/rm,z:vh.z/mu-r.z/rm};
   const em=norm(e),rot=Rotation_EQJ_ECT(date);
-  const hE=RotateVector(rot,h),eE=RotateVector(rot,e);
+  const hE=h,eE=e;
   const node={x:-hE.y,y:hE.x,z:0},nn=Math.hypot(node.x,node.y);
   const nu={x:node.x/nn,y:node.y/nn,z:0};
   const p=hm*hm/mu,a=p/(1-em*em);
-  const ap=RotateVector(rot,{x:-e.x,y:-e.y,z:-e.z});
+  const ap={x:-e.x,y:-e.y,z:-e.z};
   return {
     node:{longitude:(Math.atan2(node.y,node.x)*180/Math.PI+360)%360,distance:p/(1+dot(eE,nu))},
     apogee:{longitude:(Math.atan2(ap.y,ap.x)*180/Math.PI+360)%360,latitude:Math.atan2(ap.z,Math.hypot(ap.x,ap.y))*180/Math.PI,distance:a*(1+em)}
@@ -44,7 +44,7 @@ async function fetchBatch(batch) {
   const params=new URLSearchParams({
     format:"json",COMMAND:"301",OBJ_DATA:"NO",MAKE_EPHEM:"YES",EPHEM_TYPE:"VECTORS",
     CENTER:"500@399",TLIST:times.map(x=>"'"+x+"'").join(" "),TLIST_TYPE:"JD",TIME_TYPE:"TDB",
-    REF_PLANE:"FRAME",REF_SYSTEM:"ICRF",VEC_CORR:"NONE",VEC_TABLE:"2",OUT_UNITS:"AU-D",CSV_FORMAT:"YES",VEC_LABELS:"YES"
+    REF_PLANE:"ECLIPTIC",VEC_CORR:"NONE",VEC_TABLE:"2",OUT_UNITS:"AU-D",CSV_FORMAT:"YES",VEC_LABELS:"YES"
   });
   let response;
   for(let attempt=0;attempt<3;attempt++){
