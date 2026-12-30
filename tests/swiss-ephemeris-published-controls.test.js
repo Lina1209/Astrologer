@@ -1,3 +1,27 @@
+test("Swiss Ephemeris built-in minor-body data remain finite at four epochs from 1201 to 2399", () => {
+  const bodies = ["Хирон", "Фол", "Церера", "Паллада", "Юнона", "Веста"];
+  const epochs = [
+    "1201-01-01T00:00:00Z",
+    "1600-01-01T00:00:00Z",
+    "2000-01-01T12:00:00Z",
+    "2399-01-01T00:00:00Z"
+  ];
+  for (const instant of epochs) {
+    const result = calculateSwissGeocentricPositionsSync(instant);
+    assert.equal(result.engineVersion, "3.02.00", instant);
+    assert.equal(result.builtInCoverage, "1200–2400 CE", instant);
+    for (const name of bodies) {
+      const point = result.positions[name];
+      assert.ok(point, instant + " missing " + name);
+      for (const field of ["longitude", "latitude", "distance", "speed", "latitudeSpeed", "distanceSpeed"]) {
+        assert.ok(Number.isFinite(point[field]), instant + " " + name + " invalid " + field);
+      }
+      assert.ok(point.longitude >= 0 && point.longitude < 360, instant + " " + name + " longitude");
+      assert.ok(point.latitude >= -90 && point.latitude <= 90, instant + " " + name + " latitude");
+      assert.ok(point.distance > 0, instant + " " + name + " distance");
+    }
+  }
+});
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
