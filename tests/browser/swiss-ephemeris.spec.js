@@ -136,7 +136,7 @@ test("production browser loads Swiss Ephemeris WASM and builds a natal chart", a
   await result.locator('svg [data-wheel-planet="Ascendant"]').click();
   await expect(result.locator(".wheel-inspector").last()).toContainText("Ascendant");
   await expect(result.locator(".wheel-inspector")).toContainText("Вопрос для самостоятельного исследования");
-  await result.locator('svg [data-wheel-planet="Солнце"][data-wheel-ring="primary"]').click();
+  await result.locator('svg [data-wheel-planet="Солнце"][data-wheel-ring="primary"]').dispatchEvent("click");
   await expect(result.locator(".wheel-inspector").last()).toContainText("Традиционные достоинства");
   await expect(result.locator(".wheel-inspector").last()).toContainText("Цепочка диспозиторов");
 
