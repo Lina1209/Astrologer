@@ -186,3 +186,66 @@ test("rejects declinations outside the physical equatorial range", () => {
     geographicLatitude: 40, rightAscensionMC: 0
   }), /экваториальные координаты/);
 });
+
+test("matches an independent equatorial-vector horizon oracle in both hemispheres and all hour-angle quadrants", () => {
+  const normalize = value => ((value % 360) + 360) % 360;
+  const radians = Math.PI / 180;
+  const latitudeCases = [52, -52];
+  const declinationCases = [15, -15];
+  const hourAngleOffsets = [-135, -45, 45, 135];
+
+  for (const latitude of latitudeCases) {
+    for (const declination of declinationCases) {
+      for (const offset of hourAngleOffsets) {
+        const ramc = 350;
+        const ra = normalize(ramc + offset);
+        const phi = latitude * radians;
+        const delta = declination * radians;
+        const alpha = ra * radians;
+        const zenithRa = ramc * radians;
+
+        // Independent vector-dot-product oracle: object direction · local zenith.
+        const objectVector = [
+          Math.cos(delta) * Math.cos(alpha),
+          Math.cos(delta) * Math.sin(alpha),
+          Math.sin(delta)
+        ];
+        const zenithVector = [
+          Math.cos(phi) * Math.cos(zenithRa),
+          Math.cos(phi) * Math.sin(zenithRa),
+          Math.sin(phi)
+        ];
+        const sinAltitude = objectVector.reduce(
+          (sum, value, index) => sum + value * zenithVector[index], 0
+        );
+        const expectedAltitude = Math.asin(
+          Math.max(-1, Math.min(1, sinAltitude))
+        ) / radians;
+
+        const result = placidianAspectRaySemiArc({
+          aspectRay: { rightAscension: ra, declination },
+          promissorEquatorial: { declination: 0 },
+          geographicLatitude: latitude,
+          rightAscensionMC: ramc
+        });
+
+        assert.equal(result.status, "ok",
+          `latitude=${latitude}, declination=${declination}, offset=${offset}`);
+        assert.ok(Math.abs(result.altitude - expectedAltitude) < 1e-9,
+          "altitude must match independent vector oracle");
+        assert.equal(result.aspectRaySide,
+          expectedAltitude > 0 ? "above-horizon" : "below-horizon");
+        assert.equal(result.selectedSemiArc,
+          expectedAltitude > 0 ? "diurnal" : "nocturnal");
+        const expectedAD = Math.asin(
+          Math.tan(phi) * Math.tan(delta)
+        ) / radians;
+        assert.ok(Math.abs(result.ascensionalDifference - expectedAD) < 1e-10);
+        const expectedSemiArc = expectedAltitude > 0
+          ? 90 + expectedAD : 90 - expectedAD;
+        assert.ok(Math.abs(result.semiArc - expectedSemiArc) < 1e-10);
+        assert.equal(result.rightAscensionOffsetFromMC, offset);
+      }
+    }
+  }
+});
