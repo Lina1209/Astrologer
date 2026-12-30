@@ -101,5 +101,5 @@ test("welcome notice accurately distinguishes available Placidus houses from unv
 
 test("unknown-time natal aspect rows match all seven table columns and preserve motion metadata",()=>{
   assert.match(html,/const aspectRows=detailedAspects\.map\(item=>[\s\S]{0,500}item\.motion\|\|\"Фаза не определена\"[\s\S]{0,300}item\.orbChangeDegPerDay\.toFixed\(5\)/);
-  assert.match(html,/<th>Объект A<\\/th><th>Аспект<\\/th><th>Объект B<\\/th><th>Орбис<\\/th><th>Динамика<\\/th><th>Изменение орбиса<\\/th><th>Символическое чтение<\\/th>/);
+  assert.ok(html.includes("<th>Объект A</th><th>Аспект</th><th>Объект B</th><th>Орбис</th><th>Динамика</th><th>Изменение орбиса</th><th>Символическое чтение</th>"));
 });
