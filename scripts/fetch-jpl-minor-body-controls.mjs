@@ -2,7 +2,7 @@ import { mkdir, writeFile } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 import { swissEphemeris } from "../src/swiss-ephemeris.js";
 
-const API_URL = "https://ssd-api.jpl.nasa.gov/api/horizons.api";
+const API_URL = "https://ssd.jpl.nasa.gov/api/horizons.api";
 const OUTPUT = resolve(process.argv[2] || "tests/fixtures/jpl-horizons-minor-body-controls.json");
 const UTC_EPOCHS = Object.freeze([
   "1900-01-01T00:00:00Z",
