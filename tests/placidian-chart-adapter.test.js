@@ -105,8 +105,8 @@ test("retained ecliptic latitude uses the body's actual local-sphere quadrant, n
   const aspectRows = [...aspectResult.directions, ...aspectResult.unsupported];
   const converse = aspectRows.find(item =>
     item.direction === "converse" &&
-    item.promissor === "Вторая точка" &&
-    item.significator === "Высокая широта"
+    item.promissor === "Высокая широта" &&
+    item.significator === "Вторая точка"
   );
   assert.ok(converse);
   assert.equal(converse.quadrant, 4);
