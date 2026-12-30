@@ -6,14 +6,16 @@ import jplMoonControls from "./fixtures/jpl-horizons-moon-geocentric-vectors.js"
 
 const wrap=(x)=>((x+540)%360)-180;
 
-test("adds mean lunar apogee with Meeus inclination projection",()=>{
+test("uses Swiss Ephemeris SE_MEAN_APOG for the mean lunar apogee",()=>{
   const p=calculateGeocentricPositions("2000-01-01T12:00:00Z").positions["Лилит (средний апогей)"];
   assert.ok(Number.isFinite(p.longitude));
   assert.ok(p.longitude>=0&&p.longitude<360);
   assert.ok(Number.isFinite(p.latitude));
   assert.ok(Math.abs(p.longitude-263.47)<0.15);
   assert.ok(Math.abs(p.latitude-3.42)<0.15);
-  assert.match(p.method,/Swiss Ephemeris/);
+  assert.match(p.method,/SE_MEAN_APOG/);
+  assert.match(p.method,/Swiss Ephemeris 3\.02\.00/);
+  assert.equal(p.speed, 0, "Swiss Ephemeris mean apogee has zero instantaneous speed by definition");
 });
 
 test("calculates true osculating lunar nodes as opposite points",()=>{
@@ -40,7 +42,7 @@ test("calculates osculating lunar apogee separately from mean Lilith",()=>{
   assert.notEqual(truth.longitude,mean.longitude);
 });
 
-test("keeps interpolated natural lunar apogee and interpolated perigee as distinct Swiss models",()=>{
+test("keeps Swiss interpolated natural apogee and perigee as distinct Moshier-derived models",()=>{
   const p=calculateGeocentricPositions("2024-04-08T18:00:00Z").positions;
   const natural=p["Лилит (интерполированный естественный апогей)"];
   const priapus=p["Приап (интерполированный лунный перигей)"];
@@ -57,6 +59,8 @@ test("keeps interpolated natural lunar apogee and interpolated perigee as distin
   assert.match(priapus.method,/SE_INTP_PERG/);
   assert.match(natural.method,/не средний и не осциллирующий апогей/);
   assert.match(priapus.method,/не просто противоположная точка среднего апогея/);
+  assert.match(natural.method,/Swiss Ephemeris 3\.02\.00/);
+  assert.match(priapus.method,/Swiss Ephemeris 3\.02\.00/);
   assert.notEqual(natural.longitude,mean.longitude);
   assert.notEqual(natural.longitude,osculating.longitude);
   assert.notEqual(priapus.longitude,(mean.longitude+180)%360);
