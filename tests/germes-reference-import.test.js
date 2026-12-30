@@ -3,13 +3,13 @@ import assert from "node:assert/strict";
 import { parseGermesReferenceJSON, validateGermesReference } from "../src/germes-reference-import.js";
 function fixture(){return {
  schemaVersion:1,
- reference:{software:"GERMES",version:"2.43",sourceFile:"control.csv",capturedAt:"2026-12-28T12:00:00Z"},
+ reference:{software:"GERMES",version:"2.43",sourceFile:"SYNTHETIC_TEST_FIXTURE_NOT_A_GERMES_EXPORT.json",capturedAt:"2026-12-29T00:00:00Z",notes:"SYNTHETIC TEST DATA ONLY; not measured in GERMES 2.43; importer schema test only."},
  settings:{dateLocal:"2000-01-01",timeLocal:"12:00:00",timeZone:"Europe/Zurich",utcOffset:"+01:00",daylightSaving:false,latitudeDeg:47.38,longitudeDeg:8.55,zodiac:"tropical",ayanamsha:null,center:"geocentric",houseSystem:"P",nodeType:"true",apogeeType:"mean",deltaTSource:"GERMES"},
  epochs:{jdUT:2451545,jdTT:2451545.0007},
  positions:{Sun:{longitudeDeg:280.3689,latitudeDeg:0,longitudeSpeedDegPerDay:1.019}},
  angles:{ascendantDeg:36.8,midheavenDeg:279.6,vertexDeg:0,armcDeg:280,houseCuspsDeg:Array(12).fill(0)}
 };}
-test("accepts populated provenance-labelled GERMES 2.43 snapshot",()=>{const p=parseGermesReferenceJSON(JSON.stringify(fixture()));assert.equal(p.provenance.version,"2.43");assert.ok(p.populatedValues>0);assert.equal(p.missingValues,0);});
+test("accepts a synthetic schema fixture for importer validation only (not an accuracy reference)",()=>{const p=parseGermesReferenceJSON(JSON.stringify(fixture()));assert.equal(p.provenance.version,"2.43");assert.match(p.provenance.sourceFile,/SYNTHETIC_TEST_FIXTURE/);assert.ok(p.populatedValues>0);assert.equal(p.missingValues,0);});
 test("deep-freezes imported nested reference data", () => {
  const parsed=parseGermesReferenceJSON(JSON.stringify(fixture()));
  assert.equal(Object.isFrozen(parsed.document),true);

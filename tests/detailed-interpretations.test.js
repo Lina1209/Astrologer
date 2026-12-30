@@ -28,6 +28,18 @@ test("placement interpretation combines actual planet, sign, house and retrograd
  assert.match(result[2].text,/не физическое тело/);
 });
 
+test("interpolated lunar apogee and Priapus have distinct, method-specific readings",()=> {
+ const result=interpretDetailedPlacements({positions:{
+  "Лилит (интерполированный естественный апогей)":{longitude:42},
+  "Приап (интерполированный лунный перигей)":{longitude:222}
+ },cusps:[]});
+ assert.equal(result.length,2);
+ assert.match(result[0].text,/интерполированный естественный лунный апогей/);
+ assert.match(result[0].text,/не совпадающая с осциллирующим апогеем/);
+ assert.match(result[1].text,/интерполированный естественный лунный перигей/);
+ assert.match(result[1].text,/не считать его средним перигеем/);
+});
+
 test("placement interpretation does not invent a house when cusps are absent",()=>{
  const [item]=interpretDetailedPlacements({positions:{"Луна":{longitude:42}},cusps:[]});
  assert.equal(item.house,null);

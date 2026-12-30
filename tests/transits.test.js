@@ -15,7 +15,7 @@ test("calculates transit positions and transit-to-natal conjunctions from epheme
   assert.equal(result.engineVersion, current.engineVersion);
   assert.match(result.ephemeris, /DE441-derived/);
   assert.equal(result.builtInCoverage, "1200–2400 CE");
-  assert.equal(Object.keys(result.positions).length, 24);
+  assert.equal(Object.keys(result.positions).length, 26);
   assert.ok(result.aspects.length >= 12);
   assert.ok(result.aspects.every(a => Number.isFinite(a.orb) && a.orb >= 0));
   assert.ok(result.aspects.some(a => a.transitPlanet === "Солнце" && a.natalPlanet === "Солнце" && a.name === "Соединение"));

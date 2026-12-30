@@ -47,6 +47,8 @@ const ADDITIONAL_BODIES = Object.freeze([
   ["Истинный Северный узел", "SE_TRUE_NODE"],
   ["Лилит (средний апогей)", "SE_MEAN_APOG"],
   ["Лилит (истинный апогей)", "SE_OSCU_APOG"],
+  ["Лилит (интерполированный естественный апогей)", "SE_INTP_APOG"],
+  ["Приап (интерполированный лунный перигей)", "SE_INTP_PERG"],
   ["Хирон", "SE_CHIRON"],
   ["Фол", "SE_PHOLUS"],
   ["Церера", "SE_CERES"],
@@ -120,9 +122,18 @@ function calculatePoint(engine, jdUT, body, name) {
       + (result.serr ? " " + result.serr : "")
     );
   }
+  if ((result.retflag & engine.SEFLG_SPEED) === 0) {
+    throw new Error("Swiss Ephemeris не подтвердил расчёт скоростей для «" + name + "».");
+  }
   const [longitude, latitude, distance, speed, latitudeSpeed, distanceSpeed] = result.xx;
-  if (![longitude, latitude, distance, speed].every(Number.isFinite)) {
-    throw new Error("Swiss Ephemeris вернул некорректные координаты для «" + name + "».");
+  if (![longitude, latitude, distance, speed, latitudeSpeed, distanceSpeed].every(Number.isFinite)) {
+    throw new Error("Swiss Ephemeris вернул неполные координаты или скорости для «" + name + "».");
+  }
+  if (latitude < -90 || latitude > 90) {
+    throw new RangeError("Swiss Ephemeris вернул широту вне физического диапазона для «" + name + "»: " + latitude);
+  }
+  if (distance <= 0) {
+    throw new RangeError("Swiss Ephemeris вернул неположительное расстояние для «" + name + "»: " + distance);
   }
   return Object.freeze({
     longitude: ((longitude % 360) + 360) % 360,
@@ -214,7 +225,8 @@ export function calculateSwissHousesSync(input, latitude, longitude, houseSystem
   const ascendant = angles[engine.SE_ASC];
   const midheaven = angles[engine.SE_MC];
   const vertex = angles[engine.SE_VERTEX];
-  if (![ascendant, midheaven].every(Number.isFinite)) {
+  const ramc = angles[engine.SE_ARMC];
+  if (![ascendant, midheaven, ramc].every(Number.isFinite)) {
     throw new Error("Swiss Ephemeris вернул некорректные углы карты.");
   }
   return Object.freeze({
@@ -230,7 +242,7 @@ export function calculateSwissHousesSync(input, latitude, longitude, houseSystem
     angles: Object.freeze({
       ascendant,
       midheaven,
-      ramc: angles[engine.SE_ARMC],
+      ramc,
       descendant: (ascendant + 180) % 360,
       imumCoeli: (midheaven + 180) % 360,
       vertex: Number.isFinite(vertex) ? vertex : null
