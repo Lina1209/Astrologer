@@ -1,5 +1,6 @@
 import { mkdir, writeFile } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
+import { createHash } from "node:crypto";
 import { swissEphemeris } from "../src/swiss-ephemeris.js";
 
 const FIXTURE_PATH = resolve("tests/fixtures/jpl-horizons-minor-body-controls.json");
@@ -68,7 +69,8 @@ async function main() {
     lastModified: fileResponse.headers.get("last-modified"),
     accessControlAllowOrigin: fileResponse.headers.get("access-control-allow-origin")
   };
-  await fileResponse.arrayBuffer();
+  const fileBytes = Buffer.from(await fileResponse.arrayBuffer());
+  remoteFileMetadata.sha256 = createHash("sha256").update(fileBytes).digest("hex");
 
   const loadedResult = await swissEphemeris.load_ephe_files([FILE_NAME], BASE_URL);
   const loaded = loadedResult.loaded || [];
