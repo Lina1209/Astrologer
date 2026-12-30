@@ -27,7 +27,7 @@ function derivePoints(s,date) {
   const r={x:s.x,y:s.y,z:s.z},v={x:s.vx,y:s.vy,z:s.vz};
   const h=cross(r,v),hm=norm(h),rm=norm(r),vh=cross(v,h);
   const e={x:vh.x/mu-r.x/rm,y:vh.y/mu-r.y/rm,z:vh.z/mu-r.z/rm};
-  const em=norm(e),rot=Rotation_EQJ_ECT(date);
+  const em=norm(e);
   const hE=h,eE=e;
   const node={x:-hE.y,y:hE.x,z:0},nn=Math.hypot(node.x,node.y);
   const nu={x:node.x/nn,y:node.y/nn,z:0};
