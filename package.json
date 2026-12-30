@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node --test",
+    "test": "node --check scripts/fetch-jpl-minor-body-controls.mjs && node --test",
     "build": "vite build",
     "test:browser": "playwright test",
     "preview": "vite preview",
