@@ -21,7 +21,7 @@ const cross=(a,b)=>({x:a.y*b.z-a.z*b.y,y:a.z*b.x-a.x*b.z,z:a.x*b.y-a.y*b.x});
 const dot=(a,b)=>a.x*b.x+a.y*b.y+a.z*b.z;
 const norm=a=>Math.hypot(a.x,a.y,a.z);
 const wrap=x=>((x+540)%360)-180;
-const mu=403503.24187*86400*86400/(149597870.7**3);
+const mu=3.98600448e14*(1+1/81.30056907419062)/(149597870700**3)*86400**2;
 
 function derivePoints(s,date) {
   const r={x:s.x,y:s.y,z:s.z},v={x:s.vx,y:s.vy,z:s.vz};
