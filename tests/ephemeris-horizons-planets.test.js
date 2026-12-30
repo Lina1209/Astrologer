@@ -16,7 +16,7 @@ const BODY_NAMES = Object.freeze({
   Neptune: "Нептун",
   Pluto: "Плутон"
 });
-const TOLERANCE_DEG = fixture.initialToleranceDegrees;
+const TOLERANCE_DEG = fixture.maximumResidualToleranceDegrees;
 const signedDifference = (actual, expected) =>
   ((actual - expected + 540) % 360) - 180;
 
