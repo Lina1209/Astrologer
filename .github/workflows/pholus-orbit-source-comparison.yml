@@ -1,0 +1,37 @@
+name: Compare Pholus orbit sources
+
+on:
+  workflow_dispatch:
+    inputs:
+      ephemeris_base_url:
+        description: Base URL containing the official ast5/se05145.se1 file
+        required: false
+        default: https://ephe.scryr.io/ephe/
+
+permissions:
+  contents: read
+
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out main
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install project dependencies
+        run: npm install --ignore-scripts
+      - name: Compare built-in and numbered Pholus ephemerides with JPL
+        run: node scripts/compare-pholus-orbit-sources.mjs artifacts/pholus-orbit-source-comparison.json
+        env:
+          PHOLUS_EPHEMERIS_BASE_URL: ${{ inputs.ephemeris_base_url }}
+      - name: Upload comparison report
+        uses: actions/upload-artifact@v4
+        with:
+          name: pholus-orbit-source-comparison
+          path: artifacts/pholus-orbit-source-comparison.json
+          if-no-files-found: error
+          retention-days: 30
