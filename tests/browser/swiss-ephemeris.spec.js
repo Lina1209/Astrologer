@@ -5,7 +5,7 @@ async function expectPrimarySunInterpretation(result, wheel) {
   const sun = wheel.locator('[data-wheel-planet="Солнце"][data-wheel-ring="primary"]');
   await expect(sun).toHaveCount(1);
   await sun.dispatchEvent("click");
-  const inspector = result.locator(".wheel-inspector").last();
+  const inspector = wheel.locator("xpath=following-sibling::*[1][contains(@class, 'wheel-inspector')]");
   await expect(inspector).toContainText("Солнце");
   await expect(inspector).toContainText("Традиционные достоинства");
   await expect(inspector).toContainText("Цепочка диспозиторов");
