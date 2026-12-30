@@ -400,6 +400,19 @@ test("production browser loads Swiss Ephemeris WASM and builds a natal chart", a
   await expect(result.locator(".wheel-inspector").last()).toContainText("Парс Фортуны");
   await expect(result.locator(".wheel-inspector").last()).toContainText("не обещание богатства");
 
+  // Traditional dignity/dispositor/reception details must be resolved from
+  // each return/directed chart itself, not only from natal, synastry or transit.
+  for (const chartTitle of ["Соляр", "Лунар", "Солнечная дуга"]) {
+    const chart = result.locator('svg[data-wheel-chart="'+chartTitle+'"]');
+    const sun = chart.locator('[data-wheel-planet="Солнце"][data-wheel-ring="primary"]');
+    await expect(sun).toHaveCount(1);
+    await sun.dispatchEvent("click");
+    const inspector = result.locator(".wheel-inspector").last();
+    await expect(inspector).toContainText("Традиционные достоинства");
+    await expect(inspector).toContainText("Цепочка диспозиторов");
+    await expect(inspector).toContainText("Рецепции по достоинствам");
+  }
+
   // All three return charts and their separate interpretations survive archive reopen.
   await result.locator("[data-save-chart]").click();
   await expect(result.locator("[data-save-chart]")).toContainText("Сохранено в архиве");
