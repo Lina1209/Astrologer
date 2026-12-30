@@ -5,10 +5,19 @@ import {
   calculateSwissTrueObliquity,
   calculateSwissGeocentricPositions,
   calculateSwissHouses,
-  loadSwissEphemerisFilesForRange
+  loadSwissEphemerisFilesForRange,
+  getPholusEphemerisStatus
 } from "../src/swiss-ephemeris.js";
 
 const instant = "2026-12-11T12:00:00Z";
+
+test("reports the built-in Pholus fallback in a Node-only test runtime", () => {
+  const status = getPholusEphemerisStatus();
+  assert.equal(status.loaded, false);
+  assert.equal(status.source, "built-in");
+  assert.equal(status.reason, "server-or-test-runtime");
+  assert.match(status.description, /старая орбита/);
+});
 
 test("initializes the official Swiss Ephemeris 3.02.00 WASM build", async () => {
   const engine = await initializeSwissEphemeris();
