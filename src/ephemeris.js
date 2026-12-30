@@ -53,6 +53,8 @@ function meanAscendingNode(date) {
 }
 const wrapSigned = angle => ((angle + 180) % 360 + 360) % 360 - 180;
 const DEG = Math.PI / 180;
+const AU_KM = 149597870.7;
+const MU_EARTH_MOON_AU_DAY2 = 403503.24187 * 86400 * 86400 / (AU_KM ** 3);
 
 function meanLunarApogee(date) {
   const jdTT = 2451545.0 + new AstroTime(date).tt;
