@@ -407,7 +407,7 @@ test("production browser loads Swiss Ephemeris WASM and builds a natal chart", a
     const sun = chart.locator('[data-wheel-planet="Солнце"][data-wheel-ring="primary"]');
     await expect(sun).toHaveCount(1);
     await sun.dispatchEvent("click");
-    const inspector = result.locator(".wheel-inspector").last();
+    const inspector = chart.locator("xpath=following-sibling::*[1][contains(@class, 'wheel-inspector')]");
     await expect(inspector).toContainText("Традиционные достоинства");
     await expect(inspector).toContainText("Цепочка диспозиторов");
     await expect(inspector).toContainText("Рецепции по достоинствам");
