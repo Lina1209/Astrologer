@@ -8,7 +8,7 @@ const DEG = Math.PI / 180;
 // AD = asin(tan(latitude) * tan(declination)).
 function declinationFromPublishedAD(adDeg, latitudeDeg) {
   return Math.atan(
-    Math.tan(adDeg * DEG) / Math.tan(latitudeDeg * DEG)
+    Math.sin(adDeg * DEG) / Math.tan(latitudeDeg * DEG)
   ) / DEG;
 }
 
