@@ -91,6 +91,7 @@ function hypotheticalSelenaH56(date) {
 
 function cross(a,b){return {x:a.y*b.z-a.z*b.y,y:a.z*b.x-a.x*b.z,z:a.x*b.y-a.y*b.x};}
 function lunarOsculatingPoints(date) {
+  // This state vector is supplied by Astronomy Engine, not Swiss Ephemeris.
   const state=GeoMoonState(date);
   const r={x:state.x,y:state.y,z:state.z},v={x:state.vx,y:state.vy,z:state.vz};
   const rmag=Math.hypot(r.x,r.y,r.z);
@@ -221,11 +222,11 @@ export function calculateGeocentricPositions(input) {
   const methods = {
     "Северный узел": "средний лунный узел по Swiss Ephemeris 3.02.00",
     "Южный узел": "Точка, противоположная среднему северному узлу Swiss Ephemeris 3.02.00",
-    "Истинный Северный узел": "Истинный осцулирующий узел Луны по Swiss Ephemeris 3.02.00",
-    "Истинный Южный узел": "Точка, противоположная истинному осцулирующему узлу Луны Swiss Ephemeris 3.02.00",
+    "Истинный Северный узел": "Истинный осциллирующий узел Луны: вектор состояния GeoMoonState и поворот Rotation_EQJ_ECT из Astronomy Engine; производная двухтельная геометрия, не прямой Swiss Ephemeris SE_TRUE_NODE",
+    "Истинный Южный узел": "Точка, противоположная истинному осциллирующему узлу, полученному из GeoMoonState Astronomy Engine",
+    "Лилит (истинный апогей)": "Осциллирующий лунный апогей: вектор состояния GeoMoonState и поворот Rotation_EQJ_ECT из Astronomy Engine; направление противоположно вектору эксцентриситета, не прямой Swiss Ephemeris SE_OSCU_APOG",
     "Лилит (средний апогей)": "Средний лунный апогей SE_MEAN_APOG по Swiss Ephemeris 3.02.00",
-    "Лилит (истинный апогей)": "Осцулирующий лунный апогей SE_OSCU_APOG по Swiss Ephemeris 3.02.00, направление вектора эксцентриситета",
-    "Лилит (интерполированный естественный апогей)": "Интерполированный естественный лунный апогей SE_INTP_APOG по Swiss Ephemeris 3.02.00; отдельная модель, не средний и не осцулирующий апогей",
+    "Лилит (интерполированный естественный апогей)": "Интерполированный естественный лунный апогей SE_INTP_APOG по Swiss Ephemeris 3.02.00; отдельная модель, не средний и не осциллирующий апогей",
     "Приап (интерполированный лунный перигей)": "Интерполированный лунный перигей SE_INTP_PERG по Swiss Ephemeris 3.02.00; отдельная модель, не просто противоположная точка среднего апогея"
   };
   for (const [name, method] of Object.entries(methods)) {
@@ -248,7 +249,8 @@ export function calculateGeocentricPositions(input) {
     limitations: Object.freeze([
       "Дома и углы карты рассчитываются отдельным модулем.",
       "Для дат вне встроенного диапазона 1200–2400 CE необходимо предварительно загрузить соответствующие официальные эфемеридные файлы .se3.",
-      "Селена h56 — гипотетическая точка по опубликованным орбитальным элементам, а не физическое небесное тело."
+      "Селена h56 — гипотетическая точка по опубликованным орбитальным элементам, а не физическое небесное тело.",
+      "Истинные осциллирующие лунные узлы и апогей в этой сборке получаются из вектора состояния Astronomy Engine, а не из прямого вызова Swiss Ephemeris; точное совпадение с SE_TRUE_NODE/SE_OSCU_APOG не заявляется."
     ])
   });
 }
