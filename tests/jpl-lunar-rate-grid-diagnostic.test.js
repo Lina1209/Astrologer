@@ -17,7 +17,13 @@ const epochs = [
   "2089-12-12T00:00:00Z","2096-04-28T12:00:00Z","2100-09-14T06:00:00Z"
 ];
 const offsets=[-0.0001,0,0.0001];
-const jdTdbApprox=iso=>2451545+new AstroTime(new Date(iso)).tt;
+const jdTdbApprox=iso=>{
+  const date=new Date(iso),second=date.getUTCSeconds()+date.getUTCMilliseconds()/1000;
+  const jd=swissEphemeris.utc_to_jd(date.getUTCFullYear(),date.getUTCMonth()+1,date.getUTCDate(),date.getUTCHours(),date.getUTCMinutes(),second,swissEphemeris.SE_GREG_CAL);
+  assert.notEqual(jd.retflag,swissEphemeris.ERR,"Swiss TT conversion for JPL TDB epoch");
+  // Horizons accepts TDB; Swiss supplies the matching TT. TDB-TT is only milliseconds.
+  return jd.dret[0];
+};
 const cross=(a,b)=>({x:a.y*b.z-a.z*b.y,y:a.z*b.x-a.x*b.z,z:a.x*b.y-a.y*b.x});
 const dot=(a,b)=>a.x*b.x+a.y*b.y+a.z*b.z;
 const norm=a=>Math.hypot(a.x,a.y,a.z);
