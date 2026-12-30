@@ -68,10 +68,30 @@ test("switching from unknown-time natal mode to moment mode re-enables the time 
 });
 
 
-test("restoring an archived chart synchronizes the enabled birth time field before submit", () => {
-  assert.match(html, /document\.getElementById\("unknownTime"\)\.checked=false;\s*syncUnknownTimeControl\(\);\s*document\.getElementById\("chartForm"\)\.requestSubmit\(\);/);
+test("opening an archived calculation restores its saved snapshot without silently recalculating", () => {
+  assert.match(html, /data-view-chart/);
+  assert.match(html, /Это сохранённый снимок исходного расчёта/);
+  assert.match(html, /record\.snapshot\.reportText/);
+  assert.doesNotMatch(html, /data-view-chart[\s\S]{0,1500}requestSubmit\(\)/);
 });
 
+
+test("progression and return archive records retain their own calculated chart geometry", () => {
+  assert.match(html, /latitude:latitudeText\?Number\(latitudeText\):null,longitude:longitudeText\?Number\(longitudeText\):null/);
+  assert.match(html, /angles:progressedHouses\?\{Asc:progressedHouses\.ascendant,Desc:progressedHouses\.descendant,MC:progressedHouses\.midheaven,IC:progressedHouses\.imumCoeli/);
+  assert.match(html, /cusps,aspects:findAspects\(progression\.positions\)/);
+  assert.match(html, /latitude:returnLatitude,longitude:returnLongitude,houseSystem:solarHouses\.houseSystem/);
+  assert.match(html, /positions:solar\.positions,angles:\{Asc:solarHouses\.ascendant,Desc:solarHouses\.descendant,MC:solarHouses\.midheaven,IC:solarHouses\.imumCoeli/);
+  assert.match(html, /cusps:solarHouses\.cusps,aspects:solarAspects/);
+});
+
+test("dynamic archive records store the actual calculated positions for each mode", () => {
+  assert.match(html, /name:"Вторичные прогрессии[^;]+instant:progression\.progressedInstant,positions:progression\.positions/);
+  assert.match(html, /name:"Транзиты[^;]+instant:transit\.instant,positions:transit\.positions/);
+  assert.match(html, /name:"Синастрия[^;]+positions:Object\.fromEntries\(\[\.\.\.Object\.entries\(result\.positions\)[\s\S]{0,220}Object\.entries\(chartB\.positions\)/);
+  assert.match(html, /name:"Соляр, лунар и солнечная дуга[^;]+instant:solar\.instant,positions:solar\.positions/);
+  assert.match(html, /name:"Первичные дирекции[^;]+positions:result\.positions,angles:\{Asc:houses\.ascendant,MC:houses\.midheaven\}/);
+});
 
 test("welcome notice accurately distinguishes available Placidus houses from unvalidated full primary directions", () => {
   assert.match(html, /Placidus также можно выбрать для расчёта домов на поддерживаемых широтах/);

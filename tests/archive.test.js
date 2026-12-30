@@ -168,3 +168,30 @@ test("rejects malformed calculation metadata without changing an existing archiv
  }
  assert.deepEqual(listArchivedCharts(s).map(item=>item.id),["stable"]);
 });
+
+test("preserves a validated report and each chart SVG in calculation snapshots",()=>{
+ const s=memoryStorage();
+ const snapshot={mode:"returns",reportText:"Соляр · Лунар · Солнечная дуга",charts:[
+  {title:"Соляр",svg:'<svg viewBox="0 0 10 10"><circle cx="5" cy="5" r="2"/></svg>'},
+  {title:"Лунар",svg:'<svg viewBox="0 0 10 10"><path d="M0 0L10 10"/></svg>'}
+ ]};
+ const saved=saveArchivedChart({...chart("snapshot"),snapshot},s)[0];
+ assert.deepEqual(saved.snapshot,snapshot);
+ const restored=importArchive(exportArchive(s),{storage:memoryStorage()})[0];
+ assert.deepEqual(restored.snapshot,snapshot);
+});
+test("rejects malformed or oversized calculation snapshots without altering archive",()=>{
+ const s=memoryStorage();saveArchivedChart(chart("stable"),s);
+ const invalid=[
+  {mode:"invented",reportText:"x",charts:[]},
+  {mode:"returns",reportText:"x",charts:[{title:"bad",svg:"<script>"}]},
+  {mode:"returns",reportText:"x",charts:[{title:"",svg:"<svg></svg>"}]},
+  {mode:"returns",reportText:"x".repeat(200001),charts:[]},
+  {mode:"returns",reportText:"x",charts:Array.from({length:21},(_,i)=>({title:"Карта "+i,svg:"<svg></svg>"}))}
+ ];
+ for(const snapshot of invalid){
+  const payload=JSON.stringify({schema:"astrologer-chart-archive",version:1,items:[{...chart("bad"),snapshot}]});
+  assert.throws(()=>importArchive(payload,{storage:s}));
+ }
+ assert.deepEqual(listArchivedCharts(s).map(item=>item.id),["stable"]);
+});

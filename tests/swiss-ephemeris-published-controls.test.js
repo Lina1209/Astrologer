@@ -80,3 +80,89 @@ test("all Swiss Ephemeris planetary and built-in minor-body vectors include fini
     assert.match(point.method, /SEFLG_SPEED/, name + " method must identify speed calculation");
   }
 });
+
+
+// Printed Astronomical Almanac 2016 values, quoted in Appendix D of the
+// official Swiss Ephemeris 3.02.00 manual. Expected coordinates below are
+// converted from the Almanac's printed sexagesimal RA/Dec, not copied from
+// the manual's more precise swetest output. Tolerances reflect the Almanac's
+// displayed rounding. The supplied UT Julian days correspond to the printed
+// TT epochs and Delta-T values documented in Appendix D.
+test("reproduces printed Astronomical Almanac 2016 Mars and Venus controls", () => {
+  const flags = swissEphemeris.SEFLG_SWIEPH |
+    swissEphemeris.SEFLG_SPEED |
+    swissEphemeris.SEFLG_EQUATORIAL;
+  const cases = [
+    {
+      name: "Mars 2016-10-25 00:00 TT",
+      jdUT: 2457686.499207094,
+      // AA: 19h 23m 24.488s, −24° 07′ 29.03″
+      raDeg: 290.85203333333334,
+      decDeg: -24.124730555555555,
+      raToleranceArcsec: 0.008,
+      decToleranceArcsec: 0.006
+    },
+    {
+      name: "Venus 2016-04-17 12:01:08 TT",
+      jdUT: 2457495.999997064,
+      // AA: 0h 55m 53.8912s, +4° 23′ 25.333″
+      raDeg: 13.974546666666665,
+      decDeg: 4.390370277777778,
+      raToleranceArcsec: 0.0016,
+      decToleranceArcsec: 0.0006
+    }
+  ];
+  for (const control of cases) {
+    const result = swissEphemeris.calc_ut(
+      control.jdUT,
+      control.name.startsWith("Mars")
+        ? swissEphemeris.SE_MARS
+        : swissEphemeris.SE_VENUS,
+      flags
+    );
+    assert.notEqual(result.retflag, swissEphemeris.ERR, control.name + ": " + result.serr);
+    const raResidualArcsec = Math.abs(result.xx[0] - control.raDeg) * 3600;
+    const decResidualArcsec = Math.abs(result.xx[1] - control.decDeg) * 3600;
+    assert.ok(raResidualArcsec <= control.raToleranceArcsec,
+      control.name + " RA residual exceeds printed Almanac precision: " + raResidualArcsec + " arcsec");
+    assert.ok(decResidualArcsec <= control.decToleranceArcsec,
+      control.name + " declination residual exceeds printed Almanac precision: " + decResidualArcsec + " arcsec");
+    assert.ok(Number.isFinite(result.xx[3]), control.name + " RA speed must be finite");
+  }
+});
+
+// Internal consistency check only: compare Swiss Ephemeris' analytic speed
+// components with a centered finite difference of the same engine around the
+// epoch. This can catch speed/sign/unit wiring defects, but is not an external
+// accuracy benchmark because all three positions come from Swiss Ephemeris.
+test("analytic Swiss speeds agree with centered finite differences for planets and lunar points", () => {
+  const epoch = Date.parse("2026-06-15T12:00:00Z");
+  const halfStepDays = 1 / 144; // ten minutes on either side
+  const halfStepMs = halfStepDays * 86400000;
+  const before = calculateSwissGeocentricPositionsSync(new Date(epoch - halfStepMs));
+  const center = calculateSwissGeocentricPositionsSync(new Date(epoch));
+  const after = calculateSwissGeocentricPositionsSync(new Date(epoch + halfStepMs));
+  const names = [
+    "Солнце", "Луна", "Меркурий", "Венера", "Марс", "Юпитер",
+    "Сатурн", "Уран", "Нептун", "Плутон", "Северный узел",
+    "Истинный Северный узел", "Лилит (средний апогей)",
+    "Лилит (истинный апогей)",
+    "Лилит (интерполированный естественный апогей)",
+    "Приап (интерполированный лунный перигей)",
+    "Хирон", "Фол", "Церера", "Паллада", "Юнона", "Веста",
+    "Южный узел", "Истинный Южный узел"
+  ];
+  const wrap = angle => ((angle + 180) % 360 + 360) % 360 - 180;
+  for (const name of names) {
+    const a = before.positions[name];
+    const c = center.positions[name];
+    const b = after.positions[name];
+    const longitudeRate = wrap(b.longitude - a.longitude) / (2 * halfStepDays);
+    const latitudeRate = (b.latitude - a.latitude) / (2 * halfStepDays);
+    assert.ok(Math.abs(longitudeRate - c.speed) < 0.001,
+      name + " longitude speed differs from centered finite difference: " + (longitudeRate - c.speed));
+    assert.ok(Math.abs(latitudeRate - c.latitudeSpeed) < 0.001,
+      name + " latitude speed differs from centered finite difference: " + (latitudeRate - c.latitudeSpeed));
+  }
+});
+
