@@ -1,0 +1,59 @@
+name: Acquire JPL minor-body controls
+
+on:
+  push:
+    branches:
+      - research/jpl-controls-live-acquisition
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  acquire:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out research branch
+        uses: actions/checkout@v4
+        with:
+          ref: research/jpl-controls-live-acquisition
+          persist-credentials: true
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install project dependencies
+        run: npm ci --ignore-scripts
+      - name: Fetch independent JPL Horizons vectors
+        run: node scripts/fetch-jpl-minor-body-controls.mjs
+      - name: Validate and commit acquired fixture
+        run: |
+          node --input-type=module <<'NODE'
+          import { readFile } from "node:fs/promises";
+          const path = "tests/fixtures/jpl-horizons-minor-body-controls.json";
+          const fixture = JSON.parse(await readFile(path, "utf8"));
+          if (fixture.source !== "NASA/JPL Horizons API") throw new Error("Unexpected fixture source");
+          if (fixture.bodies?.length !== 6) throw new Error("Expected six minor bodies");
+          if (fixture.epochs?.length !== 9) throw new Error("Expected nine epochs");
+          for (const body of fixture.bodies) {
+            if (!body.targetName || !body.signature?.version) throw new Error("Missing target identity or API version: " + body.key);
+            if (body.vectors?.length !== fixture.epochs.length) throw new Error("Wrong vector count: " + body.key);
+            for (const vector of body.vectors) {
+              if (![vector.jdTT, vector.jdTDB, vector.state?.x, vector.state?.y, vector.state?.z, vector.state?.vx, vector.state?.vy, vector.state?.vz].every(Number.isFinite)) {
+                throw new Error("Non-finite or missing vector: " + body.key + " at " + vector.utc);
+              }
+            }
+          }
+          console.log("Validated six targets × nine epochs; API " + fixture.bodies[0].signature.version);
+          NODE
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add tests/fixtures/jpl-horizons-minor-body-controls.json
+          if git diff --cached --quiet; then
+            echo "No fixture changes to commit."
+          else
+            git commit -m "data: add JPL Horizons minor-body controls"
+            git push origin research/jpl-controls-live-acquisition
+          fi
