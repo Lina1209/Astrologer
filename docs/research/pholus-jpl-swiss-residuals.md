@@ -92,6 +92,7 @@ The downloaded file response reported:
 - Last modified: **16 December 2026 08:31:06 GMT**
 - Size: **182,508 bytes**
 - `Access-Control-Allow-Origin`: absent
+- SHA-256: `60ce5a60950d54fab2118541446bf90e8b7eb77a73397ace3610692e264bc704`
 
 Because the file host does not advertise browser CORS access, the published browser app must not fetch this file directly cross-origin. If production adopts the newer path, the verified file must be served from the application's own origin (or another explicitly CORS-enabled host), with a pinned SHA-256 checksum and a visible fallback/source status. No production calculation has been changed yet.
 
