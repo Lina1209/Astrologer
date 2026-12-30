@@ -92,6 +92,7 @@ export function calculatePtolemyDirectionSet({
           movingRightAscension: movingPoint.rightAscension,
           movingDeclination: movingPoint.declination,
           quadrant: fixedPoint.quadrant,
+          quadrantSource: fixedPoint.quadrantSource || "caller-supplied",
           ...result
         }));
       }
