@@ -30,10 +30,16 @@ export function calculateAnglesAndHouses({ instant, latitude, longitude, houseSy
   if (!Number.isFinite(longitude) || longitude < -180 || longitude > 180) {
     throw new RangeError("Долгота должна быть от −180° до +180°; восточная долгота положительная.");
   }
-  const systemCodes = { equal: "E", "whole-sign": "W", placidus: "P" };
+  const systemCodes = {
+    equal: "E",
+    "whole-sign": "W",
+    placidus: "P",
+    koch: "K",
+    regiomontanus: "R"
+  };
   const code = systemCodes[houseSystem];
   if (!code) {
-    throw new RangeError("Пока в интерфейсе поддерживаются равнодомная система, целые знаки и Плацидус; остальные системы включаются после независимой проверки.");
+    throw new RangeError("Выбрана неизвестная или пока не включённая система домов. Доступны целые знаки, равнодомная система, Плацидус, Кох и Региомонтан.");
   }
 
   const result = calculateSwissHousesSync(date, latitude, longitude, code);
@@ -58,8 +64,8 @@ export function calculateAnglesAndHouses({ instant, latitude, longitude, houseSy
     warning: result.warning,
     limitations: Object.freeze([
       "Куспиды, Ascendant, MC, Vertex и ARMC рассчитаны Swiss Ephemeris 3.02.00.",
-      "Равнодомная система использует код E; целые знаки — код W; Плацидус — код P.",
-      "Для Плацидуса за полярным кругом Swiss Ephemeris может явно вернуть куспиды Порфирия с ERR и предупреждением; такой документированный fallback помечается в результате."
+      "Равнодомная система использует код E; целые знаки — W; Плацидус — P; Кох — K; Региомонтан — R.",
+      "Для Плацидуса за полярным кругом Swiss Ephemeris может явно вернуть куспиды Порфирия с ERR и предупреждением; такой fallback помечается. Кох математически не рассчитывается за полярным кругом и при невозможной геометрии возвращает ошибку. Региомонтан рассчитывается отдельно по коду R."
     ])
   });
 }
