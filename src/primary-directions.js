@@ -104,7 +104,8 @@ export function buildMeridianArcOptions(directArc, includeConverse = true) {
  */
 export function calculateMeridianPrimaryDirections({
   natalInstant, natalPositions, natalAngles, key = "naibod",
-  maxYears = 100, includeConverse = true, latitudeMode = "zodiacal"
+  maxYears = 100, includeConverse = true, latitudeMode = "zodiacal",
+  includeAnglesAsPromissors = false
 } = {}) {
   const birth = absoluteDate(natalInstant);
   if (!natalPositions || typeof natalPositions !== "object" || Array.isArray(natalPositions)) {
@@ -139,6 +140,13 @@ export function calculateMeridianPrimaryDirections({
   if (typeof includeConverse !== "boolean") {
     throw new TypeError("Параметр includeConverse должен быть логическим значением.");
   }
+  if (typeof includeAnglesAsPromissors !== "boolean") {
+    throw new TypeError("Параметр includeAnglesAsPromissors должен быть логическим значением.");
+  }
+  if (includeAnglesAsPromissors &&
+      (!Number.isFinite(natalAngles.asc) || natalAngles.asc < 0 || natalAngles.asc >= 360)) {
+    throw new TypeError("Для угловых промиссоров нужна корректная долгота натального ASC.");
+  }
   if (Object.keys(natalPositions).length === 0) {
     throw new RangeError("Натальная карта не содержит объектов для дирекций.");
   }
@@ -158,11 +166,28 @@ export function calculateMeridianPrimaryDirections({
     { name: "IC", rightAscension: norm(mcEquatorial.rightAscension + 180), declination: -mcEquatorial.declination }
   ];
   const directions = [];
-  for (const [promissor, item] of Object.entries(natalPositions)) {
+  const promissorEntries = Object.entries(natalPositions).map(([name, item]) =>
+    [name, item, "planet"]
+  );
+  if (includeAnglesAsPromissors) {
+    const anglePoints = [
+      ["ASC", natalAngles.asc],
+      ["DSC", norm(natalAngles.asc + 180)],
+      ["MC", natalAngles.mc],
+      ["IC", norm(natalAngles.mc + 180)]
+    ];
+    for (const [name, longitude] of anglePoints) {
+      if (!Object.hasOwn(natalPositions, name)) {
+        promissorEntries.push([name, { longitude, latitude: 0 }, "angle"]);
+      }
+    }
+  }
+  for (const [promissor, item, promissorSource] of promissorEntries) {
     if (!Number.isFinite(item?.longitude)) continue;
     const eclipticLatitude = latitudeMode === "ecliptic" ? item.latitude : 0;
     const equatorial = equatorialFromEcliptic(item.longitude, eclipticLatitude, obliquity);
     for (const target of targets) {
+      if (promissor === target.name) continue;
       const directArc = norm(equatorial.rightAscension - target.rightAscension);
       // At 0° and 180° the converse arc is identical to the direct arc.
       // Keep one record rather than reporting the same event twice.
@@ -172,7 +197,7 @@ export function calculateMeridianPrimaryDirections({
         if (ageYears > maxYears) continue;
         const eventDate = new Date(birth.getTime() + ageYears * TROPICAL_YEAR_DAYS * DAY_MS);
         directions.push(Object.freeze({
-          promissor, significator: target.name, motion: entry.motion,
+          promissor, promissorSource, significator: target.name, motion: entry.motion,
           arcBoundary: entry.arcBoundary,
           arcSignAmbiguous: entry.arcSignAmbiguous,
           promissorRightAscension: equatorial.rightAscension,
@@ -200,6 +225,7 @@ export function calculateMeridianPrimaryDirections({
     key: KEYS[key].label,
     maxYears,
     latitudeMode,
+    includeAnglesAsPromissors,
     obliquity: Number(obliquity.toFixed(8)),
     directions: Object.freeze(directions),
     method: latitudeMode === "zodiacal"
@@ -208,7 +234,8 @@ export function calculateMeridianPrimaryDirections({
     limitations: Object.freeze([
       "Рассчитываются только меридианные направления к MC и IC; это не полный набор первичных дирекций.",
       "Режим ecliptic учитывает эклиптическую широту в преобразовании координат, но не является полной mundane/Placidus semi-arc или position-circle процедурой.",
-      "Не рассчитываются Asc/Desc, дома, аспекты промиссоров, параллели, контрпараллели и полные широтные варианты сигнификаторов.",
+      "В этом меридианном методе MC/IC являются сигнификаторами; ASC/DSC/MC/IC могут дополнительно выступать промиссорами при includeAnglesAsPromissors=true. Направления к ASC/DSC рассчитываются отдельным OA/OD-методом.",
+      "Не рассчитываются дома, аспекты промиссоров, параллели, контрпараллели и полные широтные варианты сигнификаторов.",
       "Истинное наклонение эклиптики даты рассчитано Swiss Ephemeris 3.02.00 через SE_ECL_NUT.",
       "Перевод дуги в возраст использует статический ключ Naibod или Ptolemy; выбор ключа — астрологическая конвенция, не астрономический факт.",
       "Результаты требуют независимой сверки с опубликованными контрольными картами перед профессиональным применением."
