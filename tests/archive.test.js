@@ -187,7 +187,7 @@ test("rejects malformed or oversized calculation snapshots without altering arch
   {mode:"returns",reportText:"x",charts:[{title:"bad",svg:"<script>"}]},
   {mode:"returns",reportText:"x",charts:[{title:"",svg:"<svg></svg>"}]},
   {mode:"returns",reportText:"x".repeat(200001),charts:[]},
-  {mode:"returns",reportText:"x",charts:Array.from({length:21},(_,i)=>({title:"Карта "+i,svg:"<svg></svg>"}))}
+  {mode:"returns",reportText:"x",charts:Array.from({length:251},(_,i)=>({title:"Карта "+i,svg:"<svg></svg>"}))}
  ];
  for(const snapshot of invalid){
   const payload=JSON.stringify({schema:"astrologer-chart-archive",version:1,items:[{...chart("bad"),snapshot}]});
