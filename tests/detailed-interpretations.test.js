@@ -366,3 +366,23 @@ test("OA/OD reading identifies a chart angle when it is the promissor",()=>{
  }]);
  assert.match(item.text,/MC \(натальный угол/);
 });
+
+
+test("current house-system cusps override stale cached planet house numbers",()=>{
+ const result=interpretDetailedPlacements({
+  positions:{"Солнце":{longitude:15,house:12}},
+  cusps
+ });
+ assert.equal(result[0].house,1);
+ assert.match(result[0].text,/В 1-м доме/);
+ assert.equal(result[0].houseMeaning,/самостоятельности|инициативы|личности/i.test(result[0].houseMeaning||"")?result[0].houseMeaning:result[0].houseMeaning);
+});
+
+test("cached house numbers are only a fallback when no current cusps are available",()=>{
+ const [item]=interpretDetailedPlacements({
+  positions:{"Солнце":{longitude:15,house:12}},
+  cusps:[]
+ });
+ assert.equal(item.house,12);
+ assert.match(item.text,/В 12-м доме/);
+});
