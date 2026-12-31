@@ -26,7 +26,13 @@ function parseZonedInstant(value) {
       throw new RangeError("Недопустимое UTC-смещение в ISO-моменте.");
     }
   }
-  const date = new Date(value);
+  // ECMAScript Date has millisecond precision; normalize 1–9 ISO fractional
+  // digits explicitly so valid sub-millisecond input is accepted and truncated
+  // (never rounded) at the representable millisecond boundary.
+  const normalized = value.replace(/\.(\d{1,9})(?=Z|[+-])/, (_, fraction) =>
+    `.${fraction.slice(0, 3).padEnd(3, "0")}`
+  );
+  const date = new Date(normalized);
   if (!Number.isFinite(date.getTime())) throw new TypeError("Некорректный момент рождения.");
   return date;
 }
