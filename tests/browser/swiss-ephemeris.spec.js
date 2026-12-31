@@ -233,6 +233,9 @@ test("production browser loads Swiss Ephemeris WASM and builds a natal chart", a
   await page.locator("#latitudeB").fill("50.41");
   await page.locator("#longitudeB").fill("80.23");
   await page.locator("#timezoneB").fill("Asia/Almaty");
+  // Re-select the intended calculation mode after all field interactions.
+  await page.locator('[data-mode="synastry"]').click();
+  await expect(page.locator('[data-mode="synastry"]')).toHaveClass(/active/);
   const synastryFormState = await page.locator("#chartForm").evaluate(form => ({
     valid: form.checkValidity(),
     invalidFields: [...form.querySelectorAll(":invalid")].map(element => ({
