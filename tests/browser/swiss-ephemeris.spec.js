@@ -430,14 +430,21 @@ test("production browser loads Swiss Ephemeris WASM and builds a natal chart", a
   await page.locator('[data-mode="directions"]').click();
 
   await page.locator('[data-mode="directions"]').click();
+  await expect(page.locator("#includeMeridianAnglePromissors")).not.toBeChecked();
+  await page.locator("#includeMeridianAnglePromissors").check();
+  await page.locator("#directionMaxYears").fill("150");
   await page.locator("#chartForm button[type='submit']").click();
   await expect(result.locator("h2").first()).toContainText("Первичные дирекции");
   await expect(result).toContainText("Паспорт расчёта");
   await expect(result.locator("th").filter({hasText:"Нормализованная дуга"}).first()).toBeVisible();
   await expect(result.locator("th").filter({hasText:"Нормализованная дуга"}).nth(1)).toBeVisible();
+  const meridianDirectionTable=result.locator('table[data-direction-table="meridian"]');
+  await expect(meridianDirectionTable).toContainText("угол карты");
+  await expect(meridianDirectionTable).toContainText("ASC");
+  await expect(meridianDirectionTable).toContainText("DSC");
   await expect(result).toContainText("Возраст и календарная дата намеренно не рассчитываются");
   await expect(result.locator("td").filter({hasText:"Не датируется"}).first()).toBeVisible();
-  await expect(result.locator("th").filter({hasText:"Тип промиссора"})).toBeVisible();
+  await expect(result.locator("th").filter({hasText:"Тип промиссора"})).toHaveCount(2);
   await expect(result).toContainText("угол карты");
   await expect(result.locator("tr").filter({hasText:"ASC"}).filter({hasText:"угол карты"}).first()).toBeVisible();
   await expect(result.locator("tr").filter({hasText:"DSC"}).filter({hasText:"угол карты"}).first()).toBeVisible();
