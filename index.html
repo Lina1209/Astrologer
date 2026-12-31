@@ -1150,13 +1150,15 @@ document.getElementById("chartForm").addEventListener("submit",async e=>{
     const dispositorHtml="<h3>Диспозиторы и цепочки управления</h3>"+dispositorData.chains.map(chain=>"<article><strong>"+esc(chain.origin)+"</strong><p>"+esc(chain.path.map(step=>step.planet+" в "+step.sign+" → "+step.ruler).join(" · "))+"</p><p>"+esc(chain.text)+"</p></article>").join("")+"<h3>Взаимные рецепции по обители</h3>"+(dispositorData.receptions.length?dispositorData.receptions.map(item=>"<article><strong>"+esc(item.a)+" ↔ "+esc(item.b)+"</strong><p>"+esc(item.text)+"</p></article>").join(""):"<p class='hint'>Взаимных рецепций по обители среди рассчитанных семи традиционных планет не обнаружено.</p>")+"<p class='hint'>"+esc(dispositorData.note)+"</p>";
     const rulerHtml=chartRuler?"<article><strong>Управитель карты · "+esc(chartRuler.ruler)+"</strong><p>"+esc(chartRuler.text)+"</p></article>":"";
     const houseRulerHtml=interpretHouseRulers({cusps:houses.cusps,positions:result.positions}).map(r=>"<article><strong>"+r.house+"-й дом · "+esc(r.formatted)+" · управитель "+esc(r.ruler)+"</strong><p>"+esc(r.text)+"</p></article>").join("");
-    const systemLabel=({
-      "equal":"Равнодомная от Asc",
-      "whole-sign":"Целые знаки",
-      "placidus":"Плацидус",
-      "koch":"Кох",
-      "regiomontanus":"Региомонтан"
-    })[houses.houseSystem]||houses.houseSystemName;
+    const systemLabel=houses.polarFallback
+      ? (houses.houseSystem==="koch"?"Кох · недоступен (Porphyry fallback отклонён)":"Плацидус → Порфирий (fallback Swiss Ephemeris)")
+      : ({
+        "equal":"Равнодомная от Asc",
+        "whole-sign":"Целые знаки",
+        "placidus":"Плацидус",
+        "koch":"Кох",
+        "regiomontanus":"Региомонтан"
+      })[houses.houseSystem]||houses.houseSystemName;
     const chartPoints=Object.fromEntries(Object.entries(result.positions).map(([name,item])=>[name,item.longitude]));
     chartPoints["Ascendant"]=houses.ascendant; chartPoints["MC"]=houses.midheaven; chartPoints["Vertex"]=sensitive.vertex; chartPoints["Парс Фортуны"]=sensitive.partOfFortune;
     const aspects=findAspects(chartPoints);
