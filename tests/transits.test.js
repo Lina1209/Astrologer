@@ -61,3 +61,39 @@ test("distinguishes the selected-moment report from the separate exact-contact c
   assert.match(notes,/отдельным модулем календаря транзитов/);
   assert.doesNotMatch(notes,/пока не вычисляются/);
 });
+
+
+test("classifies real Mercury conjunctions as applying and separating from ephemeris motion", () => {
+  const currentInstant = new Date(instant);
+  const futureInstant = new Date(currentInstant.getTime() + 0.1 * 86_400_000);
+  const current = calculateGeocentricPositions(currentInstant).positions["Меркурий"];
+  const future = calculateGeocentricPositions(futureInstant).positions["Меркурий"];
+  const delta = ((future.longitude - current.longitude + 540) % 360) - 180;
+  assert.ok(Math.abs(delta) > 0.01 && Math.abs(delta) < 8,
+    `Mercury must move measurably but remain inside the conjunction orb; got ${delta}°`);
+
+  const applying = calculateTransits({
+    natalPositions: { "Меркурий": { longitude: future.longitude } },
+    transitInstant: currentInstant,
+    lookAheadDays: 0.1
+  }).aspects.find(item =>
+    item.transitPlanet === "Меркурий" &&
+    item.natalPlanet === "Меркурий" &&
+    item.name === "Соединение"
+  );
+  assert.ok(applying, "the future Mercury longitude must produce a conjunction candidate");
+  assert.equal(applying.motion, "сходящийся");
+
+  const separatingNatalLongitude = ((current.longitude - delta + 360) % 360);
+  const separating = calculateTransits({
+    natalPositions: { "Меркурий": { longitude: separatingNatalLongitude } },
+    transitInstant: currentInstant,
+    lookAheadDays: 0.1
+  }).aspects.find(item =>
+    item.transitPlanet === "Меркурий" &&
+    item.natalPlanet === "Меркурий" &&
+    item.name === "Соединение"
+  );
+  assert.ok(separating, "the mirrored natal longitude must produce a conjunction candidate");
+  assert.equal(separating.motion, "расходящийся");
+});
