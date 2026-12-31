@@ -32,6 +32,8 @@ export function calculateTransits({
   if (!Object.keys(natal).length) throw new RangeError("В натальной карте нет корректных долгот планет.");
 
   const transitChart = calculateGeocentricPositions(transitInstant);
+  const futureInstant = new Date(new Date(transitChart.instant).getTime() + lookAheadDays * 86_400_000);
+  const futureChart = calculateGeocentricPositions(futureInstant);
   const transits = Object.fromEntries(Object.entries(transitChart.positions).map(([name, item]) => [
     name,
     Object.freeze({ ...item, house: houseOf(item.longitude, cusps) })
@@ -45,7 +47,8 @@ export function calculateTransits({
         const orb = Math.abs(currentSeparation - aspect.angle);
         const limit = customOrbs[aspect.name] ?? aspect.orb;
         if (orb > limit) continue;
-        const futureLongitude = norm(transit.longitude + transit.speed * lookAheadDays);
+        const futureLongitude = futureChart.positions[transitPlanet]?.longitude;
+        if (!Number.isFinite(futureLongitude)) continue;
         const futureSeparation = separation(futureLongitude, natalLongitude);
         const futureOrb = Math.abs(futureSeparation - aspect.angle);
         const motion = Math.abs(futureOrb - orb) < 1e-7 ? "почти точный" :
@@ -78,7 +81,7 @@ export function calculateTransits({
     builtInCoverage: transitChart.builtInCoverage,
     limitations: Object.freeze([
       "Натальные долготы считаются фиксированными; рассчитываются транзитные планеты, средние/истинные узлы и оба определения лунного апогея к натальным объектам.",
-      "Сходящийся/расходящийся статус оценивается численно на коротком интервале вперёд.",
+      "Сходящийся/расходящийся статус определяется сравнением текущего и будущего положения по эфемериде на заданном коротком интервале, а не линейной экстраполяцией скорости.",
       "Этот модуль описывает только выбранный момент. Точные даты контактов, повторные проходы и временные окна рассчитываются отдельным модулем календаря транзитов.",
       "Если куспиды не переданы, дом транзитной планеты остаётся неопределённым."
     ])
