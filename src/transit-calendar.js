@@ -121,7 +121,7 @@ export function calculateTransitCalendar({
                 const stationLongitude=longitudeAt(planet,station,cache);
                 const stationRelative=rel0+signed(stationLongitude-lon0);
                 const stationBranch=target+360*Math.round((stationRelative-target)/360);
-                if(stationAspectResidual(stationRelative,stationBranch)<=1e-5){
+                if(stationaryAspectResidual(stationRelative,stationBranch)<=1e-5){
                   const eventKey=planet+"|"+natalPlanet+"|"+aspect.name;
                   const previousTimes=eventTimesByKey.get(eventKey) ?? [];
                   if(!previousTimes.some(time=>Math.abs(time-station)<6*3600*1000)){
