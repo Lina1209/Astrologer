@@ -250,6 +250,15 @@ test("production browser loads Swiss Ephemeris WASM and builds a natal chart", a
   await expect(wheelInspector(synastryWheel)).toContainText("Цепочка диспозиторов");
   const secondSunReading = await wheelInspector(synastryWheel).textContent();
   expect(secondSunReading).not.toBe(firstSunReading);
+  // Synastry's two-ring chart must have its own downloadable visual artifact.
+  const synastrySvgExport = result.locator('.export-tools[aria-label="Экспорт: Синастрия · две натальные карты"] [data-export-chart="svg"]');
+  const synastryPngExport = result.locator('.export-tools[aria-label="Экспорт: Синастрия · две натальные карты"] [data-export-chart="png"]');
+  await expect(synastrySvgExport).toHaveCount(1);
+  await expect(synastryPngExport).toHaveCount(1);
+  const synastrySvgDownload = page.waitForEvent("download");
+  await synastrySvgExport.click();
+  const synastrySvgFile = await synastrySvgDownload;
+  expect(synastrySvgFile.suggestedFilename()).toContain("синастрия-две-натальные-карты.svg");
 
   await page.locator('[data-mode="transits"]').click();
   await page.locator("#transitDateTime").fill("2000-02-01T12:00");
@@ -334,6 +343,15 @@ test("production browser loads Swiss Ephemeris WASM and builds a natal chart", a
   await expect(wheelInspector(progressionWheel)).toContainText("Парс Фортуны");
   await expect(wheelInspector(progressionWheel)).toContainText("не обещание богатства");
   await expect(result.locator('svg[data-wheel-chart="Круг вторичных прогрессий"] .secondary-dot').first()).toBeVisible();
+  // Progressions must export the calculated progression wheel, not the natal wheel.
+  const progressionSvgExport = result.locator('.export-tools[aria-label="Экспорт: Круг вторичных прогрессий"] [data-export-chart="svg"]');
+  const progressionPngExport = result.locator('.export-tools[aria-label="Экспорт: Круг вторичных прогрессий"] [data-export-chart="png"]');
+  await expect(progressionSvgExport).toHaveCount(1);
+  await expect(progressionPngExport).toHaveCount(1);
+  const progressionSvgDownload = page.waitForEvent("download");
+  await progressionSvgExport.click();
+  const progressionSvgFile = await progressionSvgDownload;
+  expect(progressionSvgFile.suggestedFilename()).toContain("круг-вторичных-прогрессий.svg");
   await result.locator('svg[data-wheel-chart="Круг вторичных прогрессий"] [data-wheel-planet="Солнце"][data-wheel-ring="secondary"] circle.secondary-dot').click();
   await expect(wheelInspector(progressionWheel)).toContainText("Солнце · второй круг");
 
@@ -472,6 +490,12 @@ test("production browser loads Swiss Ephemeris WASM and builds a natal chart", a
   const momentWheel = result.locator('svg[data-wheel-chart="Карта выбранного момента"]');
   await expect(momentWheel).toHaveCount(1);
   await expectPrimarySunInterpretation(momentWheel);
+  const momentSvgExport = result.locator('.export-tools[aria-label="Экспорт: Карта выбранного момента"] [data-export-chart="svg"]');
+  await expect(momentSvgExport).toHaveCount(1);
+  const momentSvgDownload = page.waitForEvent("download");
+  await momentSvgExport.click();
+  const momentSvgFile = await momentSvgDownload;
+  expect(momentSvgFile.suggestedFilename()).toContain("карта-выбранного-момента.svg");
 
   expect(pageErrors).toEqual([]);
   expect(consoleErrors).toEqual([]);
