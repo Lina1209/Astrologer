@@ -32,15 +32,6 @@ test("whole-sign houses begin at the start of the Ascendant sign", () => {
   assert.equal(result.cusps[1], (result.cusps[0] + 30) % 360);
 });
 
-test("rejects house systems not yet enabled in the interface", () => {
-  assert.throws(() => calculateAnglesAndHouses({
-    instant: "2000-01-01T12:00:00Z",
-    latitude: 50,
-    longitude: 80,
-    houseSystem: "koch"
-  }), /Пока.*поддерживаются/);
-});
-
 test("rejects timezone-less date-time strings for chart angles", () => {
   assert.throws(() => calculateAnglesAndHouses({
     instant:"2000-01-01T12:00:00",latitude:50,longitude:80
@@ -111,4 +102,75 @@ test("marks the explicit Porphyry fallback when Placidus cusps are undefined at 
   assert.equal(result.returnFlag, -1);
   assert.match(result.warning, /switched to Porphyry/i);
   assert.equal(result.cusps.length, 12);
+});
+
+
+test("Koch and Regiomontanus are available through the chart-level house API", () => {
+  for (const [houseSystem, expectedName] of [
+    ["koch", "Koch"],
+    ["regiomontanus", "Regiomontanus"]
+  ]) {
+    const result = calculateAnglesAndHouses({
+      instant: "2000-01-01T12:00:00Z",
+      latitude: 50.41,
+      longitude: 80.23,
+      houseSystem
+    });
+    assert.equal(result.houseSystem, houseSystem);
+    assert.equal(result.houseSystemName, expectedName);
+    assert.equal(result.houseSystemCode, houseSystem === "koch" ? "K" : "R");
+    assert.equal(result.cusps.length, 12);
+    assert.ok(result.cusps.every(value => Number.isFinite(value) && value >= 0 && value < 360));
+    assert.ok(result.cusps.some((value, index) => index > 0 && Math.abs(value - result.cusps[index - 1]) > 1e-5),
+      houseSystem + " must return distinct cusp longitudes");
+  }
+});
+
+test("Koch and Regiomontanus match published Swiss Ephemeris table controls at ARMC zero", () => {
+  // Astrodienst Swiss Ephemeris Tables of Houses, mean ecliptic 2000-01-01,
+  // northern hemisphere, latitude 0N, sidereal time 0h00m / ARMC 0°00'.
+  // Koch: cusp 11 = 2°11' Aries (hcn_K_e.pdf, page 2).
+  // Regiomontanus: cusp 11 = 28°11' Aries (htn_R_e.pdf, page 1).
+  const published = { koch: 2 + 11 / 60, regiomontanus: 28 + 11 / 60 };
+  const siderealDayMs = 86164.0905 * 1000;
+  for (const houseSystem of Object.keys(published)) {
+    let timestamp = Date.parse("2000-01-01T12:00:00Z");
+    for (let iteration = 0; iteration < 6; iteration++) {
+      const current = calculateAnglesAndHouses({
+        instant: new Date(timestamp), latitude: 0, longitude: 0, houseSystem
+      });
+      const signedError = ((-current.ramc + 540) % 360) - 180;
+      timestamp += signedError / 360 * siderealDayMs;
+    }
+    const result = calculateAnglesAndHouses({
+      instant: new Date(timestamp), latitude: 0, longitude: 0, houseSystem
+    });
+    assert.ok(Math.abs(((result.ramc + 540) % 360) - 180) < 1e-5,
+      houseSystem + " ARMC should be zero");
+    const cusp11 = result.cusps[10];
+    const error = Math.abs(((cusp11 - published[houseSystem] + 540) % 360) - 180);
+    assert.ok(error <= 0.04,
+      houseSystem + " cusp 11 expected " + published[houseSystem] + "°, got " + cusp11 + "°");
+  }
+});
+
+test("Koch rejects polar geometry instead of silently substituting another house system", () => {
+  assert.throws(() => calculateAnglesAndHouses({
+    instant: "2000-01-01T12:00:00Z",
+    latitude: 70,
+    longitude: 25,
+    houseSystem: "koch"
+  }));
+});
+
+test("Regiomontanus remains available at polar latitudes", () => {
+  const result = calculateAnglesAndHouses({
+    instant: "2000-01-01T12:00:00Z",
+    latitude: 80,
+    longitude: 25,
+    houseSystem: "regiomontanus"
+  });
+  assert.equal(result.houseSystemName, "Regiomontanus");
+  assert.equal(result.cusps.length, 12);
+  assert.ok(result.cusps.every(Number.isFinite));
 });
