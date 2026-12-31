@@ -497,6 +497,22 @@ test("production browser loads Swiss Ephemeris WASM and builds a natal chart", a
   const momentSvgFile = await momentSvgDownload;
   expect(momentSvgFile.suggestedFilename()).toContain("карта-выбранного-момента.svg");
 
+  // Unknown birth time must never fabricate angles, houses or sensitive points.
+  await page.locator('[data-mode="natal"]').click();
+  await page.locator("#unknownTime").check();
+  await expect(page.locator("#birthTime")).toBeDisabled();
+  await page.locator("#chartForm button[type='submit']").click();
+  await expect(result.locator("h2").first()).toContainText("Натальная карта без известного времени");
+  await expect(result).toContainText("условный расчётный момент 12:00");
+  await expect(result).toContainText("Ascendant, MC, дома, Vertex и Парс Фортуны не рассчитаны");
+  const unknownTimeWheel = result.locator('svg[data-wheel-chart="Натальная карта · без времени рождения"]');
+  await expect(unknownTimeWheel).toHaveCount(1);
+  for (const point of ["Ascendant", "MC", "Vertex", "Парс Фортуны"]) {
+    await expect(unknownTimeWheel.locator('[data-wheel-planet="'+point+'"]')).toHaveCount(0);
+  }
+  await expect(result).not.toContainText("Куспиды домов");
+  await expect(result).toContainText("Аспекты между планетами");
+
   expect(pageErrors).toEqual([]);
   expect(consoleErrors).toEqual([]);
 });
