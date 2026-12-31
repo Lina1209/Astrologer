@@ -721,6 +721,9 @@ function readWheelTraditionalContext(wheelContext,planet,ring){
 }
 document.getElementById("chartForm").addEventListener("submit",async e=>{
   e.preventDefault();
+  // Read the selected mode from the live navigation state at submission time.
+  // This keeps the calculation aligned with the visible mode after archive workflows.
+  mode=document.querySelector("[data-mode].active")?.dataset.mode||mode;
   lastCalculatedReferenceChart=null;
   compareGermesButton.disabled=true;
   germesComparisonResult.classList.add("hidden");
