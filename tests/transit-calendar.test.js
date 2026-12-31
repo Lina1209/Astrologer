@@ -48,8 +48,36 @@ test("finds repeated exact contacts in a retrograde-capable multi-month interval
   assert.equal(mercury.length, 3,
     "Mercury must make three exact conjunction contacts with 20° Aries across its 2024 retrograde loop");
   assert.ok(mercury.every(e=>Math.abs(e.orb)<1e-9));
-  assert.deepEqual(mercury.map(e=>e.motion).sort(), ["прямое", "прямое", "ретроградное"],
-    "the two contacts must include the direct pass and the retrograde return");
+  assert.deepEqual(mercury.map(e=>e.motion), ["прямое", "ретроградное", "прямое"],
+    "chronological order must be direct pass, retrograde return, then direct pass");
+  assert.ok(mercury[0].instant < mercury[1].instant && mercury[1].instant < mercury[2].instant,
+    "the three exact contacts must be strictly chronological");
+  assert.ok(mercury.every(e=>Math.abs(e.transitLongitude-20)<1e-7),
+    "each reported contact must match the 20° Aries natal longitude");
+});
+
+test("includes exact transit contacts at both inclusive calendar boundaries", () => {
+  const start="2024-04-08T18:00:00.000Z";
+  const end="2024-04-09T18:00:00.000Z";
+  const startSun=calculateGeocentricPositions(start).positions["Солнце"].longitude;
+  const endSun=calculateGeocentricPositions(end).positions["Солнце"].longitude;
+  const result=calculateTransitCalendar({
+    natalPositions:{
+      "Контакт начала":{longitude:startSun},
+      "Контакт конца":{longitude:endSun}
+    },
+    startInstant:start,
+    endInstant:end,
+    stepDays:1
+  });
+  const atStart=result.events.find(e=>e.transitPlanet==="Солнце"&&e.natalPlanet==="Контакт начала"&&e.name==="Соединение");
+  const atEnd=result.events.find(e=>e.transitPlanet==="Солнце"&&e.natalPlanet==="Контакт конца"&&e.name==="Соединение");
+  assert.ok(atStart,"an exact contact at the inclusive start must be retained");
+  assert.ok(atEnd,"an exact contact at the inclusive end must be retained");
+  assert.ok(Math.abs(Date.parse(atStart.instant)-Date.parse(start))<10,
+    "the start-boundary contact must retain its exact instant");
+  assert.ok(Math.abs(Date.parse(atEnd.instant)-Date.parse(end))<10,
+    "the end-boundary contact must retain its exact instant");
 });
 
 test("transit calendar rejects malformed custom aspect orbs before scanning",()=>{
