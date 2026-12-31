@@ -39,7 +39,7 @@ button,input,select{font:inherit}button{cursor:pointer}.shell{max-width:1200px;m
 <div class="grid"><div class="field"><label for="birthDateB">Дата рождения</label><input id="birthDateB" type="date"></div><div class="field"><label for="birthTimeB">Местное время</label><input id="birthTimeB" type="time" value="12:00"></div></div><label class="hint"><input id="unknownTimeB" type="checkbox"> Время рождения второго человека неизвестно или приблизительно</label><p class="hint" id="unknownTimeBHint">При неизвестном времени сравниваются планетные положения; дома второй карты не рассчитываются.</p>
 <div class="field"><label for="birthPlaceB">Место рождения</label><input id="birthPlaceB" placeholder="Город, страна"></div>
 <div class="grid"><div class="field"><label for="latitudeB">Широта</label><input id="latitudeB" type="number" step="any"></div><div class="field"><label for="longitudeB">Долгота</label><input id="longitudeB" type="number" step="any"></div></div>
-<div class="field"><label for="timezoneB">Часовой пояс второго человека</label><input id="timezoneB" placeholder="Europe/Moscow или +05:00"></div>
+<div class="field"><label for="timezoneB">Часовой пояс второго человека</label><input id="timezoneB" placeholder="Europe/Moscow или +05:00"><button class="secondary" type="button" id="resolveBirthPlaceB">Определить место и часовой пояс второй карты</button><p class="hint" id="placeLookupStatusB" aria-live="polite">Для второй карты можно автоматически найти координаты и часовой пояс с учётом исторических правил на дату рождения.</p><div class="hidden" id="placeChoiceWrapB"><label for="placeChoiceB" class="hint">Уточните город второй карты</label><select id="placeChoiceB"><option value="">Выберите город</option></select></div></div>
 </div>
 <div id="transitFields" class="hidden">
 <h3>Выбранный момент транзита</h3>
@@ -618,6 +618,94 @@ document.getElementById("timezone").addEventListener("change",showBirthZoneOffse
 document.getElementById("birthPlace").addEventListener("change",()=>{
   if(document.getElementById("birthDate").value)resolveBirthPlace();
 });
+const placeLookupStatusB=document.getElementById("placeLookupStatusB");
+const placeChoiceWrapB=document.getElementById("placeChoiceWrapB");
+const placeChoiceB=document.getElementById("placeChoiceB");
+let placeCandidatesB=[];
+let resolvedBirthPlaceKeyB="";
+function currentBirthPlaceKeyB(){return document.getElementById("birthPlaceB").value.trim().toLocaleLowerCase("ru");}
+function showBirthZoneOffsetB(){
+  const date=document.getElementById("birthDateB").value;
+  const zone=document.getElementById("timezoneB").value.trim();
+  if(!date||!zone)return;
+  try{
+    const instant=localBirthInstant(date,"12:00",zone);
+    const wall=new Date(date+"T12:00:00Z").getTime();
+    const minutes=Math.round((wall-instant.getTime())/60000);
+    const sign=minutes<0?"−":"+";
+    const absolute=Math.abs(minutes);
+    placeLookupStatusB.textContent="Часовой пояс второй карты: "+zone+" · историческое смещение на дату рождения: UTC"+sign+String(Math.floor(absolute/60)).padStart(2,"0")+":"+String(absolute%60).padStart(2,"0")+".";
+  }catch(error){placeLookupStatusB.textContent="Не удалось проверить историческое смещение второй карты: "+error.message;}
+}
+async function applyResolvedPlaceB(place){
+  const lat=Number(place.lat),lon=Number(place.lon);
+  if(!Number.isFinite(lat)||!Number.isFinite(lon))throw new Error("Сервис не вернул координаты выбранного места.");
+  placeLookupStatusB.textContent="Место второй карты найдено. Определяю часовой пояс…";
+  const url=new URL("https://api.geotimezone.com/public/timezone");
+  url.searchParams.set("latitude",String(lat));url.searchParams.set("longitude",String(lon));
+  const response=await fetch(url);
+  if(!response.ok)throw new Error("Сервис часовых поясов ответил: "+response.status);
+  const data=await response.json();
+  if(!data.iana_timezone)throw new Error("Для выбранных координат не найден идентификатор часового пояса.");
+  document.getElementById("latitudeB").value=String(lat);
+  document.getElementById("longitudeB").value=String(lon);
+  document.getElementById("timezoneB").value=data.iana_timezone;
+  const address=place.address||{};
+  const label=[place.name||place.display_name?.split(",")[0],address.state||address.region,address.country].filter(Boolean).join(", ");
+  resolvedBirthPlaceKeyB=currentBirthPlaceKeyB();
+  placeLookupStatusB.textContent="Найдено для второй карты: "+(label||place.display_name||"место")+" · "+data.iana_timezone+". Историческое смещение рассчитывается по дате рождения.";
+  placeChoiceWrapB.classList.add("hidden");
+  showBirthZoneOffsetB();
+}
+async function resolveBirthPlaceB(){
+  const query=document.getElementById("birthPlaceB").value.trim();
+  const date=document.getElementById("birthDateB").value;
+  if(!query){placeLookupStatusB.textContent="Сначала укажите город и страну рождения второго человека.";return false;}
+  if(!date){placeLookupStatusB.textContent="Сначала укажите дату рождения второго человека.";return false;}
+  const button=document.getElementById("resolveBirthPlaceB");
+  button.disabled=true;placeChoiceWrapB.classList.add("hidden");
+  placeLookupStatusB.textContent="Ищу место рождения второго человека…";
+  try{
+    const url=new URL("https://nominatim.openstreetmap.org/search");
+    url.searchParams.set("format","jsonv2");url.searchParams.set("addressdetails","1");
+    url.searchParams.set("limit","5");url.searchParams.set("accept-language","ru");url.searchParams.set("q",query);
+    const response=await fetch(url,{headers:{Accept:"application/json"}});
+    if(!response.ok)throw new Error("Сервис поиска мест ответил: "+response.status);
+    const matches=await response.json();
+    if(!matches.length)throw new Error("Место не найдено. Уточните город и страну или введите данные вручную.");
+    placeCandidatesB=matches;
+    if(matches.length===1){await applyResolvedPlaceB(matches[0]);return true;}
+    placeChoiceB.replaceChildren();
+    matches.forEach((place,index)=>{
+      const option=document.createElement("option");option.value=String(index);option.textContent=place.display_name;placeChoiceB.append(option);
+    });
+    placeChoiceWrapB.classList.remove("hidden");
+    placeLookupStatusB.textContent="Найдено несколько вариантов для второй карты. Выберите нужный город.";
+    return false;
+  }catch(error){
+    resolvedBirthPlaceKeyB="";
+    placeLookupStatusB.textContent="Автоматически определить место второй карты не удалось: "+error.message+" Можно ввести координаты и часовой пояс вручную.";
+    return false;
+  }finally{button.disabled=false;}
+}
+document.getElementById("resolveBirthPlaceB").addEventListener("click",resolveBirthPlaceB);
+placeChoiceB.addEventListener("change",async()=>{
+  const selected=placeCandidatesB[Number(placeChoiceB.value)];if(!selected)return;
+  placeChoiceB.disabled=true;
+  try{await applyResolvedPlaceB(selected);}
+  catch(error){placeLookupStatusB.textContent="Не удалось определить часовой пояс второй карты: "+error.message;}
+  finally{placeChoiceB.disabled=false;}
+});
+document.getElementById("birthPlaceB").addEventListener("input",()=>{
+  resolvedBirthPlaceKeyB="";
+  document.getElementById("latitudeB").value="";document.getElementById("longitudeB").value="";document.getElementById("timezoneB").value="";
+  placeLookupStatusB.textContent="Город второй карты изменён. Координаты и исторический часовой пояс нужно определить заново.";
+});
+document.getElementById("birthDateB").addEventListener("change",showBirthZoneOffsetB);
+document.getElementById("timezoneB").addEventListener("change",showBirthZoneOffsetB);
+document.getElementById("birthPlaceB").addEventListener("change",()=>{
+  if(document.getElementById("birthDateB").value)resolveBirthPlaceB();
+});
 function localBirthInstant(dateText,timeText,zoneOrOffset){
   return localTimeToUtc({date:dateText,time:timeText,timeZone:normalizeTimeZoneInput(zoneOrOffset)});
 }
@@ -642,6 +730,16 @@ document.getElementById("chartForm").addEventListener("submit",async e=>{
   if(birthPlace&&(!manualCoordinates||!hasTimezone)&&resolvedBirthPlaceKey!==currentBirthPlaceKey()){
     const resolved=await resolveBirthPlace();
     if(!resolved){placeLookupStatus.textContent+=" После выбора найденного варианта нажмите «Подготовить карту» ещё раз.";return;}
+  }
+  if(mode==="synastry"){
+    const placeB=document.getElementById("birthPlaceB").value.trim();
+    const unknownB=document.getElementById("unknownTimeB").checked;
+    const coordsB=["latitudeB","longitudeB"].every(id=>{const value=document.getElementById(id).value.trim();return value!==""&&Number.isFinite(Number(value));});
+    const zoneB=Boolean(document.getElementById("timezoneB").value.trim());
+    if(placeB&&(!zoneB||(!unknownB&&!coordsB))&&resolvedBirthPlaceKeyB!==currentBirthPlaceKeyB()){
+      const resolved=await resolveBirthPlaceB();
+      if(!resolved){placeLookupStatusB.textContent+=" После выбора найденного варианта нажмите «Подготовить карту» ещё раз.";return;}
+    }
   }
   const out=document.getElementById("result");
   if(!out.dataset.wheelInspectorReady){
