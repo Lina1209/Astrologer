@@ -215,6 +215,15 @@ test("production browser loads Swiss Ephemeris WASM and builds a natal chart", a
   await page.locator('[data-mode="synastry"]').click();
   await expect(page.locator('[data-mode="synastry"]')).toHaveClass(/active/);
   await expect(page.locator("#synastryFields")).toBeVisible();
+  // Re-establish the first chart inputs after the archive import workflow;
+  // archive restoration must not be relied on to populate the live form.
+  await page.locator("#person").fill("Browser smoke test");
+  await page.locator("#birthDate").fill("2000-01-15");
+  await page.locator("#birthTime").fill("12:00");
+  await page.locator("#birthPlace").fill("Семей, Казахстан");
+  await page.locator("#latitude").fill("50.41");
+  await page.locator("#longitude").fill("80.23");
+  await page.locator("#timezone").fill("Asia/Almaty");
   await page.locator("#personB").fill("Second browser smoke chart");
   await page.locator("#birthDateB").fill("1998-06-20");
   await page.locator("#birthTimeB").fill("08:30");
