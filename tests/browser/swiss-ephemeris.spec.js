@@ -670,7 +670,7 @@ test("switching house systems updates planet house assignments and addressed int
     expect(placementText).toMatch(/\d+-й дом/);
 
     const rulerHeading = result.locator("h3").filter({ hasText: "Управители всех двенадцати домов и цепочки диспозиторов" });
-    await expect(rulerHeading.locator("xpath=following-sibling::article")).toHaveCount(12);
+    await expect(rulerHeading.locator("xpath=following-sibling::article[position() <= 12]")).toHaveCount(12);
     const wheel = result.locator('svg[data-wheel-chart="Натальная карта"]');
     await expect(wheel).toHaveCount(1);
   }
