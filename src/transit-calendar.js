@@ -24,16 +24,19 @@ function longitudeAt(name, time, cache) {
   return cache.get(key)[name]?.longitude;
 }
 
-function refineContact({ planet, natalLongitude, target, left, right, cache }) {
+export function refineUnwrappedContact({ longitudeAt, longitude0, relative0, target, left, right }) {
   let lo=left, hi=right;
-  const f=time => signed(longitudeAt(planet,time,cache)-natalLongitude-target);
+  // Keep the same continuous angular branch used by the interval scanner.
+  // Applying signed() to the full natal-relative angle creates a jump at ±180°,
+  // so an opposition can be mistaken for a discontinuity rather than a root.
+  const f=time => relative0 + signed(longitudeAt(time)-longitude0) - target;
   let flo=f(lo), fhi=f(hi);
   if (Math.abs(flo)<1e-8) return lo;
   if (Math.abs(fhi)<1e-8) return hi;
   if (flo*fhi>0) return null;
-  for(let i=0;i<42;i++){
+  for(let i=0;i<52;i++){
     const mid=(lo+hi)/2, fm=f(mid);
-    if(Math.abs(fm)<1e-9 || hi-lo<1000) return mid;
+    if(Math.abs(fm)<1e-10 || hi-lo<10) return mid;
     if(flo*fm<=0){hi=mid;fhi=fm;} else {lo=mid;flo=fm;}
   }
   return (lo+hi)/2;
@@ -87,7 +90,10 @@ export function calculateTransitCalendar({
             for(let k=kMin;k<=kMax;k++){
               const crossingTarget=target+360*k;
               if(crossingTarget<low-1e-8||crossingTarget>high+1e-8) continue;
-              const root=refineContact({planet,natalLongitude,target:crossingTarget,left,right,cache});
+              const root=refineUnwrappedContact({
+                longitudeAt:time=>longitudeAt(planet,time,cache),
+                longitude0:lon0, relative0:rel0, target:crossingTarget, left, right
+              });
               if(root===null) continue;
               const eventTime=new Date(root).toISOString();
               const eventKey=planet+"|"+natalPlanet+"|"+aspect.name;
