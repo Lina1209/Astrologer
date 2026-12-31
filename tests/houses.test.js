@@ -129,9 +129,9 @@ test("Koch and Regiomontanus are available through the chart-level house API", (
 test("Koch and Regiomontanus match published Swiss Ephemeris table controls at ARMC zero", () => {
   // Astrodienst Swiss Ephemeris Tables of Houses, mean ecliptic 2000-01-01,
   // northern hemisphere, latitude 0N, sidereal time 0h00m / ARMC 0°00'.
-  // Koch: cusp 11 = 2°11' Aries (hcn_K_e.pdf, page 2).
+  // Koch: cusp 11 = 28°11' Aries (hcn_K_e.pdf, page 2).
   // Regiomontanus: cusp 11 = 28°11' Aries (htn_R_e.pdf, page 1).
-  const published = { koch: 2 + 11 / 60, regiomontanus: 28 + 11 / 60 };
+  const published = { koch: 28 + 11 / 60, regiomontanus: 28 + 11 / 60 };
   const siderealDayMs = 86164.0905 * 1000;
   for (const houseSystem of Object.keys(published)) {
     let timestamp = Date.parse("2000-01-01T12:00:00Z");
@@ -147,6 +147,8 @@ test("Koch and Regiomontanus match published Swiss Ephemeris table controls at A
     });
     assert.ok(Math.abs(((result.ramc + 540) % 360) - 180) < 1e-5,
       houseSystem + " ARMC should be zero");
+    assert.ok(Math.abs(result.cusps[0] - result.ascendant) < 1e-6,
+      houseSystem + " cusp 1 must coincide with Ascendant: " + JSON.stringify({ ascendant: result.ascendant, cusps: result.cusps }));
     const cusp11 = result.cusps[10];
     const error = Math.abs(((cusp11 - published[houseSystem] + 540) % 360) - 180);
     assert.ok(error <= 0.04,
@@ -160,7 +162,7 @@ test("Koch rejects polar geometry instead of silently substituting another house
     latitude: 70,
     longitude: 25,
     houseSystem: "koch"
-  }));
+  }), /Кох не рассчитывается за полярным кругом/);
 });
 
 test("Regiomontanus remains available at polar latitudes", () => {
