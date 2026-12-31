@@ -621,3 +621,60 @@ test("Koch and Regiomontanus render their own twelve house cusps and chart inter
   }
   expect(pageErrors).toEqual([]);
 });
+
+test("switching house systems updates planet house assignments and addressed interpretations", async ({ page }) => {
+  const pageErrors = [];
+  page.on("pageerror", error => pageErrors.push(error.message));
+  await page.goto("/", { waitUntil: "domcontentloaded" });
+  await expect(page.getByRole("heading", { name: "Астролог" })).toBeVisible();
+  await expect.poll(() => page.locator("html").getAttribute("data-app-ready"), { timeout: 15_000 }).toBe("true");
+
+  const systems = [
+    ["whole-sign", "Целые знаки"],
+    ["equal", "Равнодомная от Asc"],
+    ["placidus", "Плацидус"],
+    ["koch", "Кох"],
+    ["regiomontanus", "Региомонтан"]
+  ];
+  const assignmentSnapshots = [];
+
+  for (const [system, label] of systems) {
+    await page.locator("#person").fill("Проверка домов " + label);
+    await page.locator("#birthDate").fill("2000-01-01");
+    await page.locator("#birthTime").fill("12:00");
+    await page.locator("#birthPlace").fill("Семей, Казахстан");
+    await page.locator("#latitude").fill("50.41");
+    await page.locator("#longitude").fill("80.23");
+    await page.locator("#timezone").fill("UTC");
+    await page.locator("#houseSystem").selectOption(system);
+    await page.locator("#chartForm button[type='submit']").click();
+
+    const result = page.locator("#result");
+    await expect(result.locator("h2").first()).toContainText("Натальная карта");
+    await expect(result).toContainText("Куспиды домов · " + label);
+    const cuspHeading = result.locator("h3").filter({ hasText: "Куспиды домов · " + label });
+    const cuspTable = cuspHeading.locator("xpath=following-sibling::div[1]//table");
+    await expect(cuspTable.locator("tbody tr")).toHaveCount(12);
+
+    const planetHeading = result.locator("h3").filter({ hasText: "Планеты, лунные точки и астероиды" });
+    const planetTable = planetHeading.locator("xpath=following-sibling::div[1]//table");
+    const rows = await planetTable.locator("tbody tr").evaluateAll(nodes =>
+      nodes.map(row => ({ planet: row.cells[0]?.textContent?.trim(), house: row.cells[6]?.textContent?.trim() }))
+        .filter(item => item.planet && item.house && item.house !== "—")
+    );
+    expect(rows.length).toBeGreaterThan(0);
+    assignmentSnapshots.push(rows.map(item => item.planet + ":" + item.house).join("|"));
+
+    const placementHeading = result.locator("h3").filter({ hasText: "Подробная символическая интерпретация положений" });
+    const placementText = await placementHeading.locator("xpath=following-sibling::article[1]").textContent();
+    expect(placementText).toMatch(/\d+-й дом/);
+
+    const rulerHeading = result.locator("h3").filter({ hasText: "Управители всех двенадцати домов и цепочки диспозиторов" });
+    await expect(rulerHeading.locator("xpath=following-sibling::article[position() <= 12]")).toHaveCount(12);
+    const wheel = result.locator('svg[data-wheel-chart="Натальная карта"]');
+    await expect(wheel).toHaveCount(1);
+  }
+
+  expect(new Set(assignmentSnapshots).size).toBeGreaterThan(1);
+  expect(pageErrors).toEqual([]);
+});
