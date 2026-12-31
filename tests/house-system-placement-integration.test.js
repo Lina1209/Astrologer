@@ -13,7 +13,7 @@ test("all supported house systems feed the same current cusps into planetary pla
   const instant = "2000-01-01T12:00:00Z";
   const latitude = 50.41;
   const longitude = 80.23;
-  const positions = calculateGeocentricPositions(instant);
+  const positions = calculateGeocentricPositions(instant).positions;
   const systems = ["whole-sign", "equal", "placidus", "koch", "regiomontanus"];
   const assignments = new Map();
 
