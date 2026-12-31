@@ -69,3 +69,30 @@ test("describes the exact object scope without claiming apogee points are exclud
   assert.match(notes,/Углы карты и куспиды домов не включены/);
   assert.doesNotMatch(notes,/апогей не включен/i);
 });
+
+
+test("refines an exact opposition on one continuous angular branch", async () => {
+  const { refineUnwrappedContact } = await import("../src/transit-calendar.js");
+  const root = refineUnwrappedContact({
+    longitudeAt: time => (179 + time * 0.2 + 360) % 360,
+    longitude0: 179,
+    relative0: 179,
+    target: 180,
+    left: 0,
+    right: 10
+  });
+  assert.ok(Math.abs(root - 5) < 1e-7, `expected exact opposition at t=5, got ${root}`);
+});
+
+test("does not turn the signed-angle boundary into a false opposition root", async () => {
+  const { refineUnwrappedContact } = await import("../src/transit-calendar.js");
+  const root = refineUnwrappedContact({
+    longitudeAt: time => (179 + time * 0.2 + 360) % 360,
+    longitude0: 179,
+    relative0: 179,
+    target: 181,
+    left: 0,
+    right: 10
+  });
+  assert.ok(Math.abs(root - 10) < 1e-7, `expected branch target at t=10, got ${root}`);
+});
