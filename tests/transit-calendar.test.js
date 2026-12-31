@@ -96,3 +96,26 @@ test("does not turn the signed-angle boundary into a false opposition root", asy
   });
   assert.ok(Math.abs(root - 10) < 1e-7, `expected branch target at t=10, got ${root}`);
 });
+
+
+test("refines a speed reversal at the stationary point", async () => {
+  const { refineStationaryTime } = await import("../src/transit-calendar.js");
+  const station = refineStationaryTime({ speedAt: time => 2 * (5 - time), left: 0, right: 10 });
+  assert.ok(Math.abs(station - 5) < 1e-7, `expected station at t=5, got ${station}`);
+});
+
+test("recognizes an exact aspect touch at a station without a sign crossing", async () => {
+  const { refineStationaryTime, stationaryAspectResidual } = await import("../src/transit-calendar.js");
+  const longitudeAt = time => 20 - 0.02 * (time - 5) ** 2;
+  const speedAt = time => -0.04 * (time - 5);
+  const station = refineStationaryTime({ speedAt, left: 0, right: 10 });
+  const residual = stationaryAspectResidual(longitudeAt(station), 20);
+  assert.ok(residual <= 1e-5, `expected zero residual at station, got ${residual}`);
+  assert.ok(longitudeAt(0) < 20 && longitudeAt(10) < 20,
+    "both interval endpoints stay on the same side of the exact aspect");
+});
+
+test("does not classify a near miss at a station as an exact contact", async () => {
+  const { stationaryAspectResidual } = await import("../src/transit-calendar.js");
+  assert.ok(stationaryAspectResidual(19.999, 20) > 1e-5);
+});
