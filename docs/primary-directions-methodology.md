@@ -10,9 +10,9 @@ The current `src/primary-directions.js` remains a deliberately limited meridian 
 
 ### 1. Meridian directions to MC/IC
 
-The existing module converts ecliptic coordinates to equatorial right ascension and declination, then measures the direct and converse meridian arcs to natal MC and IC. It supports a zero-ecliptic-latitude zodiacal projection and an actual-ecliptic-latitude projection.
+The existing module converts ecliptic coordinates to equatorial right ascension and declination, then measures the direct and converse meridian arcs to natal MC and IC. It supports a zero-ecliptic-latitude zodiacal projection and an actual-ecliptic-latitude projection. An opt-in `includeAnglesAsPromissors` mode adds natal ASC and DSC as promissors to the MC/IC targets; the default remains off to preserve existing result sets.
 
-This is only the meridian subset. It does not solve directions to ASC/DSC, interplanetary aspects, mundane positions, or Placidus position circles.
+This is only the meridian subset. It does not solve directions to ASC/DSC as significators, interplanetary aspects, mundane positions, or Placidus position circles. ASC/DSC as significators are calculated by the separate OA/OD horizon-angle module; the two geometries must not be merged into one formula.
 
 ### 2. Ptolemy / Alchabitius / Placidus-classic semi-arc interplanetary directions
 
