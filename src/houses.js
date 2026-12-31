@@ -43,6 +43,9 @@ export function calculateAnglesAndHouses({ instant, latitude, longitude, houseSy
   }
 
   const result = calculateSwissHousesSync(date, latitude, longitude, code);
+  if (houseSystem === "koch" && result.polarFallback) {
+    throw new RangeError("Система Кох не рассчитывается за полярным кругом; Swiss Ephemeris предложил Porphyry fallback, который не применяется автоматически.");
+  }
   return Object.freeze({
     instant: result.instant,
     ramc: result.angles.ramc,
