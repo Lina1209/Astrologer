@@ -492,4 +492,4 @@ The resulting date is a symbolic key estimate, not an ephemeris event. Ptolemy a
 - https://regulus-astrology.com/pdf/PD%20-%20Technical%20Notes%20on%20Primary%20Directions.pdf
 - https://www.astrogold.io/AG-MacOS-Help/primary_directions_options.html
 
-Tests cover the conversion boundary and ensure classical converse is not confused with modern negative-arc converse. The app does not yet attach dates to the full chart-wide PUP batch; this module is a deliberately narrow, separately testable projection API.
+Tests cover the conversion boundary and ensure classical converse is not confused with modern negative-arc converse. The natal chart adapter now attaches a symbolic projection to each supported PUP batch row using the selected Ptolemy or Naibod key. The report displays age and calendar date beside the exact geometric arc and direction. Unsupported geometry and arcs at or above 180° remain undated. This is a display projection only: it does not solve an ephemeris event, certify an event time, or establish parity with GERMES 2.43. The chart-wide batch still remains a research calculation rather than a complete professional direction engine.

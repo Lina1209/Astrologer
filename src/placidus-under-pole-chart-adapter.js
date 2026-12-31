@@ -5,6 +5,7 @@
  */
 import { equatorialFromEcliptic, trueObliquity } from "./primary-directions.js";
 import { calculatePlacidusUnderPoleAspectBatch } from "./placidus-under-pole-aspect-batch.js";
+import { convertPlacidusUnderPoleArcToKeyDate } from "./placidus-under-pole-key-date.js";
 
 function validatePosition(name, item) {
   if (!item || !Number.isFinite(item.longitude) || item.longitude < 0 || item.longitude >= 360) {
@@ -25,7 +26,7 @@ function validatePosition(name, item) {
  */
 export function calculateNatalPlacidusUnderPoleAspectBatch({
   natalInstant, positions, cusps, geographicLatitude, rightAscensionMC,
-  latitudeMode = "zodiacal", includeHouseCusps = false, directionMode = "direct"
+  latitudeMode = "zodiacal", includeHouseCusps = false, directionMode = "direct", key = "ptolemy"
 } = {}) {
   const instant = natalInstant instanceof Date ? natalInstant : new Date(natalInstant);
   if (!Number.isFinite(instant.getTime())) throw new TypeError("Нужен точный натальный момент с часовым поясом.");
@@ -78,6 +79,7 @@ export function calculateNatalPlacidusUnderPoleAspectBatch({
   const significators = points.map(({ name, rightAscension, declination }) => ({
     name, rightAscension, declination
   }));
+  if (!["ptolemy", "naibod"].includes(key)) throw new RangeError("Для символической датировки доступны ключи Ptolemy и Naibod.");
   const result = calculatePlacidusUnderPoleAspectBatch({
     promissors, significators, obliquity, geographicLatitude, rightAscensionMC,
     includeDirect: directionModeMap[directionMode][0],
@@ -85,6 +87,19 @@ export function calculateNatalPlacidusUnderPoleAspectBatch({
   });
   return Object.freeze({
     ...result,
+    directions: Object.freeze(result.directions.map(item => {
+      if (item.status !== "ok" || item.arc >= 180) {
+        return Object.freeze({ ...item, symbolicKeyDate: null,
+          symbolicKeyDateStatus: item.status !== "ok" ? "unsupported-geometry" : "ambiguous-half-circle" });
+      }
+      return Object.freeze({ ...item,
+        symbolicKeyDate: convertPlacidusUnderPoleArcToKeyDate({
+          natalInstant: instant.toISOString(), arc: item.arc, direction: item.direction, key
+        }),
+        symbolicKeyDateStatus: "projected"
+      });
+    })),
+    key,
     natalInstant: instant.toISOString(),
     source: "Swiss Ephemeris natal positions + true obliquity",
     obliquity,
@@ -97,7 +112,8 @@ export function calculateNatalPlacidusUnderPoleAspectBatch({
       ...result.limitations,
       "В качестве исходных точек использованы рассчитанные положения этой натальной карты; неподтверждённые/отсутствующие положения не создаются.",
       "Для фиксированных сигнификаторов применяется выбранная проекция широты; аспектные лучи строятся с нулевой эклиптической широтой.",
-      "Этот модуль не определяет квадрант по системе домов, не рассчитывает временной ключ/дату события и не заменяет полный движок первичных дирекций.",
+      "Возраст и дата для поддержанных дуг [0°, 180°) показаны только как символическая оценка по выбранному ключу; это не эфемеридное событие.",
+      "Дуги от 180° и выше не датируются автоматически, поскольку знак/направление нельзя надёжно вывести из нормализованной дуги.",
       "Численная сверка полного набора PUP аспектных дирекций с GERMES 2.43 ещё не выполнена."
     ])
   });

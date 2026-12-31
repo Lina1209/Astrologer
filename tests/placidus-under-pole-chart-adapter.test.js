@@ -24,6 +24,10 @@ test("adapts calculated natal positions into chart-wide direct PUP aspect pairs"
   assert.ok(result.directions.every(item => item.direction === "direct"));
   assert.ok(result.directions.every(item => item.aspectPoint.eclipticLatitude === 0));
   assert.ok(result.directions.every(item => item.interpretation.length > 20));
+  assert.ok(result.directions.filter(item => item.status === "ok" && item.arc < 180)
+    .every(item => item.symbolicKeyDate?.date && item.symbolicKeyDate.dateType === "symbolic-key estimate"));
+  assert.ok(result.directions.filter(item => item.status !== "ok" || item.arc >= 180)
+    .every(item => item.symbolicKeyDate === null));
 });
 
 test("supports actual ecliptic latitude for fixed significators and both direction conventions", () => {
@@ -34,6 +38,8 @@ test("supports actual ecliptic latitude for fixed significators and both directi
   assert.equal(result.directionCount, 2 * 8 * 2 * 2);
   assert.ok(result.directions.some(item => item.direction === "direct"));
   assert.ok(result.directions.some(item => item.direction === "classical-converse"));
+  assert.ok(result.directions.filter(item => item.status === "ok" && item.arc < 180)
+    .every(item => item.symbolicKeyDate.direction === item.direction));
 });
 
 test("optionally includes all twelve Placidus cusps as natal points", () => {
@@ -59,4 +65,12 @@ test("rejects missing true latitude in actual-latitude mode and invalid directio
   assert.throws(() => calculateNatalPlacidusUnderPoleAspectBatch({
     ...base, directionMode: "reverse"
   }), /режим/i);
+});
+
+test("uses the selected symbolic key and rejects unsupported key names", () => {
+  const result = calculateNatalPlacidusUnderPoleAspectBatch({ ...base, key: "naibod" });
+  const projected = result.directions.find(item => item.symbolicKeyDate);
+  assert.ok(projected);
+  assert.equal(projected.symbolicKeyDate.key, "Naibod");
+  assert.throws(() => calculateNatalPlacidusUnderPoleAspectBatch({ ...base, key: "custom" }), /ключи/i);
 });
