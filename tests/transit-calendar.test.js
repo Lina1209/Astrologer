@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { calculateGeocentricPositions } from "../src/ephemeris.js";
-import { calculateTransitCalendar } from "../src/transit-calendar.js";
+import { calculateTransitCalendar, refineStationaryTime } from "../src/transit-calendar.js";
 
 test("finds exact transit contacts when natal positions are copied from the interval start", () => {
   const start="2024-04-08T18:00:00.000Z";
@@ -118,4 +118,38 @@ test("recognizes an exact aspect touch at a station without a sign crossing", as
 test("does not classify a near miss at a station as an exact contact", async () => {
   const { stationaryAspectResidual } = await import("../src/transit-calendar.js");
   assert.ok(stationaryAspectResidual(19.999, 20) > 1e-5);
+});
+
+
+test("finds a real Mercury station touch against its exact Swiss Ephemeris longitude", () => {
+  const cache = new Map();
+  const positionsAt = time => {
+    const key = Math.round(time);
+    if (!cache.has(key)) cache.set(key, calculateGeocentricPositions(new Date(key)).positions);
+    return cache.get(key);
+  };
+  const left = Date.parse("2024-08-04T00:00:00Z");
+  const right = Date.parse("2024-08-06T00:00:00Z");
+  const station = refineStationaryTime({
+    speedAt: time => positionsAt(time)["Меркурий"]?.speed,
+    left,
+    right
+  });
+  assert.ok(Number.isFinite(station), "Mercury must have a refined station in the control interval");
+  const stationLongitude = positionsAt(station)["Меркурий"].longitude;
+  const result = calculateTransitCalendar({
+    natalPositions: { "Меркурий": { longitude: stationLongitude } },
+    startInstant: new Date(station - 12 * 60 * 60 * 1000),
+    endInstant: new Date(station + 12 * 60 * 60 * 1000),
+    stepDays: 0.25
+  });
+  const touches = result.events.filter(event =>
+    event.transitPlanet === "Меркурий" &&
+    event.natalPlanet === "Меркурий" &&
+    event.name === "Соединение" &&
+    event.motion === "стационарное касание"
+  );
+  assert.equal(touches.length, 1, "the real station must be emitted once as an exact touch");
+  assert.ok(Math.abs(Date.parse(touches[0].instant) - station) < 1000,
+    "the reported touch must be within one second of the refined station");
 });
