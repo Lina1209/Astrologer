@@ -263,6 +263,10 @@ test("production browser loads Swiss Ephemeris WASM and builds a natal chart", a
   await page.locator('[data-mode="transits"]').click();
   await page.locator("#transitDateTime").fill("2000-02-01T12:00");
   await page.locator("#transitOffset").fill("Asia/Almaty");
+  // The natal instant lies inside this local calendar day, creating exact
+  // same-body conjunction controls for the event-specific chart pipeline.
+  await page.locator("#transitCalendarStart").fill("2000-01-15");
+  await page.locator("#transitCalendarEnd").fill("2000-01-15");
   await page.locator("#chartForm button[type='submit']").click();
   const transitOutput = await result.textContent();
   expect(transitOutput, "Transit calculation output (including the application error detail)").toContain("Транзиты");
@@ -297,8 +301,27 @@ test("production browser loads Swiss Ephemeris WASM and builds a natal chart", a
   await expect(transitInspector).toContainText("Цепочка диспозиторов");
   const natalSunReading = await transitInspector.textContent();
   expect(natalSunReading).not.toBe(transitSunReading);
-  await expect(result.locator(".export-tools [data-export-chart='svg']")).toHaveCount(2);
-  await expect(result.locator(".export-tools [data-export-chart='png']")).toHaveCount(2);
+  const transitChartCount=await result.locator("svg[data-wheel-chart]").count();
+  expect(transitChartCount).toBeGreaterThan(2);
+  await expect(result.locator(".export-tools [data-export-chart='svg']")).toHaveCount(transitChartCount);
+  await expect(result.locator(".export-tools [data-export-chart='png']")).toHaveCount(transitChartCount);
+  await expect(result).toContainText("Карты и адресные расшифровки точных контактов");
+  const exactSunEvent=result.locator('[data-transit-calendar-event]').filter({hasText:"Солнце — Соединение — Солнце"}).first();
+  await expect(exactSunEvent).toBeVisible();
+  const exactSunEventWheel=exactSunEvent.locator("svg[data-wheel-chart]");
+  await expect(exactSunEventWheel).toHaveCount(1);
+  await expect(exactSunEventWheel.locator('[data-wheel-planet="Солнце"][data-wheel-ring="primary"]')).toHaveCount(1);
+  await expect(exactSunEventWheel.locator('[data-wheel-planet="Солнце"][data-wheel-ring="secondary"]')).toHaveCount(1);
+  await exactSunEventWheel.locator('[data-wheel-planet="Солнце"][data-wheel-ring="primary"]').dispatchEvent("click");
+  await expect(wheelInspector(exactSunEventWheel)).toContainText("Солнце");
+  await expect(wheelInspector(exactSunEventWheel)).toContainText("Традиционные достоинства");
+  await expect(exactSunEvent).toContainText("Точный транзитный контакт");
+  const eventSvgExport=exactSunEvent.locator(".export-tools [data-export-chart='svg']");
+  await expect(eventSvgExport).toHaveCount(1);
+  const eventSvgDownload=page.waitForEvent("download");
+  await eventSvgExport.click();
+  const eventSvgFile=await eventSvgDownload;
+  expect(eventSvgFile.suggestedFilename()).toContain("точный-контакт");
   const transitOverlayExport = result.locator('.export-tools[aria-label="Экспорт: Транзиты поверх натальной карты"] [data-export-chart="svg"]');
   const transitMomentExport = result.locator('.export-tools[aria-label="Экспорт: Отдельная карта момента транзита"] [data-export-chart="svg"]');
   await expect(transitOverlayExport).toHaveCount(1);
