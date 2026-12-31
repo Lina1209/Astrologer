@@ -213,6 +213,8 @@ test("production browser loads Swiss Ephemeris WASM and builds a natal chart", a
 
   // Each calculation mode must disclose the same engine and data provenance.
   await page.locator('[data-mode="synastry"]').click();
+  await expect(page.locator('[data-mode="synastry"]')).toHaveClass(/active/);
+  await expect(page.locator("#synastryFields")).toBeVisible();
   await page.locator("#personB").fill("Second browser smoke chart");
   await page.locator("#birthDateB").fill("1998-06-20");
   await page.locator("#birthTimeB").fill("08:30");
@@ -222,6 +224,15 @@ test("production browser loads Swiss Ephemeris WASM and builds a natal chart", a
   await page.locator("#latitudeB").fill("50.41");
   await page.locator("#longitudeB").fill("80.23");
   await page.locator("#timezoneB").fill("Asia/Almaty");
+  const synastryFormState = await page.locator("#chartForm").evaluate(form => ({
+    valid: form.checkValidity(),
+    invalidFields: [...form.querySelectorAll(":invalid")].map(element => ({
+      id: element.id, value: element.value, required: element.required,
+      disabled: element.disabled, hidden: Boolean(element.closest(".hidden"))
+    }))
+  }));
+  expect(synastryFormState.valid, JSON.stringify(synastryFormState)).toBe(true);
+  expect(synastryFormState.invalidFields, JSON.stringify(synastryFormState.invalidFields)).toEqual([]);
   await page.locator("#chartForm button[type='submit']").click();
   await expect(result.locator("h2").first()).toContainText("Синастрия");
   await expect(result).toContainText("Карта 2:");
