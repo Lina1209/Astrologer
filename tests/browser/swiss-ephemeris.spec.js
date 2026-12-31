@@ -660,12 +660,12 @@ test("second synastry chart resolves its own city, coordinates and historical ti
   await expect(page.locator("#latitudeB")).toHaveValue("50.41");
   await expect(page.locator("#longitudeB")).toHaveValue("80.23");
   await expect(page.locator("#timezoneB")).toHaveValue("Asia/Almaty");
-  await expect(page.locator("#placeLookupStatusB")).toContainText("UTC+06:00");
+  await expect(page.locator("#placeLookupStatusB")).toContainText("UTC+07:00");
 
   await page.locator("#chartForm button[type='submit']").click();
   const result = page.locator("#result");
   await expect(result.locator("h2").first()).toContainText("Синастрия");
-  await expect(result).toContainText("Вторая карта: 1998-06-20T02:30:00.000Z");
+  await expect(result).toContainText("Вторая карта: 1998-06-20T01:30:00.000Z");
   const wheel = result.locator('svg[data-wheel-chart="Синастрия · две натальные карты"]');
   await expect(wheel).toHaveCount(1);
   await expect(wheel.locator('[data-wheel-house="1"][data-wheel-house-ring="secondary"]')).toHaveCount(1);
