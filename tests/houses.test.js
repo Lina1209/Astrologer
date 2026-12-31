@@ -152,7 +152,8 @@ test("Koch and Regiomontanus match published Swiss Ephemeris table controls at A
     const cusp11 = result.cusps[10];
     const error = Math.abs(((cusp11 - published[houseSystem] + 540) % 360) - 180);
     assert.ok(error <= 0.04,
-      houseSystem + " cusp 11 expected " + published[houseSystem] + "°, got " + cusp11 + "°");
+      houseSystem + " cusp 11 expected " + published[houseSystem] + "°, got " + cusp11 + "°; " +
+      JSON.stringify({ instant: result.instant, ramc: result.ramc, ascendant: result.ascendant, cusps: result.cusps }));
   }
 });
 
