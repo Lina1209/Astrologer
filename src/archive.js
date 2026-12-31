@@ -52,7 +52,7 @@ function validateSnapshot(value) {
     total += chart.svg.length + chart.title.length;
     return {title:chart.title,svg:chart.svg};
   });
-  if (total > 2_000_000) throw new RangeError("Снимок расчёта превышает 2 МБ.");
+  if (total > 4_000_000) throw new RangeError("Снимок расчёта превышает 2 МБ.");
   return {mode:value.mode,reportText:value.reportText,charts};
 }
 
