@@ -312,6 +312,10 @@ test("production browser loads Swiss Ephemeris WASM and builds a natal chart", a
   await expect(exactSunEventWheel).toHaveCount(1);
   await expect(exactSunEventWheel.locator('[data-wheel-planet="Солнце"][data-wheel-ring="primary"]')).toHaveCount(1);
   await expect(exactSunEventWheel.locator('[data-wheel-planet="Солнце"][data-wheel-ring="secondary"]')).toHaveCount(1);
+  // An exact-event wheel is a complete chart for that instant, not a single highlighted transit marker.
+  for (const planet of ["Луна", "Меркурий", "Венера", "Марс", "Юпитер", "Сатурн"]) {
+    await expect(exactSunEventWheel.locator('[data-wheel-planet="' + planet + '"][data-wheel-ring="primary"]')).toHaveCount(1);
+  }
   await exactSunEventWheel.locator('[data-wheel-planet="Солнце"][data-wheel-ring="primary"]').dispatchEvent("click");
   await expect(wheelInspector(exactSunEventWheel)).toContainText("Солнце");
   await expect(wheelInspector(exactSunEventWheel)).toContainText("Традиционные достоинства");
