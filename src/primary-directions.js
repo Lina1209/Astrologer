@@ -170,11 +170,12 @@ export function calculateMeridianPrimaryDirections({
     [name, item, "planet"]
   );
   if (includeAnglesAsPromissors) {
+    // MC/IC are already the fixed meridian targets in this method.
+    // Their mutual 180° pair lies outside the supported 150-year window;
+    // ASC/DSC are the meaningful additional promissors here.
     const anglePoints = [
       ["ASC", natalAngles.asc],
-      ["DSC", norm(natalAngles.asc + 180)],
-      ["MC", natalAngles.mc],
-      ["IC", norm(natalAngles.mc + 180)]
+      ["DSC", norm(natalAngles.asc + 180)]
     ];
     for (const [name, longitude] of anglePoints) {
       if (!Object.hasOwn(natalPositions, name)) {
