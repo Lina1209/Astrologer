@@ -513,8 +513,10 @@ document.getElementById("result").addEventListener("click",event=>{
   const button=event.target.closest("[data-save-chart]");if(!button)return;
   if(!pendingArchiveRecord){button.textContent="Нет данных для сохранения";return;}
   try{
-    const charts=getExportableCharts().map(svg=>({title:svg.getAttribute("data-wheel-chart")||svg.getAttribute("aria-label")||svg.closest(".temporal-hour-card")?.querySelector("h4")?.textContent||"Карта",svg:svg.outerHTML}));
-    const reportText=document.getElementById("result").innerText.slice(0,200000);
+    const allCharts=getExportableCharts();
+    const charts=allCharts.slice(0,20).map(svg=>({title:svg.getAttribute("data-wheel-chart")||svg.getAttribute("aria-label")||svg.closest(".temporal-hour-card")?.querySelector("h4")?.textContent||"Карта",svg:svg.outerHTML}));
+    const archiveNote=allCharts.length>charts.length?"\\n\\nАрхивное ограничение: сохранены первые "+charts.length+" карт из "+allCharts.length+". Все остальные карты точных контактов доступны для отдельного SVG/PNG-экспорта в исходном отчёте до его закрытия.":"";
+    const reportText=(document.getElementById("result").innerText+archiveNote).slice(0,200000);
     const snapshot={mode,reportText,charts};
     saveArchivedChart({...pendingArchiveRecord,snapshot});
     button.textContent="Сохранено в архиве";button.disabled=true;
