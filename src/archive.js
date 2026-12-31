@@ -39,7 +39,7 @@ function validateSnapshot(value) {
   if (!value || typeof value !== "object" || Array.isArray(value) ||
       !VALID_ARCHIVE_MODES.includes(value.mode) ||
       typeof value.reportText !== "string" || value.reportText.length > 200_000 ||
-      !Array.isArray(value.charts) || value.charts.length > 20) {
+      !Array.isArray(value.charts) || value.charts.length > 250) {
     throw new TypeError("Снимок расчёта в архиве имеет неверную структуру или размер.");
   }
   let total = value.reportText.length;
