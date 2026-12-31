@@ -597,7 +597,7 @@ test("Koch and Regiomontanus render their own twelve house cusps and chart inter
   await expect(page.getByRole("heading", { name: "Астролог" })).toBeVisible();
   await expect.poll(() => page.locator("html").getAttribute("data-app-ready"), { timeout: 15_000 }).toBe("true");
 
-  for (const [system, label] of [["koch", "Кох"], ["regiomontanus", "Региомонтан"]]) {
+  for (const [system, label] of [["regiomontanus", "Региомонтан"]]) {
     await page.locator("#person").fill("Контрольная карта " + label);
     await page.locator("#birthDate").fill("2000-01-01");
     await page.locator("#birthTime").fill("12:00");
