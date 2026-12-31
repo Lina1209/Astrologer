@@ -503,7 +503,6 @@ test("production browser loads Swiss Ephemeris WASM and builds a natal chart", a
   await expect(page.locator("#birthTime")).toBeDisabled();
   await page.locator("#chartForm button[type='submit']").click();
   await expect.poll(() => result.locator("h2").first().textContent()).not.toBeNull();
-  console.log("UNKNOWN_TIME_REPORT:", await result.innerText());
   await expect(result.locator("h2").first()).toContainText("Натальная карта без известного времени");
   await expect(result).toContainText("условный расчётный момент 12:00");
   await expect(result).toContainText("Ascendant, MC, дома, Vertex и Парс Фортуны не рассчитаны");
