@@ -386,3 +386,23 @@ test("cached house numbers are only a fallback when no current cusps are availab
  assert.equal(item.house,12);
  assert.match(item.text,/В 12-м доме/);
 });
+
+test("exact transit event interpretation keeps transit and natal chart contexts separate",()=>{
+ const transitPositions={"Солнце":{longitude:15},"Меркурий":{longitude:75}};
+ const natalPositions={"Солнце":{longitude:195},"Меркурий":{longitude:255}};
+ const result=interpretTransitDetails({
+  positions:transitPositions,
+  natalPositions,
+  aspects:[{a:"Солнце",b:"Солнце",transitPlanet:"Солнце",natalPlanet:"Солнце",name:"Оппозиция",orb:0,exactAngle:180,motion:"ретроградное"}],
+  transitCusps:cusps,
+  natalCusps:cusps,
+  ascendant:15,
+  sect:"day"
+ });
+ const [reading]=result.aspects;
+ assert.match(reading.text,/точном геометрическом контакте/);
+ assert.match(reading.text,/характеристика движения, а не фаза сходящегося/);
+ assert.match(reading.text,/транзитная Солнце: Овен/);
+ assert.match(reading.text,/натальная Солнце: Весы/);
+ assert.match(reading.text,/ретроградное/);
+});

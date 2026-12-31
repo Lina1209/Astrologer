@@ -1128,9 +1128,9 @@ document.getElementById("chartForm").addEventListener("submit",async e=>{
           const eventWheelPoints={[event.transitPlanet]:eventChart.positions[event.transitPlanet].longitude,Ascendant:eventHouses.ascendant,Descendant:eventHouses.descendant,MC:eventHouses.midheaven,IC:eventHouses.imumCoeli,Vertex:eventSensitive.vertex,"Парс Фортуны":eventSensitive.partOfFortune};
           const eventNatalWheelPoints={[event.natalPlanet]:result.positions[event.natalPlanet].longitude};
           const wheelTitle="Точный контакт · "+event.instant+" · "+event.transitPlanet+" "+event.name+" "+event.natalPlanet+" · "+(index+1);
-          const eventAspect={a:event.transitPlanet,b:event.natalPlanet,name:event.name,orb:0,exactAngle:event.exactAngle};
+          const eventAspect={a:event.transitPlanet,b:event.natalPlanet,transitPlanet:event.transitPlanet,natalPlanet:event.natalPlanet,name:event.name,orb:0,exactAngle:event.exactAngle,motion:event.motion};
           const eventWheel=renderWheel({positions:eventWheelPoints,secondaryPositions:eventNatalWheelPoints,secondaryAspects:[eventAspect],cusps:eventHouses.cusps,title:wheelTitle});
-          const [reading]=interpretDetailedAspects([eventAspect],"Точный транзитный контакт",{positions:eventChart.positions,cusps:eventHouses.cusps,ascendant:eventHouses.ascendant,sect:eventSensitive.sect});
+          const reading=interpretTransitDetails({positions:eventChart.positions,aspects:[eventAspect],natalPositions:result.positions,cusps:eventHouses.cusps,transitCusps:eventHouses.cusps,natalCusps:houses?.cusps||[],ascendant:houses?.ascendant??null,sect:eventSensitive.sect}).aspects[0];
           out.__wheelContexts[wheelTitle]={
             placements:interpretDetailedPlacements({positions:eventChart.positions,cusps:eventHouses.cusps}).map(item=>({...item,ring:"primary"})),
             aspects:[{a:event.transitPlanet,b:event.natalPlanet,name:event.name,text:reading?.text||""}],
