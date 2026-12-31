@@ -239,8 +239,8 @@ test("keeps angle promissors opt-in and validates the natal Ascendant", () => {
   assert.equal(defaultResult.includeAnglesAsPromissors, false);
   assert.throws(() => calculateMeridianPrimaryDirections({
     ...base, natalAngles: { mc: 0 }, includeAnglesAsPromissors: true
-  }), /корректную долготу натального ASC/);
+  }), /угловых промиссоров.*ASC/);
   assert.throws(() => calculateMeridianPrimaryDirections({
     ...base, natalAngles: { mc: 0, asc: 360 }, includeAnglesAsPromissors: true
-  }), /корректную долготу натального ASC/);
+  }), /угловых промиссоров.*ASC/);
 });
