@@ -153,3 +153,41 @@ test("finds a real Mercury station touch against its exact Swiss Ephemeris longi
   assert.ok(Math.abs(Date.parse(touches[0].instant) - station) < 1000,
     "the reported touch must be within one second of the refined station");
 });
+
+
+test("does not report a real Swiss Ephemeris station near miss as an exact touch", () => {
+  const cache = new Map();
+  const positionsAt = time => {
+    const key = Math.round(time);
+    if (!cache.has(key)) cache.set(key, calculateGeocentricPositions(new Date(key)).positions);
+    return cache.get(key);
+  };
+  const left = Date.parse("2024-08-04T00:00:00Z");
+  const right = Date.parse("2024-08-06T00:00:00Z");
+  const station = refineStationaryTime({
+    speedAt: time => positionsAt(time)["Меркурий"]?.speed,
+    left,
+    right
+  });
+  assert.ok(Number.isFinite(station), "Mercury must have a refined station in the control interval");
+  const stationLongitude = positionsAt(station)["Меркурий"].longitude;
+  const before = positionsAt(station - 60_000)["Меркурий"].longitude;
+  const after = positionsAt(station + 60_000)["Меркурий"].longitude;
+  const curvatureDirection = Math.sign(((before + 360) % 360) + ((after + 360) % 360) - 2 * ((stationLongitude + 360) % 360));
+  assert.notEqual(curvatureDirection, 0, "the station must have a measurable local extremum");
+  const outsideOffset = curvatureDirection * 0.00002;
+  const result = calculateTransitCalendar({
+    natalPositions: { "Меркурий": { longitude: (stationLongitude + outsideOffset + 360) % 360 } },
+    startInstant: new Date(station - 12 * 60 * 60 * 1000),
+    endInstant: new Date(station + 12 * 60 * 60 * 1000),
+    stepDays: 0.25
+  });
+  const falseTouches = result.events.filter(event =>
+    event.transitPlanet === "Меркурий" &&
+    event.natalPlanet === "Меркурий" &&
+    event.name === "Соединение" &&
+    event.motion === "стационарное касание"
+  );
+  assert.equal(falseTouches.length, 0,
+    "a real station missing the exact natal longitude by 0.00002° must not be classified as a touch");
+});
