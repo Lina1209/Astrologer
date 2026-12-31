@@ -315,7 +315,7 @@ test("production browser loads Swiss Ephemeris WASM and builds a natal chart", a
   await exactSunEventWheel.locator('[data-wheel-planet="Солнце"][data-wheel-ring="primary"]').dispatchEvent("click");
   await expect(wheelInspector(exactSunEventWheel)).toContainText("Солнце");
   await expect(wheelInspector(exactSunEventWheel)).toContainText("Традиционные достоинства");
-  await expect(exactSunEvent).toContainText("Точный аспект");
+  await expect(exactSunEvent).toContainText("Точный транзитный контакт");
   const eventSvgExport=exactSunEvent.locator(".export-tools [data-export-chart='svg']");
   await expect(eventSvgExport).toHaveCount(1);
   const eventSvgDownload=page.waitForEvent("download");
