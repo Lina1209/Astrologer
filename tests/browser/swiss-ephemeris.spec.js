@@ -490,7 +490,7 @@ test("production browser loads Swiss Ephemeris WASM and builds a natal chart", a
   const momentWheel = result.locator('svg[data-wheel-chart="Карта выбранного момента"]');
   await expect(momentWheel).toHaveCount(1);
   await expectPrimarySunInterpretation(momentWheel);
-  const momentSvgExport = result.locator('.export-tools[aria-label="Экспорт: Карта выбранного момента"] [data-export-chart="svg"]');
+  const momentSvgExport = result.locator('.export-tools[aria-label="Экспорт натальной карты"] [data-export-chart="svg"]');
   await expect(momentSvgExport).toHaveCount(1);
   const momentSvgDownload = page.waitForEvent("download");
   await momentSvgExport.click();
