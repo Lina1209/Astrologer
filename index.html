@@ -510,14 +510,15 @@ document.getElementById("result").addEventListener("click",event=>{
  }; image.onerror=()=>{URL.revokeObjectURL(url);alert("Не удалось преобразовать SVG в PNG.");};image.src=url;
 });
 document.getElementById("result").addEventListener("click",event=>{
-  const button=event.target.closest("[data-save-chart]");if(!button||!pendingArchiveRecord)return;
+  const button=event.target.closest("[data-save-chart]");if(!button)return;
+  if(!pendingArchiveRecord){button.textContent="Нет данных для сохранения";return;}
   try{
     const charts=getExportableCharts().map(svg=>({title:svg.getAttribute("data-wheel-chart")||svg.getAttribute("aria-label")||svg.closest(".temporal-hour-card")?.querySelector("h4")?.textContent||"Карта",svg:svg.outerHTML}));
     const reportText=document.getElementById("result").innerText.slice(0,200000);
     const snapshot={mode,reportText,charts};
     saveArchivedChart({...pendingArchiveRecord,snapshot});
     button.textContent="Сохранено в архиве";button.disabled=true;
-  }catch(error){alert("Не удалось сохранить карту: "+error.message);}
+  }catch(error){button.textContent="Ошибка сохранения: "+error.message;}
 });
 const placeLookupStatus=document.getElementById("placeLookupStatus");
 const placeChoiceWrap=document.getElementById("placeChoiceWrap");
