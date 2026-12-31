@@ -928,14 +928,15 @@ document.getElementById("chartForm").addEventListener("submit",async e=>{
           rightAscensionMC:houses.ramc,
           latitudeMode:document.getElementById("directionLatitudeMode").value,
           includeHouseCusps:document.getElementById("includeHouseCusps").checked,
-          directionMode:document.getElementById("primaryDirectionMode").value
+          directionMode:document.getElementById("primaryDirectionMode").value,
+          key:document.getElementById("directionKey").value
         });
         const pupSupported=pupAspectBatch.directions.filter(item=>item.status==="ok");
         const pupUnsupported=pupAspectBatch.directions.filter(item=>item.status!=="ok");
         const pupChart=renderDirectionalArcChart(pupSupported.slice(0,36).map(item=>({
           ...item,motion:item.direction==="direct"?"Прямая PUP":"Классическая обратная PUP"
         })),{title:"Полярная карта аспектных дирекций Placidus Under the Pole"});
-        const pupRows=pupSupported.slice(0,100).map(item=>"<tr><td>"+(item.direction==="direct"?"Прямая":"Классическая обратная")+"</td><td>"+esc(item.promissor)+"</td><td>"+esc(item.aspect+" "+item.aspectAngle+"° · "+item.aspectSide)+"</td><td>"+esc(item.significator)+"</td><td>"+esc(item.branch==="ascension"?"OA · восточная половина":"OD · западная половина")+"</td><td>"+(Number.isFinite(item.significatorPole)?item.significatorPole.toFixed(5)+"°":"—")+"</td><td>"+item.arc.toFixed(6)+"°</td></tr>").join("");
+        const pupRows=pupSupported.slice(0,100).map(item=>"<tr><td>"+(item.direction==="direct"?"Прямая":"Классическая обратная")+"</td><td>"+esc(item.promissor)+"</td><td>"+esc(item.aspect+" "+item.aspectAngle+"° · "+item.aspectSide)+"</td><td>"+esc(item.significator)+"</td><td>"+esc(item.branch==="ascension"?"OA · восточная половина":"OD · западная половина")+"</td><td>"+(Number.isFinite(item.significatorPole)?item.significatorPole.toFixed(5)+"°":"—")+"</td><td>"+item.arc.toFixed(6)+"°</td><td>"+(item.symbolicKeyDate?item.symbolicKeyDate.ageYears.toFixed(3)+" лет":"—")+"</td><td>"+(item.symbolicKeyDate?esc(item.symbolicKeyDate.date.slice(0,10)):"Не датируется")+"</td></tr>").join("");
         const pupUnsupportedRows=pupUnsupported.slice(0,40).map(item=>"<tr><td>"+(item.direction==="direct"?"Прямая":"Классическая обратная")+"</td><td>"+esc(item.promissor)+"</td><td>"+esc(item.aspect+" "+item.aspectSide)+"</td><td>"+esc(item.significator)+"</td><td>"+esc(item.status)+"</td><td>"+esc(item.result.explanation||item.status)+"</td></tr>").join("");
         const pupInterpretations=pupSupported.slice(0,100).map(item=>"<article><strong>"+esc(item.promissor)+" · "+esc(item.aspect+" "+item.aspectAngle+"° "+item.aspectSide)+" · "+esc(item.significator)+" · "+(item.direction==="direct"?"прямая":"классическая обратная")+"</strong><p>"+esc(item.interpretation)+"</p></article>").join("");
         out.insertAdjacentHTML("beforeend",
@@ -944,11 +945,11 @@ document.getElementById("chartForm").addEventListener("submit",async e=>{
           "<div class='cards'><div class='mini'><b>Все пары</b><span>"+pupAspectBatch.directionCount+"</span></div><div class='mini'><b>Поддержанные дуги</b><span>"+pupAspectBatch.successfulCount+"</span></div><div class='mini'><b>Без дуги</b><span>"+pupAspectBatch.unsupportedCount+"</span></div></div>"+
           "<p class='hint'>Натальный момент: "+esc(pupAspectBatch.natalInstant)+" · RAMC: "+pupAspectBatch.ramc.toFixed(6)+"° · истинное наклонение: "+pupAspectBatch.obliquity.toFixed(6)+"° · широта места: "+pupAspectBatch.geographicLatitude.toFixed(5)+"° · проекция: "+esc(pupAspectBatch.latitudeMode)+" · точек: "+pupAspectBatch.includedPoints.length+" · куспидов: "+pupAspectBatch.includedHouseCusps.length+".</p>"+
           pupChart+
-          "<h4>Числовые параметры поддержанных пар</h4><div style='overflow:auto'><table style='width:100%;font-size:13px'><thead><tr><th>Направление</th><th>Промиссор</th><th>Аспектный луч</th><th>Сигнификатор</th><th>Ветвь</th><th>Полюс сигнификатора</th><th>Дуга</th></tr></thead><tbody>"+(pupRows||"<tr><td colspan='7'>Нет поддержанных PUP-пар.</td></tr>")+"</tbody></table></div>"+
+          "<h4>Числовые параметры поддержанных пар</h4><div style='overflow:auto'><table style='width:100%;font-size:13px'><thead><tr><th>Направление</th><th>Промиссор</th><th>Аспектный луч</th><th>Сигнификатор</th><th>Ветвь</th><th>Полюс сигнификатора</th><th>Дуга</th><th>Возраст по ключу</th><th>Символическая дата</th></tr></thead><tbody>"+(pupRows||"<tr><td colspan='7'>Нет поддержанных PUP-пар.</td></tr>")+"</tbody></table></div>"+
           (pupSupported.length>100?"<p class='hint'>Показаны первые 100 из "+pupSupported.length+" поддержанных пар; полная выборка сохранена в расчётном результате.</p>":"")+
           (pupUnsupportedRows?"<h4>Геометрически неподдержанные пары</h4><div style='overflow:auto'><table style='width:100%;font-size:13px'><thead><tr><th>Направление</th><th>Промиссор</th><th>Аспект</th><th>Сигнификатор</th><th>Статус</th><th>Причина</th></tr></thead><tbody>"+pupUnsupportedRows+"</tbody></table></div>"+(pupUnsupported.length>40?"<p class='hint'>Показаны первые 40 из "+pupUnsupported.length+" неподдержанных пар.</p>":""):"")+
           "<h4>Адресная расшифровка каждой аспектной пары PUP</h4>"+(pupInterpretations||"<p class='hint'>Нет поддержанных пар для адресной расшифровки.</p>")+
-          "<div class='notice'>"+pupAspectBatch.limitations.map(esc).join(" ")+" Важно: PUP аспектный пакет пока исследовательский и не прошёл полную числовую сверку с GERMES 2.43. Даты событий и возраст не вычисляются; числовая дуга не превращается в прогноз без отдельной проверенной временной конвенции.</div>"
+          "<div class='notice'>"+pupAspectBatch.limitations.map(esc).join(" ")+" Важно: PUP аспектный пакет пока исследовательский и не прошёл полную числовую сверку с GERMES 2.43. Возраст и дата показаны только для поддержанных дуг менее 180° по выбранному ключу; это символическая оценка, не эфемеридное событие. Дуги от 180° и неподдержанные пары не датируются.</div>"
         );
 
         const temporalHour=calculatePlacidianTemporalHourChart({
