@@ -444,7 +444,7 @@ test("production browser loads Swiss Ephemeris WASM and builds a natal chart", a
   await expect(meridianDirectionTable).toContainText("DSC");
   await expect(result).toContainText("Возраст и календарная дата намеренно не рассчитываются");
   await expect(result.locator("td").filter({hasText:"Не датируется"}).first()).toBeVisible();
-  await expect(result.locator("th").filter({hasText:"Тип промиссора"})).toBeVisible();
+  await expect(result.locator("th").filter({hasText:"Тип промиссора"})).toHaveCount(2);
   await expect(result).toContainText("угол карты");
   await expect(result.locator("tr").filter({hasText:"ASC"}).filter({hasText:"угол карты"}).first()).toBeVisible();
   await expect(result.locator("tr").filter({hasText:"DSC"}).filter({hasText:"угол карты"}).first()).toBeVisible();
