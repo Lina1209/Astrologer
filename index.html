@@ -31,7 +31,7 @@ button,input,select{font:inherit}button{cursor:pointer}.shell{max-width:1200px;m
 <div class="field"><label for="birthPlace">Город и страна рождения</label><input id="birthPlace" placeholder="Например, Семей, Казахстан" required><button class="secondary" type="button" id="resolveBirthPlace">Определить место и часовой пояс</button><p class="hint" id="placeLookupStatus" aria-live="polite">После ввода города и даты часовой пояс можно определить автоматически. Проверьте найденное место.</p><div class="hidden" id="placeChoiceWrap"><label for="placeChoice" class="hint">Уточните город — координаты и часовой пояс заполнятся автоматически</label><select id="placeChoice"><option value="">Выберите город</option></select></div></div>
 <div class="grid"><div class="field"><label for="latitude">Широта</label><input id="latitude" type="number" step="any" placeholder="50.41"></div><div class="field"><label for="longitude">Долгота</label><input id="longitude" type="number" step="any" placeholder="80.23"></div></div>
 <div class="field"><label for="timezone">Часовой пояс места рождения</label><input id="timezone" placeholder="Например, Asia/Almaty или +05:00" required><p class="hint">Определяется автоматически по выбранному городу и историческим правилам на дату рождения.</p></div>
-<div class="field"><label for="houseSystem">Система домов</label><select id="houseSystem"><option value="whole-sign">Целые знаки</option><option value="equal">Равнодомная от Asc</option><option value="placidus">Плацидус</option></select><p class="hint">Плацидус рассчитывается Swiss Ephemeris. На высоких широтах возможен явный отказ движка; подмена другой системой не выполняется. Кох и Региомонтан пока не включены.</p></div>
+<div class="field"><label for="houseSystem">Система домов</label><select id="houseSystem"><option value="whole-sign">Целые знаки</option><option value="equal">Равнодомная от Asc</option><option value="placidus">Плацидус</option><option value="koch">Кох</option><option value="regiomontanus">Региомонтан</option></select><p class="hint">Все выбранные системы рассчитываются Swiss Ephemeris. Для Плацидуса и Коха существуют географические ограничения. Плацидус может вернуть явно помеченный fallback на Порфирий; Кох при таком fallback отклоняется, без подмены. Региомонтан рассчитывается отдельно и доступен на полярных широтах.</p></div>
 <label class="hint" id="unknownTimeLabel"><input id="unknownTime" type="checkbox"> Время рождения неизвестно или приблизительно</label><p class="hint" id="unknownTimeHint">При неизвестном времени можно построить планетную часть натальной карты без Asc, MC, домов и чувствительных точек.</p>
 <div id="synastryFields" class="hidden">
 <h3>Вторая натальная карта</h3>
@@ -1150,7 +1150,15 @@ document.getElementById("chartForm").addEventListener("submit",async e=>{
     const dispositorHtml="<h3>Диспозиторы и цепочки управления</h3>"+dispositorData.chains.map(chain=>"<article><strong>"+esc(chain.origin)+"</strong><p>"+esc(chain.path.map(step=>step.planet+" в "+step.sign+" → "+step.ruler).join(" · "))+"</p><p>"+esc(chain.text)+"</p></article>").join("")+"<h3>Взаимные рецепции по обители</h3>"+(dispositorData.receptions.length?dispositorData.receptions.map(item=>"<article><strong>"+esc(item.a)+" ↔ "+esc(item.b)+"</strong><p>"+esc(item.text)+"</p></article>").join(""):"<p class='hint'>Взаимных рецепций по обители среди рассчитанных семи традиционных планет не обнаружено.</p>")+"<p class='hint'>"+esc(dispositorData.note)+"</p>";
     const rulerHtml=chartRuler?"<article><strong>Управитель карты · "+esc(chartRuler.ruler)+"</strong><p>"+esc(chartRuler.text)+"</p></article>":"";
     const houseRulerHtml=interpretHouseRulers({cusps:houses.cusps,positions:result.positions}).map(r=>"<article><strong>"+r.house+"-й дом · "+esc(r.formatted)+" · управитель "+esc(r.ruler)+"</strong><p>"+esc(r.text)+"</p></article>").join("");
-    const systemLabel=houses.houseSystem==="equal"?"Равнодомная от Asc":houses.houseSystem==="placidus"?"Плацидус":"Целые знаки";
+    const systemLabel=houses.polarFallback
+      ? "Плацидус → Порфирий (fallback Swiss Ephemeris)"
+      : ({
+        "equal":"Равнодомная от Asc",
+        "whole-sign":"Целые знаки",
+        "placidus":"Плацидус",
+        "koch":"Кох",
+        "regiomontanus":"Региомонтан"
+      })[houses.houseSystem]||houses.houseSystemName;
     const chartPoints=Object.fromEntries(Object.entries(result.positions).map(([name,item])=>[name,item.longitude]));
     chartPoints["Ascendant"]=houses.ascendant; chartPoints["MC"]=houses.midheaven; chartPoints["Vertex"]=sensitive.vertex; chartPoints["Парс Фортуны"]=sensitive.partOfFortune;
     const aspects=findAspects(chartPoints);

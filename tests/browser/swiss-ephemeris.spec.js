@@ -589,3 +589,35 @@ test("synastry with both birth times unknown keeps both charts free of fabricate
   expect(pageErrors).toEqual([]);
   expect(consoleErrors).toEqual([]);
 });
+
+test("Koch and Regiomontanus render their own twelve house cusps and chart interpretations", async ({ page }) => {
+  const pageErrors = [];
+  page.on("pageerror", error => pageErrors.push(error.message));
+  await page.goto("/", { waitUntil: "domcontentloaded" });
+  await expect(page.getByRole("heading", { name: "Астролог" })).toBeVisible();
+  await expect.poll(() => page.locator("html").getAttribute("data-app-ready"), { timeout: 15_000 }).toBe("true");
+
+  for (const [system, label] of [["koch", "Кох"], ["regiomontanus", "Региомонтан"]]) {
+    await page.locator("#person").fill("Контрольная карта " + label);
+    await page.locator("#birthDate").fill("2000-01-01");
+    await page.locator("#birthTime").fill("12:00");
+    await page.locator("#birthPlace").fill("Greenwich, United Kingdom");
+    await page.locator("#latitude").fill("0");
+    await page.locator("#longitude").fill("0");
+    await page.locator("#timezone").fill("UTC");
+    await page.locator("#houseSystem").selectOption(system);
+    await page.locator("#chartForm button[type='submit']").click();
+
+    const result = page.locator("#result");
+    await expect(result.locator("h2").first()).toContainText("Натальная карта");
+    await expect(result).toContainText("Куспиды домов · " + label);
+    const cuspHeading = result.locator("h3").filter({ hasText: "Куспиды домов · " + label });
+    const cuspTable = cuspHeading.locator("xpath=following-sibling::div[1]//table");
+    await expect(cuspTable.locator("tbody tr")).toHaveCount(12);
+    const wheel = result.locator('svg[data-wheel-chart="Натальная карта"]');
+    await expect(wheel).toHaveCount(1);
+    await expect(wheel.locator('[data-wheel-planet="Солнце"][data-wheel-ring="primary"]')).toHaveCount(1);
+    await expectPrimarySunInterpretation(wheel);
+  }
+  expect(pageErrors).toEqual([]);
+});

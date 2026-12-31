@@ -103,3 +103,13 @@ test("unknown-time natal aspect rows match all seven table columns and preserve 
   assert.match(html,/const aspectRows=detailedAspects\.map\(item=>[\s\S]{0,500}item\.motion\|\|\"Фаза не определена\"[\s\S]{0,300}item\.orbChangeDegPerDay\.toFixed\(5\)/);
   assert.ok(html.includes("<th>Объект A</th><th>Аспект</th><th>Объект B</th><th>Орбис</th><th>Динамика</th><th>Изменение орбиса</th><th>Символическое чтение</th>"));
 });
+
+
+test("house-system selector exposes Koch and Regiomontanus and describes their real limits", () => {
+  assert.match(html, /<option value="koch">Кох<\/option>/);
+  assert.match(html, /<option value="regiomontanus">Региомонтан<\/option>/);
+  assert.match(html, /"koch":"Кох"/);
+  assert.match(html, /"regiomontanus":"Региомонтан"/);
+  assert.match(html, /Кох при таком fallback отклоняется, без подмены/);
+  assert.match(html, /Региомонтан рассчитывается отдельно и доступен на полярных широтах/);
+});
