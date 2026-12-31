@@ -401,7 +401,7 @@ test("exact transit event interpretation keeps transit and natal chart contexts 
  });
  const [reading]=result.aspects;
  assert.match(reading.text,/точном геометрическом контакте/);
- assert.match(reading.text,/движение, а не фаза сходящегося/);
+ assert.match(reading.text,/характеристика движения, а не фаза сходящегося/);
  assert.match(reading.text,/транзитная Солнце: Овен/);
  assert.match(reading.text,/натальная Солнце: Весы/);
  assert.match(reading.text,/ретроградное/);
