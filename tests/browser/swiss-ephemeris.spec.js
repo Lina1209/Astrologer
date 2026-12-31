@@ -243,6 +243,7 @@ test("production browser loads Swiss Ephemeris WASM and builds a natal chart", a
   expect(synastryFormState.valid, JSON.stringify(synastryFormState)).toBe(true);
   expect(synastryFormState.invalidFields, JSON.stringify(synastryFormState.invalidFields)).toEqual([]);
   await page.locator("#chartForm button[type='submit']").click();
+  await expect(page.locator("#chartForm")).toHaveAttribute("data-calculation-mode", "synastry");
   await expect(result.locator("h2").first()).toContainText("Синастрия");
   await expect(result).toContainText("Карта 2:");
   await expect(result).toContainText("Паспорт расчёта");
