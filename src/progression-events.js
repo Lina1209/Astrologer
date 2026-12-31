@@ -68,35 +68,46 @@ export function findSecondaryProgressionEvents({
       const values=samples.map(p=>p[progressedPlanet]?.longitude);
       if(values.some(v=>!Number.isFinite(v)))continue;
       for(const aspect of ASPECTS){
-        const orbLimit=customOrbs[aspect.name]??aspect.orb;
         const orientations=aspect.angle===0?[0]:aspect.angle===180?[180]:[aspect.angle,360-aspect.angle];
         for(const orientedAngle of orientations){
-          const residual=values.map(v=>signed(v-nlon-orientedAngle));
           for(let i=0;i<grid.length-1;i++){
-            let lo=grid[i],hi=grid[i+1],flo=residual[i],fhi=residual[i+1];
-            if(flo===0)hi=lo;
-            else if(flo*fhi>0)continue;
-            for(let k=0;k<maxIterations&&hi-lo>1000;k++){
-              const mid=(lo+hi)/2;
-              const mpos=getPositions(mid,natalMs,positionCalculator,cache)[progressedPlanet]?.longitude;
-              if(!Number.isFinite(mpos))break;
-              const fm=signed(mpos-nlon-orientedAngle);
-              if(Math.abs(fm)<1e-8){lo=hi=mid;break;}
-              if(flo*fm<=0){hi=mid;fhi=fm;}else{lo=mid;flo=fm;}
+            const lon0=values[i],lon1=values[i+1];
+            // Unwrap the short interval before looking for crossings. Comparing
+            // two independently wrapped residuals creates a false root at ±180°.
+            const relative0=signed(lon0-nlon);
+            const relative1=relative0+signed(lon1-lon0);
+            const low=Math.min(relative0,relative1),high=Math.max(relative0,relative1);
+            const firstTurn=Math.ceil((low-orientedAngle)/360);
+            const lastTurn=Math.floor((high-orientedAngle)/360);
+            for(let turn=firstTurn;turn<=lastTurn;turn++){
+              const crossingTarget=orientedAngle+360*turn;
+              let lo=grid[i],hi=grid[i+1];
+              let flo=relative0-crossingTarget;
+              let fhi=relative1-crossingTarget;
+              if(Math.abs(flo)<1e-10)hi=lo;
+              else if(flo*fhi>0)continue;
+              for(let k=0;k<maxIterations&&hi-lo>1000;k++){
+                const mid=(lo+hi)/2;
+                const mpos=getPositions(mid,natalMs,positionCalculator,cache)[progressedPlanet]?.longitude;
+                if(!Number.isFinite(mpos))break;
+                const fm=relative0+signed(mpos-lon0)-crossingTarget;
+                if(Math.abs(fm)<1e-8){lo=hi=mid;break;}
+                if(flo*fm<=0){hi=mid;fhi=fm;}else{lo=mid;flo=fm;}
+              }
+              const eventMs=(lo+hi)/2;
+              if(eventMs<startMs-1||eventMs>endMs+1)continue;
+              const key=[progressedPlanet,natalPlanet,aspect.name,Math.round(eventMs/60000)].join("|");
+              if(seen.has(key))continue;
+              seen.add(key);
+              const ephemerisMoment=progressedInstant(natalMs,eventMs);
+              events.push(Object.freeze({
+                progressedPlanet,natalPlanet,aspect:aspect.name,symbol:aspect.symbol,
+                exactAngle:aspect.angle,targetInstant:new Date(eventMs).toISOString(),
+                progressedInstant:ephemerisMoment.toISOString(),
+                ageYears:(eventMs-natalMs)/TROPICAL_YEAR_MS,
+                orb:0,orientation:orientedAngle
+              }));
             }
-            const eventMs=(lo+hi)/2;
-            if(eventMs<startMs-1||eventMs>endMs+1)continue;
-            const key=[progressedPlanet,natalPlanet,aspect.name,Math.round(eventMs/60000)].join("|");
-            if(seen.has(key))continue;
-            seen.add(key);
-            const ephemerisMoment=progressedInstant(natalMs,eventMs);
-            events.push(Object.freeze({
-              progressedPlanet,natalPlanet,aspect:aspect.name,symbol:aspect.symbol,
-              exactAngle:aspect.angle,targetInstant:new Date(eventMs).toISOString(),
-              progressedInstant:ephemerisMoment.toISOString(),
-              ageYears:(eventMs-natalMs)/TROPICAL_YEAR_MS,
-              orb:0,orientation:orientedAngle
-            }));
           }
         }
       }

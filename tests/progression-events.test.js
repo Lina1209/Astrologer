@@ -95,3 +95,42 @@ test("progression motion classification rejects malformed aspect records",()=>{
   {progressedPlanet:"Солнце",natalPlanet:"Солнце",exactAngle:0}
  ]}));
 });
+
+
+test("does not report a false conjunction when relative longitude crosses the 180-degree wrap",()=>{
+ const natalInstant="2000-01-01T00:00:00.000Z",natalMs=Date.parse(natalInstant);
+ const natalPositions={"Солнце":{longitude:0}};
+ const positionCalculator=instant=>{
+  const ephDays=(instant.getTime()-natalMs)/DAY;
+  return {positions:{"Солнце":{longitude:179+8*ephDays}}};
+ };
+ const result=findSecondaryProgressionEvents({
+  natalInstant,natalPositions,
+  startInstant:new Date(natalMs),
+  endInstant:new Date(natalMs+0.25*YEAR),
+  stepYears:0.25,positionCalculator
+ });
+ assert.equal(result.events.filter(e=>e.aspect==="Соединение").length,0,
+  "the wrap at 180 degrees is not a conjunction");
+ const opposition=result.events.find(e=>e.aspect==="Оппозиция");
+ assert.ok(opposition,"the actual opposition at 180 degrees must be found");
+ assert.ok(Math.abs(Date.parse(opposition.targetInstant)-(natalMs+0.125*YEAR))<2000);
+});
+
+test("finds a real conjunction while the progressed longitude wraps through zero",()=>{
+ const natalInstant="2000-01-01T00:00:00.000Z",natalMs=Date.parse(natalInstant);
+ const natalPositions={"Солнце":{longitude:0}};
+ const positionCalculator=instant=>{
+  const ephDays=(instant.getTime()-natalMs)/DAY;
+  return {positions:{"Солнце":{longitude:(359+8*ephDays)%360}}};
+ };
+ const result=findSecondaryProgressionEvents({
+  natalInstant,natalPositions,
+  startInstant:new Date(natalMs),
+  endInstant:new Date(natalMs+0.25*YEAR),
+  stepYears:0.25,positionCalculator
+ });
+ const conjunction=result.events.find(e=>e.aspect==="Соединение");
+ assert.ok(conjunction,"the true conjunction across 0/360 must be found");
+ assert.ok(Math.abs(Date.parse(conjunction.targetInstant)-(natalMs+0.125*YEAR))<2000);
+});
