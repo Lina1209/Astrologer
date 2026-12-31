@@ -102,7 +102,7 @@ const aspectPair = (a,b,name,orb,kind="Натальный аспект",meta={})
 
 export function interpretDetailedPlacements({positions={},cusps=[]}={}) {
  return Object.entries(positions).filter(([name,p])=>PLANETS[name]&&Number.isFinite(p?.longitude)).map(([planet,p])=>{
-  const z=zodiacPosition(p.longitude), s=signDetail(z.sign), house=Number.isInteger(p.house)?p.house:(Array.isArray(cusps)&&cusps.length===12?houseOfLongitude(p.longitude,cusps):null), h=Number.isInteger(house)&&house>=1&&house<=12?HOUSES[house-1]:null, meanings=PLANETS[planet];
+  const z=zodiacPosition(p.longitude), s=signDetail(z.sign), hasCurrentCusps=Array.isArray(cusps)&&cusps.length===12&&cusps.every(Number.isFinite), house=hasCurrentCusps?houseOfLongitude(p.longitude,cusps):(Number.isInteger(p.house)?p.house:null), h=Number.isInteger(house)&&house>=1&&house<=12?HOUSES[house-1]:null, meanings=PLANETS[planet];
   const retro=p.retrograde===true;
   const speed=Number.isFinite(p.speed)?p.speed:null;
   return Object.freeze({planet,sign:z.sign,degree:z.degree,minute:z.minute,formatted:z.formatted,longitude:p.longitude,house,retrograde:retro,speed,
