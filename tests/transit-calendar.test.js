@@ -40,13 +40,16 @@ test("rejects every malformed natal coordinate instead of silently dropping it",
 });
 
 test("finds repeated exact contacts in a retrograde-capable multi-month interval", () => {
-  const natalPositions={"Меркурий":{longitude:15.0}};
+  const natalPositions={"Меркурий":{longitude:20.0}};
   const result=calculateTransitCalendar({
     natalPositions,startInstant:"2024-01-01T00:00:00Z",endInstant:"2024-06-01T00:00:00Z",stepDays:0.5
   });
   const mercury=result.events.filter(e=>e.transitPlanet==="Меркурий"&&e.natalPlanet==="Меркурий"&&e.name==="Соединение");
-  assert.ok(mercury.length>=1);
+  assert.equal(mercury.length, 3,
+    "Mercury must make three exact conjunction contacts with 20° Aries across its 2024 retrograde loop");
   assert.ok(mercury.every(e=>Math.abs(e.orb)<1e-9));
+  assert.deepEqual(mercury.map(e=>e.motion).sort(), ["прямое", "прямое", "ретроградное"],
+    "the two contacts must include the direct pass and the retrograde return");
 });
 
 test("transit calendar rejects malformed custom aspect orbs before scanning",()=>{
