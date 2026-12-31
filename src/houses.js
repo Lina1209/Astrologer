@@ -1,7 +1,7 @@
 /**
  * House cusps, chart angles and sensitive points from Swiss Ephemeris 3.02.00.
- * The UI currently exposes Equal, Whole Sign and Placidus; other Swiss house systems
- * are supported by the adapter but must be enabled only after product tests.
+ * The UI exposes Equal, Whole Sign, Placidus, Koch and Regiomontanus.
+ * Koch's documented polar Porphyry fallback is rejected rather than silently relabelled.
  */
 import { norm } from "./astro-math.js";
 import { calculateSwissHousesSync, swissEphemeris } from "./swiss-ephemeris.js";
@@ -34,6 +34,7 @@ export function calculateAnglesAndHouses({ instant, latitude, longitude, houseSy
     equal: "E",
     "whole-sign": "W",
     placidus: "P",
+    koch: "K",
     regiomontanus: "R"
   };
   const code = systemCodes[houseSystem];
@@ -42,6 +43,9 @@ export function calculateAnglesAndHouses({ instant, latitude, longitude, houseSy
   }
 
   const result = calculateSwissHousesSync(date, latitude, longitude, code);
+  if (houseSystem === "koch" && result.polarFallback) {
+    throw new RangeError("Система Кох не рассчитывается за полярным кругом; Swiss Ephemeris предложил Porphyry fallback, который не применяется автоматически.");
+  }
   return Object.freeze({
     instant: result.instant,
     ramc: result.angles.ramc,
