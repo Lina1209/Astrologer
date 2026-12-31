@@ -517,3 +517,75 @@ test("production browser loads Swiss Ephemeris WASM and builds a natal chart", a
   expect(pageErrors).toEqual([]);
   expect(consoleErrors).toEqual([]);
 });
+
+test("synastry with both birth times unknown keeps both charts free of fabricated angles and houses", async ({ page }) => {
+  const pageErrors = [];
+  const consoleErrors = [];
+  page.on("pageerror", error => pageErrors.push(error.message));
+  page.on("console", message => {
+    if (message.type() === "error") consoleErrors.push(message.text());
+  });
+
+  await page.goto("/", { waitUntil: "domcontentloaded" });
+  await expect(page.getByRole("heading", { name: "Астролог" })).toBeVisible();
+  await expect.poll(() => page.locator("html").getAttribute("data-app-ready"), { timeout: 15_000 }).toBe("true");
+
+  await page.locator('[data-mode="synastry"]').click();
+  await page.locator("#person").fill("Человек A · неизвестное время");
+  await page.locator("#birthDate").fill("1970-09-12");
+  await page.locator("#unknownTime").check();
+  await expect(page.locator("#birthTime")).toBeDisabled();
+  await page.locator("#birthPlace").evaluate(element => element.removeAttribute("required"));
+  await page.locator("#latitude").fill("50.41");
+  await page.locator("#longitude").fill("80.23");
+  await page.locator("#timezone").fill("Asia/Almaty");
+
+  await page.locator("#personB").fill("Человек B · неизвестное время");
+  await page.locator("#birthDateB").fill("1972-04-03");
+  await page.locator("#unknownTimeB").check();
+  await expect(page.locator("#birthTimeB")).toBeDisabled();
+  await page.locator("#timezoneB").fill("Asia/Almaty");
+
+  const formState = await page.locator("#chartForm").evaluate(form => ({
+    valid: form.checkValidity(),
+    invalidFields: [...form.querySelectorAll(":invalid")].map(element => ({
+      id: element.id,
+      value: element.value,
+      required: element.required
+    }))
+  }));
+  expect(formState.valid, JSON.stringify(formState)).toBe(true);
+  expect(formState.invalidFields, JSON.stringify(formState.invalidFields)).toEqual([]);
+
+  await page.locator("#chartForm button[type='submit']").click();
+  const result = page.locator("#result");
+  await expect(result.locator("h2").first()).toContainText("Синастрия");
+  await expect(result).toContainText("Время первой карты неизвестно");
+  await expect(result).toContainText("Время второй карты неизвестно");
+  await expect(result).toContainText("условный полдень");
+  await expect(result).toContainText("Межпланетные аспекты");
+
+  const wheel = result.locator('svg[data-wheel-chart="Синастрия · две натальные карты"]');
+  await expect(wheel).toHaveCount(1);
+  for (const ring of ["primary", "secondary"]) {
+    for (const point of ["Ascendant", "Descendant", "MC", "IC", "Vertex", "Парс Фортуны"]) {
+      await expect(wheel.locator('[data-wheel-planet="' + point + '"][data-wheel-ring="' + ring + '"]')).toHaveCount(0);
+    }
+    await expect(wheel.locator('[data-wheel-house][data-wheel-house-ring="' + ring + '"]')).toHaveCount(0);
+    await expect(wheel.locator('[data-wheel-planet="Солнце"][data-wheel-ring="' + ring + '"]')).toHaveCount(1);
+  }
+
+  const firstSun = wheel.locator('[data-wheel-planet="Солнце"][data-wheel-ring="primary"]');
+  const secondSun = wheel.locator('[data-wheel-planet="Солнце"][data-wheel-ring="secondary"]');
+  await firstSun.dispatchEvent("click");
+  await expect(wheelInspector(wheel)).toContainText("Солнце");
+  await expect(wheelInspector(wheel)).toContainText("Традиционные достоинства");
+  const firstReading = await wheelInspector(wheel).textContent();
+  await secondSun.dispatchEvent("click");
+  await expect(wheelInspector(wheel)).toContainText("Солнце · второй круг");
+  await expect(wheelInspector(wheel)).toContainText("Традиционные достоинства");
+  expect(await wheelInspector(wheel).textContent()).not.toBe(firstReading);
+
+  expect(pageErrors).toEqual([]);
+  expect(consoleErrors).toEqual([]);
+});
