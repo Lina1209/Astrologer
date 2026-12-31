@@ -1130,7 +1130,7 @@ document.getElementById("chartForm").addEventListener("submit",async e=>{
           const wheelTitle="Точный контакт · "+event.instant+" · "+event.transitPlanet+" "+event.name+" "+event.natalPlanet+" · "+(index+1);
           const eventAspect={a:event.transitPlanet,b:event.natalPlanet,transitPlanet:event.transitPlanet,natalPlanet:event.natalPlanet,name:event.name,orb:0,exactAngle:event.exactAngle,motion:event.motion};
           const eventWheel=renderWheel({positions:eventWheelPoints,secondaryPositions:eventNatalWheelPoints,secondaryAspects:[eventAspect],cusps:eventHouses.cusps,title:wheelTitle});
-          const reading=interpretTransitDetails({positions:eventChart.positions,aspects:[eventAspect],natalPositions:result.positions,cusps:eventHouses.cusps,transitCusps:eventHouses.cusps,natalCusps:houses.cusps,ascendant:houses.ascendant,sect:eventSensitive.sect}).aspects[0];
+          const reading=interpretTransitDetails({positions:eventChart.positions,aspects:[eventAspect],natalPositions:result.positions,cusps:eventHouses.cusps,transitCusps:eventHouses.cusps,natalCusps:houses?.cusps||[],ascendant:houses?.ascendant??null,sect:eventSensitive.sect}).aspects[0];
           out.__wheelContexts[wheelTitle]={
             placements:interpretDetailedPlacements({positions:eventChart.positions,cusps:eventHouses.cusps}).map(item=>({...item,ring:"primary"})),
             aspects:[{a:event.transitPlanet,b:event.natalPlanet,name:event.name,text:reading?.text||""}],
