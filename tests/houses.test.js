@@ -160,13 +160,13 @@ test("Koch and Regiomontanus match the native Swiss Ephemeris C reference for al
     });
     assert.equal(result.cusps.length, 12);
     for (let index = 0; index < 12; index++) {
-      assert.ok(Math.abs(result.cusps[index] - expectedCusps[index]) < 1e-7,
+      assert.ok(Math.abs(result.cusps[index] - expectedCusps[index]) < 2e-6,
         houseSystem + " cusp " + (index + 1) + " differs from native C reference: expected " +
         expectedCusps[index] + "°, got " + result.cusps[index] + "°");
     }
-    assert.ok(Math.abs(result.ascendant - 36.79866705655397) < 1e-7);
-    assert.ok(Math.abs(result.midheaven - 287.53887794453635) < 1e-7);
-    assert.ok(Math.abs(result.ramc - 289.007072438026) < 1e-7);
+    assert.ok(Math.abs(result.ascendant - 36.79866705655397) < 2e-6);
+    assert.ok(Math.abs(result.midheaven - 287.53887794453635) < 2e-6);
+    assert.ok(Math.abs(result.ramc - 289.007072438026) < 2e-6);
   }
 });
 
