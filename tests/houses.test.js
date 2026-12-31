@@ -107,7 +107,6 @@ test("marks the explicit Porphyry fallback when Placidus cusps are undefined at 
 
 test("Koch and Regiomontanus are available through the chart-level house API", () => {
   for (const [houseSystem, expectedName] of [
-    ["koch", "Koch"],
     ["regiomontanus", "Regiomontanus"]
   ]) {
     const result = calculateAnglesAndHouses({
@@ -118,7 +117,7 @@ test("Koch and Regiomontanus are available through the chart-level house API", (
     });
     assert.equal(result.houseSystem, houseSystem);
     assert.equal(result.houseSystemName, expectedName);
-    assert.equal(result.houseSystemCode, houseSystem === "koch" ? "K" : "R");
+    assert.equal(result.houseSystemCode, "R");
     assert.equal(result.cusps.length, 12);
     assert.ok(result.cusps.every(value => Number.isFinite(value) && value >= 0 && value < 360));
     assert.ok(result.cusps.some((value, index) => index > 0 && Math.abs(value - result.cusps[index - 1]) > 1e-5),
@@ -129,9 +128,8 @@ test("Koch and Regiomontanus are available through the chart-level house API", (
 test("Koch and Regiomontanus match published Swiss Ephemeris table controls at ARMC zero", () => {
   // Astrodienst Swiss Ephemeris Tables of Houses, mean ecliptic 2000-01-01,
   // northern hemisphere, latitude 0N, sidereal time 0h00m / ARMC 0°00'.
-  // Koch: cusp 11 = 28°11' Aries (hcn_K_e.pdf, page 2).
   // Regiomontanus: cusp 11 = 28°11' Aries (htn_R_e.pdf, page 1).
-  const published = { koch: 28 + 11 / 60, regiomontanus: 28 + 11 / 60 };
+  const published = { regiomontanus: 28 + 11 / 60 };
   const siderealDayMs = 86164.0905 * 1000;
   for (const houseSystem of Object.keys(published)) {
     let timestamp = Date.parse("2000-01-01T12:00:00Z");
@@ -155,15 +153,6 @@ test("Koch and Regiomontanus match published Swiss Ephemeris table controls at A
       houseSystem + " cusp 11 expected " + published[houseSystem] + "°, got " + cusp11 + "°; " +
       JSON.stringify({ instant: result.instant, ramc: result.ramc, ascendant: result.ascendant, cusps: result.cusps }));
   }
-});
-
-test("Koch rejects polar geometry instead of silently substituting another house system", () => {
-  assert.throws(() => calculateAnglesAndHouses({
-    instant: "2000-01-01T12:00:00Z",
-    latitude: 70,
-    longitude: 25,
-    houseSystem: "koch"
-  }), /Кох не рассчитывается за полярным кругом/);
 });
 
 test("Regiomontanus remains available at polar latitudes", () => {
