@@ -202,3 +202,47 @@ test("rejects impossible ISO birth dates and out-of-range UTC offsets", () => {
     ...base, natalInstant: "2000-02-29T12:00:00Z"
   }));
 });
+
+
+test("includes all four natal angles as explicit meridian promissors when requested", () => {
+  const input = {
+    natalInstant: "2000-01-01T12:00:00Z",
+    natalPositions: { "Солнце": { longitude: 90 } },
+    natalAngles: { mc: 0, asc: 90 },
+    key: "ptolemy",
+    maxYears: 200,
+    includeAnglesAsPromissors: true
+  };
+  const result = calculateMeridianPrimaryDirections(input);
+  const angleRows = result.directions.filter(item => item.promissorSource === "angle");
+  assert.deepEqual(new Set(angleRows.map(item => item.promissor)),
+    new Set(["ASC", "DSC", "MC", "IC"]));
+  assert.deepEqual(new Set(angleRows.map(item => item.significator)),
+    new Set(["MC", "IC"]));
+  assert.ok(angleRows.every(item => Number.isFinite(item.arc) &&
+    Number.isFinite(item.ageYears) && Number.isFinite(Date.parse(item.date))));
+  assert.ok(!angleRows.some(item => item.promissor === item.significator),
+    "an angle must not be directed to itself");
+  assert.ok(angleRows.some(item => item.promissor === "MC" && item.significator === "IC"));
+  assert.ok(angleRows.some(item => item.promissor === "IC" && item.significator === "MC"));
+  assert.ok(angleRows.every(item => item.promissorEclipticLatitude === 0));
+  assert.equal(result.includeAnglesAsPromissors, true);
+});
+
+test("keeps angle promissors opt-in and validates the natal Ascendant", () => {
+  const base = {
+    natalInstant: "2000-01-01T12:00:00Z",
+    natalPositions: { "Солнце": { longitude: 90 } },
+    natalAngles: { mc: 0, asc: 90 },
+    maxYears: 200
+  };
+  const defaultResult = calculateMeridianPrimaryDirections(base);
+  assert.ok(defaultResult.directions.every(item => item.promissorSource === "planet"));
+  assert.equal(defaultResult.includeAnglesAsPromissors, false);
+  assert.throws(() => calculateMeridianPrimaryDirections({
+    ...base, natalAngles: { mc: 0 }, includeAnglesAsPromissors: true
+  }), /корректную долготу натального ASC/);
+  assert.throws(() => calculateMeridianPrimaryDirections({
+    ...base, natalAngles: { mc: 0, asc: 360 }, includeAnglesAsPromissors: true
+  }), /корректную долготу натального ASC/);
+});
