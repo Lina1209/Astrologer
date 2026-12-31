@@ -24,6 +24,25 @@ function longitudeAt(name, time, cache) {
   return cache.get(key)[name]?.longitude;
 }
 
+export function refineStationaryTime({ speedAt, left, right }) {
+  let lo=left, hi=right;
+  let flo=speedAt(lo), fhi=speedAt(hi);
+  if (!Number.isFinite(flo) || !Number.isFinite(fhi) || flo*fhi>0) return null;
+  if (Math.abs(flo)<1e-12) return lo;
+  if (Math.abs(fhi)<1e-12) return hi;
+  for(let i=0;i<52;i++){
+    const mid=(lo+hi)/2, fm=speedAt(mid);
+    if(!Number.isFinite(fm)) return null;
+    if(Math.abs(fm)<1e-12 || hi-lo<10) return mid;
+    if(flo*fm<=0){hi=mid;fhi=fm;} else {lo=mid;flo=fm;}
+  }
+  return (lo+hi)/2;
+}
+
+export function stationaryAspectResidual(relativeLongitude, target) {
+  return Math.abs(signed(relativeLongitude-target));
+}
+
 export function refineUnwrappedContact({ longitudeAt, longitude0, relative0, target, left, right }) {
   let lo=left, hi=right;
   // Keep the same continuous angular branch used by the interval scanner.
@@ -85,6 +104,39 @@ export function calculateTransitCalendar({
             if(!Number.isFinite(lon0)||!Number.isFinite(lon1)) continue;
             const rel0=signed(lon0-natalLongitude);
             const rel1=rel0+signed(lon1-lon0);
+            // A station can touch an exact aspect and reverse without changing
+            // the sign of the aspect residual. Detect the speed reversal and
+            // test the actual extremum rather than relying on endpoint crossings.
+            const speed0=cache.get(left)?.[planet]?.speed;
+            const speed1=cache.get(right)?.[planet]?.speed;
+            if(Number.isFinite(speed0)&&Number.isFinite(speed1)&&speed0*speed1<=0&&
+               (Math.abs(speed0)>1e-12||Math.abs(speed1)>1e-12)){
+              const station=refineStationaryTime({
+                speedAt:time=>{
+                  longitudeAt(planet,time,cache);
+                  return cache.get(time)?.[planet]?.speed;
+                },left,right
+              });
+              if(station!==null){
+                const stationLongitude=longitudeAt(planet,station,cache);
+                const stationRelative=rel0+signed(stationLongitude-lon0);
+                const stationBranch=target+360*Math.round((stationRelative-target)/360);
+                if(stationAspectResidual(stationRelative,stationBranch)<=1e-5){
+                  const eventKey=planet+"|"+natalPlanet+"|"+aspect.name;
+                  const previousTimes=eventTimesByKey.get(eventKey) ?? [];
+                  if(!previousTimes.some(time=>Math.abs(time-station)<6*3600*1000)){
+                    previousTimes.push(station);
+                    eventTimesByKey.set(eventKey,previousTimes);
+                    events.push(Object.freeze({
+                      instant:new Date(station).toISOString(),transitPlanet:planet,natalPlanet,
+                      name:aspect.name,symbol:aspect.symbol,exactAngle:aspect.angle,
+                      natalLongitude,transitLongitude:stationLongitude,orb:0,
+                      motion:"стационарное касание"
+                    }));
+                  }
+                }
+              }
+            }
             const low=Math.min(rel0,rel1),high=Math.max(rel0,rel1);
             const kMin=Math.ceil((low-target)/360),kMax=Math.floor((high-target)/360);
             for(let k=kMin;k<=kMax;k++){
@@ -119,7 +171,7 @@ export function calculateTransitCalendar({
     events:Object.freeze(events),
     method:"Пошаговое сканирование эфемерид с уточнением пересечений точного аспектного угла методом бисекции.",
     limitations:Object.freeze([
-      "Календарь находит пересечения точных аспектных углов; касания без смены знака функции вблизи стационарной точки могут быть пропущены.",
+      "Календарь находит пересечения точных аспектных углов и проверяет касания у станций по нулю скорости; точность касания ограничена допуском 0,00001°.",
       "Точность зависит от шага сканирования; для быстрых объектов используйте меньший шаг. По умолчанию один день.",
       "Сканируются геоцентрические эклиптические долготы поддерживаемых объектов: планеты, средние и истинные узлы, модели лунного апогея/перигея и гипотетическая Селена h56, если они доступны в эфемериде.",
       "Углы карты и куспиды домов не включены в календарь. Хирон и основные астероиды рассчитываются Swiss Ephemeris 3.02.00; условные точки остаются модельными астрологическими объектами, а не отдельными физическими планетами.",
