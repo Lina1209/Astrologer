@@ -617,6 +617,62 @@ test("synastry with both birth times unknown keeps both charts free of fabricate
   expect(consoleErrors).toEqual([]);
 });
 
+test("second synastry chart resolves its own city, coordinates and historical timezone", async ({ page }) => {
+  const pageErrors = [];
+  page.on("pageerror", error => pageErrors.push(error.message));
+  await page.route("https://nominatim.openstreetmap.org/**", route => route.fulfill({
+    status: 200,
+    contentType: "application/json",
+    body: JSON.stringify([
+      { lat: "50.41", lon: "80.23", name: "Семей", display_name: "Семей, Абайская область, Казахстан", address: { city: "Семей", state: "Абайская область", country: "Казахстан" } },
+      { lat: "51.16", lon: "71.47", name: "Астана", display_name: "Астана, Казахстан", address: { city: "Астана", country: "Казахстан" } }
+    ])
+  }));
+  await page.route("https://api.geotimezone.com/public/timezone**", route => route.fulfill({
+    status: 200,
+    contentType: "application/json",
+    body: JSON.stringify({ iana_timezone: "Asia/Almaty" })
+  }));
+
+  await page.goto("/", { waitUntil: "domcontentloaded" });
+  await expect(page.getByRole("heading", { name: "Астролог" })).toBeVisible();
+  await expect.poll(() => page.locator("html").getAttribute("data-app-ready"), { timeout: 15_000 }).toBe("true");
+  await page.locator('[data-mode="synastry"]').click();
+
+  await page.locator("#person").fill("Первая карта");
+  await page.locator("#birthDate").fill("1970-09-12");
+  await page.locator("#birthTime").fill("12:00");
+  await page.locator("#birthPlace").fill("Семей, Казахстан");
+  await page.locator("#latitude").fill("50.41");
+  await page.locator("#longitude").fill("80.23");
+  await page.locator("#timezone").fill("Asia/Almaty");
+
+  await page.locator("#personB").fill("Вторая карта");
+  await page.locator("#birthDateB").fill("1998-06-20");
+  await page.locator("#birthTimeB").fill("08:30");
+  await page.locator("#birthPlaceB").fill("Семей, Казахстан");
+  await expect(page.locator("#resolveBirthPlaceB")).toBeVisible();
+  await page.locator("#resolveBirthPlaceB").click();
+  await expect(page.locator("#placeChoiceWrapB")).toBeVisible();
+  await expect(page.locator("#placeChoiceB option")).toHaveCount(2);
+  await page.locator("#placeChoiceB").selectOption("0");
+
+  await expect(page.locator("#latitudeB")).toHaveValue("50.41");
+  await expect(page.locator("#longitudeB")).toHaveValue("80.23");
+  await expect(page.locator("#timezoneB")).toHaveValue("Asia/Almaty");
+  await expect(page.locator("#placeLookupStatusB")).toContainText("UTC+06:00");
+
+  await page.locator("#chartForm button[type='submit']").click();
+  const result = page.locator("#result");
+  await expect(result.locator("h2").first()).toContainText("Синастрия");
+  await expect(result).toContainText("Вторая карта: 1998-06-20T02:30:00.000Z");
+  const wheel = result.locator('svg[data-wheel-chart="Синастрия · две натальные карты"]');
+  await expect(wheel).toHaveCount(1);
+  await expect(wheel.locator('[data-wheel-house="1"][data-wheel-house-ring="secondary"]')).toHaveCount(1);
+  await expect(wheel.locator('[data-wheel-planet="Солнце"][data-wheel-ring="secondary"]')).toHaveCount(1);
+  expect(pageErrors).toEqual([]);
+});
+
 test("Koch and Regiomontanus render their own twelve house cusps and chart interpretations", async ({ page }) => {
   const pageErrors = [];
   page.on("pageerror", error => pageErrors.push(error.message));
