@@ -1123,10 +1123,11 @@ document.getElementById("chartForm").addEventListener("submit",async e=>{
           const eventChart=calculateGeocentricPositions(eventInstant);
           const eventHouses=calculateAnglesAndHouses({instant:eventInstant,latitude,longitude,houseSystem:document.getElementById("houseSystem").value});
           const eventSensitive=calculateSensitivePoints({instant:eventInstant,latitude,longitude,ascendant:eventHouses.ascendant,sunLongitude:eventChart.positions["Солнце"].longitude,moonLongitude:eventChart.positions["Луна"].longitude});
-          const eventWheelPoints={...Object.fromEntries(Object.entries(eventChart.positions).map(([name,item])=>[name,item.longitude])),Ascendant:eventHouses.ascendant,Descendant:eventHouses.descendant,MC:eventHouses.midheaven,IC:eventHouses.imumCoeli,Vertex:eventSensitive.vertex,"Парс Фортуны":eventSensitive.partOfFortune};
+          const eventWheelPoints={[event.transitPlanet]:eventChart.positions[event.transitPlanet].longitude,Ascendant:eventHouses.ascendant,Descendant:eventHouses.descendant,MC:eventHouses.midheaven,IC:eventHouses.imumCoeli,Vertex:eventSensitive.vertex,"Парс Фортуны":eventSensitive.partOfFortune};
+          const eventNatalWheelPoints={[event.natalPlanet]:result.positions[event.natalPlanet].longitude};
           const wheelTitle="Точный контакт · "+event.instant+" · "+event.transitPlanet+" "+event.name+" "+event.natalPlanet+" · "+(index+1);
           const eventAspect={a:event.transitPlanet,b:event.natalPlanet,name:event.name,orb:0,exactAngle:event.exactAngle};
-          const eventWheel=renderWheel({positions:eventWheelPoints,secondaryPositions:Object.fromEntries(Object.entries(result.positions).map(([name,item])=>[name,item.longitude])),secondaryAspects:[eventAspect],cusps:eventHouses.cusps,title:wheelTitle});
+          const eventWheel=renderWheel({positions:eventWheelPoints,secondaryPositions:eventNatalWheelPoints,secondaryAspects:[eventAspect],cusps:eventHouses.cusps,title:wheelTitle});
           const [reading]=interpretDetailedAspects([eventAspect],"Точный транзитный контакт",{positions:eventChart.positions,cusps:eventHouses.cusps,ascendant:eventHouses.ascendant,sect:eventSensitive.sect});
           out.__wheelContexts[wheelTitle]={
             placements:interpretDetailedPlacements({positions:eventChart.positions,cusps:eventHouses.cusps}).map(item=>({...item,ring:"primary"})),
