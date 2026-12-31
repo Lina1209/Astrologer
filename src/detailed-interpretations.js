@@ -165,10 +165,10 @@ export function interpretSynastryDetails({interAspects=[],aInB=[],bInA=[],positi
  return Object.freeze({aspects:Object.freeze(aspects),aInB:Object.freeze(overlay(aInB,"Карта A","B")),bInA:Object.freeze(overlay(bInA,"Карта B","A")),summary:Object.freeze(summary),note:"Синастрия описывает символические темы взаимодействия двух карт. Контекст положения и достоинства каждой планеты читается в её собственной карте; отсутствующие дома и углы не додумываются. Она не вычисляет вероятность брака, верность, безопасность, качество или неизбежность отношений; реальное взаимодействие определяется людьми и обстоятельствами."});
 }
 
-export function interpretTransitDetails({positions={},aspects=[],natalPositions={},cusps=[],ascendant=null,sect=null}={}) {
- const placements=interpretDetailedPlacements({positions,cusps});
+export function interpretTransitDetails({positions={},aspects=[],natalPositions={},cusps=[],transitCusps=cusps,natalCusps=cusps,ascendant=null,sect=null}={}) {
+ const placements=interpretDetailedPlacements({positions,cusps:transitCusps});
  const natalDignities=new Map(interpretTraditionalDignities({positions:natalPositions,sect}).map(x=>[x.planet,x]));
- const chartRuler=interpretChartRuler({ascendant,positions:natalPositions,cusps});
+ const chartRuler=interpretChartRuler({ascendant,positions:natalPositions,cusps:natalCusps});
  const describe=(name,item,houseCusps=[])=>{
   if(!item||!Number.isFinite(item.longitude))return name+": положение отсутствует в переданных данных";
   const sign=zodiacPosition(item.longitude).sign;
@@ -178,14 +178,19 @@ export function interpretTransitDetails({positions={},aspects=[],natalPositions=
  const interpretedAspects=aspects.map(a=>{
   const g=ASPECTS[a.name];if(!g)return null;
   const transit=ROLE[a.transitPlanet]||a.transitPlanet,natal=ROLE[a.natalPlanet]||a.natalPlanet;
-  const phase=a.motion==="сходящийся"?"сходится к точному аспекту":a.motion==="расходящийся"?"расходится после точного аспекта":"находится близко к точному аспекту";
+  const phase=Number.isFinite(a.orb)&&a.orb<=1e-8
+   ?"находится в точном геометрическом контакте"
+   :a.motion==="сходящийся"?"сходится к точному аспекту"
+   :a.motion==="расходящийся"?"расходится после точного аспекта"
+   :"находится близко к точному аспекту";
   const natalDignity=natalDignities.get(a.natalPlanet);
   const rulerNote=chartRuler?(chartRuler.ruler===a.natalPlanet?"Натальная планета — управитель Ascendant ("+chartRuler.ruler+").":"Управитель Ascendant — "+chartRuler.ruler+"."):"Управитель Ascendant не определён: исходный Ascendant не передан.";
-  const context="Контекст: транзитная "+describe(a.transitPlanet,positions[a.transitPlanet],cusps)+"; натальная "+describe(a.natalPlanet,natalPositions[a.natalPlanet],cusps)+". "+(natalDignity?"Эссенциальное состояние натальной планеты: "+natalDignity.state+". ":"")+rulerNote+" Контекст не меняет рассчитанные угол и орбис.";
+  const context="Контекст: транзитная "+describe(a.transitPlanet,positions[a.transitPlanet],transitCusps)+"; натальная "+describe(a.natalPlanet,natalPositions[a.natalPlanet],natalCusps)+". "+(natalDignity?"Эссенциальное состояние натальной планеты: "+natalDignity.state+". ":"")+rulerNote+" Контекст не меняет рассчитанные угол и орбис.";
+  const motionNote=a.motion?" Движение транзитной планеты в момент контакта: "+a.motion+"; это характеристика движения, а не фаза сходящегося/расходящегося аспекта.":"";
   return Object.freeze({...a,heading:a.transitPlanet+" — "+a.name+" — натальная "+a.natalPlanet,chartContext:context,
-   text:"Транзитная "+a.transitPlanet+" ("+transit+") образует "+a.name.toLowerCase()+" с натальной "+a.natalPlanet+" ("+natal+"). "+g[1]+". Сейчас аспект "+phase+"; текущий орбис "+fmt(a.orb)+"° при точном угле "+fmt(a.exactAngle)+"°. "+context+" В символической практике транзит рассматривают как временный повод обратить внимание на взаимодействие этих тем, а не как обещание конкретного события. Полезный фокус: "+g[2]+"."});
+   text:"Транзитная "+a.transitPlanet+" ("+transit+") образует "+a.name.toLowerCase()+" с натальной "+a.natalPlanet+" ("+natal+"). "+g[1]+". Сейчас аспект "+phase+"; текущий орбис "+fmt(a.orb)+"° при точном угле "+fmt(a.exactAngle)+"°."+motionNote+" "+context+" В символической практике транзит рассматривают как временный повод обратить внимание на взаимодействие этих тем, а не как обещание конкретного события. Полезный фокус: "+g[2]+"."});
  }).filter(Boolean);
- return Object.freeze({placements:Object.freeze(placements),aspects:Object.freeze(interpretedAspects),note:"Транзит показывает геометрию выбранного момента относительно фиксированных натальных долгот. Контекст домов берётся из куспидов принимающей натальной карты; отсутствующие данные не подменяются. Для сроков точных проходов используйте календарь контактов; один момент не описывает весь период."});
+ return Object.freeze({placements:Object.freeze(placements),aspects:Object.freeze(interpretedAspects),note:"Транзит показывает геометрию выбранного момента относительно фиксированных натальных долгот. Контекст домов транзитных и натальных положений берётся из соответствующих карт; отсутствующие данные не подменяются. Для сроков точных проходов используйте календарь контактов; один момент не описывает весь период."});
 }
 
 export function interpretTimingPlacements({type="Прогрессивное",positions={},cusps=[],aspects=[]}={}) {
