@@ -105,7 +105,7 @@ export function interpretDetailedPlacements({positions={},cusps=[]}={}) {
   const z=zodiacPosition(p.longitude), s=signDetail(z.sign), house=Number.isInteger(p.house)?p.house:(Array.isArray(cusps)&&cusps.length===12?houseOfLongitude(p.longitude,cusps):null), h=Number.isInteger(house)&&house>=1&&house<=12?HOUSES[house-1]:null, meanings=PLANETS[planet];
   const retro=p.retrograde===true;
   const speed=Number.isFinite(p.speed)?p.speed:null;
-  return Object.freeze({planet,sign:z.sign,degree:z.degree,minute:z.minute,formatted:z.formatted,house,retrograde:retro,speed,
+  return Object.freeze({planet,sign:z.sign,degree:z.degree,minute:z.minute,formatted:z.formatted,longitude:p.longitude,house,retrograde:retro,speed,
    text:planet+" отвечает за темы: "+meanings[0]+". В знаке "+z.sign+" это выражается через "+s[1]+": ресурс — "+s[2]+", зона внимания — "+s[3]+". "+
     (h?"В "+house+"-м доме это проявляется в области «"+h[0]+"». Смысл дома: "+h[1]+". Практический вопрос: "+h[2]+".":"Дом не указан: трактовка ограничена планетой и знаком; дома не додумываются без надёжных куспидов.")+
     (retro?" В расчёте объект ретроградный: в астрологической традиции это часто читают как более пересматриваемый или внутренне направленный способ выражения функции; астрономически ретроградность здесь означает видимое обратное движение по долготе, а не физическое движение планеты назад.":" В расчёте объект имеет прямое видимое движение по эклиптической долготе.")+
