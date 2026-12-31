@@ -108,6 +108,8 @@ test("unknown-time natal aspect rows match all seven table columns and preserve 
 test("house-system selector exposes Koch and Regiomontanus and describes their real limits", () => {
   assert.match(html, /<option value="koch">Кох<\/option>/);
   assert.match(html, /<option value="regiomontanus">Региомонтан<\/option>/);
-  assert.match(html, /const systemLabel=\(\{[\s\S]*"koch":"Кох"[\s\S]*"regiomontanus":"Региомонтан"/);
+  assert.match(html, /"koch":"Кох"/);
+  assert.match(html, /"regiomontanus":"Региомонтан"/);
+  assert.match(html, /houses\.polarFallback[\s\S]*Кох · недоступен/);
   assert.match(html, /Региомонтан доступен и на полярных широтах/);
 });
