@@ -375,7 +375,7 @@ test("current house-system cusps override stale cached planet house numbers",()=
  });
  assert.equal(result[0].house,1);
  assert.match(result[0].text,/В 1-м доме/);
- assert.equal(result[0].houseMeaning,/самостоятельности|инициативы|личности/i.test(result[0].houseMeaning||"")?result[0].houseMeaning:result[0].houseMeaning);
+ assert.ok(result[0].houseMeaning);
 });
 
 test("cached house numbers are only a fallback when no current cusps are available",()=>{
