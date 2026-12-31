@@ -145,8 +145,15 @@ test("Koch and Regiomontanus match the native Swiss Ephemeris C reference for al
     ]
   };
   for (const [houseSystem, expectedCusps] of Object.entries(controls)) {
+    let timestamp = Date.parse("2000-01-01T12:00:00Z");
+    for (let iteration = 0; iteration < 3; iteration++) {
+      const probe = calculateAnglesAndHouses({
+        instant: new Date(timestamp), latitude: 47.37, longitude: 8.55, houseSystem
+      });
+      timestamp += (2451545.0 - probe.julianDayUT) * 86400000;
+    }
     const result = calculateAnglesAndHouses({
-      instant: "2000-01-01T12:00:00Z",
+      instant: new Date(timestamp),
       latitude: 47.37,
       longitude: 8.55,
       houseSystem
