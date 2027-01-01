@@ -81,7 +81,7 @@ function referenceDirection(fixed, moving, latitude, ramc) {
     movingCoordinate,
     fixedAD: fixedCoordinates.ad,
     movingAD: movingCoordinates.ad,
-    arc: norm(fixedCoordinate - movingCoordinate)
+    arc: Math.abs(signed(fixedCoordinate - movingCoordinate))
   };
 }
 
