@@ -135,3 +135,21 @@ Validation is currently geometric: independent one-third/two-thirds formulas, sh
 This follows the published definition of Placidus mundane position: the ratio of meridian distance to the body's own semi-arc is preserved, and house-cusp mundane positions are spaced in 30-degree increments from the oblique ascension of the Ascendant. The inverse transformation maps those mundane positions back to RA on each body's own declination circle (Alexey Borealis, *Mundane Position in the Placidus System*, 8 May 2024: https://alexeyborealis.com/blog/placidus-mundane/). The one-third/two-thirds semi-arc expressions in the cusp helper are the corresponding RA distances from MC/IC for those 30-degree mundane divisions.
 
 The wrapper deliberately requires the caller to specify the relevant cusp number, horizon-side semi-arc type, and forward/backward distance orientation. It does not infer which mundane cusp is appropriate for a significator/aspect point, determine the aspect's own declination, enumerate all planet/aspect combinations, or prove a full chart result. Circumpolar and grazing cusp sets remain unsupported. The existing King Edward VII fixture still validates the proportional step with published rounded inputs; an end-to-end independent test of the customized Venus/Moon speculum remains outstanding. Therefore this integration is a research tool, not a complete or GERMES-equivalent primary-direction engine.
+
+
+## Forward/inverse Placidian Mundo position transform (research scope)
+
+`src/placidian-mundo-position.js` adds a general equatorial-coordinate transform, separate from the planet-specific cusp-anchor and proportional-distance helpers:
+
+- Forward: for a point above the horizon, preserve its upper meridian distance / diurnal semi-arc ratio; below the horizon, preserve its lower meridian distance / nocturnal semi-arc ratio. Transfer that fraction to 90° on the celestial equator to obtain its mundane right ascension.
+- Inverse: take a target mundane RA, determine its MC/IC side, and transfer the corresponding fraction of 90° back onto the promissor's own diurnal/nocturnal semi-arc at its declination.
+- Pair wrapper: move one promissor to the significator's mundane RA and return an explicitly signed RA arc. Key/date projection remains a separate step.
+
+The derivation follows Alexey Borealis, *Mundane Position in the Placidus System* (8 May 2024), equations (1)–(3): https://alexeyborealis.com/blog/placidus-mundane/ . The author's primary-direction derivation gives the endpoint approach and a Churchill numerical example, but that example is not yet encoded as a fixture because the full natal input set needed to independently reproduce its mundane position is not present in the project.
+
+Tests currently cover the zero-declination equatorial identity, forward/inverse round trips in both hemispheres and on both sides of the horizon, explicit circumpolar refusal, and a zero-arc identity. These are mathematical consistency tests, not an independent published chart-level validation. This module remains research-only; it does not enumerate mundane aspect points, select significators/promissors automatically, handle every classical motion convention, or establish GERMES parity.
+
+References:
+- Alexey Borealis, *Mundane Position in the Placidus System*: https://alexeyborealis.com/blog/placidus-mundane/
+- Alexey Borealis, *Primary Direction in Placidus System*: https://alexeyborealis.com/blog/placidus-direction/
+- Solar Fire manual, *Primary Directions*: https://alabe.com/SFXManual/primary_directions_in_solar_fi.html
