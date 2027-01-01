@@ -108,3 +108,14 @@ Inputs include the significator's measured distance from the relevant cusp, the 
 A regression control uses the published King Edward VII Venus-to-Moon example (Regulus Astrology, *Technical Notes on Primary Directions*, pp. 11–12): Moon cuspal distance 24.34 RA°, Moon DSA 85.45°, Venus DSA 82.45°, Venus cusp anchor 155.47 RA°, Venus RA 198.39°, and published arc 19.42867°. The implementation preserves full precision internally; with the rounded published inputs it obtains 19.43453°, within 0.01° of the worksheet result. This is an explicit rounding-tolerance comparison, not an exact full-precision reproduction.
 
 The kernel can express direct and converse motion as opposite RA arc orientations and marks arcs at or above 180° as ambiguous for automatic date projection. It remains a pair-level conjunction calculation. Chart-wide point/cusp generation, mundanely measured aspects, planet-specific house cusps, complete direct/converse enumeration, UI chart integration and comparison against a full GERMES 2.43 output remain outstanding. No full Placidian Mundo engine or software parity is claimed.
+
+
+## Planet-specific Placidus Mundo cusp anchors
+
+The new `src/placidus-mundo-cusps.js` module calculates the twelve **right-ascension anchors on one body's own parallel of declination**. It is deliberately not an ecliptic-longitude house cusp calculator and not a complete primary-direction engine.
+
+For a body with declination `δ` at geographic latitude `φ`, it first calculates its own diurnal and nocturnal semi-arcs. The intermediate anchors are placed at one-third and two-thirds of the corresponding semi-arc from the shared MC/IC. The MC and IC anchors are shared; the intermediate RA anchors vary with the body's declination. The Ascendant and Descendant anchors are independently cross-checked using both the diurnal and nocturnal routes. Circumpolar and grazing cases return no cusp set.
+
+This follows the distinction in the published Placidian Mundo worked example: each planet has its own diurnal/nocturnal path and customized set of house cusps, while the 4th and 10th cusps remain common. The Placidus mundane-position construction also defines house divisions as proportional positions on the body's own semi-arc. See Regulus Astrology, *Technical Notes on Primary Directions*, pp. 11–12, and Alexey Borealis, *Mundane Position in the Placidus System* and *House Cusps in Placidus System*.
+
+Validation is currently geometric: independent one-third/two-thirds formulas, shared MC/IC, variation with declination, horizon-side consistency, and explicit unsupported statuses. This does **not** yet prove parity with Janus, Morinus, Kolev, or GERMES. The next required control is to reproduce the published Edward VII Venus/Moon customized cusp anchors from the complete source worksheet, then wire this module into the pair kernel without substituting ecliptic cusps for individual RA anchors.
