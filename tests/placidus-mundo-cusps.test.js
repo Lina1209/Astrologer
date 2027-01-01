@@ -60,7 +60,7 @@ test("circumpolar and grazing bodies return no fabricated cusp set", () => {
 });
 
 test("rejects invalid RA, declination and geographic latitude", () => {
-  assert.throws(() => calculatePlanetSpecificMundoCusps({ ...base, rightAscensionOfMC: 360 }), /RA MC/);
+  assert.throws(() => calculatePlanetSpecificMundoCusps({ ...base, rightAscensionOfMC: 360 }), /Прямое восхождение MC/);
   assert.throws(() => calculatePlanetSpecificMundoCusps({ ...base, declination: 91 }), /Склонение/);
   assert.throws(() => calculatePlanetSpecificMundoCusps({ ...base, geographicLatitude: 90 }), /широта/);
 });
