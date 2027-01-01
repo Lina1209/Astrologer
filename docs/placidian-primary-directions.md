@@ -534,3 +534,18 @@ The chart-wide `calculatePtolemyDirectionSet` wrapper is now checked against the
 `tests/placidus-under-pole-aspect-independent-oracle.test.js` evaluates four synthetic geometries spanning northern and southern geographic latitudes, eastern and western fixed-significator hemispheres, dexter and sinister aspect rays, and a longitude wraparound. Its reference path independently converts zero-ecliptic-latitude aspect rays to RA/declination, calculates the fixed point's altitude, ascensional difference, semi-arc and pole, then derives the under-pole OA/OD coordinates and directional arc using direct spherical formulas. It checks both direct directions and classical converse with exchanged roles and a newly calculated pole.
 
 These are independent formula-level regression cases, not published worked examples. They broaden numerical regression coverage across latitude and hemisphere; they do not establish a complete PUP aspect-direction method, published converse validation, event-date accuracy, or parity with GERMES 2.43. Unsupported horizon/circumpolar edge cases and independently sourced complete-chart controls remain separate requirements.
+
+
+## Placidus Under the Pole boundary geometry regressions
+
+`tests/placidus-under-pole-boundary-geometry.test.js` protects the unsupported boundaries instead of allowing a fabricated finite pole or arc. It checks an independently constructed exact horizon crossing, exact circumpolar grazing, a genuinely circumpolar fixed point, both meridian endpoints where OA/OD selection is undefined, and a moving point exactly at / immediately on either side of the under-pole grazing threshold. It also verifies that the aspect-direction wrapper propagates an unsupported significator result with a null arc.
+
+The tests intentionally preserve the current policy: exact horizon, meridian-boundary, grazing and circumpolar geometries are reported as unsupported; they are not silently assigned to a neighboring quadrant and are not converted into numeric event arcs.
+
+### Published-control scope
+
+Sepharial's *Directional Astrology* (1921), chapter XI, pp. 73–74, gives the numerical Sun-to-Venus under-pole worked pair already represented by `tests/fixtures/pup-reference-controls.json`. On p. 75 the same chapter gives a second Sun-to-opposition-of-Uranus example through tabulated rising sidereal times (69°30′). That is a useful external comparison, but it is a table-derived rounded result rather than a complete printed RA/OA worksheet; it is not yet treated as an independent exact numerical fixture. The exact worked pair remains the only currently encoded published PUP pair control. The Regulus technical note independently states the PUP significator-pole formula and explicitly cautions that the method is approximate.
+
+Sources:
+- Sepharial, *Directional Astrology* (1921), ch. XI, pp. 73–75: https://iapsop.com/ssoc/1921__sepharial___directional_astrology.pdf
+- Regulus Astrology, *Technical Notes on Primary Directions*, p. 10: https://regulus-astrology.com/pdf/PD%20-%20Technical%20Notes%20on%20Primary%20Directions.pdf
