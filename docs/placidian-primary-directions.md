@@ -518,3 +518,8 @@ The test tests/placidian-mundo-reference-controls.test.js reproduces the worked 
 This is one published worked pair and validates this specific direct mundane conjunction branch. It does not validate every quadrant, converse convention, aspect ray, event key, or complete natal-chart output, and does not establish GERMES 2.43 parity.
 
 Source: https://babylonianastrology.com/downloads/Zoller_and_the_alcabitius_method.pdf (Rumen Kolev, June 2003).
+
+
+## Published control through chart-wide Ptolemy pair enumeration
+
+The chart-wide `calculatePtolemyDirectionSet` wrapper is now checked against the same published Zoller/Kolev direct Jupiter-trine-to-Sun numerical control used by the single-pair kernel. The regression verifies the selected fixed/moving point roles, successful status, 37.523° direct arc, and that `directionMode: both` preserves the direct result while adding a separately labelled classical-converse swapped-role candidate. This validates the wrapper's hand-off for one published direct pair; it does not independently validate the converse value or prove completeness of the chart-wide catalogue.
