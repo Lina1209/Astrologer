@@ -121,6 +121,7 @@ import { buildPlacidianSemiArcPointCatalog } from "./src/placidian-semiarc-point
 import { calculateHorizonAnglePrimaryDirections } from "./src/horizon-angle-directions.js";
 import { calculatePtolemyNatalDirectionPairs, calculatePtolemyNatalAspectDirections } from "./src/placidian-chart-adapter.js";
 import { calculateNatalPlacidusUnderPoleAspectBatch } from "./src/placidus-under-pole-chart-adapter.js";
+import { buildPlacidusUnderPoleAspectReport } from "./src/placidus-under-pole-report.js";
 import { calculatePlacidianTemporalHourChart } from "./src/placidian-temporal-hour-adapter.js";
 import { renderPlacidianTemporalHourChart } from "./src/placidian-temporal-hour-chart.js";
 // The integrated Placidus semi-arc mundane aspect report has its own explicitly labeled symbolic key-date projection.
@@ -1044,12 +1045,11 @@ document.getElementById("chartForm").addEventListener("submit",async e=>{
         });
         const pupSupported=pupAspectBatch.directions.filter(item=>item.status==="ok");
         const pupUnsupported=pupAspectBatch.directions.filter(item=>item.status!=="ok");
-        const pupChart=renderDirectionalArcChart(pupSupported.slice(0,36).map(item=>({
-          ...item,motion:item.direction==="direct"?"Прямая PUP":"Классическая обратная PUP"
-        })),{title:"Полярная карта аспектных дирекций Placidus Under the Pole"});
-        const pupRows=pupSupported.slice(0,100).map(item=>"<tr><td>"+(item.direction==="direct"?"Прямая":"Классическая обратная")+"</td><td>"+esc(item.promissor)+"</td><td>"+esc(item.aspect+" "+item.aspectAngle+"° · "+item.aspectSide)+"</td><td>"+esc(item.significator)+"</td><td>"+esc(item.branch==="ascension"?"OA · восточная половина":"OD · западная половина")+"</td><td>"+(Number.isFinite(item.significatorPole)?item.significatorPole.toFixed(5)+"°":"—")+"</td><td>"+item.arc.toFixed(6)+"°</td><td>"+(item.symbolicKeyDate?item.symbolicKeyDate.ageYears.toFixed(3)+" лет":"—")+"</td><td>"+(item.symbolicKeyDate?esc(item.symbolicKeyDate.date.slice(0,10)):"Не датируется")+"</td></tr>").join("");
-        const pupUnsupportedRows=pupUnsupported.slice(0,40).map(item=>"<tr><td>"+(item.direction==="direct"?"Прямая":"Классическая обратная")+"</td><td>"+esc(item.promissor)+"</td><td>"+esc(item.aspect+" "+item.aspectSide)+"</td><td>"+esc(item.significator)+"</td><td>"+esc(item.status)+"</td><td>"+esc(item.result.explanation||item.status)+"</td></tr>").join("");
-        const pupInterpretations=pupSupported.slice(0,100).map(item=>"<article><strong>"+esc(item.promissor)+" · "+esc(item.aspect+" "+item.aspectAngle+"° "+item.aspectSide)+" · "+esc(item.significator)+" · "+(item.direction==="direct"?"прямая":"классическая обратная")+"</strong><p>"+esc(item.interpretation)+"</p></article>").join("");
+        const pupReport=buildPlacidusUnderPoleAspectReport(pupAspectBatch);
+        const pupChart=pupReport.chartHtml;
+        const pupRows=pupReport.tableRowsHtml;
+        const pupUnsupportedRows=pupReport.unsupportedRowsHtml;
+        const pupInterpretations=pupReport.interpretationHtml;
         out.insertAdjacentHTML("beforeend",
           "<h3>Аспектные дирекции Placidus Under the Pole · зодиакальная проекция</h3>"+
           "<p class='hint'>Отдельный метод PUP: для каждого натального промиссора построены пять основных аспектов, с раздельными декстерским и синистерским лучами; соединение и оппозиция имеют по одному лучу. Для прямой дирекции фиксируется натальный сигнификатор; для классической обратной роли меняются местами и полюс рассчитывается заново.</p>"+
