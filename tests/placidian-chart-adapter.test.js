@@ -334,9 +334,9 @@ test("hand-calculated zero-declination direct/converse control", () => {
   assert.equal(direct.status, "ok");
   assert.equal(direct.meridianDistance, 30);
   assert.equal(direct.semiArc, 90);
-  assert.equal(direct.src, 20);
-  assert.equal(direct.sor, 20);
-  assert.equal(direct.directionalArc, 20);
+  assert.equal(direct.src, 340);
+  assert.equal(direct.sor, 340);
+  assert.equal(direct.directionalArc, 340);
 
   const converse = calculatePtolemySemiArcDirection({
     significator: { name: "Original moving", rightAscension: 80, declination: 0 },
@@ -348,9 +348,9 @@ test("hand-calculated zero-declination direct/converse control", () => {
   assert.equal(converse.status, "ok");
   assert.equal(converse.meridianDistance, 50);
   assert.equal(converse.semiArc, 90);
-  assert.equal(converse.src, 340);
-  assert.equal(converse.sor, 340);
-  assert.equal(converse.directionalArc, 340);
+  assert.equal(converse.src, 20);
+  assert.equal(converse.sor, 20);
+  assert.equal(converse.directionalArc, 20);
 });
 
 
@@ -371,10 +371,10 @@ test("non-zero declination control checks AD, SRC/SOR and proportional direct/co
   assert.ok(Math.abs(direct.nocturnalSemiArc - (90 - direct.significatorAscensionalDifference)) < 1e-10);
   assert.ok(Math.abs(direct.diurnalSemiArc + direct.nocturnalSemiArc - 180) < 1e-10);
   assert.ok(Math.abs(direct.nocturnalSemiArc - (180 - direct.significatorAscensionalDifference)) > 1);
-  assert.ok(Math.abs(direct.src - 20) < 1e-10);
-  assert.ok(Math.abs(direct.sor - 17.052361921) < 1e-8);
+  assert.ok(Math.abs(direct.src - 340) < 1e-10);
+  assert.ok(Math.abs(direct.sor - 342.947638079) < 1e-8);
   assert.ok(Math.abs(direct.proportionalPart - 0.922646081) < 1e-8);
-  assert.ok(Math.abs(direct.directionalArc - 20.922646081) < 1e-8);
+  assert.ok(Math.abs(direct.directionalArc - 339.077353919) < 1e-8);
 
   const converse = calculatePtolemySemiArcDirection({
     significator: { name: "Original moving", rightAscension: 80, declination: 5 },
@@ -386,10 +386,10 @@ test("non-zero declination control checks AD, SRC/SOR and proportional direct/co
   assert.equal(converse.status, "ok");
   assert.ok(Math.abs(converse.meridianDistance - 50) < 1e-10);
   assert.ok(Math.abs(converse.semiArc - 92.895333788) < 1e-8);
-  assert.ok(Math.abs(converse.src - 340) < 1e-10);
-  assert.ok(Math.abs(converse.sor - 342.947638079) < 1e-8);
+  assert.ok(Math.abs(converse.src - 20) < 1e-10);
+  assert.ok(Math.abs(converse.sor - 17.052361921) < 1e-8);
   assert.ok(Math.abs(converse.proportionalPart - 1.586537213) < 1e-8);
-  assert.ok(Math.abs(converse.directionalArc - 338.413462787) < 1e-8);
+  assert.ok(Math.abs(converse.directionalArc - 21.586537213) < 1e-8);
 });
 
 

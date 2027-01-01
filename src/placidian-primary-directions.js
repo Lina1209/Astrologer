@@ -109,8 +109,13 @@ export function calculatePtolemySemiArcDirection({
   const useOD = regionMode === "oblique-descension" && (quadrant === 2 || quadrant === 3);
   const regionSig = useOD ? odSig : oaSig;
   const regionProm = useOD ? odProm : oaProm;
-  const src = norm(raSig - raProm);
-  const sor = norm(regionSig - regionProm);
+  // The published Ptolemy/Alcabitius convention measures both differences
+  // from the fixed significator toward the moving promissor:
+  // SRC = RA_promissor - RA_significator; SOR = region_promissor - region_significator.
+  // Reversing both differences preserves their absolute separation but flips
+  // the quadrant-table comparison and can produce the complementary wrong arc.
+  const src = norm(raProm - raSig);
+  const sor = norm(regionProm - regionSig);
   const difference = Math.abs(src - sor);
   const proportionalPart = difference * ratio;
   let arc;

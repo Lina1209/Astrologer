@@ -18,7 +18,7 @@ test("calculates Ptolemy semi-arc diagnostics above the horizon", () => {
   assert.ok(Math.abs(result.diurnalSemiArc - (90 + result.significatorAscensionalDifference)) < 1e-10);
   assert.ok(result.proportionalRatio > 0 && result.proportionalRatio < 1);
   assert.ok(result.directionalArc >= 0 && result.directionalArc < 360);
-  assert.ok(Math.abs(result.src - 20) < 1e-10);
+  assert.ok(Math.abs(result.src - 340) < 1e-10);
   assert.ok(Number.isFinite(result.sor));
 });
 
@@ -41,10 +41,8 @@ test("oblique-descension convention changes the region construction in quadrant 
   const standard = calculatePtolemySemiArcDirection({ ...westBelow, quadrant: 2 });
   const alternate = calculatePtolemySemiArcDirection({ ...westBelow, quadrant: 2, regionMode: "oblique-descension" });
   assert.equal(alternate.convention, "oblique-descension");
-  assert.ok(Math.abs(alternate.sor - alternate.obliqueDescensionSignificator +
-    alternate.obliqueDescensionPromissor) < 1e-8 ||
-    Math.abs(alternate.sor - (alternate.obliqueDescensionSignificator -
-      alternate.obliqueDescensionPromissor + 360)) < 1e-8);
+  assert.ok(Math.abs(alternate.sor -
+    ((alternate.obliqueDescensionPromissor - alternate.obliqueDescensionSignificator + 360) % 360)) < 1e-8);
   assert.notEqual(standard.sor, alternate.sor);
 });
 
@@ -146,12 +144,12 @@ test("classical converse exchanges the fixed point and moving promissor with ind
   assert.equal(converse.meridianDistance, 50);
   assert.equal(direct.proportionalRatio, 1 / 3);
   assert.ok(Math.abs(converse.proportionalRatio - (50 / 90)) < 1e-12);
-  assert.equal(direct.src, 20);
-  assert.equal(direct.sor, 20);
-  assert.equal(direct.directionalArc, 20);
-  assert.equal(converse.src, 340);
-  assert.equal(converse.sor, 340);
-  assert.equal(converse.directionalArc, 340);
+  assert.equal(direct.src, 340);
+  assert.equal(direct.sor, 340);
+  assert.equal(direct.directionalArc, 340);
+  assert.equal(converse.src, 20);
+  assert.equal(converse.sor, 20);
+  assert.equal(converse.directionalArc, 20);
   assert.notEqual(direct.directionalArc, converse.directionalArc);
 });
 
@@ -162,17 +160,17 @@ test("covers all four significator quadrants with non-zero declination and RA wr
   // QII deliberately crosses the 0° RA boundary (fixed RA 5°, moving RA 355°).
   const fixtures = [
     { quadrant: 1, ra: 250, promRa: 230, md: 60, semiArc: 81.49151323664606,
-      ratio: 0.7362729886456262, src: 20, sor: 15.701481355616409,
-      part: 3.1648831690492525, arc: 16.835116830950746 },
+      ratio: 0.7362729886456262, src: 340, sor: 344.2985186443836,
+      part: 3.1648831690492525, arc: 343.16488316904923 },
     { quadrant: 2, ra: 5, promRa: 355, md: 55, semiArc: 81.49151323664606,
-      ratio: 0.6749169062584907, src: 10, sor: 5.701481355616409,
-      part: 2.901142904961815, arc: 12.901142904961816 },
+      ratio: 0.6749169062584907, src: 350, sor: 354.2985186443836,
+      part: 2.901142904961815, arc: 347.09885709503817 },
     { quadrant: 3, ra: 80, promRa: 60, md: 50, semiArc: 98.50848676335394,
-      ratio: 0.5075704809080517, src: 20, sor: 15.701481355616401,
-      part: 2.1818011755220095, arc: 22.18180117552201 },
+      ratio: 0.5075704809080517, src: 340, sor: 344.2985186443836,
+      part: 2.1818011755220095, arc: 337.818198824478 },
     { quadrant: 4, ra: 170, promRa: 150, md: 40, semiArc: 98.50848676335394,
-      ratio: 0.4060563847264413, src: 20, sor: 15.701481355616409,
-      part: 1.7454409404176046, arc: 18.254559059582395 }
+      ratio: 0.4060563847264413, src: 340, sor: 344.2985186443836,
+      part: 1.7454409404176046, arc: 341.7454409404176 }
   ];
 
   for (const fixture of fixtures) {
