@@ -189,7 +189,7 @@ test("exposes a labeled research minor-aspect profile while preserving major def
   assert.equal(research.aspectProfile, "major-plus-minor-research");
   assert.match(research.aspectProfileLabel, /исследовательский/);
   assert.deepEqual(research.aspects.map(item => item.angle), [0, 60, 90, 120, 180, 30, 45, 135, 150]);
-  assert.equal(research.directionCount, 2 * 16 * 2);
+  assert.equal(research.directionCount, 2 * 16 * 2 * 2);
   assert.ok(research.limitations.some(item => item.includes("историческая и методическая валидность")));
   assert.throws(() => calculateNatalPlacidusUnderPoleAspectBatch({
     ...base, aspectProfile: "unknown"
