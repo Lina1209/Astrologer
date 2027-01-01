@@ -52,10 +52,10 @@ test("ecliptic mode requires actual latitude while zodiacal mode projects to zer
   assert.equal(ecliptic.excluded[0].reason, "missing-or-invalid-ecliptic-latitude");
 });
 
-test("rejects unknown catalog, invalid obliquity and fewer than two usable points", () => {
+test("rejects unknown catalog, invalid obliquity and an empty usable catalogue", () => {
   assert.throws(() => buildPlacidianSemiArcPointCatalog({ positions, catalog: "angles", obliquity: 23.4 }), /traditional, planets или all/);
   assert.throws(() => buildPlacidianSemiArcPointCatalog({ positions, obliquity: 90 }), /наклонение/);
   assert.throws(() => buildPlacidianSemiArcPointCatalog({
-    positions: { "Солнце": { longitude: 10 } }, catalog: "all", obliquity: 23.4
-  }), /минимум две/);
+    positions: { "Солнце": { longitude: 10 } }, catalog: "all", latitudeMode: "ecliptic", obliquity: 23.4
+  }), /нет ни одной/);
 });
