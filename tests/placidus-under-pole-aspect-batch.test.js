@@ -132,3 +132,26 @@ test("default aspects match the five major traditional aspect angles", () => {
     ["trine", 120], ["opposition", 180]
   ]);
 });
+
+
+test("research profile explicitly adds four minor aspect angles without changing major defaults", () => {
+  assert.deepEqual(PUP_BATCH_DEFAULT_ASPECTS.map(item => item.angle), [0, 60, 90, 120, 180]);
+  const researchAngles = [30, 45, 135, 150];
+  const research = [
+    ...PUP_BATCH_DEFAULT_ASPECTS,
+    ...researchAngles.map((angle, index) => ({ name: "research-" + index, angle }))
+  ];
+  const result = calculatePlacidusUnderPoleAspectBatch({
+    ...base,
+    promissors: [base.promissors[0]],
+    significators: [base.significators[0]],
+    aspects: research
+  });
+  assert.deepEqual(result.aspects.map(item => item.angle), [0, 60, 90, 120, 180, 30, 45, 135, 150]);
+  assert.equal(result.directionCount, 32);
+  for (const angle of researchAngles) {
+    const rows = result.directions.filter(item => item.aspectAngle === angle);
+    assert.equal(rows.length, 4);
+    assert.deepEqual(new Set(rows.map(item => item.aspectSide)), new Set(["dexter", "sinister"]));
+  }
+});

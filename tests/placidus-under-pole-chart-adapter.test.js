@@ -173,3 +173,25 @@ test("integrates the complete 26-point Swiss Ephemeris catalogue into all 38 PUP
   assert.ok([...pairCounts.values()].every(count => count === 16));
   assert.deepEqual(result.aspects.map(item => item.angle), [0, 60, 90, 120, 180]);
 });
+
+
+test("exposes a labeled research minor-aspect profile while preserving major default", () => {
+  const major = calculateNatalPlacidusUnderPoleAspectBatch({
+    ...base, directionMode: "both"
+  });
+  assert.equal(major.aspectProfile, "major");
+  assert.equal(major.aspectProfileLabel, "Пять основных аспектов");
+  assert.deepEqual(major.aspects.map(item => item.angle), [0, 60, 90, 120, 180]);
+
+  const research = calculateNatalPlacidusUnderPoleAspectBatch({
+    ...base, directionMode: "both", aspectProfile: "major-plus-minor-research"
+  });
+  assert.equal(research.aspectProfile, "major-plus-minor-research");
+  assert.match(research.aspectProfileLabel, /исследовательский/);
+  assert.deepEqual(research.aspects.map(item => item.angle), [0, 60, 90, 120, 180, 30, 45, 135, 150]);
+  assert.equal(research.directionCount, 2 * 16 * 2 * 2);
+  assert.ok(research.limitations.some(item => item.includes("историческая и методическая валидность")));
+  assert.throws(() => calculateNatalPlacidusUnderPoleAspectBatch({
+    ...base, aspectProfile: "unknown"
+  }), /профиль аспектов/);
+});
