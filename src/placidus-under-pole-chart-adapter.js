@@ -4,7 +4,11 @@
  * aspect rays themselves are built by the PUP kernel at zero ecliptic latitude.
  */
 import { equatorialFromEcliptic, trueObliquity } from "./primary-directions.js";
-import { calculatePlacidusUnderPoleAspectBatch } from "./placidus-under-pole-aspect-batch.js";
+import {
+  calculatePlacidusUnderPoleAspectBatch,
+  PUP_BATCH_DEFAULT_ASPECTS,
+  PUP_BATCH_RESEARCH_ASPECTS
+} from "./placidus-under-pole-aspect-batch.js";
 import { convertPlacidusUnderPoleArcToKeyDate } from "./placidus-under-pole-key-date.js";
 
 function validatePosition(name, item) {
@@ -26,7 +30,8 @@ function validatePosition(name, item) {
  */
 export function calculateNatalPlacidusUnderPoleAspectBatch({
   natalInstant, positions, cusps, geographicLatitude, rightAscensionMC,
-  latitudeMode = "zodiacal", includeHouseCusps = false, directionMode = "direct", key = "ptolemy"
+  latitudeMode = "zodiacal", includeHouseCusps = false, directionMode = "direct",
+  aspectProfile = "major", key = "ptolemy"
 } = {}) {
   const instant = natalInstant instanceof Date ? natalInstant : new Date(natalInstant);
   if (!Number.isFinite(instant.getTime())) throw new TypeError("Нужен точный натальный момент с часовым поясом.");
@@ -43,6 +48,14 @@ export function calculateNatalPlacidusUnderPoleAspectBatch({
     throw new RangeError("Проекция должна быть zodiacal или ecliptic.");
   }
   if (typeof includeHouseCusps !== "boolean") throw new TypeError("includeHouseCusps должен быть логическим значением.");
+  const aspectProfiles = {
+    major: PUP_BATCH_DEFAULT_ASPECTS,
+    "major-plus-minor-research": PUP_BATCH_RESEARCH_ASPECTS
+  };
+  if (!Object.hasOwn(aspectProfiles, aspectProfile)) {
+    throw new RangeError("Неизвестный профиль аспектов PUP.");
+  }
+  const selectedAspects = aspectProfiles[aspectProfile];
   const directionModeMap = {
     direct: [true, false],
     converse: [false, true],
@@ -96,11 +109,16 @@ export function calculateNatalPlacidusUnderPoleAspectBatch({
   if (!["ptolemy", "naibod"].includes(key)) throw new RangeError("Для символической датировки доступны ключи Ptolemy и Naibod.");
   const result = calculatePlacidusUnderPoleAspectBatch({
     promissors, significators, obliquity, geographicLatitude, rightAscensionMC,
+    aspects: selectedAspects,
     includeDirect: directionModeMap[directionMode][0],
     includeClassicalConverse: directionModeMap[directionMode][1]
   });
   return Object.freeze({
     ...result,
+    aspectProfile,
+    aspectProfileLabel: aspectProfile === "major"
+      ? "Пять основных аспектов"
+      : "Основные + малые аспекты (исследовательский режим)",
     directions: Object.freeze(result.directions.map(item => {
       if (item.status !== "ok" || item.arc >= 180) {
         return Object.freeze({ ...item, symbolicKeyDate: null,
@@ -128,7 +146,10 @@ export function calculateNatalPlacidusUnderPoleAspectBatch({
       "Для фиксированных сигнификаторов применяется выбранная проекция широты; аспектные лучи строятся с нулевой эклиптической широтой. В обратном соединении полюс натального промиссора рассчитывается по фактическим координатам, если эфемериды предоставили его эклиптическую широту.",
       "Возраст и дата для поддержанных дуг [0°, 180°) показаны только как символическая оценка по выбранному ключу; это не эфемеридное событие.",
       "Дуги от 180° и выше не датируются автоматически, поскольку знак/направление нельзя надёжно вывести из нормализованной дуги.",
-      "Численная сверка полного набора PUP аспектных дирекций с GERMES 2.43 ещё не выполнена."
+      "Численная сверка полного набора PUP аспектных дирекций с GERMES 2.43 ещё не выполнена.",
+      ...(aspectProfile === "major-plus-minor-research" ? [
+        "Малые аспекты (30°, 45°, 135°, 150°) добавлены как исследовательская геометрическая выборка; их историческая и методическая валидность именно для классического PUP не подтверждена."
+      ] : [])
     ])
   });
 }
