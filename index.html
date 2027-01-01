@@ -1111,7 +1111,7 @@ document.getElementById("chartForm").addEventListener("submit",async e=>{
           keys:[document.getElementById("directionKey").value],
           includeModernConverse:false
         });
-        const semiArcRows=semiArcReport.candidates.slice(0,120).map(item=>{
+        const semiArcRows=semiArcReport.candidates.map(item=>{
           const dates=item.dateProjection.dates.map(entry=>esc(entry.key)+": "+esc(entry.result.date.slice(0,10))+" ("+entry.result.ageYears.toFixed(3)+" лет)").join(" · ");
           return "<tr><td>"+(item.motion==="classical-converse"?"Классическая converse":"Прямая")+"</td><td>"+esc(item.promissor)+"</td><td>"+esc(item.aspect.name)+" "+item.aspect.angle+"°</td><td>"+esc(item.aspectOrientation==="forward"?"Вперёд":"Назад")+"</td><td>"+esc(item.significator)+"</td><td>"+(Number.isFinite(item.directionalArc)?item.directionalArc.toFixed(5)+"°":"—")+"</td><td>"+esc(item.dateProjection.status)+"</td><td>"+(dates||"Не датируется")+"</td><td>"+esc(item.interpretation.explanation)+"</td></tr>";
         }).join("");
@@ -1122,7 +1122,7 @@ document.getElementById("chartForm").addEventListener("submit",async e=>{
           "<p class='hint'>Натальный момент: "+esc(semiArcReport.natalInstant)+" · RAMC: "+semiArcReport.geometry.ramc.toFixed(6)+"° · истинное наклонение: "+semiArcObliquity.toFixed(6)+"° · широта: "+latitude.toFixed(5)+"° · проекция: "+esc(semiArcLatitudeMode)+". Ключ датировки: "+esc(semiArcReport.projection.keys.join(", "))+". Даты — символические оценки, не эфемеридные события.</p>"+
           semiArcReport.chartHtml+
           "<h4>Таблица аспектных дирекций и адресные пояснения</h4><div style='overflow:auto'><table style='width:100%;font-size:13px'><thead><tr><th>Тип</th><th>Промиссор</th><th>Аспект</th><th>Ветвь</th><th>Сигнификатор</th><th>Дуга</th><th>Статус даты</th><th>Оценка даты</th><th>Пояснение</th></tr></thead><tbody>"+(semiArcRows||"<tr><td colspan='9'>Нет рассчитанных кандидатов.</td></tr>")+"</tbody></table></div>"+
-          (semiArcReport.counts.total>120?"<p class='hint'>Показаны первые 120 из "+semiArcReport.counts.total+" кандидатов; диагностическая карта показывает до 72 дуг.</p>":"")+
+
           " <div class='notice'>"+(semiArcCatalog.excluded.length?"Не включены точки: "+semiArcCatalog.excluded.map(item=>esc(item.name)+" ("+esc(item.reason)+")").join(", ")+". ":"")+semiArcReport.limitations.map(esc).join(" ")+"</div>"
         );
 
