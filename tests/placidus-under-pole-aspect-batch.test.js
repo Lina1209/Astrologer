@@ -105,6 +105,20 @@ test("supports explicit subset of aspects and preserves source names", () => {
   assert.ok(result.directions.every(x => x.aspectPoint.eclipticLatitude === 0));
 });
 
+
+test("treats near-exact conjunction and opposition as single rays using kernel tolerance", () => {
+  for (const angle of [5e-11, 180 - 5e-11]) {
+    const result = calculatePlacidusUnderPoleAspectBatch({
+      ...base,
+      promissors: [base.promissors[0]],
+      significators: [base.significators[0]],
+      aspects: [{ name: angle < 90 ? "near-conjunction" : "near-opposition", angle }]
+    });
+    assert.equal(result.directionCount, 2);
+    assert.ok(result.directions.every(item => item.aspectSide === "single"));
+  }
+});
+
 test("reports aggregate success and unsupported counts consistently", () => {
   const result = calculatePlacidusUnderPoleAspectBatch(base);
   assert.equal(result.successfulCount + result.unsupportedCount, result.directionCount);
