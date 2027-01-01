@@ -37,6 +37,14 @@ function validateNamedPoints(points, label, coordinateKeys) {
         throw new TypeError(label + ": у «" + name + "» отсутствует числовое поле " + key + ".");
       }
     }
+    if ((point.rightAscension === undefined) !== (point.declination === undefined)) {
+      throw new TypeError(label + ": у «" + name + "» фактические RA и склонение должны передаваться вместе.");
+    }
+    if (point.rightAscension !== undefined &&
+        (point.rightAscension < 0 || point.rightAscension >= 360 ||
+         point.declination <= -90 || point.declination >= 90)) {
+      throw new RangeError(label + ": у «" + name + "» недопустимые фактические RA/склонение.");
+    }
   }
 }
 
@@ -73,7 +81,9 @@ function makeInterpretation({ direction, promissor, aspect, side, significator, 
   }
   const modeText = direction === "direct"
     ? "Фиксированный сигнификатор сохраняет собственный полюс."
-    : "Аспектная точка становится фиксированным сигнификатором; полюс пересчитан после обмена ролями.";
+    : (result.conversePoleBasis === "natal-promissor-actual-coordinates"
+        ? "После обмена ролями фиксированным стал сам натальный промиссор; его полюс рассчитан по фактическим RA/склонению с учётом эклиптической широты."
+        : "После обмена ролями фиксированной стала зодиакальная аспектная точка; её полюс пересчитан.");
   return "Промиссор: " + promissor.name + "; аспект: " + aspect.name + " " +
     aspect.angle + "°; " + sideText + "; сигнификатор: " + significator.name +
     ". Рассчитанная " + (direction === "direct" ? "прямая" : "классическая обратная") +
@@ -141,7 +151,13 @@ export function calculatePlacidusUnderPoleAspectBatch({
             aspectSide,
             obliquity,
             geographicLatitude,
-            rightAscensionMC
+            rightAscensionMC,
+            ...(Number.isFinite(promissor.rightAscension) && Number.isFinite(promissor.declination)
+              ? { promissorCoordinates: {
+                  rightAscension: promissor.rightAscension,
+                  declination: promissor.declination
+                } }
+              : {})
           };
           const variants = [];
           if (includeDirect) {
