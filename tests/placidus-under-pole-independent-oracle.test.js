@@ -54,10 +54,10 @@ function referencePair({ fixed, moving, pole, ramc }) {
     branch,
     fixedCoordinate: referenceUnderPoleCoordinate(fixed, pole, branch),
     movingCoordinate: referenceUnderPoleCoordinate(moving, pole, branch),
-    arc: norm(
+    arc: Math.abs(signed(
       referenceUnderPoleCoordinate(fixed, pole, branch) -
       referenceUnderPoleCoordinate(moving, pole, branch)
-    )
+    ))
   };
 }
 
