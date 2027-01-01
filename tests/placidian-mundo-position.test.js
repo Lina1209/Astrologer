@@ -83,3 +83,72 @@ test("invalid direction convention is rejected", () => {
     direction: "sideways"
   }), /direct или converse/);
 });
+
+test("mundane aspect direction uses the significator's mundane position and both aspect branches", async () => {
+  const { calculatePlacidianMundoAspectDirection } = await import("../src/placidian-mundo-position.js");
+  const common = {
+    significatorRightAscension: 220,
+    significatorDeclination: 0,
+    promissorRightAscension: 20,
+    promissorDeclination: 0,
+    ramc: 100,
+    geographicLatitude: 0,
+    aspectAngle: 90
+  };
+  const forward = calculatePlacidianMundoAspectDirection({
+    ...common, aspectOrientation: "forward", direction: "direct"
+  });
+  const backward = calculatePlacidianMundoAspectDirection({
+    ...common, aspectOrientation: "backward", direction: "direct"
+  });
+  const converse = calculatePlacidianMundoAspectDirection({
+    ...common, aspectOrientation: "forward", direction: "converse"
+  });
+  assert.equal(forward.status, "solved");
+  assert.equal(backward.status, "solved");
+  assert.equal(forward.aspectPointMundaneRightAscension, 310);
+  assert.equal(backward.aspectPointMundaneRightAscension, 130);
+  assert.ok(Math.abs(forward.promissorEndpointRightAscension - 310) < 1e-9);
+  assert.ok(Math.abs(backward.promissorEndpointRightAscension - 130) < 1e-9);
+  assert.ok(Math.abs(forward.directionalArc - 70) < 1e-9);
+  assert.ok(Math.abs(backward.directionalArc + 110) < 1e-9);
+  assert.ok(Math.abs(converse.directionalArc + forward.directionalArc) < 1e-9);
+});
+
+test("mundane aspect endpoint is inverse-transformed on the promissor's own declination", async () => {
+  const { calculatePlacidianMundoAspectDirection } = await import("../src/placidian-mundo-position.js");
+  const input = {
+    significatorRightAscension: 145,
+    significatorDeclination: 18,
+    promissorRightAscension: 210,
+    promissorDeclination: -7,
+    ramc: 100,
+    geographicLatitude: 51.5,
+    aspectAngle: 60,
+    aspectOrientation: "forward",
+    direction: "direct"
+  };
+  const result = calculatePlacidianMundoAspectDirection(input);
+  assert.equal(result.status, "solved");
+  assert.equal(result.endpoint.declination, input.promissorDeclination);
+  assert.equal(result.aspectPointMundaneRightAscension,
+    (result.significator.mundaneRightAscension + 60) % 360);
+  assert.ok(Number.isFinite(result.promissorEndpointRightAscension));
+  assert.ok(Number.isFinite(result.directionalArc));
+});
+
+test("mundane aspect direction rejects invalid angles and branches", async () => {
+  const { calculatePlacidianMundoAspectDirection } = await import("../src/placidian-mundo-position.js");
+  const common = {
+    significatorRightAscension: 220,
+    significatorDeclination: 0,
+    promissorRightAscension: 20,
+    promissorDeclination: 0,
+    ramc: 100,
+    geographicLatitude: 0,
+    aspectAngle: 90
+  };
+  assert.throws(() => calculatePlacidianMundoAspectDirection({ ...common, aspectAngle: 181 }), /от 0° до 180°/);
+  assert.throws(() => calculatePlacidianMundoAspectDirection({ ...common, aspectOrientation: "dexter" }), /forward или backward/);
+});
+

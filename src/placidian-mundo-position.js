@@ -247,3 +247,96 @@ export function calculatePlacidianMundoConjunction({
     dateProjectionStatus: "requires-separate-key-and-motion-convention"
   });
 }
+
+/**
+ * Direct one promissor to a mundane aspect point of a fixed significator.
+ *
+ * In the primary-mundane convention, the aspect is laid off from the
+ * significator's actual mundane position, then the promissor is moved to the
+ * corresponding mundane position using its own declination and semi-arc.
+ * This is deliberately distinct from a zodiacal aspect point on the ecliptic.
+ *
+ * aspectOrientation selects the two equatorial mundane branches:
+ * "forward" adds the angle; "backward" subtracts it. It is not a claim that
+ * these labels alone encode every historical dexter/sinister convention.
+ */
+export function calculatePlacidianMundoAspectDirection({
+  significatorRightAscension,
+  significatorDeclination,
+  promissorRightAscension,
+  promissorDeclination,
+  ramc,
+  geographicLatitude,
+  aspectAngle,
+  aspectOrientation = "forward",
+  direction = "direct"
+} = {}) {
+  if (!Number.isFinite(aspectAngle) || aspectAngle < 0 || aspectAngle > 180) {
+    throw new RangeError("Угол мунданного аспекта должен быть числом от 0° до 180°.");
+  }
+  if (!["forward", "backward"].includes(aspectOrientation)) {
+    throw new RangeError("Ветвь мунданного аспекта должна быть forward или backward.");
+  }
+  if (!["direct", "converse"].includes(direction)) {
+    throw new RangeError("Направление должно быть direct или converse.");
+  }
+
+  const significator = calculatePlacidianMundoPosition({
+    rightAscension: significatorRightAscension,
+    declination: significatorDeclination,
+    ramc,
+    geographicLatitude
+  });
+  if (significator.status !== "solved") {
+    return Object.freeze({
+      status: "unsupported-significator-position",
+      method: "Placidian Mundo mundane aspect direction",
+      significator,
+      aspectPointMundaneRightAscension: null,
+      promissorEndpointRightAscension: null,
+      directionalArc: null
+    });
+  }
+
+  const signedAspect = aspectOrientation === "forward" ? aspectAngle : -aspectAngle;
+  const aspectPointMundaneRightAscension = norm(
+    significator.mundaneRightAscension + signedAspect
+  );
+  const endpoint = calculatePlacidianMundoInverse({
+    mundaneRightAscension: aspectPointMundaneRightAscension,
+    declination: promissorDeclination,
+    ramc,
+    geographicLatitude
+  });
+  if (endpoint.status !== "solved") {
+    return Object.freeze({
+      status: "unsupported-promissor-position",
+      method: "Placidian Mundo mundane aspect direction",
+      significator,
+      aspectPointMundaneRightAscension,
+      endpoint,
+      promissorEndpointRightAscension: null,
+      directionalArc: null
+    });
+  }
+
+  const directArc = signedAngle(promissorRightAscension - endpoint.rightAscension);
+  const directionalArc = direction === "direct" ? directArc : -directArc;
+  return Object.freeze({
+    status: "solved",
+    method: "Placidian Mundo mundane aspect direction",
+    direction,
+    aspectAngle,
+    aspectOrientation,
+    significator,
+    aspectPointMundaneRightAscension,
+    endpoint,
+    promissorRightAscension,
+    promissorEndpointRightAscension: endpoint.rightAscension,
+    directionalArc,
+    arcConvention: "signed initial-promissor RA minus the inverse-transformed mundane aspect endpoint, wrapped to (-180°, 180°]",
+    dateProjectionStatus: "requires-separate-key-and-motion-convention",
+    explanation: "Мунданная точка аспекта построена прибавлением или вычитанием угла от фактической мунданной позиции сигнификатора; конечная позиция промиссора восстановлена на его собственной полу́дуге по его склонению."
+  });
+}
+
