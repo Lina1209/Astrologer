@@ -95,3 +95,16 @@ A method remains research-only until these controls pass. The UI must show the e
 - Astro Gold, *Primary Directions Options*, for a concise distinction between Placidus semi-arc, Regiomontanus, Placidus under the pole, and zodiacal/mundo direction types: https://www.astrogold.io/AG-MacOS-Help/primary_directions_options.html
 
 The references describe astrological calculation conventions. They are not evidence that astrological interpretations predict real-world events.
+
+
+## Placidian Mundo pair kernel (research scope)
+
+`src/placidus-mundo.js` now includes `calculatePlacidianMundoDirection`, a single-pair conjunction kernel built on the proportional cuspal-distance relation:
+
+`CD_promissor = CD_significator / SA_significator × SA_promissor`.
+
+Inputs include the significator's measured distance from the relevant cusp, the selected significator semi-arc, the promissor's corresponding semi-arc, the promissor-specific cusp anchor in right ascension, and the promissor's natal right ascension. The semi-arc type is explicit (`diurnal` or `nocturnal`) and is selected according to the significator/aspect point's side of the horizon. The caller must provide the correct individual Placidus cusp anchor and consistent RA measurements; this kernel does not derive planet-specific cusps or house specula.
+
+A regression control uses the published King Edward VII Venus-to-Moon example (Regulus Astrology, *Technical Notes on Primary Directions*, pp. 11–12): Moon cuspal distance 24.34 RA°, Moon DSA 85.45°, Venus DSA 82.45°, Venus cusp anchor 155.47 RA°, Venus RA 198.39°, and published arc 19.42867°. The implementation preserves full precision internally; with the rounded published inputs it obtains 19.43453°, within 0.01° of the worksheet result. This is an explicit rounding-tolerance comparison, not an exact full-precision reproduction.
+
+The kernel can express direct and converse motion as opposite RA arc orientations and marks arcs at or above 180° as ambiguous for automatic date projection. It remains a pair-level conjunction calculation. Chart-wide point/cusp generation, mundanely measured aspects, planet-specific house cusps, complete direct/converse enumeration, UI chart integration and comparison against a full GERMES 2.43 output remain outstanding. No full Placidian Mundo engine or software parity is claimed.

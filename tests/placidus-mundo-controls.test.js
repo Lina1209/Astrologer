@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { scaleMundoCuspalDistance } from "../src/placidus-mundo.js";
+import { scaleMundoCuspalDistance, calculatePlacidianMundoDirection } from "../src/placidus-mundo.js";
 
 test("reproduces the published King Edward VII Venus–Moon Mundo proportional-distance control", () => {
   // Regulus Astrology, Technical Notes on Primary Directions, pp. 11–12.
@@ -38,4 +38,55 @@ test("rejects invalid or zero semi-arcs rather than dividing by zero", () => {
   ]) {
     assert.throws(() => scaleMundoCuspalDistance(input));
   }
+});
+
+
+test("reproduces the published King Edward VII direct Venus-to-Moon Mundo arc", () => {
+  // Regulus Astrology, Technical Notes on Primary Directions, p. 12.
+  // Published spreadsheet values are rounded/truncated at intermediate steps:
+  // Venus cusp anchor 155.47 RA°, Venus RA 198.39°, final arc 19.42867°.
+  const result = calculatePlacidianMundoDirection({
+    significatorCuspalDistance: 24.34,
+    significatorSemiArc: 85.45,
+    promissorSemiArc: 82.45,
+    promissorCuspalAnchorRightAscension: 155.47,
+    promissorRightAscension: 198.39,
+    semiArcType: "diurnal",
+    cuspDistanceDirection: "forward",
+    direction: "direct"
+  });
+  assert.equal(result.status, "ok");
+  assert.equal(result.semiArcType, "diurnal");
+  assert.ok(Math.abs(result.promissorTargetCuspalDistance - 23.48546518431831) < 1e-10);
+  assert.ok(Math.abs(result.promissorTargetRightAscension - 178.9554651843183) < 1e-10);
+  // The published worksheet reports 19.42867° after its displayed
+  // intermediate rounding; the unrounded inputs yield 19.43453°.
+  assert.ok(Math.abs(result.directionalArc - 19.42867) < 0.01);
+});
+
+test("converse reverses the measured RA arc without changing the proportional target", () => {
+  const input = {
+    significatorCuspalDistance: 24.34,
+    significatorSemiArc: 85.45,
+    promissorSemiArc: 82.45,
+    promissorCuspalAnchorRightAscension: 155.47,
+    promissorRightAscension: 198.39,
+    semiArcType: "diurnal",
+    cuspDistanceDirection: "forward"
+  };
+  const direct = calculatePlacidianMundoDirection({ ...input, direction: "direct" });
+  const converse = calculatePlacidianMundoDirection({ ...input, direction: "converse" });
+  assert.equal(converse.promissorTargetRightAscension, direct.promissorTargetRightAscension);
+  assert.ok(Math.abs(direct.directionalArc + converse.directionalArc - 360) < 1e-10);
+});
+
+test("rejects a significator distance outside its selected semi-arc", () => {
+  assert.throws(() => calculatePlacidianMundoDirection({
+    significatorCuspalDistance: 90,
+    significatorSemiArc: 85,
+    promissorSemiArc: 82,
+    promissorCuspalAnchorRightAscension: 155,
+    promissorRightAscension: 198,
+    semiArcType: "diurnal"
+  }));
 });
