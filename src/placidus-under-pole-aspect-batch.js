@@ -20,6 +20,19 @@ export const PUP_BATCH_DEFAULT_ASPECTS = Object.freeze([
   Object.freeze({ name: "opposition", angle: 180 })
 ]);
 
+// Research-only minor aspects: exploratory extension, not a validated classical PUP convention.
+export const PUP_BATCH_RESEARCH_MINOR_ASPECTS = Object.freeze([
+  Object.freeze({ name: "semisextile", angle: 30 }),
+  Object.freeze({ name: "semisquare", angle: 45 }),
+  Object.freeze({ name: "sesquiquadrate", angle: 135 }),
+  Object.freeze({ name: "quincunx", angle: 150 })
+]);
+
+export const PUP_BATCH_RESEARCH_ASPECTS = Object.freeze([
+  ...PUP_BATCH_DEFAULT_ASPECTS,
+  ...PUP_BATCH_RESEARCH_MINOR_ASPECTS
+]);
+
 function validateNamedPoints(points, label, coordinateKeys) {
   if (!Array.isArray(points) || points.length === 0 || points.length > 64) {
     throw new RangeError(label + ": передайте от 1 до 64 точек.");
