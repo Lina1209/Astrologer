@@ -115,8 +115,10 @@ export function calculatePlacidusUnderPoleAspectDirection(args = {}) {
 }
 
 /**
- * Classical converse by role exchange: the zodiacal aspect point becomes
- * the new fixed significator and receives its own freshly calculated pole.
+ * Classical converse by role exchange. For a conjunction to a natal planet,
+ * use that planet's actual natal RA/declination (including ecliptic latitude)
+ * as the new fixed significator when supplied. For other aspect rays, use the
+ * constructed zero-latitude zodiacal aspect point. Recalculate its own pole.
  */
 export function calculatePlacidusUnderPoleAspectClassicalConverse(args = {}) {
   validateInputs(args);
