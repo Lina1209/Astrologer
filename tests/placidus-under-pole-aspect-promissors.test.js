@@ -176,3 +176,68 @@ test("handles southern latitude, negative declination and RA wraparound without 
   assert.ok(Number.isFinite(result.aspectPoint.declination));
   if (result.status !== "ok") assert.equal(result.arc, null);
 });
+
+
+
+test("Sepharial Ruskin converse conjunction uses Saturn's actual natal latitude and independently recomputes Saturn's pole", () => {
+  // Source inputs: Sepharial, Directional Astrology (1921), ch. II, p. 12
+  // and ch. XI, p. 80. The book prints Saturn's actual RA/declination and
+  // ecliptic latitude, and says the converse Sun/Saturn direction requires
+  // Saturn's own pole. It does not print the final PUP converse arc.
+  const sun = { rightAscension: 321 + 12 / 60, declination: -(15 + 13 / 60) };
+  const saturn = { rightAscension: 348 + 54 / 60, declination: -(6 + 54 / 60) };
+  const input = {
+    significator: sun,
+    promissorLongitude: 347 + 6 / 60,
+    promissorCoordinates: saturn,
+    aspectAngle: 0,
+    aspectSide: "single",
+    obliquity: 23 + 27 / 60,
+    geographicLatitude: 51.5,
+    rightAscensionMC: 249 + 56 / 60
+  };
+
+  const D = Math.PI / 180, R = 180 / Math.PI;
+  const norm = x => ((x % 360) + 360) % 360;
+  const signed = x => ((x + 540) % 360) - 180;
+  const phi = input.geographicLatitude * D;
+  const delta = saturn.declination * D;
+  const hourAngle = signed(saturn.rightAscension - input.rightAscensionMC);
+  const sinAltitude = Math.sin(phi) * Math.sin(delta) +
+    Math.cos(phi) * Math.cos(delta) * Math.cos(hourAngle * D);
+  const altitude = Math.asin(sinAltitude) * R;
+  const ad = Math.asin(Math.tan(phi) * Math.tan(delta)) * R;
+  const semiArc = altitude > 0 ? 90 + ad : 90 - ad;
+  const meridianDistance = altitude > 0
+    ? Math.abs(hourAngle)
+    : Math.abs(signed(saturn.rightAscension - norm(input.rightAscensionMC + 180)));
+  const proportionalAD = meridianDistance * ad / semiArc;
+  const independentPole = Math.atan(
+    Math.sin(proportionalAD * D) / Math.tan(delta)
+  ) * R;
+  const underPoleAD = point => Math.asin(
+    Math.tan(independentPole * D) * Math.tan(point.declination * D)
+  ) * R;
+  const saturnOA = norm(saturn.rightAscension - underPoleAD(saturn));
+  const sunOA = norm(sun.rightAscension - underPoleAD(sun));
+  const independentArc = Math.abs(signed(saturnOA - sunOA));
+
+  const result = calculatePlacidusUnderPoleAspectClassicalConverse(input);
+  assert.equal(result.status, "ok");
+  assert.equal(result.conversePoleBasis, "natal-promissor-actual-coordinates");
+  assert.deepEqual(result.exchangedRoles.significator, {
+    ...saturn, projection: "natal-planet-actual-coordinates"
+  });
+  close(result.significatorPole, independentPole, 1e-9);
+  close(result.arc, independentArc, 1e-9);
+  close(result.significatorPole, 45.93, 0.02);
+  close(result.arc, 18.56, 0.03);
+
+  // If the natal planet's latitude is discarded and the zodiacal degree
+  // is used as the new fixed point, the result materially changes.
+  const zeroLatitudeFallback = calculatePlacidusUnderPoleAspectClassicalConverse({
+    ...input, promissorCoordinates: undefined
+  });
+  assert.equal(zeroLatitudeFallback.status, "ok");
+  assert.ok(Math.abs(result.arc - zeroLatitudeFallback.arc) > 2.5);
+});

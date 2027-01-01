@@ -74,3 +74,30 @@ test("uses the selected symbolic key and rejects unsupported key names", () => {
   assert.equal(projected.symbolicKeyDate.key, "Naibod");
   assert.throws(() => calculateNatalPlacidusUnderPoleAspectBatch({ ...base, key: "custom" }), /ключи/i);
 });
+
+
+
+test("passes actual natal planetary latitude into converse conjunctions even in zodiacal display mode", () => {
+  const result = calculateNatalPlacidusUnderPoleAspectBatch({
+    natalInstant: "1819-02-08T07:30:00.000Z",
+    positions: {
+      Sun: { longitude: 318.75, latitude: 0 },
+      Saturn: { longitude: 347.1, latitude: -1 - 56 / 60 }
+    },
+    geographicLatitude: 51.5,
+    rightAscensionMC: 249 + 56 / 60,
+    latitudeMode: "zodiacal",
+    directionMode: "converse"
+  });
+  const pair = result.directions.find(item =>
+    item.promissor === "Saturn" && item.significator === "Sun" &&
+    item.aspectAngle === 0 && item.aspectSide === "single"
+  );
+  assert.ok(pair);
+  assert.equal(pair.direction, "classical-converse");
+  assert.equal(pair.status, "ok");
+  assert.equal(pair.result.conversePoleBasis, "natal-promissor-actual-coordinates");
+  assert.ok(Math.abs(pair.result.converseFixedPoint.declination -
+    pair.result.aspectPoint.declination) > 1);
+  assert.ok(pair.interpretation.includes("натальный промиссор"));
+});

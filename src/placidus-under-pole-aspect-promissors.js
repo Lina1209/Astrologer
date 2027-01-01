@@ -18,7 +18,7 @@ const DEG = Math.PI / 180;
 const TOL = 1e-10;
 
 function validateInputs({
-  significator, promissorLongitude, aspectAngle, aspectSide,
+  significator, promissorLongitude, aspectAngle, aspectSide, promissorCoordinates,
   obliquity, geographicLatitude, rightAscensionMC
 }) {
   if (!significator || !Number.isFinite(significator.rightAscension) ||
@@ -26,6 +26,13 @@ function validateInputs({
       !Number.isFinite(significator.declination) ||
       significator.declination <= -90 || significator.declination >= 90) {
     throw new TypeError("Сигнификатор должен иметь корректные RA и склонение.");
+  }
+  if (promissorCoordinates !== undefined && (!promissorCoordinates ||
+      !Number.isFinite(promissorCoordinates.rightAscension) ||
+      promissorCoordinates.rightAscension < 0 || promissorCoordinates.rightAscension >= 360 ||
+      !Number.isFinite(promissorCoordinates.declination) ||
+      promissorCoordinates.declination <= -90 || promissorCoordinates.declination >= 90)) {
+    throw new TypeError("Фактические координаты промиссора должны содержать корректные RA и склонение.");
   }
   if (!Number.isFinite(promissorLongitude) || promissorLongitude < 0 || promissorLongitude >= 360) {
     throw new RangeError("Долгота исходного промиссора должна находиться в [0°, 360°).");
@@ -108,18 +115,27 @@ export function calculatePlacidusUnderPoleAspectDirection(args = {}) {
 }
 
 /**
- * Classical converse by role exchange: the zodiacal aspect point becomes
- * the new fixed significator and receives its own freshly calculated pole.
+ * Classical converse by role exchange. For a conjunction to a natal planet,
+ * use that planet's actual natal RA/declination (including ecliptic latitude)
+ * as the new fixed significator when supplied. For other aspect rays, use the
+ * constructed zero-latitude zodiacal aspect point. Recalculate its own pole.
  */
 export function calculatePlacidusUnderPoleAspectClassicalConverse(args = {}) {
   validateInputs(args);
   const {
     significator, promissorLongitude, aspectAngle, aspectSide,
-    geographicLatitude, rightAscensionMC
+    promissorCoordinates, geographicLatitude, rightAscensionMC
   } = args;
   const aspectPoint = buildAspectPoint(args);
+  // At a conjunction the converse fixed point is the natal promissor itself.
+  // Its own planetary pole must retain its actual ecliptic latitude. For
+  // non-conjunction aspect rays the fixed point is the zodiacal aspect degree.
+  const usesNatalPromissor = aspectAngle <= TOL && promissorCoordinates !== undefined;
+  const converseFixedPoint = usesNatalPromissor
+    ? Object.freeze({ ...promissorCoordinates, projection: "natal-planet-actual-coordinates" })
+    : aspectPoint;
   const poleResult = calculatePlacidusUnderPoleSignificator({
-    significator: aspectPoint, geographicLatitude, rightAscensionMC
+    significator: converseFixedPoint, geographicLatitude, rightAscensionMC
   });
   if (poleResult.status !== "ok") {
     return Object.freeze({
@@ -128,12 +144,14 @@ export function calculatePlacidusUnderPoleAspectClassicalConverse(args = {}) {
       converseConvention: "classical-role-exchange",
       arc: null,
       aspectPoint,
+      converseFixedPoint,
+      conversePoleBasis: usesNatalPromissor ? "natal-promissor-actual-coordinates" : "zodiacal-aspect-point",
       significatorPoleResult: poleResult,
-      explanation: "Классическая обратная аспектная дирекция PUP не рассчитана: новый фиксированный аспектный сигнификатор имеет неподдерживаемую геометрию."
+      explanation: "Классическая обратная аспектная дирекция PUP не рассчитана: новый фиксированный сигнификатор имеет неподдерживаемую геометрию."
     });
   }
   const result = calculatePlacidusUnderPoleZodiacalDirection({
-    significator: aspectPoint,
+    significator: converseFixedPoint,
     promissor: significator,
     significatorPole: poleResult.pole,
     rightAscensionMC
@@ -143,16 +161,20 @@ export function calculatePlacidusUnderPoleAspectClassicalConverse(args = {}) {
     direction: "classical-converse",
     converseConvention: "classical-role-exchange",
     aspectPoint,
+    converseFixedPoint,
+    conversePoleBasis: usesNatalPromissor ? "natal-promissor-actual-coordinates" : "zodiacal-aspect-point",
     originalSignificator: Object.freeze({ ...significator }),
     exchangedRoles: Object.freeze({
-      significator: aspectPoint,
+      significator: converseFixedPoint,
       promissor: Object.freeze({ ...significator })
     }),
     sourcePromissorLongitude: promissorLongitude,
     significatorPoleResult: poleResult,
     aspectConvention: "zodiacal-aspect-point",
     explanation: result.status === "ok"
-      ? "Классическая обратная PUP-дирекция: аспектная точка становится новым фиксированным сигнификатором, для неё заново рассчитан полюс; исходный сигнификатор становится движущимся промиссором. Это обмен ролями, а не отрицание прямой дуги."
+      ? (usesNatalPromissor
+        ? "Классическая обратная PUP-дирекция соединения: новым фиксированным сигнификатором становится натальный промиссор с фактическими RA/склонением, включая эклиптическую широту; его полюс пересчитан. Исходный сигнификатор становится движущимся промиссором."
+        : "Классическая обратная PUP-дирекция аспектного луча: зодиакальная аспектная точка становится новым фиксированным сигнификатором, для неё пересчитан полюс; исходный сигнификатор становится движущимся промиссором.") + " Это обмен ролями, а не отрицание прямой дуги."
       : result.explanation
   });
 }
