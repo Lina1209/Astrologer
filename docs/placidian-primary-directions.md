@@ -4,6 +4,22 @@
 
 `src/placidian-primary-directions.js` implements the proportional semi-arc construction for one supplied promissor/significator pair. It calculates ascensional differences for both points, uses the **fixed significator's** diurnal/nocturnal semi-arc as the proportional denominator (DSA = 90° + AD_sig; NSA = 90° − AD_sig), and calculates SRC/SOR, proportional part and directional arc. The fixed significator supplies both the meridian distance and the semi-arc denominator; its quadrant selects the day/night branch. It exposes two regional conventions explicitly and returns separate unsupported statuses for tangent (grazing), circumpolar and inconsistent geometry. Tangency is detected with a 1e-12 tolerance on |tan(latitude) × tan(declination)| so floating-point rounding does not mislabel an exact horizon-grazing point as an ordinary circumpolar point.
 
+## Published Ptolemy numerical control and SRC/SOR orientation
+
+A regression control in `tests/placidian-primary-directions-reference-controls.test.js` reproduces Rumen Kolev's published recomputation of Robert Zoller's direct Jupiter-trine-to-Sun example:
+
+- RAMC: 259.94481°;
+- significator RA / AD / DSA / OA: 307.1138° / −17.4412° / 72.5588° / 324.555°;
+- promissor RA / AD / OA: 354.6761° / −1.99861° / 356.6747°;
+- SRC = RA(promissor) − RA(significator) = 47.5623°;
+- SOR = OA(promissor) − OA(significator) = 32.11972°;
+- proportional part = 10.0389°;
+- published directional arc = 37.523°.
+
+The pair kernel now defines SRC and SOR in the same direction as the worked example: from the fixed significator toward the moving promissor. Reversing both differences leaves their absolute separation unchanged but flips the comparison used by the quadrant table, which can return the complementary, incorrect arc. The published numerical control guards this convention directly.
+
+Source: Rumen Kolev, “Zoller and the Alcabitius Primary Direction Method,” recomputation section, pp. 8–9 of the published article: https://www.scribd.com/document/641588887/Zoller-and-the-alcabitius-method. The method taxonomy and quadrant adjustment rules are also documented in Regulus Astrology, *Technical Notes on Primary Directions*, pp. 4–5: https://regulus-astrology.com/pdf/PD%20-%20Technical%20Notes%20on%20Primary%20Directions.pdf.
+
 ## Chart-wide pair enumeration
 
 `src/placidian-primary-directions-set.js` enumerates supplied promissor/significator pairs, skips same-name self-pairs, validates coordinates and requires an explicit quadrant for each significator. It does not infer houses or coordinates.
