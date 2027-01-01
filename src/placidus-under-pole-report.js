@@ -9,7 +9,7 @@ const esc = value => String(value ?? "").replace(/[&<>"']/g, char => ({
  * the same calculated direction records. No value is recalculated for display.
  */
 export function buildPlacidusUnderPoleAspectReport(batch, {
-  chartLimit = 100, rowLimit = 100, interpretationLimit = 100, unsupportedLimit = 40
+  chartLimit = Number.MAX_SAFE_INTEGER, rowLimit = Number.MAX_SAFE_INTEGER, interpretationLimit = Number.MAX_SAFE_INTEGER, unsupportedLimit = Number.MAX_SAFE_INTEGER
 } = {}) {
   if (!batch || !Array.isArray(batch.directions)) {
     throw new TypeError("Нужен рассчитанный пакет PUP-дирекций.");
@@ -29,7 +29,7 @@ export function buildPlacidusUnderPoleAspectReport(batch, {
       ...item,
       motion: item.direction === "direct" ? "Прямая PUP" : "Классическая обратная PUP"
     })),
-    { title: "Полярная карта аспектных дирекций Placidus Under the Pole", maxItems: chartLimit }
+    { title: "Полярная карта аспектных дирекций Placidus Under the Pole", maxItems: chartLimit, includeLegend: false }
   );
   const tableRowsHtml = supported.slice(0, rowLimit).map(item =>
     "<tr><td>" + (item.direction === "direct" ? "Прямая" : "Классическая обратная") +
