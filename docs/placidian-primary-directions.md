@@ -527,3 +527,10 @@ Source: https://babylonianastrology.com/downloads/Zoller_and_the_alcabitius_meth
 ## Published control through chart-wide Ptolemy pair enumeration
 
 The chart-wide `calculatePtolemyDirectionSet` wrapper is now checked against the same published Zoller/Kolev direct Jupiter-trine-to-Sun numerical control used by the single-pair kernel. The regression verifies the selected fixed/moving point roles, successful status, 37.523° direct arc, and that `directionMode: both` preserves the direct result while adding a separately labelled classical-converse swapped-role candidate. This validates the wrapper's hand-off for one published direct pair; it does not independently validate the converse value or prove completeness of the chart-wide catalogue.
+
+
+## Independent PUP aspect-direction oracle across latitudes
+
+`tests/placidus-under-pole-aspect-independent-oracle.test.js` evaluates four synthetic geometries spanning northern and southern geographic latitudes, eastern and western fixed-significator hemispheres, dexter and sinister aspect rays, and a longitude wraparound. Its reference path independently converts zero-ecliptic-latitude aspect rays to RA/declination, calculates the fixed point's altitude, ascensional difference, semi-arc and pole, then derives the under-pole OA/OD coordinates and directional arc using direct spherical formulas. It checks both direct directions and classical converse with exchanged roles and a newly calculated pole.
+
+These are independent formula-level regression cases, not published worked examples. They broaden numerical regression coverage across latitude and hemisphere; they do not establish a complete PUP aspect-direction method, published converse validation, event-date accuracy, or parity with GERMES 2.43. Unsupported horizon/circumpolar edge cases and independently sourced complete-chart controls remain separate requirements.
