@@ -168,3 +168,57 @@ for (const item of cases) {
       "role exchange must recalculate the pole for the aspect point");
   });
 }
+
+
+test("classical converse independently verifies every major non-conjunction aspect ray", () => {
+  const obliquity = 23.4367;
+  const latitude = 35;
+  const ramc = 200;
+  const significator = { rightAscension: 250, declination: 15 };
+  const promissorLongitude = 83;
+  const actualPlanetCoordinates = { rightAscension: 90, declination: 8 };
+  const rays = [
+    { angle: 60, sides: ["dexter", "sinister"] },
+    { angle: 90, sides: ["dexter", "sinister"] },
+    { angle: 120, sides: ["dexter", "sinister"] },
+    { angle: 180, sides: ["single"] }
+  ];
+
+  for (const ray of rays) {
+    for (const side of ray.sides) {
+      const signedOffset = side === "dexter" ? -ray.angle
+        : side === "sinister" ? ray.angle : 180;
+      const longitude = norm(promissorLongitude + signedOffset);
+      const aspectPoint = referenceEclipticPoint(longitude, obliquity);
+      const expected = referenceDirection(
+        aspectPoint, significator, latitude, ramc
+      );
+      const actual = calculatePlacidusUnderPoleAspectClassicalConverse({
+        significator,
+        promissorLongitude,
+        promissorCoordinates: actualPlanetCoordinates,
+        aspectAngle: ray.angle,
+        aspectSide: side,
+        obliquity,
+        geographicLatitude: latitude,
+        rightAscensionMC: ramc
+      });
+
+      assert.equal(actual.status, "ok",
+        ray.angle + "° " + side + ": " + JSON.stringify(actual));
+      assert.equal(actual.converseConvention, "classical-role-exchange");
+      assert.equal(actual.conversePoleBasis, "zodiacal-aspect-point");
+      assert.equal(actual.converseFixedPoint.eclipticLatitude, 0);
+      assert.equal(actual.converseFixedPoint.eclipticLongitude, longitude);
+      close(actual.significatorPole, expected.pole, 1e-9,
+        ray.angle + "° " + side + " recomputed converse pole");
+      close(actual.significator.selectedCoordinate, expected.fixedCoordinate,
+        1e-9, ray.angle + "° " + side + " fixed OA/OD");
+      close(actual.promissor.selectedCoordinate, expected.movingCoordinate,
+        1e-9, ray.angle + "° " + side + " moving OA/OD");
+      close(actual.arc, expected.arc, 1e-9,
+        ray.angle + "° " + side + " converse arc");
+      assert.equal(actual.coordinate, expected.branch);
+    }
+  }
+});
