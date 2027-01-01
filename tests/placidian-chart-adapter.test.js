@@ -569,3 +569,50 @@ test("rejects non-physical declination and invalid geographic latitude", () => {
     rightAscensionMC: 0
   }), /корректные экваториальные координаты/);
 });
+
+
+test("aspect-ray fixed quadrant is independent of source planet house; converse uses the natal fixed point quadrant", () => {
+  const direct = calculatePtolemyNatalAspectDirections({
+    ...base, directionMode: "direct",
+    aspects: [{ name: "square", angle: 90 }]
+  });
+  const converse = calculatePtolemyNatalAspectDirections({
+    ...base, directionMode: "converse",
+    aspects: [{ name: "square", angle: 90 }]
+  });
+  const independentRayQuadrant = (ra, dec, latitude, ramc) => {
+    const radians = Math.PI / 180;
+    const delta = ((ra - ramc + 540) % 360) - 180;
+    const sinAltitude = Math.sin(latitude * radians) * Math.sin(dec * radians) +
+      Math.cos(latitude * radians) * Math.cos(dec * radians) * Math.cos(delta * radians);
+    const altitude = Math.asin(Math.max(-1, Math.min(1, sinAltitude))) / radians;
+    if (Math.abs(altitude) < 1e-8 || Math.abs(delta) < 1e-8 ||
+        Math.abs(Math.abs(delta) - 180) < 1e-8) return null;
+    return altitude > 0 ? (delta < 0 ? 3 : 4) : (delta > 0 ? 1 : 2);
+  };
+  const directRows = [...direct.directions, ...direct.unsupported]
+    .filter(item => item.direction === "direct" && item.quadrant);
+  assert.ok(directRows.length > 0);
+  for (const row of directRows) {
+    const expected = independentRayQuadrant(
+      row.fixedRightAscension, row.fixedDeclination,
+      base.geographicLatitude,
+      // RAMC is independently reconstructed from the chart's MC longitude.
+      // The row exposes the aspect-ray offset from MC, so recover the same
+      // normalized relationship without calling the production quadrant helper.
+      row.fixedRightAscension - row.aspectRayMeridianDelta
+    );
+    assert.equal(row.quadrant, expected, row.aspect + " " + row.aspectSide);
+  }
+
+  const target = converse.directions.find(item =>
+    item.promissor === "Марс" && item.significator === "Солнце" &&
+    item.aspect === "square" && item.status === "ok"
+  );
+  assert.ok(target);
+  assert.equal(target.fixedPointName, "Марс");
+  assert.equal(target.movingPointName.startsWith("Солнце ·"), true);
+  // Mars is at 190° in house 7 of these supplied cusps, hence quadrant III.
+  assert.equal(target.quadrant, 3);
+  assert.equal(target.quadrantSource, undefined);
+});
