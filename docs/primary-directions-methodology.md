@@ -208,3 +208,12 @@ This layer is not a direction enumerator. It does not yet pair promissors with s
 The module delegates geometry to the existing `calculatePlacidianMundoConjunction` kernel and preserves unsupported circumpolar/grazing results. It returns signed RA arcs and explicit metadata; it does not project dates. The existing key-date module intentionally rejects a classical-converse label because classical converse must be represented by the swapped-role geometry, not by a negative direct arc.
 
 Scope is intentionally narrow: conjunctions only. Mundane aspect branches, zodiacal aspects, historical dexter/sinister selection, a complete school-specific promissor/significator catalogue, UI integration, and independent published full-chart numerical validation are not included. This is an enumeration scaffold, not a finished or GERMES-equivalent primary-direction engine.
+
+
+## Chart-wide mundane aspect enumeration (research scope)
+
+`src/placidian-semiarc-aspect-directions.js` adds a batch enumerator over unordered chart-point pairs, caller-supplied aspect angles and explicit forward/backward mundane branches. It delegates every candidate to the existing one-pair `calculatePlacidianMundoAspectDirection` kernel, so the significator's actual mundane position and the promissor's own declination circle remain separate parts of the geometry.
+
+When classical converse is enabled, the pair roles are exchanged and the calculation is performed again. It is not represented by negating the direct arc. The result keeps the signed RA arc and unsupported statuses; it does not project symbolic dates.
+
+This module is specifically for mundane aspects. It does not reuse the separate zodiacal/ecliptic aspect-promissor geometry. The branch labels forward/backward are geometric labels only and do not settle all historical dexter/sinister conventions. A complete historical promissor catalogue, independent published full-chart numeric validation, date projection and UI integration remain outstanding.
