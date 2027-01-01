@@ -17,6 +17,7 @@ test("Placidus directions view renders integrated semi-arc mundane aspect report
   await page.locator("#timezone").fill("Asia/Almaty");
   await page.locator("#houseSystem").selectOption("placidus");
   await page.locator('[data-mode="directions"]').click();
+  await expect(page.locator("#directionsFields")).toContainText("отдельном отчёте мунданных аспектных дирекций Placidus");
 
   const formState = await page.locator("#chartForm").evaluate(form => ({
     valid: form.checkValidity(),
