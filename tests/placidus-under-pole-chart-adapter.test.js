@@ -42,18 +42,37 @@ test("supports actual ecliptic latitude for fixed significators and both directi
     .every(item => item.symbolicKeyDate.direction === item.direction));
 });
 
-test("optionally includes all twelve Placidus cusps as natal points", () => {
+test("includes all twelve cusps and enumerates every 14-point pair in both directions", () => {
   const cusps = Array.from({ length: 12 }, (_, index) => index * 30);
   const result = calculateNatalPlacidusUnderPoleAspectBatch({
-    ...base, cusps, includeHouseCusps: true
+    ...base, cusps, includeHouseCusps: true, directionMode: "both"
   });
+  const expectedNames = [
+    "Sun", "Moon", "ASC", "Куспид 2", "Куспид 3", "IC",
+    "Куспид 5", "Куспид 6", "DSC", "Куспид 8",
+    "Куспид 9", "MC", "Куспид 11", "Куспид 12"
+  ];
   assert.equal(result.promissorCount, 14);
   assert.equal(result.significatorCount, 14);
   assert.equal(result.includedHouseCusps.length, 12);
-  assert.ok(result.includedHouseCusps.includes("ASC"));
-  assert.ok(result.includedHouseCusps.includes("IC"));
-  assert.ok(result.includedHouseCusps.includes("DSC"));
-  assert.ok(result.includedHouseCusps.includes("MC"));
+  assert.deepEqual(result.includedPoints, expectedNames);
+  assert.deepEqual(result.includedHouseCusps, expectedNames.slice(2));
+  // Five major aspects produce 8 rays; each of 14×14 point pairs gets
+  // all rays in direct and classical-converse modes.
+  assert.equal(result.directionCount, 14 * 14 * 8 * 2);
+  assert.equal(result.directions.length, result.directionCount);
+  assert.equal(new Set(result.directions.map(item => item.id)).size, result.directionCount);
+  assert.deepEqual(new Set(result.directions.map(item => item.direction)),
+    new Set(["direct", "classical-converse"]));
+  assert.deepEqual(new Set(result.directions.map(item => item.promissor)), new Set(expectedNames));
+  assert.deepEqual(new Set(result.directions.map(item => item.significator)), new Set(expectedNames));
+  const pairCounts = new Map();
+  for (const item of result.directions) {
+    const key = item.promissor + "→" + item.significator;
+    pairCounts.set(key, (pairCounts.get(key) || 0) + 1);
+  }
+  assert.equal(pairCounts.size, 14 * 14);
+  assert.ok([...pairCounts.values()].every(count => count === 16));
 });
 
 test("rejects missing true latitude in actual-latitude mode and invalid direction mode", () => {
