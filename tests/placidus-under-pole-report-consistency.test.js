@@ -107,3 +107,47 @@ test("PUP chart, numeric table and addressed interpretations include every suppo
   assert.ok(report.tableRowsHtml.includes("Planet-124"));
   assert.ok(report.interpretationHtml.includes("Interpretation-124"));
 });
+
+
+test("research minor aspects retain the same pair, direction, arc and interpretation on chart, table and report", () => {
+  const aspects = [
+    ["semisextile", 30], ["semisquare", 45],
+    ["sesquiquadrate", 135], ["quincunx", 150]
+  ];
+  const directions = aspects.flatMap(([aspect, aspectAngle], index) =>
+    ["dexter", "sinister"].map((aspectSide, sideIndex) => ({
+      id: aspect + "-" + aspectSide,
+      status: "ok",
+      arc: 12.125 + index * 7 + sideIndex * 0.5,
+      direction: (index + sideIndex) % 2 ? "classical-converse" : "direct",
+      promissor: "Promissor-" + aspect,
+      aspect,
+      aspectAngle,
+      aspectSide,
+      significator: "Target-" + aspect,
+      branch: "ascension",
+      significatorPole: 32.5,
+      symbolicKeyDate: null,
+      interpretation: "Точная расшифровка " + aspect + " " + aspectAngle +
+        "° " + aspectSide + " для " + ((index + sideIndex) % 2 ? "классической обратной" : "прямой") +
+        " дирекции; дуга " + (12.125 + index * 7 + sideIndex * 0.5).toFixed(8) + "°."
+    }))
+  );
+  const report = buildPlacidusUnderPoleAspectReport({ directions });
+  assert.equal(report.supportedCount, 8);
+  assert.equal(report.shownChartCount, 8);
+  assert.equal(report.shownRowCount, 8);
+  assert.equal(report.shownInterpretationCount, 8);
+
+  for (const item of directions) {
+    const directionLabel = item.direction === "direct" ? "Прямая PUP" : "Классическая обратная PUP";
+    assert.ok(report.chartHtml.includes(item.promissor), item.id + " missing from chart");
+    assert.ok(report.chartHtml.includes(item.aspect + " " + item.aspectSide), item.id + " aspect missing from chart");
+    assert.ok(report.chartHtml.includes(directionLabel), item.id + " direction missing from chart");
+    assert.ok(report.chartHtml.includes(item.arc.toFixed(5) + "°"), item.id + " arc missing from chart");
+    assert.ok(report.chartHtml.includes(item.interpretation), item.id + " interpretation missing from chart");
+    assert.ok(report.tableRowsHtml.includes(item.aspect + " " + item.aspectAngle + "° · " + item.aspectSide));
+    assert.ok(report.tableRowsHtml.includes(item.arc.toFixed(6) + "°"));
+    assert.ok(report.interpretationHtml.includes(item.interpretation));
+  }
+});
