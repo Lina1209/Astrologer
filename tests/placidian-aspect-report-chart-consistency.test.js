@@ -41,6 +41,7 @@ test("keeps each solved direct/converse aspect arc aligned with its chart ray an
     assert.equal(candidate.interpretation.motion, candidate.motion);
     assert.equal(candidate.interpretation.branch, candidate.aspectOrientation);
   }
-  assert.match(direct.interpretation.explanation, /символические оценки даты/);
+  assert.match(direct.interpretation.explanation, /дата не назначена/);
+  assert.match(direct.dateProjection.reason, /negative-arc-is-not-assumed-to-be-direct/);
   assert.match(converse.interpretation.explanation, /перестановкой промиссора и сигнификатора/);
 });
