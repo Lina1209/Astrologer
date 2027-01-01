@@ -7,6 +7,12 @@ const esc = value => String(value ?? "").replace(/[&<>"']/g, char => ({
 /**
  * Build the PUP chart, numeric table rows and addressed interpretations from
  * the same calculated direction records. No value is recalculated for display.
+ *
+ * The chart deliberately omits its optional HTML legend: the report already
+ * renders a complete numeric table and a separate addressed interpretation
+ * for every supported record. Duplicating 46k interpretations inside the SVG
+ * chart legend would multiply DOM size without adding information. Each SVG
+ * ray retains its pair, aspect, motion and exact arc in its <title>.
  */
 export function buildPlacidusUnderPoleAspectReport(batch, {
   chartLimit = Number.MAX_SAFE_INTEGER, rowLimit = Number.MAX_SAFE_INTEGER, interpretationLimit = Number.MAX_SAFE_INTEGER, unsupportedLimit = Number.MAX_SAFE_INTEGER
@@ -29,7 +35,7 @@ export function buildPlacidusUnderPoleAspectReport(batch, {
       ...item,
       motion: item.direction === "direct" ? "Прямая PUP" : "Классическая обратная PUP"
     })),
-    { title: "Полярная карта аспектных дирекций Placidus Under the Pole", maxItems: chartLimit, includeLegend: true }
+    { title: "Полярная карта аспектных дирекций Placidus Under the Pole", maxItems: chartLimit, includeLegend: false }
   );
   const tableRowsHtml = supported.slice(0, rowLimit).map(item =>
     "<tr><td>" + (item.direction === "direct" ? "Прямая" : "Классическая обратная") +
