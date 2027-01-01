@@ -40,7 +40,7 @@ test("all catalogue includes every calculated ephemeris point, including separat
 });
 
 test("ecliptic mode requires actual latitude while zodiacal mode projects to zero latitude", () => {
-  const incomplete = { "Солнце": { longitude: 10 }, "Луна": { longitude: 20, latitude: 3 } };
+  const incomplete = { "Солнце": { longitude: 10 }, "Луна": { longitude: 20, latitude: 3 }, "Марс": { longitude: 40, latitude: -2 } };
   const zodiacal = buildPlacidianSemiArcPointCatalog({
     positions: incomplete, catalog: "all", latitudeMode: "zodiacal", obliquity: 23.4
   });
@@ -48,7 +48,7 @@ test("ecliptic mode requires actual latitude while zodiacal mode projects to zer
   const ecliptic = buildPlacidianSemiArcPointCatalog({
     positions: incomplete, catalog: "all", latitudeMode: "ecliptic", obliquity: 23.4
   });
-  assert.deepEqual(ecliptic.includedNames, ["Луна"]);
+  assert.deepEqual(ecliptic.includedNames, ["Луна", "Марс"]);
   assert.equal(ecliptic.excluded[0].reason, "missing-or-invalid-ecliptic-latitude");
 });
 
