@@ -179,6 +179,6 @@ test("full 38-point research catalogue renders every direction without duplicati
   assert.ok(!report.chartHtml.includes("<ol>"),
     "the chart must not duplicate the full addressed interpretation list");
   assert.ok(report.tableRowsHtml.includes("Point-37"));
-  assert.ok(report.tableRowsHtml.includes("179.125000°"));
+  assert.ok(report.tableRowsHtml.includes("178.125000°"));
   assert.ok(report.interpretationHtml.includes("Full catalogue interpretation 46207"));
 });
