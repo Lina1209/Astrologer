@@ -39,7 +39,7 @@ test("Placidus directions view renders integrated semi-arc mundane aspect report
   const reportTable = result.locator("table").filter({ hasText: "Статус даты" }).first();
   await expect(reportTable.locator("tbody tr")).toHaveCount(120);
   await expect(reportTable).toContainText("Классическая converse");
-  await expect(result.locator(".direction-arc-chart svg[role=\"img\"]")).toHaveCount(1);
+  await expect(result.locator(".direction-arc-chart svg[role=\"img\"][aria-label=\"Мунданные аспектные дирекции Placidus — диагностическая карта\"]")).toHaveCount(1);
   await expect(result).toContainText("адресные пояснения");
   expect(pageErrors).toEqual([]);
 });
