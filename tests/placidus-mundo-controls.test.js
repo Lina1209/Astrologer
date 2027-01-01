@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { scaleMundoCuspalDistance, calculatePlacidianMundoDirection } from "../src/placidus-mundo.js";
+import { scaleMundoCuspalDistance, calculatePlacidianMundoDirection, calculatePlacidianMundoPlanetPair } from "../src/placidus-mundo.js";
+import { calculatePlanetSpecificMundoCusps } from "../src/placidus-mundo-cusps.js";
 
 test("reproduces the published King Edward VII Venus–Moon Mundo proportional-distance control", () => {
   // Regulus Astrology, Technical Notes on Primary Directions, pp. 11–12.
@@ -89,4 +90,78 @@ test("rejects a significator distance outside its selected semi-arc", () => {
     promissorRightAscension: 198,
     semiArcType: "diurnal"
   }));
+});
+
+
+import { calculatePlacidianMundoPlanetPair } from "../src/placidus-mundo.js";
+
+test("planet-pair wrapper derives each body's own cusp anchor before scaling", () => {
+  const common = {
+    rightAscensionOfMC: 155.47,
+    geographicLatitude: 51.533333,
+    cuspNumber: 11,
+    semiArcType: "diurnal",
+    cuspDistanceDirection: "forward",
+    direction: "direct"
+  };
+  const sigCusps = calculatePlanetSpecificMundoCusps({
+    rightAscensionOfMC: common.rightAscensionOfMC,
+    declination: 18.25,
+    geographicLatitude: common.geographicLatitude
+  });
+  const promCusps = calculatePlanetSpecificMundoCusps({
+    rightAscensionOfMC: common.rightAscensionOfMC,
+    declination: 18.25,
+    geographicLatitude: common.geographicLatitude
+  });
+  const result = calculatePlacidianMundoPlanetPair({
+    ...common,
+    significatorRightAscension: (sigCusps.cusps[11] + 12) % 360,
+    significatorDeclination: 18.25,
+    promissorRightAscension: (promCusps.cusps[11] + 20) % 360,
+    promissorDeclination: 18.25
+  });
+  assert.equal(result.status, "ok");
+  assert.equal(result.cuspNumber, 11);
+  assert.ok(Math.abs(result.significatorCuspalDistance - 12) < 1e-9);
+  assert.ok(Math.abs(result.promissorTargetCuspalDistance - 12) < 1e-9);
+  assert.ok(Math.abs(result.directionalArc - 8) < 1e-9);
+  assert.equal(result.significatorCuspalAnchorRightAscension, result.promissorCuspalAnchorRightAscension);
+});
+
+test("planet-pair wrapper uses different individual anchors for different declinations", () => {
+  const result = calculatePlacidianMundoPlanetPair({
+    rightAscensionOfMC: 155.47,
+    geographicLatitude: 51.533333,
+    significatorRightAscension: 220,
+    significatorDeclination: 18.25,
+    promissorRightAscension: 240,
+    promissorDeclination: -5.75,
+    cuspNumber: 11,
+    semiArcType: "diurnal",
+    cuspDistanceDirection: "forward"
+  });
+  assert.equal(result.status, "ok");
+  assert.notEqual(
+    result.significatorCuspalAnchorRightAscension,
+    result.promissorCuspalAnchorRightAscension
+  );
+  assert.notDeepEqual(result.significatorCuspSet, result.promissorCuspSet);
+});
+
+test("planet-pair wrapper refuses circumpolar geometry and invalid cusp numbers", () => {
+  const common = {
+    rightAscensionOfMC: 20,
+    geographicLatitude: 60,
+    significatorRightAscension: 30,
+    significatorDeclination: 70,
+    promissorRightAscension: 40,
+    promissorDeclination: 10,
+    cuspNumber: 11,
+    semiArcType: "diurnal"
+  };
+  const unsupported = calculatePlacidianMundoPlanetPair(common);
+  assert.equal(unsupported.status, "unsupported-cusp-geometry");
+  assert.equal(unsupported.directionalArc, null);
+  assert.throws(() => calculatePlacidianMundoPlanetPair({ ...common, cuspNumber: 13 }), /от 1 до 12/);
 });
