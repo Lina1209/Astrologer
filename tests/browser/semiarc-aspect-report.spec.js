@@ -31,7 +31,7 @@ test("Placidus directions view renders integrated semi-arc mundane aspect report
   const reportHeading = result.getByRole("heading", { name: "Мунданные аспектные дирекции Placidus · объединённый отчёт" });
   await expect(reportHeading).toBeVisible();
   await expect(result).toContainText("Экваториальные координаты получены из натальных долгот");
-  await expect(result).toContainText("Символические оценки");
+  await expect(result).toContainText(/символическими оценками/i);
   await expect(reportHeading.locator("xpath=following-sibling::div[contains(@class,'cards')][1]")).toContainText("Кандидаты");
 
   const reportTable = result.locator("table").filter({ has: result.locator("th:text-is('Статус даты')") }).first();
