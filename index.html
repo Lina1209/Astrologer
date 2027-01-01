@@ -72,7 +72,7 @@ button,input,select{font:inherit}button{cursor:pointer}.shell{max-width:1200px;m
 <div class="field"><label for="primaryDirectionMode">Направление первичной дирекции</label><select id="primaryDirectionMode"><option value="direct">Прямые</option><option value="converse">Классические обратные</option><option value="both">Прямые и классические обратные</option></select></div>
 <div class="field"><label for="directionRegionMode">Региональная конвенция исследовательского semi-arc расчёта</label><select id="directionRegionMode"><option value="quadrant-table">Табличная конвенция по квадрантам</option><option value="oblique-descension">Конвенция с косым нисхождением в квадрантах II–III</option></select></div>
 <div class="field"><label><input id="includeHouseCusps" type="checkbox"> Включить 12 куспидов домов (ASC, IC, DSC, MC) в пары Ptolemy</label></div>
-<p class="hint">Ключ датировки применяется к меридианным и горизонтным дирекциям. Для исследовательских пар Ptolemy / Placidus-classic возраст и дата временно не показываются: правило выбора знака и полной/кратчайшей дуги ещё не подтверждено. Проекция применяется к меридианным направлениям и исследовательским парам. Региональная конвенция относится только к исследовательскому расчёту; сравнивайте варианты отдельно. Ни один из вариантов не заменяет полный профессиональный движок.</p>
+<p class="hint">Выбранный ключ датирует меридианные и горизонтные дирекции, а также символические оценки в отдельном отчёте мунданных аспектных дирекций Placidus. Эти даты — расчётные оценки по ключу, не эфемеридные события. Для пакетных пар Ptolemy / Placidus-classic возраст и дата пока не показываются: конвенция знака и полной/кратчайшей дуги требует отдельной проверки. Региональная конвенция относится только к этому исследовательскому расчёту; сравнивайте варианты отдельно. Ни один из исследовательских слоёв не заявляет полноту или паритет с профессиональными программами.</p>
 </div>
 <div id="progressionsFields" class="hidden">
 <h3>Дата прогрессии</h3>
@@ -121,7 +121,8 @@ import { calculatePtolemyNatalDirectionPairs, calculatePtolemyNatalAspectDirecti
 import { calculateNatalPlacidusUnderPoleAspectBatch } from "./src/placidus-under-pole-chart-adapter.js";
 import { calculatePlacidianTemporalHourChart } from "./src/placidian-temporal-hour-adapter.js";
 import { renderPlacidianTemporalHourChart } from "./src/placidian-temporal-hour-chart.js";
-// Primary-direction key dates are intentionally withheld until the signed-arc convention is validated.
+// The integrated Placidus semi-arc mundane aspect report has its own explicitly labeled symbolic key-date projection.
+// Ptolemy / Placidus-classic natal pair dates remain withheld until their signed-arc convention is validated.
 import { findSecondaryProgressionEvents, classifyProgressionAspectMotion } from "./src/progression-events.js";
 import { interpretProgressions } from "./src/progression-interpretations.js";
 import { calculateSynastry } from "./src/synastry.js";
