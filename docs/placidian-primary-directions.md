@@ -100,6 +100,10 @@ The chart adapter and Placidus directions UI now expose `direct`, `converse` and
 This diagnostic is retained as a reusable geometry API and regression surface. The chart-wide aspect-direction calculation is performed separately by `calculatePtolemyNatalAspectDirections`; neither API converts arcs into dates.
 
 
+## Aspect-ray quadrant role regression
+
+The chart-adapter regression suite independently recomputes the local-sphere quadrant of each direct fixed aspect ray from its equatorial coordinates, geographic latitude and RAMC offset. It separately checks that classical converse uses the original natal promissor as the fixed point and takes that point's Placidus-house quadrant, rather than borrowing the aspect ray's quadrant. This is a role/selection regression only; it does not independently validate the complete directional arc or a published converse example.
+
 ## Zodiacal aspect primary directions
 
 `calculatePtolemyNatalAspectDirections` now enumerates directions from each natal body to the major zodiacal aspect points of every other natal body. In direct mode, the natal body is the moving promissor and the aspect point of the other body is the fixed significator. In classical converse mode, the fixed and moving roles are exchanged. The `both` mode emits both sets. The UI uses the existing direct/converse selector for this calculation as well.
