@@ -93,8 +93,6 @@ test("rejects a significator distance outside its selected semi-arc", () => {
 });
 
 
-import { calculatePlacidianMundoPlanetPair } from "../src/placidus-mundo.js";
-
 test("planet-pair wrapper derives each body's own cusp anchor before scaling", () => {
   const common = {
     rightAscensionOfMC: 155.47,
