@@ -10,7 +10,8 @@ function escapeSvg(value) {
  */
 export function renderDirectionalArcChart(items, {
   title = "Карта направленных дуг",
-  maxItems = 36
+  maxItems = 36,
+  includeLegend = true
 } = {}) {
   if (!Array.isArray(items)) throw new TypeError("Для карты нужен массив рассчитанных направлений.");
   const valid = items.filter(item => Number.isFinite(item.directionalArc ?? item.arc) &&
@@ -40,7 +41,7 @@ export function renderDirectionalArcChart(items, {
       '<circle cx="'+x+'" cy="'+y+'" r="4" fill="currentColor"/>' +
       '<title>'+escapeSvg(label)+' — '+value.toFixed(5)+'°</title></g>';
   }).join("");
-  const legend = shown.map((item,index) => {
+  const legend = includeLegend ? shown.map((item,index) => {
     const value = item.directionalArc ?? item.arc;
     const label = [item.promissor || item.movingPoint || "Промиссор",
       item.aspect ? item.aspect+" "+(item.aspectSide || "") : "",
@@ -66,7 +67,7 @@ export function renderDirectionalArcChart(items, {
     return '<li><strong>'+(index+1)+'. '+escapeSvg(label)+'</strong> — '+value.toFixed(5)+'°' +
       (details ? '<p class="hint">'+escapeSvg(details)+'</p>' : '') +
       '<p>'+escapeSvg(explanation)+'</p></li>';
-  }).join("");
+  }).join("") : "";
   return '<section class="direction-arc-chart"><h4>'+escapeSvg(title)+'</h4>' +
     '<p class="hint">Полярная диаграмма рассчитанных направленных дуг. Угол луча показывает величину направленной дуги по кругу; радиус условный и не кодирует величину. Подпись сохраняет исходный знак (в том числе обратное направление); это не эклиптическая долгота.</p>' +
     '<div style="max-width:560px;margin:0 auto"><svg viewBox="0 0 '+size+' '+size+'" role="img" aria-label="'+escapeSvg(title)+'" style="width:100%;height:auto;color:var(--text)">' +

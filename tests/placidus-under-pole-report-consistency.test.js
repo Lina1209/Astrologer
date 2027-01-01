@@ -89,7 +89,7 @@ test("PUP report escapes labels and keeps unsupported pairs out of the numeric c
 });
 
 
-test("PUP chart, table and interpretations share the same first-100 supported directions", () => {
+test("PUP chart, numeric table and addressed interpretations include every supported direction", () => {
   const directions = Array.from({ length: 125 }, (_, index) => ({
     id: "direction-" + index, status: "ok", arc: index + 0.25,
     direction: index % 2 ? "classical-converse" : "direct",
@@ -100,13 +100,10 @@ test("PUP chart, table and interpretations share the same first-100 supported di
   }));
   const report = buildPlacidusUnderPoleAspectReport({ directions });
   assert.equal(report.supportedCount, 125);
-  assert.equal(report.shownChartCount, 100);
-  assert.equal(report.shownRowCount, 100);
-  assert.equal(report.shownInterpretationCount, 100);
-  assert.ok(report.chartHtml.includes("Planet-99"));
-  assert.ok(!report.chartHtml.includes("Planet-100"));
-  assert.ok(report.tableRowsHtml.includes("Planet-99"));
-  assert.ok(!report.tableRowsHtml.includes("Planet-100"));
-  assert.ok(report.interpretationHtml.includes("Planet-99"));
-  assert.ok(!report.interpretationHtml.includes("Planet-100"));
+  assert.equal(report.shownChartCount, 125);
+  assert.equal(report.shownRowCount, 125);
+  assert.equal(report.shownInterpretationCount, 125);
+  assert.ok(report.chartHtml.includes("Planet-124"));
+  assert.ok(report.tableRowsHtml.includes("Planet-124"));
+  assert.ok(report.interpretationHtml.includes("Interpretation-124"));
 });
