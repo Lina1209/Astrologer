@@ -142,7 +142,10 @@ export function calculatePlacidusUnderPoleZodiacalDirection({
   const significatorCoordinate = fixed[coordinateName];
   const promissorCoordinate = moving[coordinateName];
   const signedDifference = signed(significatorCoordinate - promissorCoordinate);
-  const arc = norm(significatorCoordinate - promissorCoordinate);
+  // A directional arc is the positive angular separation on the circle.
+  // Keep orientation in signedDifference; never report the complementary
+  // 360°−arc merely because the coordinate subtraction crosses 0°.
+  const arc = Math.abs(signedDifference);
 
   return Object.freeze({
     status: "ok",
