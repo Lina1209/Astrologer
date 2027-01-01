@@ -183,3 +183,19 @@ This is not a full zodiacal primary-direction method: it does not calculate the 
 - Astrodienst, *Primary Directions*: https://www.astro.com/astrowiki/en/Primary_Directions
 
 Validation includes longitude wraparound, dexter/sinister branch separation, conjunction/opposition handling, zero/full promissor-latitude modes, and an independently expanded spherical-coordinate conversion fixture. A published full-chart directional-arc control is still required before exposing this primitive as a finished zodiacal direction engine.
+
+
+## Chart-wide semi-arc position diagnostics
+
+`src/placidian-semiarc-chart.js` applies the forward Placidus semi-arc position transform to every supplied natal point. Each point is evaluated using its own equatorial declination and the chart's RAMC/geographic latitude. The result records its diurnal/nocturnal semi-arc, fraction through that semi-arc, altitude, equatorial mundane position and one of four geometric sky quadrants: upper-east, upper-west, lower-east, lower-west. Horizon and meridian boundaries are marked explicitly rather than forced into a quadrant.
+
+The internal offset is RA − RAMC, the negative of conventional local hour angle. The new layer calls it `meridianOffset` and uses its sign consistently for east/west classification. Quadrant names are geometric diagnostics, not house numbers.
+
+Unsupported circumpolar and grazing points remain in the chart result with null semi-arc fraction and null mundane position. A mixed chart returns `partial`, preserving both solved and unsupported points.
+
+Solar Fire describes semi-arc positions as proportional positions within the four major quadrants, with each point measured against its own semi-arc. Astro Gold likewise defines Placidus semi-arc positions using the fraction of the object's own diurnal/nocturnal semi-arc and notes that circumpolar points cannot be used as significators:
+- Solar Fire, *Primary Directions*: https://alabe.com/SFXManual/primary_directions_in_solar_fi.html
+- Astro Gold, *Primary Directions Options*: https://www.astrogold.io/AG-MacOS-Help/primary_directions_options.html
+- Martin Gansten, *Primary Directions*, chapter 1: https://astrology.martingansten.com/wp-content/uploads/2020/08/PrimaryDirectionsChapter.pdf
+
+This layer is not a direction enumerator. It does not yet pair promissors with significators, generate aspect rays, resolve classical converse by swapping roles, or project an arc to a key date. Those operations must consume these diagnostics only after separate published numerical controls are in place.
