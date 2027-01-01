@@ -576,3 +576,6 @@ A regression in `tests/placidus-under-pole-report-consistency.test.js` follows S
 The same computed value is asserted in the rendered chart, table row and addressed interpretation at their respective display precisions. Unsupported geometries remain outside the numeric chart/table and retain their explicit status. This verifies report consistency for this published control; it does not establish complete PUP chart parity with GERMES 2.43 or validate symbolic key dates as ephemeris events.
 
 Source: Sepharial, *Directional Astrology* (1921), chapter II (Ruskin birth data/speculum) and chapter XI, pp. 72–75: https://iapsop.com/ssoc/1921__sepharial___directional_astrology.pdf (printed pp. 72, 75; PDF pages 80, 83).
+
+
+The same regression also verifies that an opposition is represented by the unique zodiacal point exactly 180° from the natal promissor (Uranus at Sagittarius 23°25′ produces the target Gemini 23°25′). The earlier ray builder treated the unique `single` side as a zero offset for every axial aspect, accidentally leaving opposition at the natal longitude. It now applies a 180° offset for opposition while conjunction remains at 0°. The published control would fail if the opposition target were not constructed correctly.
