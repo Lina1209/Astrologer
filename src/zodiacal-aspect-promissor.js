@@ -66,7 +66,7 @@ export function calculateZodiacalAspectPromissor({
     throw new RangeError("Наклон эклиптики должен находиться между 0° и 90°.");
   }
 
-  const branch = orientation === "dexter" ? -1 :
+  const branch = angle === 180 ? 1 : orientation === "dexter" ? -1 :
     orientation === "sinister" ? 1 : 0;
   const longitude = norm(promissorLongitude + branch * angle);
   const latitude = latitudeMode === "promissor" ? promissorLatitude : 0;
