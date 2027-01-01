@@ -39,6 +39,6 @@ test("renders every solved semi-arc candidate in the diagnostic chart and report
   assert.ok(report.candidates.every(item =>
     item.interpretation &&
     item.interpretation.title === item.promissor + " → " + item.significator &&
-    item.interpretation.aspect === item.aspect.name + " (" + item.aspect.angle + "°")
+    item.interpretation.aspect === item.aspect.name + " (" + item.aspect.angle + "°"
   ), "every candidate must retain its own addressed interpretation");
 });
