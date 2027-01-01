@@ -65,8 +65,8 @@ export function buildPlacidianSemiArcPointCatalog({
     points[name] = equatorialFromEcliptic(item.longitude, latitude, obliquity);
     includedNames.push(name);
   }
-  if (includedNames.length < 2) {
-    throw new RangeError("Для мунданного отчёта нужны минимум две корректные точки.");
+  if (includedNames.length < 1) {
+    throw new RangeError("В выбранном каталоге нет ни одной корректной эфемеридной точки.");
   }
   return Object.freeze({
     catalog,
