@@ -62,9 +62,17 @@ export function calculateNatalPlacidusUnderPoleAspectBatch({
     if (!Number.isFinite(eclipticLatitude) || Math.abs(eclipticLatitude) > 90) {
       throw new TypeError("Для объекта «" + name + "» нужна корректная эклиптическая широта.");
     }
-    points.push(Object.freeze({ name, longitude: item.longitude, rightAscension:
-      equatorialFromEcliptic(item.longitude, eclipticLatitude, obliquity).rightAscension,
-      declination: equatorialFromEcliptic(item.longitude, eclipticLatitude, obliquity).declination }));
+    const selectedEquatorial = equatorialFromEcliptic(item.longitude, eclipticLatitude, obliquity);
+    const actualEquatorial = Number.isFinite(item.latitude)
+      ? equatorialFromEcliptic(item.longitude, item.latitude, obliquity)
+      : null;
+    points.push(Object.freeze({
+      name, longitude: item.longitude,
+      rightAscension: selectedEquatorial.rightAscension,
+      declination: selectedEquatorial.declination,
+      natalRightAscension: actualEquatorial?.rightAscension,
+      natalDeclination: actualEquatorial?.declination
+    }));
   }
   const cuspNames = ["ASC", "Куспид 2", "Куспид 3", "IC", "Куспид 5", "Куспид 6",
     "DSC", "Куспид 8", "Куспид 9", "MC", "Куспид 11", "Куспид 12"];
@@ -72,10 +80,16 @@ export function calculateNatalPlacidusUnderPoleAspectBatch({
     cusps.forEach((longitude, index) => {
       const equatorial = equatorialFromEcliptic(longitude, 0, obliquity);
       points.push(Object.freeze({ name: cuspNames[index], longitude,
-        rightAscension: equatorial.rightAscension, declination: equatorial.declination }));
+        rightAscension: equatorial.rightAscension, declination: equatorial.declination,
+        natalRightAscension: equatorial.rightAscension, natalDeclination: equatorial.declination }));
     });
   }
-  const promissors = points.map(({ name, longitude }) => ({ name, longitude }));
+  const promissors = points.map(point => ({
+    name: point.name, longitude: point.longitude,
+    ...(Number.isFinite(point.natalRightAscension) && Number.isFinite(point.natalDeclination)
+      ? { rightAscension: point.natalRightAscension, declination: point.natalDeclination }
+      : {})
+  }));
   const significators = points.map(({ name, rightAscension, declination }) => ({
     name, rightAscension, declination
   }));
@@ -111,7 +125,7 @@ export function calculateNatalPlacidusUnderPoleAspectBatch({
     limitations: Object.freeze([
       ...result.limitations,
       "В качестве исходных точек использованы рассчитанные положения этой натальной карты; неподтверждённые/отсутствующие положения не создаются.",
-      "Для фиксированных сигнификаторов применяется выбранная проекция широты; аспектные лучи строятся с нулевой эклиптической широтой.",
+      "Для фиксированных сигнификаторов применяется выбранная проекция широты; аспектные лучи строятся с нулевой эклиптической широтой. В обратном соединении полюс натального промиссора рассчитывается по фактическим координатам, если эфемериды предоставили его эклиптическую широту.",
       "Возраст и дата для поддержанных дуг [0°, 180°) показаны только как символическая оценка по выбранному ключу; это не эфемеридное событие.",
       "Дуги от 180° и выше не датируются автоматически, поскольку знак/направление нельзя надёжно вывести из нормализованной дуги.",
       "Численная сверка полного набора PUP аспектных дирекций с GERMES 2.43 ещё не выполнена."
