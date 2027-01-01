@@ -99,5 +99,5 @@ test("passes actual natal planetary latitude into converse conjunctions even in 
   assert.equal(pair.result.conversePoleBasis, "natal-promissor-actual-coordinates");
   assert.ok(Math.abs(pair.result.converseFixedPoint.declination -
     pair.result.aspectPoint.declination) > 1);
-  assert.ok(pair.interpretation.includes("фактическими RA/склонением"));
+  assert.ok(pair.interpretation.includes("фактическим RA/склонением"));
 });
