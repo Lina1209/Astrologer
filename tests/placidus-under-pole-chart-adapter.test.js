@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { calculateNatalPlacidusUnderPoleAspectBatch } from "../src/placidus-under-pole-chart-adapter.js";
+import { calculateGeocentricPositions } from "../src/ephemeris.js";
 
 const base = {
   natalInstant: "2000-01-01T12:00:00.000Z",
@@ -119,4 +120,56 @@ test("passes actual natal planetary latitude into converse conjunctions even in 
   assert.ok(Math.abs(pair.result.converseFixedPoint.declination -
     pair.result.aspectPoint.declination) > 1);
   assert.ok(pair.interpretation.includes("натальный промиссор"));
+});
+
+
+test("integrates the complete 26-point Swiss Ephemeris catalogue into all 38 PUP chart points", () => {
+  const natalInstant = "2000-01-01T12:00:00.000Z";
+  const { positions } = calculateGeocentricPositions(natalInstant);
+  const expectedEphemerisNames = [
+    "Солнце", "Луна", "Меркурий", "Венера", "Марс", "Юпитер", "Сатурн",
+    "Уран", "Нептун", "Плутон",
+    "Северный узел", "Истинный Северный узел",
+    "Лилит (средний апогей)", "Лилит (истинный апогей)",
+    "Лилит (интерполированный естественный апогей)",
+    "Приап (интерполированный лунный перигей)",
+    "Хирон", "Фол", "Церера", "Паллада", "Юнона", "Веста",
+    "Южный узел", "Истинный Южный узел",
+    "Средний лунный перигей", "Селена (гипотетическая h56)"
+  ];
+  assert.deepEqual(Object.keys(positions), expectedEphemerisNames);
+  assert.equal(Object.keys(positions).length, 26);
+
+  const cuspNames = [
+    "ASC", "Куспид 2", "Куспид 3", "IC", "Куспид 5", "Куспид 6",
+    "DSC", "Куспид 8", "Куспид 9", "MC", "Куспид 11", "Куспид 12"
+  ];
+  const cusps = Array.from({ length: 12 }, (_, index) => index * 30);
+  const result = calculateNatalPlacidusUnderPoleAspectBatch({
+    natalInstant,
+    positions,
+    cusps,
+    geographicLatitude: 35,
+    rightAscensionMC: 100,
+    includeHouseCusps: true,
+    directionMode: "both"
+  });
+  const allNames = [...expectedEphemerisNames, ...cuspNames];
+
+  assert.equal(result.promissorCount, 38);
+  assert.equal(result.significatorCount, 38);
+  assert.deepEqual(result.includedPoints, allNames);
+  assert.deepEqual(new Set(result.directions.map(item => item.promissor)), new Set(allNames));
+  assert.deepEqual(new Set(result.directions.map(item => item.significator)), new Set(allNames));
+  // The current five major aspects produce eight rays and both direction modes.
+  assert.equal(result.directionCount, 38 * 38 * 8 * 2);
+  assert.equal(new Set(result.directions.map(item => item.id)).size, result.directionCount);
+  const pairCounts = new Map();
+  for (const item of result.directions) {
+    const pair = item.promissor + "→" + item.significator;
+    pairCounts.set(pair, (pairCounts.get(pair) || 0) + 1);
+  }
+  assert.equal(pairCounts.size, 38 * 38);
+  assert.ok([...pairCounts.values()].every(count => count === 16));
+  assert.deepEqual(result.aspects.map(item => item.angle), [0, 60, 90, 120, 180]);
 });
