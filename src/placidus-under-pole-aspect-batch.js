@@ -64,8 +64,10 @@ function validateAspects(aspects) {
   }
 }
 
+const UNIQUE_RAY_TOLERANCE = 1e-10;
+
 function aspectSides(angle) {
-  return angle === 0 || angle === 180
+  return angle <= UNIQUE_RAY_TOLERANCE || Math.abs(angle - 180) <= UNIQUE_RAY_TOLERANCE
     ? ["single"]
     : ["dexter", "sinister"];
 }
