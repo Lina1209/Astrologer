@@ -145,9 +145,40 @@ test("research minor aspects retain the same pair, direction, arc and interpreta
     assert.ok(report.chartHtml.includes(item.aspect + " " + item.aspectSide), item.id + " aspect missing from chart");
     assert.ok(report.chartHtml.includes(directionLabel), item.id + " direction missing from chart");
     assert.ok(report.chartHtml.includes(item.arc.toFixed(5) + "°"), item.id + " arc missing from chart");
-    assert.ok(report.chartHtml.includes(item.interpretation), item.id + " interpretation missing from chart");
     assert.ok(report.tableRowsHtml.includes(item.aspect + " " + item.aspectAngle + "° · " + item.aspectSide));
     assert.ok(report.tableRowsHtml.includes(item.arc.toFixed(6) + "°"));
     assert.ok(report.interpretationHtml.includes(item.interpretation));
   }
+});
+
+
+test("full 38-point research catalogue renders every direction without duplicating interpretations in the chart legend", () => {
+  const directions = Array.from({ length: 46208 }, (_, index) => ({
+    id: "full-catalogue-" + index,
+    status: "ok",
+    arc: (index % 179) + 0.125,
+    direction: index % 2 ? "classical-converse" : "direct",
+    promissor: "Point-" + (index % 38),
+    aspect: "research-aspect",
+    aspectAngle: 150,
+    aspectSide: index % 2 ? "sinister" : "dexter",
+    significator: "Point-" + (Math.floor(index / 38) % 38),
+    branch: "ascension",
+    significatorPole: 31.25,
+    symbolicKeyDate: null,
+    interpretation: "Full catalogue interpretation " + index
+  }));
+  const report = buildPlacidusUnderPoleAspectReport({ directions });
+  assert.equal(report.supportedCount, 46208);
+  assert.equal(report.shownChartCount, 46208);
+  assert.equal(report.shownRowCount, 46208);
+  assert.equal(report.shownInterpretationCount, 46208);
+  assert.ok(report.chartHtml.includes("Point-37"));
+  assert.ok(report.chartHtml.includes("Классическая обратная PUP"));
+  assert.ok(report.chartHtml.includes("178.12500°"));
+  assert.ok(!report.chartHtml.includes("<ol>"),
+    "the chart must not duplicate the full addressed interpretation list");
+  assert.ok(report.tableRowsHtml.includes("Point-37"));
+  assert.ok(report.tableRowsHtml.includes("178.125000°"));
+  assert.ok(report.interpretationHtml.includes("Full catalogue interpretation 46207"));
 });

@@ -72,7 +72,7 @@ export function renderDirectionalArcChart(items, {
     '<p class="hint">Полярная диаграмма рассчитанных направленных дуг. Угол луча показывает величину направленной дуги по кругу; радиус условный и не кодирует величину. Подпись сохраняет исходный знак (в том числе обратное направление); это не эклиптическая долгота.</p>' +
     '<div style="max-width:560px;margin:0 auto"><svg viewBox="0 0 '+size+' '+size+'" role="img" aria-label="'+escapeSvg(title)+'" style="width:100%;height:auto;color:var(--text)">' +
     scale+axes+rays+'<circle cx="'+center+'" cy="'+center+'" r="3" fill="currentColor"/></svg></div>' +
-    '<ol>'+legend+'</ol>' +
+    (includeLegend ? '<ol>'+legend+'</ol>' : '') +
     (valid.length>shown.length?'<p class="hint">Показаны '+shown.length+' из '+valid.length+' рассчитанных дуг.</p>':"")+
     (valid.length===0?'<p class="notice">Нет поддержанных числовых дуг для построения карты.</p>':"")+
     '</section>';
