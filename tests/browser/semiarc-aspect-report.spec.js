@@ -42,5 +42,14 @@ test("Placidus directions view renders integrated semi-arc mundane aspect report
   await expect(reportTable).toContainText("Классическая converse");
   await expect(result.locator(".direction-arc-chart svg[role=\"img\"][aria-label=\"Мунданные аспектные дирекции Placidus — диагностическая карта\"]")).toHaveCount(1);
   await expect(result).toContainText("адресные пояснения");
+
+  // The extended catalogue must use only points actually returned by the ephemeris.
+  await page.locator("#semiArcPointCatalog").selectOption("all");
+  await page.locator("#chartForm button[type='submit']").click();
+  await expect(result).toContainText("Каталог: Все рассчитанные эфемеридные точки");
+  const catalogSummary = await result.locator("p.hint").filter({ hasText: "включено точек:" }).first().textContent();
+  const includedCount = Number(catalogSummary.match(/включено точек: (\d+)/)?.[1]);
+  expect(includedCount).toBeGreaterThan(7);
+  await expect(result).toContainText("Углы и куспиды домов в этот каталог не подмешиваются");
   expect(pageErrors).toEqual([]);
 });

@@ -68,6 +68,7 @@ button,input,select{font:inherit}button{cursor:pointer}.shell{max-width:1200px;m
 <div class="field"><label for="directionKey">Ключ датировки меридианных и горизонтных дирекций</label><select id="directionKey"><option value="naibod">Naibod · 0,985647° в год</option><option value="ptolemy">Ptolemy · 1° в год</option></select></div>
 <div class="field"><label for="directionMaxYears">Максимальный возраст, лет</label><input id="directionMaxYears" type="number" min="1" max="150" value="100"></div>
 <div class="field"><label for="directionLatitudeMode">Преобразование координат промиссора</label><select id="directionLatitudeMode"><option value="zodiacal">Зодиакальное · широта = 0°</option><option value="ecliptic">Фактическая эклиптическая широта</option></select></div>
+<div class="field"><label for="semiArcPointCatalog">Объекты для мунданных аспектных дирекций</label><select id="semiArcPointCatalog"><option value="traditional">Семь традиционных планет</option><option value="planets">Десять планет</option><option value="all">Все рассчитанные эфемеридные точки</option></select><p class="hint">Дополнительные точки включаются только при наличии корректных координат. Гипотетические и производные точки сохраняют собственные названия и не выдаются за физические планеты.</p></div>
 <div class="field"><label><input id="includeMeridianAnglePromissors" type="checkbox"> Добавить ASC и DSC как промиссоры к MC и IC (меридианный метод)</label></div>
 <div class="field"><label for="primaryDirectionMode">Направление первичной дирекции</label><select id="primaryDirectionMode"><option value="direct">Прямые</option><option value="converse">Классические обратные</option><option value="both">Прямые и классические обратные</option></select></div>
 <div class="field"><label for="directionRegionMode">Региональная конвенция исследовательского semi-arc расчёта</label><select id="directionRegionMode"><option value="quadrant-table">Табличная конвенция по квадрантам</option><option value="oblique-descension">Конвенция с косым нисхождением в квадрантах II–III</option></select></div>
@@ -116,6 +117,7 @@ import { calculateSecondaryProgressions } from "./src/progressions.js";
 import { calculateSolarReturn, calculateLunarReturn, calculateSolarArcDirections } from "./src/returns-directions.js";
 import { calculateMeridianPrimaryDirections, trueObliquity, equatorialFromEcliptic } from "./src/primary-directions.js";
 import { buildPlacidianSemiArcAspectReport } from "./src/placidian-semiarc-aspect-report.js";
+import { buildPlacidianSemiArcPointCatalog } from "./src/placidian-semiarc-point-catalog.js";
 import { calculateHorizonAnglePrimaryDirections } from "./src/horizon-angle-directions.js";
 import { calculatePtolemyNatalDirectionPairs, calculatePtolemyNatalAspectDirections } from "./src/placidian-chart-adapter.js";
 import { calculateNatalPlacidusUnderPoleAspectBatch } from "./src/placidus-under-pole-chart-adapter.js";
@@ -1079,18 +1081,17 @@ document.getElementById("chartForm").addEventListener("submit",async e=>{
           "<div class='notice'>"+temporalHour.limitations.map(esc).join(" ")+"</div>"
         );
 
-        // Integrated Placidus semi-arc mundane aspect report for the seven traditional planets.
-        // This is deliberately separate from the zodiacal aspect-promissor and PUP methods above.
-        const semiArcPlanetNames=["Солнце","Луна","Меркурий","Венера","Марс","Юпитер","Сатурн"];
+        // Integrated Placidus semi-arc mundane aspect report with an explicit point catalogue.
+        // Chart angles and house cusps remain separate from ephemeris bodies.
         const semiArcLatitudeMode=document.getElementById("directionLatitudeMode").value;
         const semiArcObliquity=trueObliquity(instant.toISOString());
-        const semiArcPoints=Object.fromEntries(semiArcPlanetNames
-          .filter(name=>result.positions[name]&&Number.isFinite(result.positions[name].longitude))
-          .map(name=>{
-            const position=result.positions[name];
-            const eclipticLatitude=semiArcLatitudeMode==="ecliptic"?position.latitude:0;
-            return [name,equatorialFromEcliptic(position.longitude,eclipticLatitude,semiArcObliquity)];
-          }));
+        const semiArcCatalog=buildPlacidianSemiArcPointCatalog({
+          positions:result.positions,
+          catalog:document.getElementById("semiArcPointCatalog").value,
+          latitudeMode:semiArcLatitudeMode,
+          obliquity:semiArcObliquity
+        });
+        const semiArcPoints=semiArcCatalog.points;
         const semiArcReport=buildPlacidianSemiArcAspectReport({
           points:semiArcPoints,
           ramc:houses.ramc,
@@ -1113,13 +1114,13 @@ document.getElementById("chartForm").addEventListener("submit",async e=>{
         }).join("");
         out.insertAdjacentHTML("beforeend",
           "<h3>Мунданные аспектные дирекции Placidus · объединённый отчёт</h3>"+
-          "<p class='hint'>Отдельный расчётный слой для семи традиционных планет. Экваториальные координаты получены из натальных долгот и выбранного режима эклиптической широты; RAMC и географическая широта взяты из той же натальной карты. Этот раздел не смешивается с зодиакальными аспектными лучами и Under the Pole.</p>"+
+          " <p class='hint'>Каталог: "+esc(semiArcCatalog.label)+" · включено точек: "+semiArcCatalog.includedNames.length+". Экваториальные координаты получены из натальных долгот и выбранного режима эклиптической широты; RAMC и географическая широта взяты из той же натальной карты. Углы и куспиды домов в этот каталог не подмешиваются.</p>"+
           "<div class='cards'><div class='mini'><b>Кандидаты</b><span>"+semiArcReport.counts.total+"</span></div><div class='mini'><b>Геометрически решены</b><span>"+semiArcReport.counts.solvedGeometry+"</span></div><div class='mini'><b>С датой по ключу</b><span>"+semiArcReport.counts.projected+"</span></div></div>"+
           "<p class='hint'>Натальный момент: "+esc(semiArcReport.natalInstant)+" · RAMC: "+semiArcReport.geometry.ramc.toFixed(6)+"° · истинное наклонение: "+semiArcObliquity.toFixed(6)+"° · широта: "+latitude.toFixed(5)+"° · проекция: "+esc(semiArcLatitudeMode)+". Ключ датировки: "+esc(semiArcReport.projection.keys.join(", "))+". Даты — символические оценки, не эфемеридные события.</p>"+
           semiArcReport.chartHtml+
           "<h4>Таблица аспектных дирекций и адресные пояснения</h4><div style='overflow:auto'><table style='width:100%;font-size:13px'><thead><tr><th>Тип</th><th>Промиссор</th><th>Аспект</th><th>Ветвь</th><th>Сигнификатор</th><th>Дуга</th><th>Статус даты</th><th>Оценка даты</th><th>Пояснение</th></tr></thead><tbody>"+(semiArcRows||"<tr><td colspan='9'>Нет рассчитанных кандидатов.</td></tr>")+"</tbody></table></div>"+
           (semiArcReport.counts.total>120?"<p class='hint'>Показаны первые 120 из "+semiArcReport.counts.total+" кандидатов; диагностическая карта показывает до 72 дуг.</p>":"")+
-          "<div class='notice'>"+semiArcReport.limitations.map(esc).join(" ")+"</div>"
+          " <div class='notice'>"+(semiArcCatalog.excluded.length?"Не включены точки: "+semiArcCatalog.excluded.map(item=>esc(item.name)+" ("+esc(item.reason)+")").join(", ")+". ":"")+semiArcReport.limitations.map(esc).join(" ")+"</div>"
         );
 
       }else{
