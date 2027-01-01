@@ -199,3 +199,12 @@ Solar Fire describes semi-arc positions as proportional positions within the fou
 - Martin Gansten, *Primary Directions*, chapter 1: https://astrology.martingansten.com/wp-content/uploads/2020/08/PrimaryDirectionsChapter.pdf
 
 This layer is not a direction enumerator. It does not yet pair promissors with significators, generate aspect rays, resolve classical converse by swapping roles, or project an arc to a key date. Those operations must consume these diagnostics only after separate published numerical controls are in place.
+
+
+## Chart-wide Placidus semi-arc conjunction enumeration (research scope)
+
+`src/placidian-semiarc-directions.js` adds a first chart-wide orchestration layer for mundane conjunction candidates. It iterates every unordered pair of supplied equatorial chart points. The direct candidate uses the first point as promissor and the second as significator. When enabled, the classical-converse candidate swaps those roles and runs a fresh direct pair calculation. This is deliberately different from the modern shortcut of negating the signed direct arc.
+
+The module delegates geometry to the existing `calculatePlacidianMundoConjunction` kernel and preserves unsupported circumpolar/grazing results. It returns signed RA arcs and explicit metadata; it does not project dates. The existing key-date module intentionally rejects a classical-converse label because classical converse must be represented by the swapped-role geometry, not by a negative direct arc.
+
+Scope is intentionally narrow: conjunctions only. Mundane aspect branches, zodiacal aspects, historical dexter/sinister selection, a complete school-specific promissor/significator catalogue, UI integration, and independent published full-chart numerical validation are not included. This is an enumeration scaffold, not a finished or GERMES-equivalent primary-direction engine.
