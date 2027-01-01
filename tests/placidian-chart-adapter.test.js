@@ -606,7 +606,7 @@ test("aspect-ray fixed quadrant is independent of source planet house; converse 
   );
   assert.ok(target);
   assert.equal(target.fixedPointName, "Марс");
-  assert.equal(target.movingPointName.startsWith("Солнце ·"), true);
+  assert.equal(target.movingPointName.startsWith("Солнце square"), true);
   // Mars is at 190° in house 7 of these supplied cusps, hence quadrant III.
   assert.equal(target.quadrant, 3);
 });
