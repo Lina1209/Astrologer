@@ -44,7 +44,7 @@ test("ecliptic mode requires actual latitude while zodiacal mode projects to zer
   const zodiacal = buildPlacidianSemiArcPointCatalog({
     positions: incomplete, catalog: "all", latitudeMode: "zodiacal", obliquity: 23.4
   });
-  assert.equal(zodiacal.includedNames.length, 2);
+  assert.equal(zodiacal.includedNames.length, 3);
   const ecliptic = buildPlacidianSemiArcPointCatalog({
     positions: incomplete, catalog: "all", latitudeMode: "ecliptic", obliquity: 23.4
   });
@@ -57,5 +57,5 @@ test("rejects unknown catalog, invalid obliquity and an empty usable catalogue",
   assert.throws(() => buildPlacidianSemiArcPointCatalog({ positions, obliquity: 90 }), /наклонение/);
   assert.throws(() => buildPlacidianSemiArcPointCatalog({
     positions: { "Солнце": { longitude: 10 } }, catalog: "all", latitudeMode: "ecliptic", obliquity: 23.4
-  }), /нет ни одной/);
+  }), /минимум две/);
 });
