@@ -119,3 +119,19 @@ For a body with declination `δ` at geographic latitude `φ`, it first calculate
 This follows the distinction in the published Placidian Mundo worked example: each planet has its own diurnal/nocturnal path and customized set of house cusps, while the 4th and 10th cusps remain common. The Placidus mundane-position construction also defines house divisions as proportional positions on the body's own semi-arc. See Regulus Astrology, *Technical Notes on Primary Directions*, pp. 11–12, and Alexey Borealis, *Mundane Position in the Placidus System* and *House Cusps in Placidus System*.
 
 Validation is currently geometric: independent one-third/two-thirds formulas, shared MC/IC, variation with declination, horizon-side consistency, and explicit unsupported statuses. This does **not** yet prove parity with Janus, Morinus, Kolev, or GERMES. The next required control is to reproduce the published Edward VII Venus/Moon customized cusp anchors from the complete source worksheet, then wire this module into the pair kernel without substituting ecliptic cusps for individual RA anchors.
+
+
+## Integrated planet-pair geometry (research scope)
+
+`calculatePlacidianMundoPlanetPair` connects the individual cusp-anchor generator to the proportional pair kernel. For the selected house number, it:
+
+1. builds a separate twelve-anchor RA cusp set for the significator's declination;
+2. builds another set for the promissor's declination;
+3. measures the significator's RA distance from its own same-numbered cusp in the explicitly selected direction;
+4. selects the corresponding diurnal or nocturnal semi-arc for each body;
+5. scales the significator's cusp-distance/semi-arc ratio to the promissor's semi-arc; and
+6. measures the direct or converse RA arc from the promissor's own same-numbered cusp.
+
+This follows the published definition of Placidus mundane position: the ratio of meridian distance to the body's own semi-arc is preserved, and house-cusp mundane positions are spaced in 30-degree increments from the oblique ascension of the Ascendant. The inverse transformation maps those mundane positions back to RA on each body's own declination circle (Alexey Borealis, *Mundane Position in the Placidus System*, 8 May 2024: https://alexeyborealis.com/blog/placidus-mundane/). The one-third/two-thirds semi-arc expressions in the cusp helper are the corresponding RA distances from MC/IC for those 30-degree mundane divisions.
+
+The wrapper deliberately requires the caller to specify the relevant cusp number, horizon-side semi-arc type, and forward/backward distance orientation. It does not infer which mundane cusp is appropriate for a significator/aspect point, determine the aspect's own declination, enumerate all planet/aspect combinations, or prove a full chart result. Circumpolar and grazing cusp sets remain unsupported. The existing King Edward VII fixture still validates the proportional step with published rounded inputs; an end-to-end independent test of the customized Venus/Moon speculum remains outstanding. Therefore this integration is a research tool, not a complete or GERMES-equivalent primary-direction engine.
