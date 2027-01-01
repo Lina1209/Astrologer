@@ -86,7 +86,7 @@ export function buildPlacidianSemiArcAspectReport({
     });
   const chartHtml = renderDirectionalArcChart(chartItems, {
     title: "Мунданные аспектные дирекции Placidus — диагностическая карта",
-    maxItems: 72
+    maxItems: chartItems.length
   });
 
   const projectedCount = candidates.filter(item =>
