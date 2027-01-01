@@ -68,7 +68,7 @@ test("rejects ambiguous orientation, invalid geometry and unsupported latitude m
   }), /диапазоне/);
   assert.throws(() => calculateZodiacalAspectPromissor({
     promissorLongitude: 10, aspect: "unknown"
-  }), /угол аспекта/);
+  }), /Угол аспекта/);
   assert.throws(() => calculateZodiacalAspectPromissor({
     promissorLongitude: 10, aspect: "trine", orientation: "sinister", latitudeMode: "morinus"
   }), /широты луча/);
