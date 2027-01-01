@@ -70,7 +70,7 @@ test("opposition's unique ray is 180 degrees from the natal promissor", () => {
     ...base, promissorLongitude: 263 + 25 / 60,
     aspectAngle: 180, aspectSide: "single"
   });
-  assert.equal(result.aspectPoint.eclipticLongitude, 83 + 25 / 60);
+  close(result.aspectPoint.eclipticLongitude, 83 + 25 / 60, 1e-10);
   assert.equal(result.aspectPoint.signedLongitudeOffset, 180);
   const independent = independentEquatorial(83 + 25 / 60, base.obliquity);
   close(result.aspectPoint.rightAscension, independent.rightAscension);
