@@ -106,3 +106,46 @@ test("converse requires a quadrant for the point that becomes fixed", () => {
     directionMode: "converse"
   }), /квадрант/);
 });
+
+
+test("chart-wide Ptolemy set preserves the published Zoller direct numerical control", () => {
+  // Rumen Kolev, "Zoller and the Alcabitius Primary Direction Method",
+  // pp. 8-9. Reconstruct declinations from the independently published ADs.
+  const latitude = 40 + 54 / 60 + 45 / 3600;
+  const radians = Math.PI / 180;
+  const declinationFromAD = ad =>
+    Math.atan(Math.sin(ad * radians) / Math.tan(latitude * radians)) / radians;
+  const significator = {
+    name: "Sun",
+    rightAscension: 307.1138,
+    declination: declinationFromAD(-17.4412),
+    quadrant: 4
+  };
+  const promissor = {
+    name: "Jupiter trine",
+    rightAscension: 354.6761,
+    declination: declinationFromAD(-1.99861),
+    quadrant: 1
+  };
+  const args = {
+    significators: [significator],
+    promissors: [promissor],
+    geographicLatitude: latitude,
+    rightAscensionMC: 259.94481
+  };
+  const direct = calculatePtolemyDirectionSet(args);
+  assert.equal(direct.count, 1);
+  assert.equal(direct.successfulCount, 1);
+  assert.equal(direct.directions[0].status, "ok");
+  assert.equal(direct.directions[0].direction, "direct");
+  assert.equal(direct.directions[0].fixedPointName, "Sun");
+  assert.equal(direct.directions[0].movingPointName, "Jupiter trine");
+  assert.ok(Math.abs(direct.directions[0].directionalArc - 37.523) < 0.001);
+
+  const both = calculatePtolemyDirectionSet({ ...args, directionMode: "both" });
+  assert.equal(both.count, 2);
+  const directFromBoth = both.directions.find(item => item.direction === "direct");
+  assert.ok(directFromBoth);
+  assert.ok(Math.abs(directFromBoth.directionalArc - direct.directions[0].directionalArc) < 1e-12);
+  assert.equal(both.directions.find(item => item.direction === "converse").isConverse, true);
+});
