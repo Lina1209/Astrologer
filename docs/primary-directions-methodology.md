@@ -169,3 +169,17 @@ The API calls its two branches `forward` and `backward` on the mundane-position 
 
 This remains a research primitive. It does not yet enumerate every promissor/significator/aspect combination, select the correct aspect branch according to a complete historical school, integrate with the application's chart UI, or establish GERMES 2.43 parity. Do not present it as a complete Placidus primary-direction engine.
 
+
+
+## Zodiacal aspect-point construction (research primitive)
+
+`src/zodiacal-aspect-promissor.js` builds a conventional zodiacal aspect point before any directional-arc calculation. It applies the selected aspect angle to the promissor's ecliptic longitude, using the decreasing-longitude branch for dexter and increasing-longitude branch for sinister, then converts the resulting ecliptic longitude/latitude to equatorial RA and declination with the shared coordinate transform.
+
+The aspect ray's ecliptic latitude is an explicit choice: `zero` projects it onto the ecliptic, while `promissor` retains the promissor's ecliptic latitude. The returned result records the exact branch, latitude mode, aspect point, RA and declination. Conjunction and opposition have no dexter/sinister branch. The helper accepts named major aspects or a caller-supplied angle between 0° and 180°.
+
+This is not a full zodiacal primary-direction method: it does not calculate the significator's pole/OA, semi-arc proportional correction, directional arc, direct/converse event date, or chart-wide combinations. Nor is it Morinus' mundane circle of aspects or Bianchini's latitude construction. Regulus' notation guide distinguishes zodiacal projections from mundo directions and explicitly distinguishes zero and full latitude assignments; the Regulus technical notes define the separate Ptolemy semi-arc arc calculation. See:
+- Regulus Astrology, *Primary Directions Notation*, pp. 2–3: https://www.regulus-astrology.com/pdf/Primary%20Directions%20Notation.pdf
+- Regulus Astrology, *Technical Notes on Primary Directions*, pp. 4–5: https://regulus-astrology.com/pdf/PD%20-%20Technical%20Notes%20on%20Primary%20Directions.pdf
+- Astrodienst, *Primary Directions*: https://www.astro.com/astrowiki/en/Primary_Directions
+
+Validation includes longitude wraparound, dexter/sinister branch separation, conjunction/opposition handling, zero/full promissor-latitude modes, and an independently expanded spherical-coordinate conversion fixture. A published full-chart directional-arc control is still required before exposing this primitive as a finished zodiacal direction engine.
