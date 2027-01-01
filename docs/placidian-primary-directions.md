@@ -549,3 +549,14 @@ Sepharial's *Directional Astrology* (1921), chapter XI, pp. 73–74, gives the n
 Sources:
 - Sepharial, *Directional Astrology* (1921), ch. XI, pp. 73–75: https://iapsop.com/ssoc/1921__sepharial___directional_astrology.pdf
 - Regulus Astrology, *Technical Notes on Primary Directions*, p. 10: https://regulus-astrology.com/pdf/PD%20-%20Technical%20Notes%20on%20Primary%20Directions.pdf
+
+
+## Second published PUP numerical control: Sun to opposition of Uranus
+
+Sepharial, *Directional Astrology* (1921), chapter XI, p. 75, explicitly directs the Sun under its own pole to the zodiacal opposition of Uranus. The printed inputs are the Sun's RA 321°12′, declination 15°13′ south, and own pole 51°13′; the target is Gemini 23°25′. The book gives rising sidereal times 21:21 and 16:43, whose difference is 4h38m = 69°30′. The natal lower-meridian distance of the Sun (108°44′) and its RA imply a rounded RAMC of 249°56′ for selecting the eastern OA branch.
+
+The test independently converts Gemini 23°25′ to RA/declination using the book's stated 23°27′ obliquity, evaluates both under-pole OAs from the spherical AD equation, and compares their positive circular separation with the printed 69°30′ (±0.05° because source coordinates and sidereal times are rounded). The computed values are approximately Sun OA 340°59′, target OA 50°27′, separation 69.46°. This is an independent published control, not a synthetic fixture.
+
+This control exposed a normalization defect: the pair kernel previously returned 290.54° (the complementary 360°−69.46° separation) whenever fixed-minus-moving crossed zero. It now retains the orientation in `signedDifference` but reports the positive angular separation `abs(signedDifference)`, consistent with the source's 69°30′ result. The independent aspect oracle now checks the same mathematical definition independently. This change does not infer an event date or a time key.
+
+Source: Sepharial, *Directional Astrology* (1921), ch. XI, pp. 72–75: https://iapsop.com/ssoc/1921__sepharial___directional_astrology.pdf (especially printed pp. 72 and 75; PDF pages 80 and 83).
