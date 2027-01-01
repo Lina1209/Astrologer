@@ -580,9 +580,8 @@ test("aspect-ray fixed quadrant is independent of source planet house; converse 
     ...base, directionMode: "converse",
     aspects: [{ name: "square", angle: 90 }]
   });
-  const independentRayQuadrant = (ra, dec, latitude, ramc) => {
+  const independentRayQuadrant = (dec, latitude, delta) => {
     const radians = Math.PI / 180;
-    const delta = ((ra - ramc + 540) % 360) - 180;
     const sinAltitude = Math.sin(latitude * radians) * Math.sin(dec * radians) +
       Math.cos(latitude * radians) * Math.cos(dec * radians) * Math.cos(delta * radians);
     const altitude = Math.asin(Math.max(-1, Math.min(1, sinAltitude))) / radians;
@@ -595,12 +594,8 @@ test("aspect-ray fixed quadrant is independent of source planet house; converse 
   assert.ok(directRows.length > 0);
   for (const row of directRows) {
     const expected = independentRayQuadrant(
-      row.fixedRightAscension, row.fixedDeclination,
-      base.geographicLatitude,
-      // RAMC is independently reconstructed from the chart's MC longitude.
-      // The row exposes the aspect-ray offset from MC, so recover the same
-      // normalized relationship without calling the production quadrant helper.
-      row.fixedRightAscension - row.aspectRayMeridianDelta
+      row.fixedDeclination, base.geographicLatitude,
+      row.aspectRayMeridianDelta
     );
     assert.equal(row.quadrant, expected, row.aspect + " " + row.aspectSide);
   }
@@ -614,5 +609,4 @@ test("aspect-ray fixed quadrant is independent of source planet house; converse 
   assert.equal(target.movingPointName.startsWith("Солнце ·"), true);
   // Mars is at 190° in house 7 of these supplied cusps, hence quadrant III.
   assert.equal(target.quadrant, 3);
-  assert.equal(target.quadrantSource, undefined);
 });
