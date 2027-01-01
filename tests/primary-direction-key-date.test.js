@@ -87,6 +87,22 @@ test("normalizes offset instants to UTC and rejects malformed input", () => {
   }), /ключи/);
 });
 
+test("accepts ISO fractional seconds from one to nine digits at millisecond precision", () => {
+  const cases = [
+    ["1", "100"], ["12", "120"], ["123", "123"],
+    ["1234", "123"], ["123456", "123"], ["123456789", "123"]
+  ];
+  for (const [fraction, milliseconds] of cases) {
+    const result = convertPrimaryDirectionArcToKeyDate({
+      natalInstant: `2000-01-01T12:00:00.${fraction}Z`, signedArc: 1, directionConvention: "direct"
+    });
+    const expected = convertPrimaryDirectionArcToKeyDate({
+      natalInstant: `2000-01-01T12:00:00.${milliseconds}Z`, signedArc: 1, directionConvention: "direct"
+    });
+    assert.equal(result.date, expected.date, `fraction ${fraction}`);
+  }
+});
+
 test("requires explicit convention and refuses to encode classical converse as a negative arc", () => {
   const base = { natalInstant: "2000-01-01T12:00:00Z", signedArc: -20 };
   assert.throws(() => convertPrimaryDirectionArcToKeyDate(base), /Укажите direct или modern-converse/);
