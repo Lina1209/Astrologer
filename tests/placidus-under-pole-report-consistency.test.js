@@ -87,3 +87,26 @@ test("PUP report escapes labels and keeps unsupported pairs out of the numeric c
   assert.ok(report.unsupportedRowsHtml.includes("unsupported-circumpolar"));
   assert.throws(() => buildPlacidusUnderPoleAspectReport(null), /пакет PUP/);
 });
+
+
+test("PUP chart, table and interpretations share the same first-100 supported directions", () => {
+  const directions = Array.from({ length: 125 }, (_, index) => ({
+    id: "direction-" + index, status: "ok", arc: index + 0.25,
+    direction: index % 2 ? "classical-converse" : "direct",
+    promissor: "Planet-" + index, aspect: "square", aspectAngle: 90,
+    aspectSide: "dexter", significator: "Target-" + index,
+    branch: "ascension", significatorPole: 20 + index / 100,
+    symbolicKeyDate: null, interpretation: "Interpretation-" + index
+  }));
+  const report = buildPlacidusUnderPoleAspectReport({ directions });
+  assert.equal(report.supportedCount, 125);
+  assert.equal(report.shownChartCount, 100);
+  assert.equal(report.shownRowCount, 100);
+  assert.equal(report.shownInterpretationCount, 100);
+  assert.ok(report.chartHtml.includes("Planet-99"));
+  assert.ok(!report.chartHtml.includes("Planet-100"));
+  assert.ok(report.tableRowsHtml.includes("Planet-99"));
+  assert.ok(!report.tableRowsHtml.includes("Planet-100"));
+  assert.ok(report.interpretationHtml.includes("Planet-99"));
+  assert.ok(!report.interpretationHtml.includes("Planet-100"));
+});
