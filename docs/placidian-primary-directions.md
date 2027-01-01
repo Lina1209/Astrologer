@@ -579,3 +579,13 @@ Source: Sepharial, *Directional Astrology* (1921), chapter II (Ruskin birth data
 
 
 The same regression also verifies that an opposition is represented by the unique zodiacal point exactly 180° from the natal promissor (Uranus at Sagittarius 23°25′ produces the target Gemini 23°25′). The earlier ray builder treated the unique `single` side as a zero offset for every axial aspect, accidentally leaving opposition at the natal longitude. It now applies a 180° offset for opposition while conjunction remains at 0°. The published control would fail if the opposition target were not constructed correctly.
+
+## Classical converse under the pole: source check
+
+Sepharial's *Directional Astrology* (1921), Chapter XI, distinguishes the fixed significator from the moving promissor. The general rule on pp. 73–74 takes the promissor's OA/OD under the **pole of the fixed significator**. The direct worked examples on pp. 74–75 demonstrate that rule numerically.
+
+The converse discussion on pp. 79–80 is explicit about role reversal: Sepharial says that directing the Sun to Saturn under the Sun's pole would be prenatal; instead Saturn is brought to the Sun's place, and this requires Saturn's pole. This supports the classical role-exchange convention used by `calculatePlacidusUnderPoleAspectClassicalConverse`: the original aspect point becomes the new fixed significator, its pole is recalculated from its own natal coordinates, and the original significator becomes the moving promissor. The converse is **not** a negative direct arc and must not reuse the original significator's pole.
+
+Important evidence limit: Chapter XI gives no complete numerical converse PUP worksheet for the Sun–Saturn example. The role rule is source-supported, while the implementation's converse numerical values remain guarded by independent formula-level regression tests rather than a published numeric control. The source's direct Sun-to-Venus and Sun-to-opposition-of-Uranus examples are not converse controls. Do not describe this as published numerical validation or GERMES parity.
+
+Primary source: Sepharial, *Directional Astrology* (1921), Chapter XI, especially pp. 73–75 and 79–80: https://iapsop.com/ssoc/1921__sepharial___directional_astrology.pdf. The source states that the converse case must bring Saturn to the Sun's place and calculate Saturn's pole; the implementation's test independently verifies the role exchange and recomputation of the new fixed point's pole.
