@@ -40,10 +40,18 @@ test("Placidus temporal-hour method is connected to natal coordinates and render
 test("natal PUP aspect batch is wired to the Placidus directions report with chart and pair readings", async () => {
   const html = await readFile(new URL("../index.html", import.meta.url), "utf8");
   const adapter = await readFile(new URL("../src/placidus-under-pole-chart-adapter.js", import.meta.url), "utf8");
+  const report = await readFile(new URL("../src/placidus-under-pole-report.js", import.meta.url), "utf8");
   assert.ok(html.includes("calculateNatalPlacidusUnderPoleAspectBatch("));
-  assert.ok(html.includes("Полярная карта аспектных дирекций Placidus Under the Pole"));
+  assert.ok(html.includes("buildPlacidusUnderPoleAspectReport(pupAspectBatch)"));
+  assert.ok(html.includes("pupReport.chartHtml"));
+  assert.ok(html.includes("pupReport.tableRowsHtml"));
+  assert.ok(html.includes("pupReport.interpretationHtml"));
   assert.ok(html.includes("Адресная расшифровка каждой аспектной пары PUP"));
   assert.ok(html.includes("pupAspectBatch.directions"));
+  assert.ok(report.includes("Полярная карта аспектных дирекций Placidus Under the Pole"));
+  assert.ok(report.includes("renderDirectionalArcChart"));
+  assert.ok(report.includes("item.arc.toFixed(6)"));
+  assert.ok(report.includes("item.interpretation"));
   assert.ok(adapter.includes("rightAscensionMC"));
   assert.ok(adapter.includes("cusps"));
   assert.ok(adapter.includes("trueObliquity"));
