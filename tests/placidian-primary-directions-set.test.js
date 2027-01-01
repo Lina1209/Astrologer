@@ -149,3 +149,29 @@ test("chart-wide Ptolemy set preserves the published Zoller direct numerical con
   assert.ok(Math.abs(directFromBoth.directionalArc - direct.directions[0].directionalArc) < 1e-12);
   assert.equal(both.directions.find(item => item.direction === "converse").isConverse, true);
 });
+
+test("direct and classical converse arcs match an independent zero-declination geometry control", () => {
+  // With declination 0°, AD=0° and both semi-arcs are 90°.
+  // In this symmetric case SRC=SOR, so the kernel's arc is the
+  // normalized RA displacement from the fixed point to the moving point.
+  // Direct: fixed Sun RA=100°, moving Mars RA=80° => 340°.
+  // Converse: fixed Mars RA=80°, moving Sun RA=100° => 20°.
+  // These values are derived here from the stated geometry, not from
+  // another production helper or a published converse claim.
+  const args = {
+    significators: [{ name: "Sun", rightAscension: 100, declination: 0, quadrant: 4 }],
+    promissors: [{ name: "Mars", rightAscension: 80, declination: 0, quadrant: 3 }],
+    geographicLatitude: 40,
+    rightAscensionMC: 130
+  };
+  const direct = calculatePtolemyDirectionSet({ ...args, directionMode: "direct" });
+  const converse = calculatePtolemyDirectionSet({ ...args, directionMode: "converse" });
+  assert.equal(direct.successfulCount, 1);
+  assert.equal(converse.successfulCount, 1);
+  assert.equal(direct.directions[0].fixedPointName, "Sun");
+  assert.equal(direct.directions[0].movingPointName, "Mars");
+  assert.equal(converse.directions[0].fixedPointName, "Mars");
+  assert.equal(converse.directions[0].movingPointName, "Sun");
+  assert.ok(Math.abs(direct.directions[0].directionalArc - 340) < 1e-10);
+  assert.ok(Math.abs(converse.directions[0].directionalArc - 20) < 1e-10);
+});
