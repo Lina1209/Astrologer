@@ -9,7 +9,7 @@ const esc = value => String(value ?? "").replace(/[&<>"']/g, char => ({
  * the same calculated direction records. No value is recalculated for display.
  */
 export function buildPlacidusUnderPoleAspectReport(batch, {
-  chartLimit = 36, rowLimit = 100, interpretationLimit = 100, unsupportedLimit = 40
+  chartLimit = 100, rowLimit = 100, interpretationLimit = 100, unsupportedLimit = 40
 } = {}) {
   if (!batch || !Array.isArray(batch.directions)) {
     throw new TypeError("Нужен рассчитанный пакет PUP-дирекций.");
