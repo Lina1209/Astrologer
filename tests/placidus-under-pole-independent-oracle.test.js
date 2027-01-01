@@ -189,7 +189,8 @@ test("aspect-ray equatorial conversion matches an independent zero-latitude tran
     const obliquity = 23.4367;
     const longitude = norm(item.longitude +
       (item.side === "dexter" ? -item.angle :
-        item.side === "sinister" ? item.angle : 0));
+        item.side === "sinister" ? item.angle :
+          item.angle === 180 ? 180 : 0));
     const result = calculatePlacidusUnderPoleAspectDirection({
       significator: { rightAscension: 100, declination: 12 },
       promissorLongitude: item.longitude,
