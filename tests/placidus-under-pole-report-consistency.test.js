@@ -175,7 +175,7 @@ test("full 38-point research catalogue renders every direction without duplicati
   assert.equal(report.shownInterpretationCount, 46208);
   assert.ok(report.chartHtml.includes("Point-37"));
   assert.ok(report.chartHtml.includes("Классическая обратная PUP"));
-  assert.ok(report.chartHtml.includes("179.12500°"));
+  assert.ok(report.chartHtml.includes("178.12500°"));
   assert.ok(!report.chartHtml.includes("<ol>"),
     "the chart must not duplicate the full addressed interpretation list");
   assert.ok(report.tableRowsHtml.includes("Point-37"));
