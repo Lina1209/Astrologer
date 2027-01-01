@@ -33,7 +33,7 @@ Mundo directions work with a point's actual mundane position and semi-arc rather
 
 `cuspalDistance_promissor = cuspalDistance_significator / semiArc_significator * semiArc_promissor`
 
-The same worked example stresses that the relevant diurnal or nocturnal semi-arc depends on whether each point is above or below the horizon. The full implementation also needs the planet-specific position-circle/cusp geometry and must account for the promissor's actual declination.
+The relevant diurnal or nocturnal semi-arc depends on whether the bodies are above or below the horizon. The full implementation also needs the planet-specific position-circle/cusp geometry and must account for the promissor's actual declination.
 
 This method must not be approximated by applying one shared zodiacal longitude shift to every body.
 
@@ -48,11 +48,30 @@ This uses a different position-circle construction and a different significator 
 ## Geometry primitives already available
 
 - `src/placidus-semi-arc.js`: diurnal/nocturnal semi-arcs, ascensional difference, circumpolar and grazing status, and temporal fractions.
+- `src/placidus-mundo.js`: proportional scaling of a promissor's cuspal distance. This is one Mundo calculation primitive, not a complete direction engine.
 - `src/local-sphere.js`: ecliptic-to-equatorial and local-horizon coordinates, hour angle, altitude, and semi-arc diagnostics.
 - `src/spherical-geometry.js`: great-circle and directed-arc operations.
 - `src/placidus-cusps.js`: research solver for Placidus house cusps, not a primary-direction solver.
 
 These primitives are not, by themselves, a complete primary-direction algorithm. In particular, a temporal fraction is not a position-circle intersection and cannot be substituted for the complete direction arc without a declared method.
+
+## Published numerical control: Placidian Mundo proportional distance
+
+A reproducible published control is available in Regulus Astrology's *Technical Notes on Primary Directions*, pp. 11–12, reproducing Sepharial's King Edward VII example (9 November 1841, London). For direct Venus to conjunction with the Moon, the source gives:
+
+- Moon's cuspal distance from the 8th Placidus cusp: 24.34 right-ascension degrees;
+- Moon's diurnal semi-arc: 85.45°;
+- Venus' diurnal semi-arc: 82.45°;
+- scaled Venus cuspal distance: 23.48° (source precision: two significant digits);
+- Venus' own 8th-cusp reference: 155.47°;
+- target position: 178.96°;
+- Venus right ascension: 198.39°;
+- reported directional arc: 19.42867° (19°26′), compared with Sepharial's 19°25′ and the Placidus program's 19.42824°;
+- projected date using the source's procedure: 14 April 1861.
+
+The `scaleMundoCuspalDistance` helper and its regression test reproduce only the proportional-distance step. They do not claim to calculate the planet-specific cusps or the complete Mundo direction. The source explicitly distinguishes the diurnal semi-arcs used here (both bodies above the horizon) from nocturnal semi-arcs required below the horizon.
+
+This is a published method-control fixture, not an independent end-to-end validation of a complete primary-direction engine. The complete Placidian Mundo method remains research-only until planet-specific cusps, aspects, direct/converse motion, all quadrants, and independently sourced full-chart controls are implemented and verified.
 
 ## Validation contract before exposing a new method
 
