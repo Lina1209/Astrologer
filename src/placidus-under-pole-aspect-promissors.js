@@ -50,7 +50,8 @@ function validateInputs({
 
 function buildAspectPoint({ promissorLongitude, aspectAngle, aspectSide, obliquity }) {
   const signedOffset = aspectSide === "dexter" ? -aspectAngle
-    : aspectSide === "sinister" ? aspectAngle : 0;
+    : aspectSide === "sinister" ? aspectAngle
+    : Math.abs(aspectAngle - 180) <= TOL ? 180 : 0;
   const eclipticLongitude = norm(promissorLongitude + signedOffset);
   const equatorial = equatorialFromEcliptic(eclipticLongitude, 0, obliquity);
   return Object.freeze({
