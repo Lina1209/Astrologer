@@ -34,7 +34,9 @@ test("Placidus directions view renders integrated semi-arc mundane aspect report
   await expect(result).toContainText(/символическими оценками/i);
   await expect(reportHeading.locator("xpath=following-sibling::div[contains(@class,'cards')][1]")).toContainText("Кандидаты");
 
-  const reportTable = result.locator("table").filter({ has: result.locator("th:text-is('Статус даты')") }).first();
+  // Match the report table by its own text; a locator rooted at #result cannot be
+  // used as the descendant predicate of another #result-scoped locator.
+  const reportTable = result.locator("table").filter({ hasText: "Статус даты" }).first();
   await expect(reportTable.locator("tbody tr")).toHaveCount(120);
   await expect(reportTable).toContainText("Классическая converse");
   await expect(result.locator(".direction-arc-chart svg[role=\"img\"]")).toHaveCount(1);
