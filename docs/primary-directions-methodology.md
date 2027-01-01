@@ -153,3 +153,19 @@ References:
 - Alexey Borealis, *Mundane Position in the Placidus System*: https://alexeyborealis.com/blog/placidus-mundane/
 - Alexey Borealis, *Primary Direction in Placidus System*: https://alexeyborealis.com/blog/placidus-direction/
 - Solar Fire manual, *Primary Directions*: https://alabe.com/SFXManual/primary_directions_in_solar_fi.html
+
+## Mundane aspect-direction primitive (research scope)
+
+`calculatePlacidianMundoAspectDirection` in `src/placidian-mundo-position.js` adds a separate aspect-direction primitive:
+
+1. Convert the significator's actual equatorial position (including its declination) to its Placidus mundane position.
+2. Construct the selected mundane aspect point by adding or subtracting the aspect angle on the mundane-position circle.
+3. Inverse-transform that target mundane position to the promissor's own declination circle using its own diurnal/nocturnal semi-arc.
+4. Measure the signed RA arc from the promissor's initial position to that endpoint. Direct/converse sign convention is explicit; age/date projection remains separate.
+
+This is the primary-mundane convention described by the Solar Fire manual: mundane aspects are measured from the actual mundane position of the significator, while zodiacal aspect directions instead form an ecliptic aspect point from the promissor's longitude. These are different methods and must not be merged. See Solar Fire, *Primary Directions*, “Mundane or Zodiacal”: https://alabe.com/SFXManual/primary_directions_in_solar_fi.html . Astrodienst's *Mundane Aspect* overview also distinguishes mundane aspects from zodiacal aspects: https://www.astro.com/astrowiki/en/Mundane_Aspect .
+
+The API calls its two branches `forward` and `backward` on the mundane-position circle. These labels specify the signed construction only; they do not claim to settle every historical dexter/sinister convention or every school's treatment of converse motion. Tests include an equatorial identity control, both branches, converse sign reversal, non-zero and differing declinations, and invalid inputs. These are mathematical controls, not an independently published full-chart numerical fixture.
+
+This remains a research primitive. It does not yet enumerate every promissor/significator/aspect combination, select the correct aspect branch according to a complete historical school, integrate with the application's chart UI, or establish GERMES 2.43 parity. Do not present it as a complete Placidus primary-direction engine.
+
