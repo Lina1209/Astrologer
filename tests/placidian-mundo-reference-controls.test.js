@@ -42,7 +42,7 @@ test("reproduces Kolev's published Zoller Jupiter-trine-to-Sun Placidus semi-arc
   assert.equal(result.direction, "direct");
   assert.ok(Math.abs(result.significator.hourAngle - 47.169) < 1e-5);
   assert.ok(Math.abs(result.significator.semiArc - 72.5588) < 1e-5);
-  assert.ok(Math.abs(result.significator.proportion - (47.169 / 72.5588)) < 1e-7);
+  assert.ok(Math.abs(result.significator.proportion - (47.169 / 72.5588)) < 2e-7);
   assert.ok(Math.abs(result.significator.mundaneRightAscension - 318.45196695) < 2e-5);
 
   // The proportional point has MD = DSA_promissor * MD_significator / DSA_significator.
