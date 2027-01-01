@@ -110,3 +110,41 @@ test("rejects missing RAMC instead of accepting a guessed branch", () => {
     significatorPole: 30
   }), /RA сигнификатора и RAMC/);
 });
+
+test("reproduces Sepharial's published Sun-to-opposition-of-Uranus 69°30′ control", () => {
+  // Sepharial, Directional Astrology (1921), ch. XI, p. 75:
+  // Sun RA 321°12′, declination 15°13′ S, own pole 51°13′ N.
+  // Opposition of Uranus is Gemini 23°25′. The natal lower-meridian
+  // distance is 108°44′, giving RAMC = 249°56′ (rounded source inputs).
+  // The source's rising sidereal times are 21:21 and 16:43, a 4h38m
+  // interval = 69°30′. Ecliptic coordinates below are independently
+  // reconstructed from the book's 23°27′ obliquity.
+  const DEG = Math.PI / 180;
+  const longitude = (60 + 23 + 25 / 60) * DEG;
+  const obliquity = (23 + 27 / 60) * DEG;
+  const x = Math.cos(longitude);
+  const y = Math.sin(longitude) * Math.cos(obliquity);
+  const z = Math.sin(longitude) * Math.sin(obliquity);
+  const promissor = {
+    rightAscension: (Math.atan2(y, x) * 180 / Math.PI + 360) % 360,
+    declination: Math.asin(z) * 180 / Math.PI
+  };
+  const result = calculatePlacidusUnderPoleZodiacalDirection({
+    significator: {
+      rightAscension: 321 + 12 / 60,
+      declination: -(15 + 13 / 60)
+    },
+    promissor,
+    significatorPole: 51 + 13 / 60,
+    rightAscensionMC: 249 + 56 / 60
+  });
+  assert.equal(result.status, "ok", JSON.stringify(result));
+  assert.equal(result.coordinate, "obliqueAscension");
+  close(result.significator.obliqueAscensionUnderPole,
+    340 + 59 / 60, 0.08);
+  close(result.promissor.obliqueAscensionUnderPole,
+    50 + 27 / 60, 0.08);
+  close(result.arc, 69 + 30 / 60, 0.05);
+  assert.ok(result.arc < 180,
+    "the positive arc must not be reported as its 290° complementary separation");
+});
