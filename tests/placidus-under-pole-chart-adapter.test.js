@@ -195,3 +195,47 @@ test("exposes a labeled research minor-aspect profile while preserving major def
     ...base, aspectProfile: "unknown"
   }), /профиль аспектов/);
 });
+
+test("enumerates the complete 38-point Swiss Ephemeris catalogue in both directions with the research minor-aspect profile", () => {
+  const natalInstant = "2000-01-01T12:00:00.000Z";
+  const { positions } = calculateGeocentricPositions(natalInstant);
+  const cusps = Array.from({ length: 12 }, (_, index) => index * 30);
+  const result = calculateNatalPlacidusUnderPoleAspectBatch({
+    natalInstant,
+    positions,
+    cusps,
+    geographicLatitude: 35,
+    rightAscensionMC: 100,
+    includeHouseCusps: true,
+    directionMode: "both",
+    aspectProfile: "major-plus-minor-research"
+  });
+  const pointCount = 38;
+  const raysPerPairAndDirection = 16;
+  const pairCount = pointCount * pointCount;
+
+  assert.equal(result.promissorCount, pointCount);
+  assert.equal(result.significatorCount, pointCount);
+  assert.equal(result.directionCount, pairCount * raysPerPairAndDirection * 2);
+  assert.equal(result.directions.length, result.directionCount);
+  assert.equal(new Set(result.directions.map(item => item.id)).size, result.directionCount);
+  assert.deepEqual(result.aspects.map(item => item.angle),
+    [0, 60, 90, 120, 180, 30, 45, 135, 150]);
+  assert.deepEqual(new Set(result.directions.map(item => item.direction)),
+    new Set(["direct", "classical-converse"]));
+
+  const perPair = new Map();
+  const perAspectSideDirection = new Set();
+  for (const item of result.directions) {
+    const pair = item.promissor + "→" + item.significator;
+    perPair.set(pair, (perPair.get(pair) || 0) + 1);
+    perAspectSideDirection.add([
+      item.promissor, item.significator, item.aspectAngle,
+      item.aspectSide, item.direction
+    ].join("|"));
+  }
+  assert.equal(perPair.size, pairCount);
+  assert.ok([...perPair.values()].every(count => count === raysPerPairAndDirection * 2));
+  assert.equal(perAspectSideDirection.size, pairCount * raysPerPairAndDirection * 2);
+  assert.ok(result.limitations.some(item => item.includes("историческая и методическая валидность")));
+});
