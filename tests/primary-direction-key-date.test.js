@@ -17,6 +17,22 @@ test("converts a direct arc to a Ptolemy symbolic key date", () => {
   assert.equal(direct.dateType, "symbolic-key estimate");
 });
 
+test("matches an independently calculated Naibod key-date control", () => {
+  // Control calculated outside the production function:
+  // 20° / 0.98564736° per tropical year = 20.29123275894535 years.
+  // Add that many 365.2422-day tropical years to 2000-01-01T12:00:00Z.
+  const result = convertPrimaryDirectionArcToKeyDate({
+    natalInstant: "2000-01-01T12:00:00Z",
+    signedArc: -20,
+    key: "naibod",
+    directionConvention: "modern-converse"
+  });
+  assert.ok(Math.abs(result.ageYears - 20.29123275894535) < 1e-6);
+  assert.equal(result.date, "2020-04-16T17:08:52.246Z");
+  assert.equal(result.degreesPerYear, 0.98564736);
+  assert.equal(result.dateType, "symbolic-key estimate");
+});
+
 test("dates modern converse by absolute arc while retaining its convention label", () => {
   const converse = convertPrimaryDirectionArcToKeyDate({
     natalInstant: "2000-01-01T12:00:00Z",
