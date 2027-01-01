@@ -560,3 +560,19 @@ The test independently converts Gemini 23°25′ to RA/declination using the boo
 This control exposed a normalization defect: the pair kernel previously returned 290.54° (the complementary 360°−69.46° separation) whenever fixed-minus-moving crossed zero. It now retains the orientation in `signedDifference` but reports the positive angular separation `abs(signedDifference)`, consistent with the source's 69°30′ result. The independent aspect oracle now checks the same mathematical definition independently. This change does not infer an event date or a time key.
 
 Source: Sepharial, *Directional Astrology* (1921), ch. XI, pp. 72–75: https://iapsop.com/ssoc/1921__sepharial___directional_astrology.pdf (especially printed pp. 72 and 75; PDF pages 80 and 83).
+
+
+## PUP published-control report consistency
+
+The report builder in `src/placidus-under-pole-report.js` now creates the polar arc chart, numeric table rows and addressed interpretation from the same calculated PUP direction records. The browser UI consumes this shared report output instead of independently rebuilding each representation.
+
+A regression in `tests/placidus-under-pole-report-consistency.test.js` follows Sepharial's Ruskin example through the PUP batch and all three report views:
+- Sun RA 321°12′, declination 15°13′ south; London latitude 51°30′ N.
+- Sun's lower-meridian distance 108°44′ and nocturnal semi-arc 110°01′; RAMC reconstructed as 249°56′.
+- Published Sun pole 51°13′.
+- Uranus' opposition target Gemini 23°25′; source obliquity 23°27′.
+- The batch independently recomputes the Sun pole from the rounded speculum values (about 51°11′) and returns an arc about 69°31′, within 0.05° of the printed 69°30′.
+
+The same computed value is asserted in the rendered chart, table row and addressed interpretation at their respective display precisions. Unsupported geometries remain outside the numeric chart/table and retain their explicit status. This verifies report consistency for this published control; it does not establish complete PUP chart parity with GERMES 2.43 or validate symbolic key dates as ephemeris events.
+
+Source: Sepharial, *Directional Astrology* (1921), chapter II (Ruskin birth data/speculum) and chapter XI, pp. 72–75: https://iapsop.com/ssoc/1921__sepharial___directional_astrology.pdf (printed pp. 72, 75; PDF pages 80, 83).
