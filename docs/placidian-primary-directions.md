@@ -509,3 +509,12 @@ The resulting date is a symbolic key estimate, not an ephemeris event. Ptolemy a
 - https://www.astrogold.io/AG-MacOS-Help/primary_directions_options.html
 
 Tests cover the conversion boundary and ensure classical converse is not confused with modern negative-arc converse. The natal chart adapter now attaches a symbolic projection to each supported PUP batch row using the selected Ptolemy or Naibod key. The report displays age and calendar date beside the exact geometric arc and direction. Unsupported geometry and arcs at or above 180° remain undated. This is a display projection only: it does not solve an ephemeris event, certify an event time, or establish parity with GERMES 2.43. The chart-wide batch still remains a research calculation rather than a complete professional direction engine.
+
+
+## Independent numerical control for the Placidus semi-arc mundane kernel
+
+The test tests/placidian-mundo-reference-controls.test.js reproduces the worked Robert Zoller example recalculated by Rumen Kolev in “Zoller and the Alcabitius Primary Direction Method”, pp. 8–9. It supplies the published RA, RAMC, AD and semi-arc values for the Sun significator and Jupiter-trine promissor, reconstructs declinations independently from the printed AD values, then checks the production Placidian Mundo forward/inverse transformations and the final direct arc. The reference proportional-point meridian distance is DSA(promissor) × MD(significator) / DSA(significator) = 57.2079°; the published directional arc is 94.7313° − 57.2079° = 37.523°.
+
+This is one published worked pair and validates this specific direct mundane conjunction branch. It does not validate every quadrant, converse convention, aspect ray, event key, or complete natal-chart output, and does not establish GERMES 2.43 parity.
+
+Source: https://babylonianastrology.com/downloads/Zoller_and_the_alcabitius_method.pdf (Rumen Kolev, June 2003).
