@@ -217,3 +217,12 @@ Scope is intentionally narrow: conjunctions only. Mundane aspect branches, zodia
 When classical converse is enabled, the pair roles are exchanged and the calculation is performed again. It is not represented by negating the direct arc. The result keeps the signed RA arc and unsupported statuses; it does not project symbolic dates.
 
 This module is specifically for mundane aspects. It does not reuse the separate zodiacal/ecliptic aspect-promissor geometry. The branch labels forward/backward are geometric labels only and do not settle all historical dexter/sinister conventions. A complete historical promissor catalogue, independent published full-chart numeric validation, date projection and UI integration remain outstanding.
+
+
+## Integrated Placidus semi-arc aspect report (research scope)
+
+`src/placidian-semiarc-aspect-report.js` now composes the chart-wide mundane aspect enumerator, the symbolic Ptolemy/Naibod key-date projection layer, and the diagnostic polar SVG chart into one report. Each candidate carries its own geometry status, signed arc, aspect branch, direct/classical-converse motion label, date-projection status and a short explanation tied to that exact candidate. The report also returns counts for solved geometry, unsupported geometry, projected dates, ambiguous arcs and candidates deliberately left undated.
+
+The chart displays only numeric geometric arcs and includes the exact candidate labels; its radius is explicitly diagnostic and does not encode arc magnitude. Date estimates remain symbolic key conversions. Classical converse candidates retain their independently recalculated swapped-role geometry but remain undated by this projection layer. Negative direct arcs are not silently treated as direct dates; modern converse estimates are available only through the explicit opt-in flag and are labelled separately.
+
+This is an integration/reporting layer, not a completed UI workflow or a full historical primary-direction engine. It does not resolve the historical dexter/sinister convention, supply a full school-specific promissor catalogue, or replace independent published full-chart numerical validation. The report's SVG/HTML fragment must be inserted by the application as trusted internally generated markup, not by interpolating user-supplied HTML.
