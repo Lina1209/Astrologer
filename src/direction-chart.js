@@ -35,7 +35,7 @@ export function renderDirectionalArcChart(items, {
     const [x,y] = point(((value % 360) + 360) % 360);
     const label = [item.promissor || item.movingPoint || "Промиссор",
       item.aspect ? item.aspect+" "+(item.aspectSide || "") : "",
-      item.significator || item.target || ""].filter(Boolean).join(" · ");
+      item.significator || item.target || "", item.motion || ""].filter(Boolean).join(" · ");
     const offset = (index % 3 - 1) * 8;
     return '<g><line x1="'+center+'" y1="'+center+'" x2="'+x+'" y2="'+y+'" stroke="hsl('+(index*47%360)+' 58% 48%)" stroke-width="2" stroke-opacity=".8"/>' +
       '<circle cx="'+x+'" cy="'+y+'" r="4" fill="currentColor"/>' +
@@ -45,7 +45,7 @@ export function renderDirectionalArcChart(items, {
     const value = item.directionalArc ?? item.arc;
     const label = [item.promissor || item.movingPoint || "Промиссор",
       item.aspect ? item.aspect+" "+(item.aspectSide || "") : "",
-      item.significator || item.target || ""].filter(Boolean).join(" → ");
+      item.significator || item.target || "", item.motion || ""].filter(Boolean).join(" → ");
     const details = [
       item.motion ? "Движение: " + item.motion : "",
       Number.isFinite(item.ageYears) ? "Возраст: " + item.ageYears.toFixed(3) + " лет" : "",
@@ -54,7 +54,7 @@ export function renderDirectionalArcChart(items, {
       item.selectedSemiArc ? "Полу́дуга: " + item.selectedSemiArc : "",
       item.coordinate ? "Координата: " + item.coordinate : ""
     ].filter(Boolean).join(" · ");
-    const explanation = item.explanation || item.text || [
+    const explanation = item.interpretation || item.explanation || item.text || [
       "Расчётная пара: "+(item.promissor || item.movingPoint || "промиссор")+" направляется к "+(item.significator || item.target || "сигнификатору")+".",
       item.aspect ? "Аспектная цель: "+item.aspect+" "+(item.aspectSide || "")+"." : "",
       "Знаковая направленная дуга: "+value.toFixed(5)+"°; это величина данного метода, а не эклиптическая долгота объекта.",
