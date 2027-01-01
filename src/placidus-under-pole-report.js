@@ -29,7 +29,7 @@ export function buildPlacidusUnderPoleAspectReport(batch, {
       ...item,
       motion: item.direction === "direct" ? "Прямая PUP" : "Классическая обратная PUP"
     })),
-    { title: "Полярная карта аспектных дирекций Placidus Under the Pole", maxItems: chartLimit, includeLegend: false }
+    { title: "Полярная карта аспектных дирекций Placidus Under the Pole", maxItems: chartLimit, includeLegend: true }
   );
   const tableRowsHtml = supported.slice(0, rowLimit).map(item =>
     "<tr><td>" + (item.direction === "direct" ? "Прямая" : "Классическая обратная") +
