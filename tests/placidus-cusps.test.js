@@ -312,3 +312,33 @@ test("normalizes sidereal time without changing the Placidus cusp solution", () 
     }
   }
 });
+
+
+test("high-latitude Placidus house 11 agrees with published Astrodienst table rows at 60N and 65N", () => {
+  // Astrodienst, Swiss Ephemeris Table of Houses, Placidus, northern
+  // hemisphere, PDF page 2, first block (ARMC/LST 0 degrees).
+  // Printed zodiac glyphs are visually verified against the PDF; values
+  // are rounded to the nearest arcminute.
+  // https://www.astro.com/swisseph/ae/hcn_P_e.pdf#page=2
+  const controls = [
+    { latitude: 60, cusp11: 30 + 11 + 57 / 60 }, // 11°57 Taurus
+    { latitude: 65, cusp11: 30 + 15 + 38 / 60 }  // 15°38 Taurus
+  ];
+  const obliquity = 23 + 26 / 60 + 21 / 3600;
+  for (const control of controls) {
+    const result = calculatePlacidusIntermediateCusps({
+      localSiderealTime: 0,
+      geographicLatitude: control.latitude,
+      obliquity,
+      samples: 5760
+    });
+    assert.equal(result.status, "solved", "latitude " + control.latitude);
+    const errorArcminutes = Math.abs(
+      ((result.cusps[11] - control.cusp11 + 540) % 360) - 180
+    ) * 60;
+    assert.ok(errorArcminutes <= 1.1,
+      "published cusp 11 at " + control.latitude + "N: expected " +
+      control.cusp11 + ", got " + result.cusps[11] +
+      " (residual " + errorArcminutes + " arcmin)");
+  }
+});
